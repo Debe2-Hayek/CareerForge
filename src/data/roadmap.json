@@ -1,16 +1,16 @@
 {
   "$schema": "./roadmap.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-22T16:16:28.000Z",
+  "updatedAt": "2026-12-14T12:30:38.000Z",
   "codebase": {
-    "revision": "840c32b503f70d4f46bde64b7d6b22215dbaa8bf",
-    "scannedAt": "2026-11-22T05:54:58.000Z"
+    "revision": "00ca4ed240f22f19fbcec8736f748bf779de065c",
+    "scannedAt": "2026-11-27T07:38:11.000Z"
   },
   "upstream": {
     "repository": "nilbuild/developer-roadmap",
     "ref": "master",
-    "sourceRevision": "7cfd86d20026a4b5e882969b481a5a5618302009",
-    "syncedAt": "2026-11-22T16:16:28.000Z"
+    "sourceRevision": "fade4b54a5566bac39b7d4f4af9e33bf933e8387",
+    "syncedAt": "2026-12-14T12:30:38.000Z"
   },
   "tracks": [
     {

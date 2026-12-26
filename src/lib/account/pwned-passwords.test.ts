@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { pwnedPasswordCount, type PasswordRangeFetch } from "./pwned-passwords";
+import { pwnedPasswordCount, screenPassword, type PasswordRangeFetch } from "./pwned-passwords";
 
 function rangeFor(password: string) {
   const hash = createHash("sha1").update(password, "utf8").digest("hex").toUpperCase();
@@ -61,4 +61,14 @@ test("pwned password lookup fails closed on timeout and invalid upstream data", 
     pwnedPasswordCount("StrongPassword123!", { fetchImpl: oversizedStream }),
     /too large/i
   );
+});
+
+test("one slow answer is asked again; two failures still refuse", async () => {
+  const { suffix } = rangeFor("StrongPassword123!");
+  const flaky = (failures: number, count: number) => { let calls = 0; const fetchImpl: PasswordRangeFetch = async () => { if (calls++ < failures) throw new Error("slow"); return new Response(`${suffix}:${count}`); }; return { fetchImpl, calls: () => calls }; };
+  const breached = flaky(1, 5), safe = flaky(1, 0), down = flaky(9, 0);
+  assert.equal(await screenPassword("StrongPassword123!", breached), true, "a breached password is still caught on the second try");
+  assert.equal(await screenPassword("StrongPassword123!", safe), false);
+  await assert.rejects(screenPassword("StrongPassword123!", down));
+  assert.equal(down.calls(), 2);
 });

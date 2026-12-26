@@ -4,7 +4,8 @@ import { AiError, createFakeProvider, type AiProvider, type AiRequest } from "@/
 import { AiLimitError, type AiRunStore } from "@/lib/ai/runner";
 import type { CandidateInput } from "@/lib/cv-analysis/score";
 import { checkDraft, keepSupported, problemWith, type CheckContext } from "./check";
-import { initialState, runAgent, type AgentDeps, type AgentJob } from "./graph";
+import { checkGroups } from "./check-cases";
+import { initialState, judgeSentences, runAgent, type AgentDeps, type AgentJob } from "./graph";
 import { agentHandlers, type AgentAccess } from "./handlers";
 import { agentStateSchema, type AgentEvent, type AgentFact, type AgentRun, type AgentState, type Draft } from "./model";
 
@@ -74,13 +75,15 @@ test("only the unsupported sentence is left out, and what is kept always passes 
 const store = (): AiRunStore & { calls: number } => ({ calls: 0, async reserve() { this.calls++; return { status: "reserved", runId: "r", remaining: 9 }; }, async finish() {} });
 const good: Draft = { headline: "Junior backend developer", summary: [{ text: "Backend developer with Python and SQL.", facts: ["f1", "f4", "f5"] }], highlights: [], letter: [{ text: "I would like to help Cedar Apps.", facts: [] }] };
 const lying: Draft = { ...good, summary: [{ text: "Expert who led 40 engineers.", facts: ["f1"] }, ...good.summary] };
-/** Plays fixed answers for the writer and the reviewer, and records what each was asked. */
-function script(writes: Draft[], reviews: { text: string; problem: string }[][]) {
-  const asked: { role: "writer" | "reviewer"; request: AiRequest }[] = [];
+const sentencesIn = (request: AiRequest) => JSON.parse(/<sentences>\n(.*)\n<\/sentences>/.exec(request.user)![1]) as { id: string; text: string }[];
+/** Plays fixed answers for the writer, the reviewer and the meaning checker, and records what each was asked. */
+function script(writes: Draft[], reviews: { text: string; problem: string }[][], unproven: string[] = []) {
+  const asked: { role: "writer" | "reviewer" | "judge"; request: AiRequest }[] = [];
   const provider: AiProvider = { async complete(request) {
-    const role = request.system.includes("the writer in") ? "writer" as const : "reviewer" as const;
+    const role = request.system.includes("the writer in") ? "writer" as const : request.system.includes("the meaning checker") ? "judge" as const : "reviewer" as const;
     const turn = asked.filter(item => item.role === role).length;
     asked.push({ role, request });
+    if (role === "judge") return { model: "m", content: JSON.stringify({ sentences: sentencesIn(request).map(({ id, text }) => ({ id, claim: "x", verdict: unproven.includes(text) ? "false" : "true" })) }) };
     return { model: "m", content: JSON.stringify(role === "writer" ? writes[Math.min(turn, writes.length - 1)] : { issues: reviews[turn] ?? [] }) };
   } };
   return { provider, asked };
@@ -94,7 +97,7 @@ async function run(over: Partial<AgentDeps> = {}, from?: AgentState) {
 
 test("graph: a clean draft is reviewed once and reaches the student", async () => {
   const { states, last, path } = await run();
-  assert.equal(path, "eligibility evidence write check review finish");
+  assert.equal(path, "eligibility evidence write check review verify finish");
   assert.equal(last.next, "end");
   assert.equal(last.result?.summary, "Backend developer with Python and SQL.");
   assert.deepEqual(last.match?.missing, ["Docker"]);
@@ -104,17 +107,17 @@ test("graph: a clean draft is reviewed once and reaches the student", async () =
 test("graph: unsupported text goes back to the writer with the reasons, before any review", async () => {
   const { provider, asked } = script([lying, good], [[]]);
   const { path, last } = await run({ provider });
-  assert.equal(path, "eligibility evidence write check write check review finish");
+  assert.equal(path, "eligibility evidence write check write check review verify finish");
   assert.match(asked[1].request.user, /<issues>[\s\S]*Expert who led 40 engineers/);
   assert.equal(last.removed, 0);
 });
 
-test("graph: the reviewer can ask for a change; never more than two revisions or five AI calls", async () => {
+test("graph: the reviewer can ask for a change; never more than two revisions", async () => {
   const issue = [{ text: "", problem: "Mention the internship." }];
   const { provider, asked } = script([good], [issue, issue, issue]);
   const { path, last } = await run({ provider });
-  assert.equal(path, "eligibility evidence write check review write check review write check finish");
-  assert.equal(asked.length, 5);
+  assert.equal(path, "eligibility evidence write check review write check review write check verify finish");
+  assert.equal(asked.length, 6);
   assert.equal(last.revisions, 2);
 });
 
@@ -123,6 +126,42 @@ test("graph: a writer that keeps inventing never gets its claim to the student",
   assert.equal(last.revisions, 2);
   assert.equal(last.removed, 1);
   assert.ok(!JSON.stringify(last.result).includes("40 engineers"));
+});
+
+test("graph: a false claim in the profile's own words goes back to the writer, and is left out if it stays", async () => {
+  const claim = "Backend intern who wrote unit tests for the payments team in Python.";
+  const draft: Draft = { ...good, summary: [...good.summary, { text: claim, facts: ["f1", "f2", "f3", "f4", "f5"] }] };
+  const fixed = script([draft, good], [], [claim]);
+  const first = await run({ provider: fixed.provider });
+  assert.equal(first.path, "eligibility evidence write check review verify write check review verify finish");
+  assert.match(fixed.asked.filter(item => item.role === "writer")[1].request.user, /<issues>[\s\S]*Your profile does not prove this/);
+  const stubborn = await run({ provider: script([draft], [], [claim]).provider });
+  assert.equal(stubborn.last.revisions, 2);
+  assert.equal(stubborn.last.removed, 1);
+  assert.equal(stubborn.last.result?.summary, good.summary[0].text);
+});
+
+test("a sentence the meaning check does not answer counts as unproven", async () => {
+  const provider: AiProvider = { async complete() { return { model: "m", content: JSON.stringify({ sentences: [{ id: "s1", claim: "none", verdict: "none" }] }) }; } };
+  assert.deepEqual((await judgeSentences(store(), provider, job, facts, ["One.", "Two."])).map(item => item.text), ["Two."]);
+});
+
+test("the labelled sentences: code alone keeps every true one", () => {
+  for (const group of checkGroups) for (const [ok, section, ids, text] of group.rows) if (ok) assert.equal(problemWith(text, ids.split(" ").filter(Boolean), section, group), null, text);
+});
+
+test("graph: a repeat run reads every stored answer back and calls no AI", async () => {
+  const saved = new Map<string, unknown>(), ids = new Map<string, string>();
+  const runs: AiRunStore = {
+    async reserve(_feature, hash) { if (saved.has(hash)) return { status: "cached", output: saved.get(hash) }; const runId = String(ids.size); ids.set(runId, hash); return { status: "reserved", runId, remaining: 9 }; },
+    async finish(runId, _model, output) { if (output !== null) saved.set(ids.get(runId)!, JSON.parse(JSON.stringify(output))); }
+  };
+  const provider = createFakeProvider();
+  const first = await run({ provider, runs });
+  const calls = ids.size;
+  const again = await run({ provider, runs });
+  assert.deepEqual(again.last, first.last);
+  assert.equal(ids.size, calls);
 });
 
 test("graph: code stops a job that should not be written for, without any AI call", async () => {
@@ -153,8 +192,8 @@ test("graph: a cut-off run continues from its saved step", async () => {
   const saved = states.find(state => state.next === "review")!;
   const { provider, asked } = script([good], []);
   const { path } = await run({ provider }, JSON.parse(JSON.stringify(saved)));
-  assert.deepEqual(asked.map(item => item.role), ["reviewer"], "the draft is not written again");
-  assert.equal(path, "eligibility evidence write check review finish");
+  assert.deepEqual(asked.map(item => item.role), ["reviewer", "judge"], "the draft is not written again");
+  assert.equal(path, "eligibility evidence write check review verify finish");
 });
 
 const ORIGIN = "http://localhost:3000";
@@ -178,17 +217,33 @@ test("endpoint: session, origin, input, steps, decision once, removal", async ()
   assert.equal((await PATCH(req("PATCH", { jobId: "j1", decision: "approve" }))).status, 404, "nothing to approve yet");
 
   const list = await events(await POST(req("POST", { jobId: "j1" })));
-  assert.deepEqual(list.map(event => event.type === "step" ? event.node : event.type), ["eligibility", "evidence", "write", "check", "write", "check", "review", "finish", "done"]);
+  assert.deepEqual(list.map(event => event.type === "step" ? event.node : event.type), ["eligibility", "evidence", "write", "check", "write", "check", "review", "verify", "finish", "done"]);
   assert.equal(box.get()?.status, "review");
   assert.equal(box.get()?.state.test, true);
   assert.deepEqual(box.tracked, [], "nothing reaches the tracker before approval");
 
-  const approved = await (await PATCH(req("PATCH", { jobId: "j1", decision: "approve", letter: "My own words." }))).json() as { run: AgentRun };
-  assert.deepEqual([approved.run.status, approved.run.state.result?.letter, approved.run.state.result?.edited], ["approved", "My own words.", true]);
+  const approved = await (await PATCH(req("PATCH", { jobId: "j1", decision: "approve", letter: "I would like to help." }))).json() as { run: AgentRun };
+  assert.deepEqual([approved.run.status, approved.run.state.result?.letter, approved.run.state.result?.edited], ["approved", "I would like to help.", true]);
   assert.deepEqual(box.tracked, ["j1"]);
   assert.equal((await PATCH(req("PATCH", { jobId: "j1", decision: "decline" }))).status, 409);
   assert.equal((await DELETE(req("DELETE", { jobId: "j1" }))).status, 200);
   assert.equal(box.get(), null);
+});
+
+test("endpoint: the student's own sentences are checked, with a warning they can overrule", async () => {
+  const box = memory();
+  let down = false;
+  const fake = createFakeProvider();
+  const { POST, PATCH } = agentHandlers(async () => box.access, () => ({ async complete(request) { if (down) throw new AiError("AI_TIMEOUT", "slow"); return fake.complete(request); } }));
+  await events(await POST(req("POST", { jobId: "j1" })));
+  const edit = async (body: object) => await (await PATCH(req("PATCH", { jobId: "j1", decision: "approve", ...body }))).json() as { run?: AgentRun; warning?: { issues: { text: string }[]; meaningChecked: boolean } };
+  const mine = { highlights: ["Used Docker for my projects.", "Led the payments team in Python."] };
+  const warned = await edit(mine);
+  assert.deepEqual(warned.warning?.issues.map(issue => issue.text), mine.highlights, "one caught by code, one by meaning");
+  assert.equal(box.get()?.status, "review", "nothing is saved before the student confirms");
+  down = true;
+  assert.equal((await edit({ highlights: ["Wrote unit tests in Python."] })).warning?.meaningChecked, false, "a failed check is said, not hidden");
+  assert.deepEqual((await edit({ ...mine, confirmed: true })).run?.state.result?.highlights, mine.highlights);
 });
 
 test("endpoint: a limit or AI failure keeps the progress, and the run can continue", async () => {
@@ -205,5 +260,5 @@ test("endpoint: a limit or AI failure keeps the progress, and the run can contin
   assert.equal((await events(await POST(req("POST", { jobId: "j1", resume: true })))).at(-1)?.type, "error");
   fail = null;
   const rest = await events(await POST(req("POST", { jobId: "j1", resume: true })));
-  assert.deepEqual(rest.map(event => event.type === "step" ? event.node : event.type), ["review", "finish", "done"]);
+  assert.deepEqual(rest.map(event => event.type === "step" ? event.node : event.type), ["review", "verify", "finish", "done"]);
 });

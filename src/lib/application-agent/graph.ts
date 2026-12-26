@@ -3,19 +3,19 @@ import type { AiProvider } from "@/lib/ai/provider";
 import { runAi, type AiRunStore } from "@/lib/ai/runner";
 import { sharedEmbeddings, similarity } from "@/lib/assistant/embeddings";
 import { analyseFit, type CandidateInput, type JobInput } from "@/lib/cv-analysis/score";
-import { reviewerRequest, reviewerSchema, REVIEWER_PROMPT, writerRequest, writerSchema, WRITER_PROMPT, type JobBrief } from "./agents";
-import { checkDraft, keepSupported, type CheckContext } from "./check";
+import { judgeRequest, judgeSchema, JUDGE_PROMPT, reviewerRequest, reviewerSchema, REVIEWER_PROMPT, writerRequest, writerSchema, WRITER_PROMPT, type JobBrief } from "./agents";
+import { allSentences, checkDraft, keepSupported, type CheckContext } from "./check";
 import { MAX_REVISIONS, type AgentFact, type AgentNode, type AgentState } from "./model";
 
 /**
  * The Application agent as a state graph (report M7):
  *
- *   eligibility -> evidence -> write -> check -> review -> finish
- *                               ^        |         |
- *                               +--------+---------+   at most two revisions
+ *   eligibility -> evidence -> write -> check -> review -> verify -> finish
+ *                               ^        |         |         |
+ *                               +--------+---------+---------+   at most two revisions
  *
  * Code decides everything that can be decided: whether to write, which facts may be used, whether a
- * sentence is supported, and when to stop. Two AI agents write and review. Nothing is sent anywhere:
+ * sentence breaks a hard rule, and when to stop. AI agents write, review and check the meaning. Nothing is sent anywhere:
  * the graph ends at the student's decision.
  */
 export type AgentJob = JobInput & { id: string; demo: boolean; applyUrl: string | null; open: boolean; trackerStatus: string | null };
@@ -38,6 +38,17 @@ const Graph = Annotation.Root({
 });
 type Update = Partial<AgentState> & { next: AgentState["next"] };
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+/** Sentences the facts do not prove, by meaning. One without an answer counts as unproven. */
+export async function judgeSentences(runs: AiRunStore, provider: AiProvider, job: Pick<JobInput, "title" | "company" | "description">, facts: readonly AgentFact[], sentences: readonly string[]) {
+  const request = judgeRequest({ title: job.title, company: job.company, description: job.description.slice(0, 1500) }, facts, sentences);
+  const { value } = await runAi(runs, provider, { feature: "application_agent", promptVersion: JUDGE_PROMPT, schema: judgeSchema, ...request, cacheKey: [JUDGE_PROMPT, request.user] });
+  const answers = new Map(value.sentences.map(item => [item.id, item]));
+  return sentences.flatMap((sentence, i) => {
+    const answer = answers.get(`s${i + 1}`);
+    return answer?.verdict ? [] : [{ text: sentence.slice(0, 300), problem: (answer?.claim ? `Your profile does not prove this: ${answer.claim}` : "This could not be confirmed from your profile.").slice(0, 300) }];
+  });
+}
 
 function buildGraph(deps: AgentDeps) {
   const { job, candidate, provider, runs } = deps;
@@ -80,24 +91,39 @@ function buildGraph(deps: AgentDeps) {
   function check(state: AgentState) {
     const issues = checkDraft(state.draft!, context(state));
     const canRevise = state.revisions < MAX_REVISIONS;
-    if (issues.length) return step("check", `${plural(issues.length, "sentence")} not backed by your profile${canRevise ? ", sent back to the writer." : "."}`, { issues, next: canRevise ? "write" : "finish" });
+    if (issues.length && canRevise) return step("check", `${plural(issues.length, "sentence")} not backed by your profile, sent back to the writer.`, { issues, next: "write" });
+    if (issues.length) {
+      const { draft, removed } = keepSupported(state.draft!, context(state));
+      return step("check", `Left out ${plural(removed, "sentence")} not backed by your profile.`, { draft, removed: state.removed + removed, issues: [], next: "verify" });
+    }
     // A review can only help while a revision is still possible.
-    return step("check", "Every sentence is backed by your profile or the posting.", { issues: [], next: canRevise ? "review" : "finish" });
+    return step("check", "No skill, number or name that you do not have.", { issues: [], next: canRevise ? "review" : "verify" });
   }
 
   async function review(state: AgentState) {
     const request = reviewerRequest(brief(state), state.facts, state.draft!);
     const { value } = await runAi(runs, provider, { feature: "application_agent", promptVersion: REVIEWER_PROMPT, schema: reviewerSchema, ...request, cacheKey: [REVIEWER_PROMPT, request.user] });
     const issues = value.issues.map(issue => ({ by: "review" as const, ...issue }));
-    return step("review", issues.length ? `Asked for ${plural(issues.length, "change")}.` : "No changes needed.", { issues, reviews: state.reviews + 1, next: issues.length ? "write" : "finish" });
+    return step("review", issues.length ? `Asked for ${plural(issues.length, "change")}.` : "No changes needed.", { issues, reviews: state.reviews + 1, next: issues.length ? "write" : "verify" });
+  }
+
+  /** The last gate: whatever reaches the student has passed this check of meaning, or is left out. */
+  async function verify(state: AgentState) {
+    const sentences = allSentences(state.draft!);
+    if (!sentences.length) return step("verify", "Nothing left to check.", { issues: [], next: "finish" });
+    const issues = (await judgeSentences(runs, provider, job, state.facts, sentences)).slice(0, 20).map(issue => ({ by: "check" as const, ...issue }));
+    if (!issues.length) return step("verify", "Your facts prove every sentence.", { issues: [], next: "finish" });
+    if (state.revisions < MAX_REVISIONS) return step("verify", `${plural(issues.length, "sentence")} not proven by your facts, sent back to the writer.`, { issues, next: "write" });
+    const { draft, removed } = keepSupported(state.draft!, context(state), new Set(issues.map(issue => issue.text)));
+    return step("verify", `Left out ${plural(removed, "sentence")} your facts do not prove.`, { draft, removed: state.removed + removed, issues: [], next: "finish" });
   }
 
   function finish(state: AgentState) {
-    const { draft, removed } = keepSupported(state.draft!, context(state));
+    const draft = state.draft!, removed = state.removed;
     const matched = new Set(state.match?.matched.map(name => name.toLowerCase()));
     const ordered = [...skills].sort((a, b) => Number(matched.has(b.toLowerCase())) - Number(matched.has(a.toLowerCase())));
-    return step("finish", removed ? `Left out ${plural(removed, "sentence")} that could not be backed up.` : "Ready for your decision.", {
-      draft, removed, issues: [], next: "end",
+    return step("finish", "Ready for your decision.", {
+      issues: [], next: "end",
       result: { headline: draft.headline || candidate.headline.slice(0, 200), summary: draft.summary.map(item => item.text).join(" "), highlights: draft.highlights.map(item => item.text),
         skills: ordered.slice(0, 40).map(name => name.slice(0, 80)), letter: draft.letter.map(item => item.text).join("\n\n"), edited: false }
     });
@@ -106,13 +132,14 @@ function buildGraph(deps: AgentDeps) {
   const route = (state: AgentState) => state.next === "end" ? END : state.next;
   // Starting from `next` is what lets a run continue where it was cut off.
   return new StateGraph(Graph)
-    .addNode("eligibility", eligibility).addNode("evidence", evidence).addNode("write", write).addNode("check", check).addNode("review", review).addNode("finish", finish)
-    .addConditionalEdges(START, route, ["eligibility", "evidence", "write", "check", "review", "finish", END])
+    .addNode("eligibility", eligibility).addNode("evidence", evidence).addNode("write", write).addNode("check", check).addNode("review", review).addNode("verify", verify).addNode("finish", finish)
+    .addConditionalEdges(START, route, ["eligibility", "evidence", "write", "check", "review", "verify", "finish", END])
     .addConditionalEdges("eligibility", route, ["evidence", END])
     .addConditionalEdges("evidence", route, ["write"])
     .addConditionalEdges("write", route, ["check"])
-    .addConditionalEdges("check", route, ["write", "review", "finish"])
-    .addConditionalEdges("review", route, ["write", "finish"])
+    .addConditionalEdges("check", route, ["write", "review", "verify"])
+    .addConditionalEdges("review", route, ["write", "verify"])
+    .addConditionalEdges("verify", route, ["write", "finish"])
     .addConditionalEdges("finish", route, [END])
     .compile();
 }
@@ -121,7 +148,7 @@ function buildGraph(deps: AgentDeps) {
 export async function* runAgent(from: AgentState, deps: AgentDeps): AsyncGenerator<AgentState> {
   if (from.next === "end") return;
   let first = true;
-  for await (const state of await buildGraph(deps).stream(from, { streamMode: "values", recursionLimit: 20 })) {
+  for await (const state of await buildGraph(deps).stream(from, { streamMode: "values", recursionLimit: 25 })) {
     // The first value is the input itself.
     if (first) { first = false; continue; }
     yield state as AgentState;

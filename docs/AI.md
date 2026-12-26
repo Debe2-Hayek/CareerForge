@@ -39,7 +39,7 @@ step of requirement R1.
 
 ## Keeping the key cheap
 
-- 5 calls per user per day per feature, 150 calls per day for the whole site
+- 3 to 60 calls per user per day depending on the feature, 1,000 calls per day for the whole site
   (fixed in SQL, so clients cannot change them). Failed calls count too.
 - The same text is served from the 30-day cache without a new call.
 - Inputs are capped (12,000 characters of CV text) and outputs are capped

@@ -4,11 +4,13 @@ import { linkSkill } from "@/lib/skill-match";
 import type { AgentFact, Draft, Issue } from "./model";
 
 /**
- * The fact check (report FR-7.9): plain code that decides whether a sentence may be used. The AI
- * reviewer cannot overrule it. It is strict on purpose: a true sentence may be refused, and is then
- * rewritten or left out, which costs less than one false claim in a job application.
+ * The fact check (report FR-7.9): plain code that refuses skills, numbers, names, praise and results
+ * the profile does not hold. No AI can overrule it. It compares words, so a false sentence made of the
+ * profile's own words passes here; the meaning check (agents.ts) is there for those.
  */
-export type CheckContext = { facts: readonly AgentFact[]; job: { title: string; company: string; description: string }; skills: readonly string[] };
+export type CheckContext = { facts: readonly AgentFact[]; job: { title: string; company: string; description: string }; skills: readonly string[]; shares?: typeof SHARES };
+/** How much of a sentence's wording its facts must cover. Chosen with scripts/measure-fact-check.ts. */
+export const SHARES = { highlights: 0.45, summary: 0.35, letter: 0.4 };
 export type Section = "summary" | "highlights" | "letter";
 
 const PRAISE = /\b(expert|expertise|guru|ninja|world-class|award|awarded|certified|certification|proven track record|extensive|seasoned|highly experienced|years of experience|top performer|best in class)\b/gi;
@@ -28,7 +30,7 @@ const flat = (value: string) => ` ${value.normalize("NFKD").replace(/\p{M}+/gu, 
 
 /** Why a sentence cannot be used, or null when the applicant's own records support it. */
 export function problemWith(sentence: string, factIds: readonly string[], section: Section, context: CheckContext): string | null {
-  const { facts, job, skills } = context;
+  const { facts, job, skills, shares = SHARES } = context;
   const cited = facts.filter(fact => factIds.includes(fact.id));
   const own = facts.map(fact => fact.text).join("\n");
   const posting = `${job.title}\n${job.company}\n${job.description}`;
@@ -50,9 +52,9 @@ export function problemWith(sentence: string, factIds: readonly string[], sectio
   const names = [...sentence.matchAll(/(?<=[\p{Ll}\p{N},;:)'’]\s)\p{Lu}[\p{L}\p{N}+#.&'’-]*/gu)].map(match => match[0].replace(/[.'’-]+$/, "").replace(/['’]s$/, ""));
   const stranger = names.find(name => !ORDINARY.has(name.toLowerCase()) && !known.includes(flat(name)));
   if (stranger) return `It names "${stranger}", which is in neither the profile nor the posting.`;
-  if (section === "highlights" && !new SourceText(cited.map(fact => fact.text).join("\n")).supportsProse(sentence, 0.45)) return "It says more than the fact it cites.";
-  if (section === "summary" && !new SourceText(`${cited.map(fact => fact.text).join("\n")}\n${posting}`).supportsProse(sentence, 0.35)) return "It says more than the facts it cites.";
-  if (section === "letter" && deed && !(cited.length && new SourceText(`${cited.map(fact => fact.text).join("\n")}\n${posting}`).supportsProse(sentence, 0.4))) return "It describes something you did without a fact that shows it.";
+  if (section === "highlights" && !new SourceText(cited.map(fact => fact.text).join("\n")).supportsProse(sentence, shares.highlights)) return "It says more than the fact it cites.";
+  if (section === "summary" && !new SourceText(`${cited.map(fact => fact.text).join("\n")}\n${posting}`).supportsProse(sentence, shares.summary)) return "It says more than the facts it cites.";
+  if (section === "letter" && deed && !(cited.length && new SourceText(`${cited.map(fact => fact.text).join("\n")}\n${posting}`).supportsProse(sentence, shares.letter))) return "It describes something you did without a fact that shows it.";
   return null;
 }
 
@@ -72,13 +74,16 @@ function headlineProblem(headline: string, context: CheckContext): string | null
   return headline && !own.supportsProse(headline, 0.6) ? "The headline is not based on the profile." : headline ? problemWith(headline, context.facts.map(fact => fact.id), "summary", context) : null;
 }
 
-/** The draft with only its supported sentences, and how many were left out. */
-export function keepSupported(draft: Draft, context: CheckContext): { draft: Draft; removed: number } {
+/** Every sentence of a draft, once. */
+export const allSentences = (draft: Draft) => [...new Set([draft.headline, ...[...draft.summary, ...draft.highlights, ...draft.letter].flatMap(claim => sentencesOf(claim.text))].filter(Boolean))];
+
+/** The draft without unsupported sentences, or those in `refused`, and how many were left out. */
+export function keepSupported(draft: Draft, context: CheckContext, refused: ReadonlySet<string> = new Set()): { draft: Draft; removed: number } {
   let removed = 0;
   const clean = (section: Section) => draft[section].flatMap(claim => {
-    const kept = sentencesOf(claim.text).filter(sentence => problemWith(sentence, claim.facts, section, context) === null || (removed++, false));
+    const kept = sentencesOf(claim.text).filter(sentence => (!refused.has(sentence) && problemWith(sentence, claim.facts, section, context) === null) || (removed++, false));
     return kept.length ? [{ text: kept.join(" "), facts: claim.facts }] : [];
   });
-  const headline = headlineProblem(draft.headline, context) ? (removed++, "") : draft.headline;
+  const headline = refused.has(draft.headline) || headlineProblem(draft.headline, context) ? (removed++, "") : draft.headline;
   return { draft: { headline, summary: clean("summary"), highlights: clean("highlights"), letter: clean("letter") }, removed };
 }

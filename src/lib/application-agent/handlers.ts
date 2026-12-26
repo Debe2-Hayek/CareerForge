@@ -3,8 +3,9 @@ import { readBoundedJson } from "@/lib/account/request-body";
 import { AiError, type AiProvider } from "@/lib/ai/provider";
 import { AiLimitError, type AiRunStore } from "@/lib/ai/runner";
 import type { CandidateInput } from "@/lib/cv-analysis/score";
-import { initialState, runAgent, type AgentJob } from "./graph";
-import { decideSchema, removeSchema, startSchema, type AgentEvent, type AgentFact, type AgentRun, type AgentState, type RunStatus } from "./model";
+import { problemWith, sentencesOf, type Section } from "./check";
+import { initialState, judgeSentences, runAgent, type AgentJob } from "./graph";
+import { decideSchema, removeSchema, startSchema, type AgentEvent, type AgentFact, type AgentRun, type AgentState, type EditWarning, type RunStatus } from "./model";
 
 export type AgentAccess = {
   job(id: string): Promise<AgentJob | null>;
@@ -69,19 +70,40 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
     return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
   }
 
+  /** Checks only the sentences the student wrote or changed, against all their facts. */
+  async function checkEdits(access: AgentAccess, run: AgentRun, before: string[], after: [Section, string][]): Promise<EditWarning> {
+    const known = new Set(before.flatMap(text => text.split(/\n+/).flatMap(sentencesOf)));
+    const fresh = after.flatMap(([section, text]) => text.split(/\n+/).flatMap(sentencesOf).filter(sentence => !known.has(sentence)).map(sentence => ({ section, sentence }))).slice(0, 40);
+    if (!fresh.length) return { issues: [], meaningChecked: true };
+    const [job, { candidate, facts: own }] = await Promise.all([access.job(run.jobId), access.applicant()]);
+    const facts = own.slice(0, 60).map((fact, i): AgentFact => ({ ...fact, id: `f${i + 1}` })), ids = facts.map(fact => fact.id);
+    const context = { facts, job: job ?? { ...run.state.job, description: "" }, skills: candidate.skills.map(skill => skill.name) };
+    const issues = fresh.flatMap(({ section, sentence }) => { const problem = problemWith(sentence, ids, section, context); return problem ? [{ text: sentence, problem }] : []; });
+    const rest = fresh.map(item => item.sentence).filter(sentence => !issues.some(issue => issue.text === sentence));
+    const ai = provider();
+    if (!rest.length || !ai) return { issues, meaningChecked: !rest.length };
+    try { return { issues: [...issues, ...await judgeSentences(access.runs, ai, context.job, facts, rest)], meaningChecked: true }; }
+    catch { return { issues, meaningChecked: false }; }
+  }
+
   async function PATCH(request: Request) {
     const access = await open(request);
     if (access instanceof Response) return access;
     const input = decideSchema.safeParse(await readBoundedJson(request, 32768));
     if (!input.success) return failure("INVALID_INPUT", "Check the text and try again.", 400);
-    const { jobId, decision, headline, summary, letter } = input.data;
+    const { jobId, decision, headline, summary, letter, highlights, confirmed } = input.data;
     try {
       const run = await access.read(jobId);
       if (!run?.state.result) return failure("NOT_FOUND", "There is no prepared application for this job.", 404);
       if (run.status !== "review") return failure("CONFLICT", "You have already decided on this application.", 409);
       const old = run.state.result;
-      const text = { headline: headline ?? old.headline, summary: summary ?? old.summary, letter: letter ?? old.letter };
-      const edited = text.headline !== old.headline || text.summary !== old.summary || text.letter !== old.letter;
+      const text = { headline: headline ?? old.headline, summary: summary ?? old.summary, letter: letter ?? old.letter, highlights: highlights?.filter(Boolean) ?? old.highlights };
+      const edited = text.headline !== old.headline || text.summary !== old.summary || text.letter !== old.letter || text.highlights.join("\n") !== old.highlights.join("\n");
+      if (decision === "approve" && edited && !confirmed) {
+        const warning = await checkEdits(access, run, [old.headline, old.summary, old.letter, ...old.highlights],
+          [["summary", text.headline], ["summary", text.summary], ["highlights", text.highlights.join("\n")], ["letter", text.letter]]);
+        if (warning.issues.length || !warning.meaningChecked) return json({ warning });
+      }
       const state: AgentState = decision === "approve" ? { ...run.state, result: { ...old, ...text, edited: old.edited || edited } } : run.state;
       const status = decision === "approve" ? "approved" as const : "declined" as const;
       await access.save(jobId, status, state);

@@ -1,15 +1,16 @@
 import { z } from "zod";
 
 /** The Application agent's state, as saved and shown. Browser-safe: no graph or AI code here. */
-export const NODES = ["eligibility", "evidence", "write", "check", "review", "finish"] as const;
+export const NODES = ["eligibility", "evidence", "write", "check", "review", "verify", "finish"] as const;
 export type AgentNode = (typeof NODES)[number];
 export const nodeInfo: Record<AgentNode, { label: string; does: string; by: "Code" | "AI agent" }> = {
   eligibility: { label: "Check the job", does: "Is it open, new to you and a fair match?", by: "Code" },
   evidence: { label: "Find your evidence", does: "Picks the facts in your profile that fit this job", by: "Code" },
   write: { label: "Writer", does: "Drafts the CV text and letter from those facts", by: "AI agent" },
-  check: { label: "Fact check", does: "Looks for anything your profile does not say", by: "Code" },
+  check: { label: "Fact check", does: "Finds skills, numbers and names you do not have", by: "Code" },
   review: { label: "Reviewer", does: "Reads it as an employer would and asks for changes", by: "AI agent" },
-  finish: { label: "Ready for you", does: "Removes what is still unproven. You decide", by: "Code" }
+  verify: { label: "Meaning check", does: "Asks if your facts prove each sentence", by: "AI agent" },
+  finish: { label: "Ready for you", does: "Unproven text is out. You decide", by: "Code" }
 };
 export const MAX_REVISIONS = 2;
 
@@ -58,5 +59,8 @@ export type AgentEvent = z.infer<typeof agentEventSchema>;
 
 const jobId = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
 export const startSchema = z.object({ jobId, anyway: z.boolean().default(false), resume: z.boolean().default(false) }).strict();
-export const decideSchema = z.object({ jobId, decision: z.enum(["approve", "decline"]), headline: line(200).optional(), summary: line(3000).optional(), letter: line(6000).optional() }).strict();
+export const decideSchema = z.object({ jobId, decision: z.enum(["approve", "decline"]), headline: line(200).optional(), summary: line(3000).optional(), letter: line(6000).optional(), highlights: z.array(line(1000)).max(8).optional(), confirmed: z.boolean().default(false) }).strict();
+/** What the checks say about sentences the student wrote. A warning, never a block: it is their application. */
+export const editWarningSchema = z.object({ issues: z.array(z.object({ text: z.string(), problem: z.string() })), meaningChecked: z.boolean() });
+export type EditWarning = z.infer<typeof editWarningSchema>;
 export const removeSchema = z.object({ jobId }).strict();

@@ -4,6 +4,7 @@ import type { AgentFact, Draft, Issue } from "./model";
 /** The two AI agents. Each has one role, sees only what it needs, and answers in a checked shape. */
 export const WRITER_PROMPT = "agent-writer.v1";
 export const REVIEWER_PROMPT = "agent-reviewer.v1";
+export const JUDGE_PROMPT = "agent-judge.v1";
 export type JobBrief = { title: string; company: string; asksFor: string[]; description: string };
 
 const text = (max: number) => z.string().catch("").transform(value => value.replace(/\s+/g, " ").trim().slice(0, max));
@@ -21,7 +22,8 @@ export function writerRequest(job: JobBrief, facts: readonly AgentFact[], before
       DATA,
       "Write application text for the applicant, a student or recent graduate, in plain, confident, natural English. No clichés, no flattery, no exaggeration.",
       "Every statement about the applicant must come from <facts>. List the ids of the facts used in that item's facts. Never add a skill, employer, title, number, result or certificate. A skill the job asks for that is not in <facts> must not be mentioned at all.",
-      "The words in brackets after a skill, such as Verified or Self-declared, are CareerForge's internal labels. Lean on verified skills, but never write a label in the text: name the skill plainly, without claiming a level.",
+      "The words in brackets after a skill, such as Verified or Self-declared, are CareerForge's internal labels. Lean on verified skills, but never write a label in the text: name the skill plainly, without claiming a level. Say what the applicant does with it, or name it beside another skill; never write that they \"list\" or \"have listed\" a skill.",
+      "Never invent what an experience taught, showed or felt like, or how the work was done. Wishes for the future are fine.",
       "headline: up to 10 words, from the applicant's own headline, skills or roles.",
       "summary: 2 or 3 sentences without \"I\", for the top of the CV, aimed at this job.",
       "highlights: 2 to 5 CV bullet points, most relevant first, each starting with a verb, each reworded from one experience, project or education fact. Do not list bare skills here.",
@@ -47,5 +49,23 @@ export function reviewerRequest(job: JobBrief, facts: readonly AgentFact[], draf
     ].join("\n"),
     user: `<job>\n${JSON.stringify(job)}\n</job>\n<facts>\n${JSON.stringify(facts)}\n</facts>\n<draft>\n${JSON.stringify(draft)}\n</draft>`,
     maxTokens: 700
+  };
+}
+
+/** The meaning check: catches a false claim made only of words the profile does contain. A stored answer is read back through this schema too, so it must accept its own output. */
+export const judgeSchema = z.object({ sentences: z.array(z.object({ id: z.string().max(4), claim: text(300), verdict: z.union([z.string(), z.boolean()]).transform(value => /^(true|none)$/i.test(String(value).trim())) })) });
+export function judgeRequest(job: Pick<JobBrief, "title" | "company" | "description">, facts: readonly AgentFact[], sentences: readonly string[]) {
+  return {
+    system: [
+      "You are the meaning checker in CareerForge's application agent. You protect a job applicant from sending a false claim. Return JSON only.",
+      DATA,
+      "For each sentence, decide whether <facts> alone prove what it says about the applicant.",
+      "claim: in a few words, what it says the applicant did, is, has or knows. Write \"none\" if it only speaks about the job or company, the applicant's wishes or interest, or is a courtesy.",
+      "verdict: \"none\" when claim is none. \"true\" when the facts prove the claim; other words for the same thing, a shorter version, or an ordinary consequence are true. \"false\" when any part is not proven.",
+      "Typical false claims: a bigger role (led, managed, designed) than the facts; the right action with the wrong place, people, object or purpose; two facts joined into one that never happened; still studying shown as graduated; a job title never held; a tool not named for that work; users, clients or results that no fact mentions; a lesson, habit, feeling or working condition from the past (\"taught me\", \"showed me\", \"under pressure\", \"regular feedback\") that no fact states.",
+      "Return one entry per sentence, in order, in exactly this JSON shape: {\"sentences\":[{\"id\":\"s1\",\"claim\":\"\",\"verdict\":\"true\"}]}"
+    ].join("\n"),
+    user: `<job>\n${JSON.stringify(job)}\n</job>\n<facts>\n${JSON.stringify(facts)}\n</facts>\n<sentences>\n${JSON.stringify(sentences.map((sentence, i) => ({ id: `s${i + 1}`, text: sentence })))}\n</sentences>`,
+    maxTokens: 2500
   };
 }

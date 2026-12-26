@@ -33,8 +33,7 @@
 .status[data-status="approved"] { border-color: var(--green); background: var(--green); color: var(--accent-ink); }
 
 /* The graph */
-.flow { --columns: 6; }
-.flow ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.flow ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .flow li { position: relative; display: grid; align-content: start; gap: 5px; padding-right: 14px; }
 .flow li:not(:last-child)::before { content: ""; position: absolute; top: 15px; left: 32px; right: 0; height: 2px; background: var(--line); }
 .flow li[data-state="done"]:not(:last-child)::before { background: var(--green); }
@@ -48,8 +47,8 @@
 .flow small { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .by { justify-self: start; color: var(--muted); font-size: 12px; }
 .by[data-ai="true"] { color: var(--ink); font-weight: 500; }
-/* The way back: from the fact check and the reviewer to the writer. */
-.loop { position: relative; width: calc(100% / 6 * 2 + 32px); height: 22px; margin: 10px 0 26px calc(100% / 6 * 2); border: 2px dashed var(--line); border-top: 0; border-radius: 0 0 12px 12px; color: var(--muted); font-size: 12px; }
+/* The way back: from the checks and the reviewer to the writer. */
+.loop { position: relative; width: calc(100% / 7 * 3 + 32px); height: 22px; margin: 10px 0 26px calc(100% / 7 * 2); border: 2px dashed var(--line); border-top: 0; border-radius: 0 0 12px 12px; color: var(--muted); font-size: 12px; }
 .loop::before { content: ""; position: absolute; left: -7px; top: -3px; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--line); }
 .loop span { position: absolute; top: calc(100% + 6px); left: 0; right: 0; text-align: center; }
 .loop[data-used="true"] { border-color: var(--green); color: var(--ink); }
@@ -61,6 +60,9 @@
 .log span { color: var(--muted); overflow-wrap: anywhere; }
 .stopped { display: grid; justify-items: start; gap: 8px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); font-size: 14px; }
 .stopped p { color: var(--muted); line-height: 1.6; }
+
+.warnings { display: grid; gap: 10px; margin: 0; padding-left: 18px; list-style: disc; line-height: 1.5; }
+.warnings small { display: block; color: var(--muted); font-size: 13px; }
 
 /* The prepared text */
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; }

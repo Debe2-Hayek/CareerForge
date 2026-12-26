@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { agentEventSchema, agentRunSchema, MAX_REVISIONS, NODES, nodeInfo, type AgentNode, type AgentRun, type RunStatus } from "@/lib/application-agent/model";
+import { agentEventSchema, agentRunSchema, editWarningSchema, MAX_REVISIONS, NODES, nodeInfo, type AgentNode, type AgentRun, type EditWarning, type RunStatus } from "@/lib/application-agent/model";
 import type { AgentJobOption } from "@/lib/application-agent/server";
 import styles from "./application-agent.module.css";
 
@@ -12,6 +12,7 @@ const statusLabel: Record<RunStatus, string> = { running: "Not finished", stoppe
 
 /** The graph itself: which step is running, how often each ran, and the way back to the writer. */
 function Flow({ log, active }: { log: Log; active: AgentNode | null }) {
+  const finished = log.some(item => item.node === "finish");
   const visits = (node: AgentNode) => log.filter(item => item.node === node).length;
   const rewrites = Math.max(0, visits("write") - 1);
   return <div className={styles.flow}>
@@ -21,7 +22,7 @@ function Flow({ log, active }: { log: Log; active: AgentNode | null }) {
         <span className={styles.dot} aria-hidden="true">{state === "done" ? "✓" : NODES.indexOf(node) + 1}</span>
         <strong>{nodeInfo[node].label}</strong>
         <small>{nodeInfo[node].does}</small>
-        <span className={styles.by} data-ai={nodeInfo[node].by === "AI agent"}>{nodeInfo[node].by}{count > 1 ? ` · ran ${count} times` : ""}</span>
+        <span className={styles.by} data-ai={nodeInfo[node].by === "AI agent"}>{nodeInfo[node].by}{count > 1 ? ` · ran ${count} times` : finished && !count ? " · skipped" : ""}</span>
       </li>;
     })}</ol>
     <p className={styles.loop} data-used={rewrites > 0}><span>{rewrites ? `Sent back to the writer ${rewrites} of ${MAX_REVISIONS} times` : `Can go back to the writer, at most ${MAX_REVISIONS} times`}</span></p>
@@ -36,49 +37,57 @@ function Copy({ text, label }: { text: string; label: string }) {
   }}><span aria-live="polite">{state || label}</span></button>;
 }
 
-function Result({ run, name, busy, onDecide }: { run: AgentRun; name: string; busy: boolean; onDecide: (body: Record<string, string>) => void }) {
+function Result({ run, name, busy, onDecide }: { run: AgentRun; name: string; busy: boolean; onDecide: (body: Record<string, unknown>) => Promise<EditWarning | null> }) {
   const { state, status } = run;
   const result = state.result!;
-  const [text, setText] = useState({ headline: result.headline, summary: result.summary, letter: result.letter });
+  const [text, setText] = useState({ headline: result.headline, summary: result.summary, letter: result.letter, highlights: result.highlights.join("\n") });
+  const [warning, setWarning] = useState<EditWarning | null>(null);
+  const edit = (part: Partial<typeof text>) => { setText({ ...text, ...part }); setWarning(null); };
+  const points = text.highlights.split("\n").map(item => item.trim()).filter(Boolean).slice(0, 8);
   const open = status === "review";
   const greeting = `Dear ${state.job.company} hiring team,`;
   const closing = `Kind regards,\n${name || "Your name"}`;
   const letter = `${greeting}\n\n${text.letter}\n\n${closing}`;
-  const changed = text.headline !== result.headline || text.summary !== result.summary || text.letter !== result.letter;
+  const changed = text.headline !== result.headline || text.summary !== result.summary || text.letter !== result.letter || points.join("\n") !== result.highlights.join("\n");
+  const approve = async (confirmed: boolean) => setWarning(await onDecide({ decision: "approve", ...text, highlights: points, confirmed }));
   const cited = new Set(state.draft ? [...state.draft.summary, ...state.draft.highlights, ...state.draft.letter].flatMap(item => item.facts) : []);
   const used = state.facts.filter(fact => cited.has(fact.id));
 
   return <section className={`panel ${styles.result}`} aria-labelledby="agent-result">
     <div className={styles.head}>
       <div><h2 id="agent-result">{open ? "Review your application" : status === "approved" ? "Your approved application" : "Declined application"}{state.test && <em> test AI, not real</em>}</h2>
-        <p>{open ? "Read it as if you wrote it, because it goes out under your name. You can edit the headline, summary and letter." : status === "approved" ? "Copy it into the employer's form or your CV. CareerForge has not sent it." : "Nothing was saved to your tracker."}</p></div>
+        <p>{open ? "Read it as if you wrote it, because it goes out under your name. You can edit everything." : status === "approved" ? "Copy it into the employer's form or your CV. CareerForge has not sent it." : "Nothing was saved to your tracker."}</p></div>
       <span className={styles.status} data-status={status}>{statusLabel[status]}</span>
     </div>
     {state.removed > 0 && <p className={styles.note}>{state.removed} {state.removed === 1 ? "sentence was" : "sentences were"} left out because your profile does not back {state.removed === 1 ? "it" : "them"} up.</p>}
     <div className={styles.columns}>
       <div className={styles.column}>
         <h3>For your CV</h3>
-        <label>Headline<input value={text.headline} maxLength={200} readOnly={!open} onChange={event => setText({ ...text, headline: event.target.value })} /></label>
-        <label>Summary<textarea rows={5} value={text.summary} maxLength={3000} readOnly={!open} onChange={event => setText({ ...text, summary: event.target.value })} /></label>
-        {result.highlights.length > 0 && <div><h4>Lead with these points</h4><ul className={styles.points}>{result.highlights.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
+        <label>Headline<input value={text.headline} maxLength={200} readOnly={!open} onChange={event => edit({ headline: event.target.value })} /></label>
+        <label>Summary<textarea rows={5} value={text.summary} maxLength={3000} readOnly={!open} onChange={event => edit({ summary: event.target.value })} /></label>
+        {open ? <label>Lead with these points, one per line<textarea rows={5} value={text.highlights} maxLength={8000} onChange={event => edit({ highlights: event.target.value })} /></label>
+          : result.highlights.length > 0 && <div><h4>Lead with these points</h4><ul className={styles.points}>{result.highlights.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
         {result.skills.length > 0 && <div><h4>Skills, best match first</h4><ul className={styles.tags}>{result.skills.map(skill => <li key={skill} data-match={state.match?.matched.some(name => name.toLowerCase() === skill.toLowerCase())}>{skill}</li>)}</ul></div>}
-        <Copy label="Copy CV text" text={[text.headline, text.summary, result.highlights.map(item => `• ${item}`).join("\n"), result.skills.length ? `Skills: ${result.skills.join(", ")}` : ""].filter(Boolean).join("\n\n")} />
+        <Copy label="Copy CV text" text={[text.headline, text.summary, points.map(item => `• ${item}`).join("\n"), result.skills.length ? `Skills: ${result.skills.join(", ")}` : ""].filter(Boolean).join("\n\n")} />
       </div>
       <div className={styles.column}>
         <h3>Cover letter</h3>
         <div className={styles.paper}>
           <p>{greeting}</p>
-          <textarea aria-label="Cover letter" rows={14} value={text.letter} maxLength={6000} readOnly={!open} onChange={event => setText({ ...text, letter: event.target.value })} />
+          <textarea aria-label="Cover letter" rows={14} value={text.letter} maxLength={6000} readOnly={!open} onChange={event => edit({ letter: event.target.value })} />
           <p>{closing}</p>
         </div>
         <Copy label="Copy letter" text={letter} />
       </div>
     </div>
     {used.length > 0 && <details className={styles.facts}><summary>What it is based on ({used.length} {used.length === 1 ? "fact" : "facts"} from your profile)</summary><ul>{used.map(fact => <li key={fact.id}>{fact.text}</li>)}</ul></details>}
-    {result.edited && <p className={styles.note}>You edited this text. Your own changes were not fact-checked.</p>}
+    {result.edited && <p className={styles.note}>You edited this text.</p>}
+    {warning && <div className={styles.stopped} role="alert"><strong>{warning.issues.length ? "Check these sentences of yours" : "Your changes could not be fully checked"}</strong>
+      {warning.issues.length > 0 && <ul className={styles.warnings}>{warning.issues.map(issue => <li key={issue.text}>“{issue.text}”<small>{issue.problem}</small></li>)}</ul>}
+      <p>{warning.meaningChecked ? "If they are true, add them to your profile too, so the agent can use them next time." : "The AI check did not answer. Make sure what you wrote is true."}</p></div>}
     {open && <div className={styles.actions}>
-      <button type="button" className="button primary" disabled={busy || !text.summary.trim() || !text.letter.trim()} onClick={() => onDecide({ decision: "approve", ...text })}>{changed ? "Approve with my edits" : "Approve"}</button>
-      <button type="button" className={styles.quiet} disabled={busy} onClick={() => onDecide({ decision: "decline" })}>Decline</button>
+      <button type="button" className="button primary" disabled={busy || !text.summary.trim() || !text.letter.trim()} onClick={() => void approve(warning !== null)}>{busy ? "Checking…" : warning ? "Approve anyway" : changed ? "Approve with my edits" : "Approve"}</button>
+      <button type="button" className={styles.quiet} disabled={busy} onClick={() => void onDecide({ decision: "decline" })}>Decline</button>
       <small>Approving saves the text and keeps the job in your tracker. It does not apply for you.</small>
     </div>}
     {status === "approved" && <div className={styles.actions}>
@@ -127,16 +136,18 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
     finally { setLive(null); setBusy(false); if (ended) requestAnimationFrame(() => outcome.current?.focus({ preventScroll: true })); }
   }
 
-  async function change(method: "PATCH" | "DELETE", body: Record<string, string>) {
-    if (!job || busy) return;
+  async function change(method: "PATCH" | "DELETE", body: Record<string, unknown>): Promise<EditWarning | null> {
+    if (!job || busy) return null;
     setBusy(true); setError("");
     try {
-      const response = await fetch("/api/v1/application-agent", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobId: job.id, ...body }), signal: AbortSignal.timeout(20000) });
+      const response = await fetch("/api/v1/application-agent", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobId: job.id, ...body }), signal: AbortSignal.timeout(80000) });
       const answer = await response.json().catch(() => null);
-      if (!response.ok) { setError(answer?.error?.message ?? "That did not work. Please try again."); return; }
+      if (!response.ok) { setError(answer?.error?.message ?? "That did not work. Please try again."); return null; }
+      if (answer?.warning) return editWarningSchema.parse(answer.warning);
       setRun(job.id, method === "DELETE" ? null : agentRunSchema.parse(answer.run));
     } catch { setError("The request did not finish. Please try again."); }
     finally { setBusy(false); }
+    return null;
   }
   function remove(event: FormEvent) {
     event.preventDefault();
@@ -177,14 +188,14 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
       {log.length > 0 && (running || !run?.state.result ? steps : <details className={styles.facts}><summary>What the agent did ({log.length} steps)</summary>{steps}</details>)}
       {error && <p className="form-error" role="alert">{error}</p>}
       {!available && <p className={styles.note}>The AI is not connected right now, so new applications cannot be prepared.</p>}
-      {!run && !running && <p className={styles.note}>Takes 2 to 5 of your 15 AI steps a day. The AI gets the job text and the facts that fit it: your headline, about text, skills, work, education, projects and languages. It does not get your name, email or contact details, unless you wrote them in those texts.</p>}
+      {!run && !running && <p className={styles.note}>Usually takes under a minute. The AI gets the job text and the facts that fit it: your headline, about text, skills, work, education, projects and languages. It does not get your name, email or contact details, unless you wrote them in those texts.</p>}
       {run?.state.stopped && !running && <div className={styles.stopped}><strong>The agent stopped before writing.</strong><p>{run.state.stopped.text}</p>
         {run.state.stopped.code === "empty_profile" && <Link href="/account" className={styles.quiet}>Complete my profile</Link>}
         {run.state.stopped.code === "low_match" && <Link href={`/cv-analysis?job=${encodeURIComponent(job.id)}`} className={styles.quiet}>See what is missing</Link>}</div>}
     </section>}
 
     <div ref={outcome} tabIndex={-1} className={styles.outcome}>
-      {run?.state.result && !running && run.status !== "running" && run.status !== "stopped" && <Result key={`${run.jobId} ${run.updatedAt}`} run={run} name={name} busy={busy} onDecide={body => void change("PATCH", body)} />}
+      {run?.state.result && !running && run.status !== "running" && run.status !== "stopped" && <Result key={`${run.jobId} ${run.updatedAt}`} run={run} name={name} busy={busy} onDecide={body => change("PATCH", body)} />}
     </div>
   </div>;
 }

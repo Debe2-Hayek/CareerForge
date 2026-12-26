@@ -16,16 +16,20 @@ called "CareerForge Preview" there: do not delete it.
 
 ## Application agent, part 1: prepare and approve
 - **What:** choose a job and the agent writes CV text and a cover letter from your saved profile. You watch each step:
-  two AI agents (a writer and a reviewer) with a fact check in plain code between them. You edit, approve or decline.
+  a writer, a reviewer and a meaning checker (AI), with a fact check in plain code. You edit, approve or decline.
 - **Where:** Application agent in the menu, or "Prepare my application" when you open a job.
 - **How to try:** save a job, open Application agent, press Prepare application. Refresh: the result is still there.
 - **What keeps it honest:** a sentence your profile does not support goes back to the writer, at most twice, and is then
   left out. A match under 35% stops first and asks you. The agent only reads your profile and never changes it.
 - **What it does not do:** it sends nothing to an employer and does not mark a job as Applied.
-- **Limits:** 15 AI steps a day; one application takes 2 to 5. Details and instructor questions:
-  [APPLICATION_AGENT.md](APPLICATION_AGENT.md).
+- **Weaknesses fixed before release:** a meaning check now catches false sentences built from true words (49 of 49 in
+  our test, against 5 of 49 before); your own edits are checked too; bullet points can be edited; 60 AI steps a day
+  per student instead of 15, and 1,000 a day for the whole site instead of 150.
+- **Also fixed:** changing a password no longer fails because the leaked-password service was slow once; it asks twice.
+- **Details, measurements and instructor questions:** [APPLICATION_AGENT.md](APPLICATION_AGENT.md).
 - **Remember:** part 2 is still to build: sending to the practice employer system, daily limits, consent and history.
-- **Status:** Ready. Needs its database step (`202612260002_application_packages.sql`) on the live database before merging.
+- **Status:** Ready. Needs two database steps (`202612260002_application_packages.sql` and `202612260003_ai_allowance.sql`) on the live
+  database before merging.
 
 ## Adapt this project to me
 - **What:** on any CareerForge project brief, "Adapt with AI" rewrites it as build steps around the topics you still

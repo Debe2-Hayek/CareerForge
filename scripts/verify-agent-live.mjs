@@ -103,12 +103,18 @@ try {
   }
 
   stage = "edit and approve";
-  await review.getByLabel("Cover letter").fill("I edited this letter myself.");
+  await review.getByLabel("Cover letter").fill("I would like to help. I led the payments team at Areeba.");
+  await review.getByRole("button", { name: "Approve with my edits" }).click();
+  await expect(review.getByText("Check these sentences of yours")).toBeVisible({ timeout: 60000 });
+  await expect(review.getByRole("alert").getByText(/I led the payments team at Areeba/).first()).toBeVisible();
+  assert.equal((await saved(job.id)).status, "review", "a warning saves nothing");
+  await s.page.screenshot({ path: `${shots}/warning.png`, fullPage: true });
+  await review.getByLabel("Cover letter").fill("I would like to help.");
   await review.getByRole("button", { name: "Approve with my edits" }).click();
   const approved = s.page.getByRole("region", { name: /^Your approved application/ });
-  await expect(approved).toBeVisible({ timeout: 15000 });
+  await expect(approved).toBeVisible({ timeout: 60000 });
   const row = await saved(job.id);
-  assert.deepEqual([row.status, row.state.result.letter, row.state.result.edited], ["approved", "I edited this letter myself.", true]);
+  assert.deepEqual([row.status, row.state.result.letter, row.state.result.edited], ["approved", "I would like to help.", true]);
   assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Saved" }], "tracked, but not marked as applied");
   await expect(approved.getByText(/no employer to apply to/)).toBeVisible();
   await s.page.screenshot({ path: `${shots}/approved.png`, fullPage: true });

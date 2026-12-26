@@ -202,6 +202,10 @@ export function createFakeProvider(): AiProvider {
         return { model, content: JSON.stringify({ headline: "", summary: [{ text: `Test draft: ${said}`, facts: [lead?.id] }], highlights: [{ text: said, facts: [lead?.id] }, ...lie],
           letter: [{ text: `Test draft: this letter is for ${part("job", { title: "" }).title}.`, facts: [] }, { text: said, facts: [lead?.id] }] }) };
       }
+      if (/the meaning checker in CareerForge's application agent/i.test(system)) {
+        const sentences = JSON.parse(user.split("<sentences>\n")[1].split("\n</sentences>")[0]) as { id: string; text: string }[];
+        return { model, content: JSON.stringify({ sentences: sentences.map(({ id, text }) => ({ id, claim: text.slice(0, 80), verdict: /\bled\b/i.test(text) ? "false" : "true" })) }) };
+      }
       if (/the reviewer in CareerForge's application agent/i.test(system)) return { model, content: JSON.stringify({ issues: [] }) };
       if (/adapt a project brief for a CareerForge learner/i.test(system)) {
         let facts: { requirements?: { id: string; text: string }[]; gaps?: { id: string; topic: string }[] } = {};

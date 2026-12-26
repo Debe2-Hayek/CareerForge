@@ -86,7 +86,7 @@ try {
   assert.equal((await client.query("select 1 from public.application_packages")).rowCount, 1, "another user cannot remove it");
   await client.query("select public.save_application_package('job-1', null, null)");
   assert.equal((await client.query("select 1 from public.application_packages")).rowCount, 0);
-  assert.equal((await client.query("select public.reserve_ai_run('application_agent', repeat('b', 64), 'agent-writer.v1') r")).rows[0].r.remaining, 14);
+  assert.equal((await client.query("select public.reserve_ai_run('application_agent', repeat('b', 64), 'agent-writer.v1') r")).rows[0].r.remaining, 59);
   assert.equal((await client.query("select public.reserve_ai_run('project_adapt', repeat('b', 64), 'project-adapt.v1') r")).rows[0].r.remaining, 3, "earlier limits are kept");
   await client.query("reset role");
   await client.query("set local role anon");

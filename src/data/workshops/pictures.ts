@@ -49,7 +49,8 @@ export type PictureKey = keyof typeof pictures;
 
 /** Hand-matched: what the workshop teaches, shown as a thing. */
 const curated: Record<string, PictureKey> = {
-  "reactor-27765": "star-trails", "reactor-27746": "hands", "reactor-27723": "sticky-notes", "reactor-27815": "padlock", "reactor-27794": "code-lines", "reactor-27814": "plans",
+  "reactor-27814": "plans", "reactor-27780": "star-trails", "reactor-27812": "code-lines", "reactor-27816": "patch-cables", "reactor-27974": "dev-desk",
+  "reactor-27946": "chess", "reactor-27836": "sticky-notes", "reactor-27950": "hands", "reactor-27968": "books",
   "google-ml-crash-course": "light-waves", "dlai-prompt-engineering": "typewriter", "hf-agents-course": "robot", "fastai-practical-deep-learning": "nebula",
   "react-tic-tac-toe": "tic-tac-toe", "odin-foundations": "laptop-code", "cs50-web": "typing",
   cs50p: "code-close", "automate-boring-stuff": "watch", "kaggle-python": "tree-python",

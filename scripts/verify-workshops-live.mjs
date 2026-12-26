@@ -274,17 +274,22 @@ export async function verifyWorkshopsLive(context) {
 
     step = "event lifecycle with a controlled clock";
     await page.evaluate(() => localStorage.setItem("careerforge-ring", "off"));
-    const event = "Durable Execution for .NET Workflows with Dapr, Aspire and Diagrid";
+    // The last one-hour session in the list, so replacing ended sessions does not break this check.
+    const source = await readFile(new URL("../src/data/workshops/curated.ts", import.meta.url), "utf8");
+    const [event, startsAt] = [...source.matchAll(/id: "reactor-\d+".*? title: ("(?:[^"\\]|\\.)*")[\s\S]*?startDateTime: "([^"]+)", durationMinutes: (\d+)/g)]
+      .filter(match => match[3] === "60").map(match => [JSON.parse(match[1]), Date.parse(match[2])]).sort((a, b) => b[1] - a[1])[0];
+    const after = minutes => new Date(startsAt + minutes * 60_000).toISOString();
+    const stamp = minutes => after(minutes).replace(/[-:]|\.\d+/g, "");
     for (const [time, check] of [
-      ["2026-12-09T16:30:00Z", async () => {
+      [after(-30), async () => {
         await expect(page.getByRole("timer")).toBeVisible();
         await page.getByRole("button", { name: event, exact: true }).first().click();
         const details = page.getByRole("dialog", { name: event });
-        await expect(details.getByRole("link", { name: /^Google Calendar/ })).toHaveAttribute("href", /dates=20261209T170000Z%2F20261209T180000Z/);
+        await expect(details.getByRole("link", { name: /^Google Calendar/ })).toHaveAttribute("href", new RegExp(`dates=${stamp(0)}%2F${stamp(60)}`));
         const download = page.waitForEvent("download");
         await details.getByRole("button", { name: "Download .ics" }).click();
         const ics = await readFile(await (await download).path(), "utf8");
-        assert.ok(ics.includes("DTSTART:20261209T170000Z") && ics.includes("END:VCALENDAR"));
+        assert.ok(ics.includes(`DTSTART:${stamp(0)}`) && ics.includes("END:VCALENDAR"));
         await page.keyboard.press("Escape");
         // The page stays open while the session starts, then ends.
         await page.clock.fastForward("31:00");
@@ -293,8 +298,8 @@ export async function verifyWorkshopsLive(context) {
         await page.clock.fastForward("01:01:00");
         await expect(page.getByRole("button", { name: event, exact: true })).toHaveCount(0);
       }],
-      ["2026-12-09T17:30:00Z", async () => { await expect(page.getByText("Happening Now").first()).toBeVisible(); }],
-      ["2026-12-09T18:00:01Z", async () => { await expect(page.getByRole("button", { name: event, exact: true })).toHaveCount(0); }]
+      [after(30), async () => { await expect(page.getByText("Happening Now").first()).toBeVisible(); }],
+      [after(60 + 1 / 60), async () => { await expect(page.getByRole("button", { name: event, exact: true })).toHaveCount(0); }]
     ]) {
       const timed = page;
       await timed.clock.install({ time: new Date(time) });
@@ -327,8 +332,8 @@ export async function verifyWorkshopsLive(context) {
     // A narrow screen scrolls the topics on their own.
     await view.setViewportSize({ width: 320, height: 700 });
     await view.goto("/workshops");
-    const scrolls = await view.locator("nav[aria-label='Workshop topics'] ul").evaluate(element => { element.scrollLeft = 999; return element.scrollLeft > 0; });
-    assert.equal(scrolls, true, "topics scroll independently");
+    // Retried: the page can still be laying out right after it loads.
+    await expect.poll(() => view.locator("nav[aria-label='Workshop topics'] ul").evaluate(element => { element.scrollLeft = 999; return element.scrollLeft; }), { message: "topics scroll independently", timeout: 5000 }).toBeGreaterThan(0);
 
     step = "roadmap link";
     await view.setViewportSize({ width: 1440, height: 1000 });

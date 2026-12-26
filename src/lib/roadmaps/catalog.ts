@@ -5,6 +5,7 @@ import { operateRoles } from "@/data/roadmaps/roles-operate";
 import { roleLessons } from "@/data/roadmaps/lessons-roles";
 import { sharedLessons } from "@/data/roadmaps/lessons-shared";
 import { moreRoadmaps } from "@/data/roadmaps/more";
+import { officialRoadmaps } from "@/data/roadmaps/official";
 import { sharedTopics } from "@/data/roadmaps/shared";
 import { languageSkills } from "@/data/roadmaps/skills-languages";
 import { systemSkills } from "@/data/roadmaps/skills-systems";
@@ -62,7 +63,7 @@ function fromGuidedCourse(course: LearningCourse): Roadmap {
 const shared = parseSharedTopics(sharedTopics);
 const lessons = new Map([...parseLessons(sharedLessons), ...parseLessons(roleLessons)]);
 export const roadmaps: readonly Roadmap[] = z.array(roadmapSchema).parse([
-  ...[...buildRoles, ...dataRoles, ...operateRoles, ...languageSkills, ...systemSkills, ...moreRoadmaps].map(([meta, body]) => parseRoadmap(meta, body, shared, lessons)),
+  ...[...buildRoles, ...dataRoles, ...operateRoles, ...languageSkills, ...systemSkills, ...moreRoadmaps, ...officialRoadmaps].map(([meta, body]) => parseRoadmap(meta, body, shared, lessons)),
   // Guided course data is declared loosely typed; courses are already validated by the learning catalog.
   ...courses.map(fromGuidedCourse)
 ]);

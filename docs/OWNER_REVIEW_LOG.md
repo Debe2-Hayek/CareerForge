@@ -8,7 +8,34 @@ Status words: **Live** = on careerforge-phi.vercel.app. **Ready** = built and te
 waiting for its production database step and merge (none right now). **Waiting on credits** = works, but its AI
 part needs OpenRouter credits before it gives real answers.
 
+**26 December 2026:** the site and its database were paused and are back online. The old shared development database is
+replaced by "CareerForge Development", in the same Supabase organisation as the live one. The live database is the one
+called "CareerForge Preview" there: do not delete it.
+
 ---
+
+## Nine new roadmaps from official sources, fresh live sessions, and a sync that stops failing
+- **New roadmaps (99 in total):** careers: Penetration Tester, SOC Analyst & Incident Responder, Security Compliance
+  & Privacy Analyst, Site Reliability Engineer, Business Analyst. Skills: Microsoft Azure, Google Cloud, Statistics
+  for Data, Microsoft Excel.
+- **Why they can be trusted:** each topic written for these roadmaps links only to the original source: standards
+  bodies and public agencies (NIST, CISA, OWASP, MITRE, the EU), universities and teaching non-profits (MIT, Brown,
+  Khan Academy), or the maker of the tool (Google, Microsoft and others). A test fails if any other site is added.
+  Topics shared with older roadmaps keep their existing links. The text is our own and no expert has reviewed it.
+- **Workshops:** five ended sessions removed and eight checked Microsoft Reactor sessions added, from 6 January to
+  31 March 2027. Issue #57 closes itself at the next weekly check.
+- **Weekly roadmap sync:** it failed every week because GitHub does not let it open a pull request. It now opens an
+  issue with a link instead, and does nothing when only dates changed.
+- **Where:** `/learning-roadmap`, `/career-analysis` (it now ranks 39 careers), `/workshops`.
+- **How to try:** search "azure" or "compliance" in Learning roadmap, open a topic and check who published the link.
+- **Remember:** the new topics have links and summaries but no short lessons yet.
+- **Instructor questions:**
+  - *How do you know the content is reliable?* An allow-list of original publishers, checked by an automated test, and
+    a script that opens every link.
+  - *Why not copy roadmap.sh?* Its licence forbids republishing, so the text is original and we only link to it.
+  - *How is a roadmap stored?* As short text in the code. A parser and a schema check it when the app loads, so a
+    mistake stops the build. Only a learner's progress is in the database.
+- **Status:** Ready (no database change).
 
 ## Admin accounts get their own dashboard, and no student pages
 - **What:** signing in with an admin account now opens the **Admin dashboard** (`/admin`): how many things need
@@ -20,14 +47,14 @@ part needs OpenRouter credits before it gives real answers.
 - **Why:** this is the admin dashboard in the project report; an admin account is for running CareerForge, and a
   separate student account is for testing it.
 - **Where:** `/admin` (admins only; other people get "not found").
-- **Status:** Ready (no database change).
+- **Status:** Live (no database change).
 
 ## An Admin section in the menu
 - **What:** admins now see an **Admin** section at the bottom of the side menu: Review proof, Skill checks studio,
   Project interviews, Workshops & certificates. Before, admin pages could only be opened by typing their address.
   Students never see it, and every admin page still checks the role on the server.
 - **Where:** the side menu on every signed-in page.
-- **Status:** Ready (no database change).
+- **Status:** Live (no database change).
 
 ## Polish: one clean beam, a leaves-only clover, real stars, and the assistant sees saved jobs
 - **Slider light:** simplified to one beam: a thin bright light line at the bottom and one soft cone of light.
@@ -42,7 +69,7 @@ part needs OpenRouter credits before it gives real answers.
 - **Fixes:** the sidebar badge no longer shows letters from placeholder text ("Ya", "Yw", "CF") when no name is
   saved (a person icon instead); the "Passed on" date on Skill checks is formatted the same on the server and in
   the browser (a React warning on the live site).
-- **Status:** Ready (no database change).
+- **Status:** Live (no database change).
 
 ## Results built by light, a clover for the AI, a quicker slider
 - **Slider:** under each result a pad glows in the slide’s colour. When a slide opens a beam of light rises,
@@ -59,7 +86,7 @@ part needs OpenRouter credits before it gives real answers.
   theme). It turns slowly while open and its leaves breathe while it is thinking; the menu icon is the same
   clover as an outline. It replaces the wireframe globe everywhere.
 - **Where:** the homepage slider; the assistant page, menu and homepage.
-- **Status:** Ready (no database change).
+- **Status:** Live (no database change).
 
 ## Homepage results that float, a fifth Forge step, and a background-only switch
 - **Slider:** no more photos. Each slide now shows only what CareerForge gives you, as floating documents on a
@@ -73,7 +100,7 @@ part needs OpenRouter credits before it gives real answers.
   Forge walkthrough, the workshops ring and the AI globe keep moving; they still stop for a device set to reduce
   motion, and the slider, ring and Forge keep their own pause buttons.
 - **Where:** the homepage; the switch is site-wide.
-- **Status:** Ready (no database change).
+- **Status:** Live (no database change).
 
 ## The Forge becomes a working bench, and the slider works with motion off
 - **What:** The homepage "Bring your documents. Leave with proof." section is rebuilt. The four steps are
@@ -87,7 +114,7 @@ part needs OpenRouter credits before it gives real answers.
   stayed frozen on their first, invisible frame. Now, with motion off, everything simply shows in its finished
   state; the same rule is built into the new Forge.
 - **Where:** the homepage.
-- **Status:** Ready (no database change).
+- **Status:** Live (no database change).
 
 ## Skill checks: no timer, part of verification, and connected everywhere
 - **What:** Skill checks are now clearly part of verification: passing one is the fastest way to make a

@@ -86,7 +86,7 @@ Details: [PROJECT_INTERVIEWS.md](PROJECT_INTERVIEWS.md).
 
 ## M2: Career analysis - verified on development with the test AI, 23 November 2026
 
-`/career-analysis` ranks all 34 careers for the user and shows one in detail: a code score from
+`/career-analysis` ranks all 39 careers for the user and shows one in detail: a code score from
 the career roadmap (Critical = core foundations, Important = later core topics, Optional never
 counts) and the user's evidence (proven 1.0, profile 0.8, learned on a roadmap 0.7, in progress 0.3),
 gaps by priority with links to learn, and an optional AI coach whose priorities must be real gaps.

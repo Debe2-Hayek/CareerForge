@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { linkify, type ContextChoice } from "@/lib/assistant/context";
+import { linkify, sourcesOf, withoutCitations, type Source } from "@/lib/assistant/citations";
+import type { ContextChoice } from "@/lib/assistant/context";
 import { boldSpans, groupChats, titleFor, toBlocks, type ChatMessage } from "@/lib/assistant/chat-store";
 import type { ChatDetail, ChatSummary } from "@/lib/assistant/chats";
 import { AppIcon, type IconName } from "./app-icons";
@@ -17,16 +18,18 @@ const STARTERS: { text: string; hint: string; icon: IconName }[] = [
 const CONTEXT_LABELS: Record<keyof ContextChoice, { label: string; detail: string }> = {
   profile: { label: "Profile & skills", detail: "Headline, about you, skills and their trust badges" },
   history: { label: "Work & education", detail: "Your jobs and degrees with dates" },
-  careers: { label: "Career matches", detail: "Your three closest careers and scores" },
+  careers: { label: "Career matches", detail: "Your three closest careers, scores and next critical topics" },
   jobs: { label: "Saved jobs", detail: "Jobs in your tracker, their status and the skills they ask for" }
 };
 const MAX = 2000;
 const newId = () => crypto.randomUUID();
 const chatUrl = (id: string | null) => id ? `/career-assistant?chat=${id}` : "/career-assistant";
 
-/** One line of an answer: CareerForge page links become chips, **bold** stays bold. */
-function Inline({ text }: { text: string }) {
-  return <>{linkify(text).map((segment, i) => "href" in segment
+/** One line of an answer: sources become numbers, CareerForge page links become chips, **bold** stays bold. */
+function Inline({ text, sources }: { text: string; sources: Source[] }) {
+  return <>{linkify(text).map((segment, i) => "source" in segment
+    ? <Link key={i} href={segment.source.href} className="assistant-cite" title={segment.source.title} aria-label={`Source: ${segment.source.title}`}>{sources.findIndex(source => source.href === segment.source.href) + 1}</Link>
+    : "href" in segment
     ? <Link key={i} href={segment.href} className="assistant-link">{segment.label}</Link>
     : <Fragment key={i}>{boldSpans(segment.text).map((part, j) => part.bold ? <strong key={j}>{part.text}</strong> : <Fragment key={j}>{part.text}</Fragment>)}</Fragment>)}</>;
 }
@@ -34,12 +37,18 @@ function Inline({ text }: { text: string }) {
 /** An answer laid out as paragraphs, lists and headings, never as raw HTML. */
 function Reply({ text }: { text: string }) {
   const blocks = useMemo(() => toBlocks(text), [text]);
-  return <div className="chat-answer">{blocks.map((block, i): ReactNode => {
-    if (block.kind === "h") return <h3 key={i}><Inline text={block.text} /></h3>;
-    if (block.kind === "p") return <p key={i}><Inline text={block.text} /></p>;
+  const sources = useMemo(() => sourcesOf(text), [text]);
+  return <><div className="chat-answer">{blocks.map((block, i): ReactNode => {
+    if (block.kind === "h") return <h3 key={i}><Inline text={block.text} sources={sources} /></h3>;
+    if (block.kind === "p") return <p key={i}><Inline text={block.text} sources={sources} /></p>;
     const List = block.kind;
-    return <List key={i}>{block.items.map((item, j) => <li key={j}><Inline text={item} /></li>)}</List>;
-  })}</div>;
+    return <List key={i}>{block.items.map((item, j) => <li key={j}><Inline text={item} sources={sources} /></li>)}</List>;
+  })}</div>
+    {sources.length > 0 && <nav className="chat-sources" aria-label="Sources in CareerForge">
+      <span>Sources in CareerForge</span>
+      <ol>{sources.map((source, i) => <li key={source.href}><Link href={source.href}><b aria-hidden="true">{i + 1}</b>{source.title}</Link></li>)}</ol>
+    </nav>}
+  </>;
 }
 
 /** The assistant's mark: the clover (it turns slowly when live and breathes while thinking). */
@@ -171,7 +180,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
     const fail = (message: string) => { setMessages(id, before); if (activeRef.current === id) { setError(message); setDraft(content); } };
     try {
       const response = await fetch("/api/v1/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(70000),
-        body: JSON.stringify({ messages: next.slice(-12).map(({ role, content: body }) => ({ role, content: body })), context: choice, ...(historyAvailable ? { chatId: id } : {}) }) });
+        body: JSON.stringify({ messages: next.slice(-12).map(({ role, content: body }) => ({ role, content: role === "assistant" ? withoutCitations(body).slice(0, 2000) || "…" : body })), context: choice, ...(historyAvailable ? { chatId: id } : {}) }) });
       const body = await response.json().catch(() => null);
       if (!response.ok || typeof body?.reply !== "string") { fail(body?.error?.message ?? "The assistant could not answer right now."); return; }
       setMessages(id, [...next, { role: "assistant", content: body.reply, ...(body.service === "fake" ? { test: true } : {}) }]);
@@ -290,7 +299,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
         </div>
         {!empty && <p className="chat-current" title={title}>{title}</p>}
         <div className="chat-bar-actions">
-          {remaining !== null && <span className="chat-pill" title="Messages left today">{remaining} left today</span>}
+          {remaining !== null && <span className="chat-pill" title="Messages left today">{remaining} left<span className="chat-pill-more"> today</span></span>}
           {reused && <span className="chat-pill">Answer reused · not counted</span>}
           {!empty && <button type="button" className="chat-new-mini" onClick={startNew} aria-label="New chat" title="New chat"><Svg name="compose" /></button>}
         </div>
@@ -300,7 +309,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
         {empty && <div className="chat-welcome">
           <Orb size="large" thinking={busy} />
           <h2>{firstName ? `Hi ${firstName}, what's your next move?` : "What's your next move?"}</h2>
-          <p>Ask about careers, skills, your CV or what to learn. Answers use only what you choose to share.</p>
+          <p>Ask about careers, skills, your CV or what to learn. Answers use CareerForge&rsquo;s roadmaps, with sources, and only what you choose to share about you.</p>
         </div>}
         <div className="chat-column">
           {loadingHere && <div className="chat-loading" aria-label="Opening the chat"><span /><span /><span /></div>}
@@ -310,7 +319,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
               <span className="sr-only">{message.role === "user" ? "You said:" : "Assistant:"}</span>
               {message.test && <em className="assistant-test">test AI, not real</em>}
               {message.role === "assistant" ? <Reply text={message.content} /> : <p>{message.content}</p>}
-              {message.role === "assistant" && <div className="chat-actions"><CopyButton text={message.content} /></div>}
+              {message.role === "assistant" && <div className="chat-actions"><CopyButton text={withoutCitations(message.content)} /></div>}
             </div>
           </div>)}
           {thinkingHere && <div className="assistant-message from-assistant typing" aria-label="The assistant is writing"><Orb thinking /><div className="chat-bubble chat-dots"><span /><span /><span /></div></div>}
@@ -346,7 +355,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
           <span id="assistant-keys">Enter sends · Shift+Enter adds a line</span>
           <details className="chat-privacy">
             <summary>What is sent?</summary>
-            <p>{shared.length ? `Only ${shared.map(key => CONTEXT_LABELS[key].label.toLowerCase()).join(" and ")}, read fresh from your account for each message` : "Nothing from your profile: only your messages"}{service ? <>, go to <strong>{service}</strong></> : null}. Your chats are saved to your CareerForge account so you can come back to them on any device; only you can see them, and you can delete any chat, or all of them, at any time. Deleting your account deletes them too. Each answer is also kept privately for 30 days so an identical question does not use AI twice. 20 messages a day.</p>
+            <p>{shared.length ? `Only ${shared.map(key => CONTEXT_LABELS[key].label.toLowerCase()).join(" and ")}, read fresh from your account for each message` : "Nothing from your profile: only your messages"}{service ? <>, go to <strong>{service}</strong></> : null}. CareerForge also searches its own roadmaps, lessons and projects on its server and adds the passages that match your question, so the answer can name its sources. Your chats are saved to your CareerForge account so you can come back to them on any device; only you can see them, and you can delete any chat, or all of them, at any time. Deleting your account deletes them too. Each answer is also kept privately for 30 days so an identical question does not use AI twice. 20 messages a day.</p>
           </details>
           <span className="chat-foot-note">Suggestions, not decisions. Check anything important on the official source.</span>
         </div>

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contextBlock, linkify, systemPrompt, ASSISTANT_PAGES, type AssistantData } from "./context";
+import { linkify, ASSISTANT_PAGES } from "./citations";
+import { contextBlock, systemPrompt, type AssistantData } from "./context";
 import { assistantHandlers, type AssistantAccess } from "./handlers";
 import { chatProviderFromEnv, providerFromEnv, type AiRequest } from "../ai/provider";
 import type { AiRunStore } from "../ai/runner";
@@ -10,7 +11,7 @@ const data: AssistantData = {
   skills: [{ name: "Java", status: "verified" }, { name: "Docker", status: "self_declared" }],
   experience: [{ role: "Intern", company: "Areeba", years: "Jun 2024 – Aug 2024" }],
   education: [{ degree: "B.E. Computer Engineering", institution: "LAU", years: "Sep 2020 – Jun 2024" }],
-  careers: [{ title: "Backend Developer", score: 42, criticalDone: 8, criticalTotal: 20 }]
+  careers: [{ title: "Backend Developer", score: 42, criticalDone: 8, criticalTotal: 20, gaps: ["REST APIs", "PostgreSQL"] }]
 };
 
 test("only the ticked parts of the profile are included", () => {
@@ -22,7 +23,7 @@ test("only the ticked parts of the profile are included", () => {
   assert.equal(profileOnly.includes("Backend Developer: 42%"), false);
   const all = contextBlock(data, { profile: true, history: true, careers: true });
   assert.match(all, /Work: Intern at Areeba/);
-  assert.match(all, /Backend Developer: 42% match, 8 of 20 critical topics covered/);
+  assert.match(all, /Backend Developer: 42% match, 8 of 20 critical topics covered\. Next critical topics to learn, in order: REST APIs, PostgreSQL/);
   assert.match(systemPrompt(""), /shared nothing/);
   assert.match(systemPrompt(all), /Never invent their skills/);
   assert.match(systemPrompt(all), /Self-declared is not proven/);
@@ -33,7 +34,7 @@ test("only known CareerForge paths become links; everything else stays text", ()
   const links = segments.filter(segment => "href" in segment) as { href: string; label: string }[];
   assert.deepEqual(links.map(link => link.href), ["/skill-checks", "/career-analysis"], "a path inside another site's address is not linked");
   assert.equal(links.every(link => link.href in ASSISTANT_PAGES), true);
-  assert.equal(segments.map(segment => "text" in segment ? segment.text : segment.label).join("").includes("<"), false);
+  assert.equal(segments.map(segment => "text" in segment ? segment.text : "label" in segment ? segment.label : "").join("").includes("<"), false);
 });
 
 test("chat uses OpenAI when its key is set, else the general provider", async () => {

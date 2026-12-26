@@ -14,6 +14,18 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## The AI assistant names its sources (RAG)
+- **What:** before answering, the assistant searches CareerForge's own roadmaps, lessons, projects and pages. The
+  answer shows small numbers and a "Sources in CareerForge" list that opens the exact topic.
+- **Where:** AI assistant in the menu.
+- **How to try:** ask "How do SQL joins work?" and open a source. Then say "thanks": no sources appear.
+- **Also new:** if you share Career matches, the assistant sees your next Critical topics, so "What should I learn
+  next?" gets a specific answer.
+- **How it works:** the search runs on our own server with a small free model. It adds no extra AI calls and needs
+  no database change. Details and instructor questions: [ASSISTANT.md](ASSISTANT.md).
+- **Remember:** roadmap.sh content is not used. Its licence allows personal use only without the owner's consent.
+- **Status:** Ready (no database change).
+
 ## Projects picked for your skill gaps
 - **What:** Project ideas now starts with up to three projects chosen for you. Each one practises several of your
   missing skills at once and says which ones. Projects you started come first; finished ones are not offered again.
@@ -23,7 +35,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How it works:** fixed rules, no AI and no database change. Details: [PROJECT_IDEAS.md](PROJECT_IDEAS.md).
 - **Remember:** the list of topics each project practises was written for this project; no expert has reviewed it.
 - **Instructor questions:** answered in PROJECT_IDEAS.md (why no AI, why a written list, which algorithm, privacy).
-- **Status:** Ready (no database change).
+- **Status:** Live (PR #59, 26 December 2026).
 
 ## Nine new roadmaps from official sources, fresh live sessions, and a sync that stops failing
 - **New roadmaps (99 in total):** careers: Penetration Tester, SOC Analyst & Incident Responder, Security Compliance

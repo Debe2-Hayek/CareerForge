@@ -14,6 +14,19 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Application agent, part 1: prepare and approve
+- **What:** choose a job and the agent writes CV text and a cover letter from your saved profile. You watch each step:
+  two AI agents (a writer and a reviewer) with a fact check in plain code between them. You edit, approve or decline.
+- **Where:** Application agent in the menu, or "Prepare my application" when you open a job.
+- **How to try:** save a job, open Application agent, press Prepare application. Refresh: the result is still there.
+- **What keeps it honest:** a sentence your profile does not support goes back to the writer, at most twice, and is then
+  left out. A match under 35% stops first and asks you. The agent only reads your profile and never changes it.
+- **What it does not do:** it sends nothing to an employer and does not mark a job as Applied.
+- **Limits:** 15 AI steps a day; one application takes 2 to 5. Details and instructor questions:
+  [APPLICATION_AGENT.md](APPLICATION_AGENT.md).
+- **Remember:** part 2 is still to build: sending to the practice employer system, daily limits, consent and history.
+- **Status:** Ready. Needs its database step (`202612260002_application_packages.sql`) on the live database before merging.
+
 ## Adapt this project to me
 - **What:** on any CareerForge project brief, "Adapt with AI" rewrites it as build steps around the topics you still
   need, in a theme you choose (for example "a football club"). Your version is saved to your account.
@@ -22,7 +35,7 @@ called "CareerForge Preview" there: do not delete it.
 - **What keeps it honest:** the AI cannot drop a requirement (code puts it back), add invented numbers or links, or
   name a gap you do not have. The original brief stays below your version.
 - **Limits:** 5 a day per student. Details and instructor questions: [PROJECT_IDEAS.md](PROJECT_IDEAS.md).
-- **Status:** Ready. Needs its database step (`202612260001_project_adaptations.sql`) on the live database before merging.
+- **Status:** Live (PR #61, 26 December 2026).
 
 ## The AI assistant names its sources (RAG)
 - **What:** before answering, the assistant searches CareerForge's own roadmaps, lessons, projects and pages. The

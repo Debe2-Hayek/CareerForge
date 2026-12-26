@@ -1,0 +1,100 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { claimStatusInfo } from "@/lib/claims/model";
+import { experienceYears } from "@/lib/cv-analysis/score";
+import { readCandidate } from "@/lib/cv-analysis/server";
+import { isCurrentListing } from "@/lib/jobs/display";
+import { languageRowSchema, levelLabel } from "@/lib/languages";
+import { readLearningSnapshot } from "@/lib/learning/server";
+import { formatHistoryPeriod } from "@/lib/profile-history-format";
+import { historyAccess } from "@/lib/profile-history-server";
+import { getRoadmap } from "@/lib/roadmaps/catalog";
+import { trackerAccess } from "@/lib/tracker/server";
+import type { AgentAccess } from "./handlers";
+import { agentRunSchema, type AgentFact, type AgentRun } from "./model";
+
+const columns = "job_id,status,state,updated_at";
+const runFrom = (row: { job_id: string; status: string; state: unknown; updated_at: string }): AgentRun | null => {
+  const run = agentRunSchema.safeParse({ jobId: row.job_id, status: row.status, state: row.state, updatedAt: row.updated_at });
+  return run.success ? run.data : null;
+};
+
+/** The owner's prepared applications, newest first. */
+export async function readAgentRuns(client: SupabaseClient): Promise<AgentRun[]> {
+  const { data, error } = await client.from("application_packages").select(columns).order("updated_at", { ascending: false }).limit(50);
+  if (error) throw new Error("Prepared applications unavailable");
+  return (data ?? []).flatMap(row => runFrom(row) ?? []);
+}
+
+/** Reads the owner's profile and never writes to it (helper/AGENTS.md). Name and contact details are not facts for the AI. */
+export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentAccess, "runs"> {
+  const tracker = trackerAccess(client, userId);
+  return {
+    async job(id) {
+      const [job, saved] = await Promise.all([tracker.job!(id), client.from("saved_jobs").select("status").eq("user_id", userId).eq("job_id", id).maybeSingle()]);
+      if (saved.error) throw new Error("Tracker unavailable");
+      return job && {
+        id: job.id, title: job.title, company: job.company, skills: job.skills, description: job.description, experienceLevel: job.level ?? null,
+        demo: job.isFictional, applyUrl: job.applyUrl ?? job.sourceUrl, open: isCurrentListing(job), trackerStatus: saved.data?.status ?? null
+      };
+    },
+    async applicant() {
+      const [{ candidate }, history, languages, snapshot, about] = await Promise.all([
+        readCandidate(client, userId), historyAccess(client, userId).readAll(),
+        client.from("profile_languages").select("id,language,level,test,score,test_date,revision").eq("user_id", userId),
+        readLearningSnapshot(client, userId).catch(() => null),
+        client.from("profiles").select("bio").eq("id", userId).single()
+      ]);
+      const facts: Omit<AgentFact, "id">[] = [];
+      const add = (kind: AgentFact["kind"], text: string) => { const value = text.replace(/\s+/g, " ").trim().slice(0, 900); if (value) facts.push({ kind, text: value }); };
+      const bio = typeof about.data?.bio === "string" ? about.data.bio : "";
+      if (candidate.headline || bio) add("about", [candidate.headline, bio].filter(Boolean).join(". "));
+      for (const item of history.experience) add("experience", `${item.role} at ${item.company}, ${formatHistoryPeriod(item)}. ${item.description}`);
+      const years = experienceYears(candidate.experience);
+      if (years >= 1) add("experience", `Total work experience: ${Math.floor(years)} ${Math.floor(years) === 1 ? "year" : "years"}.`);
+      for (const item of history.education) add("education", `${item.degree}, ${item.institution}, ${formatHistoryPeriod(item)}.`);
+      if (candidate.project) add("project", `Project: ${candidate.project}`);
+      for (const [roadmapId, progress] of Object.entries(snapshot?.progress ?? {})) for (const [projectId, state] of Object.entries(progress.projects)) {
+        const project = state.state === "completed" ? getRoadmap(roadmapId)?.projects.find(item => item.id === projectId) : null;
+        if (project) add("project", `Built a project: ${project.title}. ${project.summary}${project.skills.length ? ` Uses ${project.skills.join(", ")}.` : ""}`);
+      }
+      for (const skill of candidate.skills) add("skill", `Skill: ${skill.name} (${claimStatusInfo[skill.status].label})`);
+      for (const row of languages.data ?? []) { const item = languageRowSchema.safeParse(row); if (item.success) add("language", `Language: ${item.data.language}, ${levelLabel(item.data.level)}`); }
+      return { candidate, facts };
+    },
+    async read(jobId) {
+      const { data, error } = await client.from("application_packages").select(columns).eq("job_id", jobId).maybeSingle();
+      if (error) throw new Error("Prepared application unavailable");
+      return data ? runFrom(data) : null;
+    },
+    async save(jobId, status, state) {
+      const { error } = await client.rpc("save_application_package", { p_job_id: jobId, p_status: status, p_state: state });
+      if (error) throw new Error("Prepared application not saved");
+    },
+    async remove(jobId) {
+      const { error } = await client.rpc("save_application_package", { p_job_id: jobId, p_status: null, p_state: null });
+      if (error) throw new Error("Prepared application not removed");
+    },
+    async track(jobId) { await tracker.save(jobId); }
+  };
+}
+
+export type AgentJobOption = { id: string; title: string; company: string; location: string; demo: boolean; closed: boolean; status: string | null; run: AgentRun | null };
+
+/** What the page shows: jobs saved in the tracker, the requested one, and every earlier run, even if its listing is gone. */
+export async function readAgentPage(client: SupabaseClient, userId: string, requested: string | null): Promise<{ name: string; jobs: AgentJobOption[] }> {
+  const tracker = trackerAccess(client, userId);
+  const [entries, runs, { name }] = await Promise.all([tracker.list(), readAgentRuns(client), readCandidate(client, userId)]);
+  const runOf = new Map(runs.map(run => [run.jobId, run]));
+  const jobs: AgentJobOption[] = entries.filter(entry => entry.status === "Saved" || runOf.has(entry.job.id)).map(({ job, status }) => ({
+    id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status, run: runOf.get(job.id) ?? null
+  }));
+  const listed = () => new Set(jobs.map(job => job.id));
+  if (requested && /^[a-zA-Z0-9_-]{1,100}$/.test(requested) && !listed().has(requested)) {
+    const job = await tracker.job!(requested);
+    if (job) jobs.unshift({ id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status: entries.find(entry => entry.job.id === job.id)?.status ?? null, run: runOf.get(job.id) ?? null });
+  }
+  const shown = listed();
+  for (const run of runs) if (!shown.has(run.jobId)) jobs.push({ id: run.jobId, title: run.state.job.title, company: run.state.job.company, location: "", demo: run.state.job.demo, closed: false, status: null, run });
+  return { name, jobs };
+}

@@ -1,0 +1,151 @@
+// Live check of the Application agent on DEVELOPMENT only, with a temporary student who is deleted at the end.
+//   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-agent-live.mjs
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { Client } from "pg";
+import { chromium, expect } from "@playwright/test";
+
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
+const connection = (process.env.DIRECT_URL || process.env.DATABASE_URL || "").trim();
+const shots = "test-results/agent-live";
+const user = { id: randomUUID(), password: `Test-${randomUUID()}!` };
+user.email = `${user.id}@careerforge.invalid`;
+const db = new Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+let browser;
+let stage = "setup";
+
+async function signIn(options = {}) {
+  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 900 }, ...options });
+  const page = await context.newPage();
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(user.email);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`^${baseURL}/(account|admin)$`), { timeout: 30000 });
+  return { context, page };
+}
+const noOverflow = async page => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scrolling");
+
+try {
+  if (!expectedRef || !connection) throw new Error("Set EXPECTED_SUPABASE_PROJECT_REF and a database URL.");
+  const url = new URL(connection);
+  if (!url.hostname.includes(expectedRef) && !decodeURIComponent(url.username).endsWith(`.${expectedRef}`)) throw new Error("DATABASE_PROJECT_MISMATCH");
+  if (expectedRef === "gmrribyxcpcmqlqhdwea") throw new Error("Never run this against production.");
+  await db.connect();
+  await db.query(`insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
+    values ($1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', $2, extensions.crypt($3, extensions.gen_salt('bf')), now(),
+    '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', '')`, [user.id, user.email, user.password]);
+  await db.query(`insert into auth.identities (id, provider_id, user_id, identity_data, provider, created_at, updated_at) values ($1, $2::text, $2::uuid, $3, 'email', now(), now())`,
+    [randomUUID(), user.id, JSON.stringify({ sub: user.id, email: user.email, email_verified: true })]);
+  await db.query("update public.profiles set full_name = 'Rana Haddad', headline = 'Aspiring backend developer', self_reported_skills = $2 where id = $1", [user.id, ["Python", "Git"]]);
+  browser = await chromium.launch({ channel: process.platform === "win32" ? "msedge" : "chromium", headless: true });
+  await mkdir(shots, { recursive: true });
+
+  const jobs = (await db.query(`select id, title, company, is_fictional from public.job_postings where is_active and is_fictional and skills && array['Python','SQL'] order by id limit 2`)).rows;
+  assert.ok(jobs.length === 2, "two demo jobs asking for Python or SQL");
+  const [job, other] = jobs;
+  await db.query(`insert into public.experience_records (user_id, request_id, company, role, start_date, end_date, is_current, description) values ($1, gen_random_uuid(), 'Areeba', 'Backend Intern', '2024-06-01', '2024-08-31', false, 'Built two REST endpoints in Python for the payments team and wrote unit tests.')`, [user.id]);
+  const profile = async () => JSON.stringify([(await db.query("select * from public.profiles where id = $1", [user.id])).rows, (await db.query("select * from public.experience_records where user_id = $1", [user.id])).rows]);
+  const profileBefore = await profile();
+  const saved = async id => (await db.query("select status, state from public.application_packages where user_id = $1 and job_id = $2", [user.id, id])).rows[0];
+  const tracked = async () => (await db.query("select job_id, status from public.saved_jobs where user_id = $1", [user.id])).rows;
+  const steps = async () => (await db.query("select count(*)::int n from public.ai_runs where user_id = $1 and feature = 'application_agent'", [user.id])).rows[0].n;
+
+  stage = "with no saved job the page says what to do";
+  const s = await signIn();
+  await s.page.goto("/application-agent");
+  await expect(s.page.getByRole("heading", { name: "Save a job first" })).toBeVisible();
+
+  stage = "prepare an application";
+  await s.page.goto(`/application-agent?job=${job.id}`);
+  await s.page.screenshot({ path: `${shots}/start.png`, fullPage: true });
+  await s.page.getByRole("button", { name: "Prepare application" }).click();
+  const anyway = s.page.getByRole("button", { name: "Prepare anyway" }), review = s.page.getByRole("region", { name: /^Review your application/ });
+  const problem = s.page.locator("#main-content [role=alert]");
+  await expect(anyway.or(review).or(problem).first()).toBeVisible({ timeout: 60000 });
+  if (await problem.count()) throw new Error(await problem.first().innerText());
+  if (await anyway.isVisible()) { console.log("Stopped at a low match first, as designed"); await anyway.click(); }
+  await expect(review).toBeVisible({ timeout: 60000 });
+  const fake = /test AI/i.test(await review.innerText());
+  console.log(fake ? "Mode: development test AI (no credits used)" : "Mode: real AI");
+  await s.page.getByText(/^What the agent did \(/).click();
+  const log = await s.page.getByRole("list", { name: "What the agent did" }).innerText();
+  console.log(log.replace(/\n+/g, " | "));
+  if (fake) assert.match(log, /sent back to the writer[\s\S]*Rewrote the draft \(revision 1 of 2\)/);
+  assert.equal(/40 engineers|Google/.test(await review.innerText()), false, "the invented claim never reaches the student");
+  assert.equal((await saved(job.id)).status, "review");
+  assert.deepEqual(await tracked(), [], "nothing is tracked before approval");
+  assert.equal(await profile(), profileBefore, "the agent does not write to the profile");
+  const used = await steps();
+
+  stage = "it is still there after a refresh; starting again with nothing changed uses no new AI step";
+  await s.page.reload();
+  await expect(review).toBeVisible({ timeout: 15000 });
+  s.page.on("dialog", dialog => dialog.accept());
+  await s.page.getByRole("button", { name: "Start again" }).click();
+  await expect(s.page.getByRole("button", { name: "Working…" })).toBeVisible();
+  await expect(review).toBeVisible({ timeout: 60000 });
+  assert.equal(await steps(), used);
+
+  stage = "phone, light and dark";
+  for (const [name, options] of [["phone", { viewport: { width: 390, height: 844 } }], ["light", {}], ["dark", {}]]) {
+    const v = await signIn(options);
+    if (name === "light") await v.page.evaluate(() => localStorage.setItem("careerforge-theme", "light"));
+    await v.page.goto(`/application-agent?job=${job.id}`);
+    await expect(v.page.getByRole("region", { name: /^Review your application/ })).toBeVisible({ timeout: 15000 });
+    await v.page.waitForTimeout(800);
+    await noOverflow(v.page);
+    await v.page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
+    await v.context.close();
+  }
+
+  stage = "edit and approve";
+  await review.getByLabel("Cover letter").fill("I edited this letter myself.");
+  await review.getByRole("button", { name: "Approve with my edits" }).click();
+  const approved = s.page.getByRole("region", { name: /^Your approved application/ });
+  await expect(approved).toBeVisible({ timeout: 15000 });
+  const row = await saved(job.id);
+  assert.deepEqual([row.status, row.state.result.letter, row.state.result.edited], ["approved", "I edited this letter myself.", true]);
+  assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Saved" }], "tracked, but not marked as applied");
+  await expect(approved.getByText(/no employer to apply to/)).toBeVisible();
+  await s.page.screenshot({ path: `${shots}/approved.png`, fullPage: true });
+
+  stage = "a cut-off run can continue";
+  await db.query("insert into public.application_packages (user_id, job_id, status, state) select user_id, $2, 'running', jsonb_set(jsonb_set(jsonb_set(state, '{next}', '\"finish\"'), '{result}', 'null'), '{job,id}', to_jsonb($2::text)) from public.application_packages where user_id = $1 and job_id = $3", [user.id, other.id, job.id]);
+  await s.page.goto(`/application-agent?job=${other.id}`);
+  await s.page.getByRole("button", { name: "Continue" }).click();
+  await expect(review).toBeVisible({ timeout: 30000 });
+  await review.getByRole("button", { name: "Decline" }).click();
+  await expect(s.page.getByRole("region", { name: "Declined application" })).toBeVisible({ timeout: 15000 });
+  assert.equal((await tracked()).length, 1, "declining tracks nothing");
+
+  stage = "delete";
+  await s.page.getByRole("button", { name: "Delete" }).click();
+  await expect(s.page.getByRole("region", { name: "Declined application" })).toHaveCount(0);
+  await expect.poll(async () => await saved(other.id) === undefined).toBe(true);
+
+  stage = "the job dialog links here";
+  await s.page.goto("/applications");
+  await s.page.getByRole("button", { name: job.title }).first().click();
+  await expect(s.page.getByRole("link", { name: /Prepare my application/ })).toHaveAttribute("href", `/application-agent?job=${job.id}`);
+
+  stage = "signed-out access is refused";
+  const anonymous = await browser.newContext({ baseURL });
+  assert.equal((await anonymous.request.post("/api/v1/application-agent", { headers: { Origin: baseURL }, data: { jobId: job.id } })).status(), 401);
+  await anonymous.close();
+  console.log("Application agent live test passed.");
+} catch (error) {
+  console.error(`Application agent live test failed at: ${stage}`);
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  try {
+    await db.query("delete from auth.users where id = $1", [user.id]);
+    console.log("Temporary account and its data removed.");
+  } catch (error) { console.error("Cleanup failed:", error.message); process.exitCode = 1; }
+  await db.end().catch(() => {});
+  await browser?.close();
+}

@@ -6,6 +6,7 @@ import { sharedEmbeddings } from "../assistant/embeddings";
 import { experienceYears } from "../cv-analysis/score";
 import { historyAccess } from "../profile-history-server";
 import { catalogJob } from "../tracker/schemas";
+import { searchTerms } from "./search-words";
 import { matchInput, type MatchInput } from "./match";
 import { noPreferences, PAGE, preferencesSchema, type JobFilters, type JobPage, type JobPreferences, type Seeker } from "./search";
 
@@ -31,7 +32,7 @@ const pageSchema = z.object({ total: z.number(), live: z.number(), demo: z.numbe
 export async function searchJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit = PAGE): Promise<JobPage> {
   const wanted = matcher?.seeker.preferences ?? noPreferences;
   const { data, error } = await client.rpc("search_jobs", {
-    p_terms: (filters.search ?? "").split(/\s+/).filter(Boolean).slice(0, 8), p_region: filters.region ?? null, p_mode: filters.mode ?? null, p_type: filters.type ?? null, p_level: filters.level ?? null,
+    p_terms: searchTerms(filters.search ?? ""), p_region: filters.region ?? null, p_mode: filters.mode ?? null, p_type: filters.type ?? null, p_level: filters.level ?? null,
     p_field: filters.field ?? null, p_listing: filters.source ?? null, p_skills: matcher?.input.skills ?? [], p_meaning: matcher?.input.meaning ?? null, p_goal: matcher?.input.goal ?? null,
     p_fields: wanted.fields.length ? wanted.fields : matcher?.input.field ? [matcher.input.field] : [], p_regions: wanted.regions, p_modes: wanted.modes, p_types: wanted.types, p_chosen: wanted.fields.length > 0,
     p_newest: !matcher || filters.sort === "newest", p_limit: limit, p_offset: filters.offset ?? 0

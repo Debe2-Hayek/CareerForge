@@ -55,6 +55,8 @@ permitted access). Add an employer board in `src/lib/jobs/sources.ts` after chec
 | Place, way of working, job type the person chose | 14, 4, 4 |
 | New | up to 5 |
 
+- A search also accepts job words that mean the same: "nurse" finds "Nursing" and "Infirmier", "lawyer" finds "Legal Counsel".
+  The typed word may be anywhere in the job; the others count only in its title. The list is in `search-words.ts`.
 - Each further job of one company moves down a little, so one employer cannot fill the page.
 - "What are you looking for?" changes the order and hides nothing. It is saved per person and only they can read it.
 - The label (Strong, Good, Possible, Weak) leaves out the extra points for a choice: wanting a job is not fitting it. "Good"
@@ -65,6 +67,9 @@ permitted access). Add an employer board in `src/lib/jobs/sources.ts` after chec
 jobs each, 27 December 2026): right profession 58 → **98 of 100**, suitable level 68 → **98 of 100** against the old
 "count shared skills" order. Slowest search 0.4 to 1.2 s from a laptop. Read it with care: the profession is judged by the same rules the
 ranking uses, so it shows that the ranking obeys those rules, not that each job is right. "Before" and "after" use the same rules.
+
+**Search words, measured** (`npx tsx scripts/measure-job-search.ts`, 27 December 2026): nurse 1 → 3 jobs, doctor 2 → 12, lawyer
+6 → 24, secretary 3 → 12, accountant 18 → 47, internship 17 → 103; none of 23 searches lost a result and a nonsense word still finds nothing.
 
 ## Applying
 
@@ -80,7 +85,8 @@ Remotive forbids passing its jobs to other sites. Automatic sending therefore ex
 or demo jobs. It has no password until one is set, so it cannot sign in before that.
 
 Repository secrets: `JOBS_DATABASE_URL` (that login), `HIMALAYAS_API_KEY`, and optionally `JOOBLE_KEYS` (`ae:key,sa:key,eg:key`).
-Without the first, the run fails with a clear message. GitHub pauses schedules in a public repository after 60 days without any
+Without the first, the run fails with a clear message. The connection is encrypted and checks the server against Supabase's own
+certificate (`scripts/supabase-root-2021.crt`, public, valid until April 2031). GitHub pauses schedules in a public repository after 60 days without any
 activity; the Actions tab then shows a button to switch it on again.
 
 By hand: `npm run jobs:ingest` (about two and a half minutes) or `npm run jobs:ingest -- --dry-run`.
@@ -101,6 +107,9 @@ By hand: `npm run jobs:ingest` (about two and a half minutes) or `npm run jobs:i
   jobs to a phone, and the old page stopped at 500.
 - **Is this AI?** The meaning part is: a small embedding model on our server. The rest is plain rules, so each reason can be shown
   and checked. No profile text goes to an outside service for matching.
+- **Why a word list and not AI for search?** We measured it: for "truck driver" our small model's closest job was a customer success
+  manager, and it found "similar" jobs for a nonsense word. It works on whole profiles, not on single words. Cutting word
+  endings was also worse: "accountant" returned about 300 jobs, mostly account managers.
 - **How do you know two adverts are the same job?** Company without "GmbH/Ltd", title without "(m/f/d)", and place must be equal.
   Different wording is not merged, because hiding a real job is worse than showing it twice.
 - **What if a source changes its format?** Its schema check fails, that source is skipped, the run shows a warning, and its jobs
@@ -110,5 +119,6 @@ By hand: `npm run jobs:ingest` (about two and a half minutes) or `npm run jobs:i
 
 - Few jobs in Lebanon itself (about 150): no free, permitted source lists local on-site jobs. An agreement with a local
   job board would be the real fix.
+- The search word list covers 28 common jobs in English with some German and French; other words are searched as typed.
 - Profession, level and country rules are read from text by code; unusual wording can slip through. The dialog asks
   students to check the original posting.

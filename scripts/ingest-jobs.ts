@@ -4,10 +4,20 @@
 //        npm run jobs:ingest -- --dry-run (fetch + validate only, no writes)
 // The scheduled refresh (.github/workflows/jobs-refresh.yml) runs the same command with a login that can only import jobs.
 import { loadEnvConfig } from "@next/env";
+import { readFileSync } from "node:fs";
 import pg from "pg";
 import { loadEmbeddings } from "../src/lib/assistant/embeddings";
 import { fieldOf } from "../src/lib/jobs/fields";
 import { collectLiveJobs, readJoobleKeys, readTooRecently, writeLiveJobs } from "../src/lib/jobs/ingest";
+
+/** Supabase signs its database servers with its own certificate, so the usual list of authorities does not know it. */
+function connection(connectionString: string) {
+  const url = new URL(connectionString);
+  if (!/\.supabase\.(co|com)$/.test(url.hostname)) return { connectionString };
+  // A setting in the address would replace the one below.
+  for (const name of [...url.searchParams.keys()].filter(name => name.startsWith("ssl"))) url.searchParams.delete(name);
+  return { connectionString: url.toString(), ssl: { ca: readFileSync(new URL("./supabase-root-2021.crt", import.meta.url), "utf8"), rejectUnauthorized: true } };
+}
 
 async function main() {
   loadEnvConfig(process.cwd());
@@ -17,7 +27,7 @@ async function main() {
 
   const connectionString = process.env.DATABASE_URL ?? process.env.DIRECT_URL;
   if (!connectionString && !dryRun) { console.error("DATABASE_URL is required to write listings."); process.exitCode = 1; return; }
-  const connect = () => new pg.Client({ connectionString, connectionTimeoutMillis: 15_000, statement_timeout: 60_000 });
+  const connect = () => new pg.Client({ ...connection(connectionString!), connectionTimeoutMillis: 15_000, statement_timeout: 60_000 });
   // A first, short connection: it also shows a wrong database login before two minutes of reading.
   let skip: Awaited<ReturnType<typeof readTooRecently>> = new Set();
   if (connectionString) {

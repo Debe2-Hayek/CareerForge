@@ -88,8 +88,8 @@ try {
   await expect(page.locator(".job-card small", { hasText: "Fictional company" })).toHaveCount(0);
 
   stage = "search";
-  await page.getByLabel("Search opportunities").fill("nurse");
-  await expect(page.locator(".job-card").first()).toContainText(/nurs/i, { timeout: 20000 });
+  await page.getByLabel("Search opportunities").fill("lawyers");
+  await expect(page.locator(".job-card").first().locator(".job-title")).toContainText(/lawyer|attorney|counsel/i, { timeout: 20000 });
   await clear();
   await page.goto("/jobs?q=React");
   await expect(page.getByLabel("Search opportunities")).toHaveValue("React");

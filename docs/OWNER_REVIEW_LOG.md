@@ -14,6 +14,15 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Job search understands similar words
+- **What:** searching "nurse" also finds "Nursing" and "Infirmier"; "lawyer" also finds "Legal Counsel". 28 common jobs are covered.
+- **Where:** the search box in Find opportunities.
+- **How to try:** search "lawyer", "secretary" or "doctor".
+- **Also:** the automatic job refresh now checks that it talks to the real database server.
+- **Admins:** one university account was made an admin on 23 November for reviewing proof. It is a student again since
+  27 December; the only admin on the live site is the separate admin account.
+- **Status:** Ready. Needs its database step (`202612270003_job_search_words.sql`) on the live database before merging.
+
 ## Jobs from eight sources, matched to each person
 - **What:** Find opportunities now holds about 3,800 real jobs in 18 fields, not only technology: Lebanon, the region, remote
   and Europe. The same job on two sites is shown once, and closed jobs disappear.
@@ -28,8 +37,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Remember:** Jooble (Emirates, Saudi Arabia, Egypt) is built but off until you register for its free key. Arbeitnow needs
   an agreement if CareerForge ever becomes a business.
 - **Details and instructor questions:** [LIVE_JOBS.md](LIVE_JOBS.md).
-- **Status:** Ready. Needs its database step (`202612270002_job_search.sql`), the import login and a first import on the
-  live site.
+- **Status:** Live (PR #64, 27 December 2026).
 
 ## Application agent, part 2: practise sending
 - **What:** after you approve an application for a demo job, you fill in the employer's form and send it to a practice
@@ -595,7 +603,7 @@ called "CareerForge Preview" there: do not delete it.
   Verified). Users upload private proof; admins approve or reject with a reason. The profile ring
   shows how complete and proven the profile is.
 - **Where:** `/account/verification`, `/admin/claims`, ring on `/account`.
-- **Status:** Live. Admin: 102230023@mu.edu.lb.
+- **Status:** Live. Admin: the separate admin account.
 - **Remember:** admins cannot review their own claims; use a second account to test.
 - **Docs:** [CLAIMS.md](CLAIMS.md).
 

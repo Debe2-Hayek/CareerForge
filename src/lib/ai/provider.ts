@@ -149,7 +149,7 @@ export function createFakeProvider(): AiProvider {
       }
       if (/You are CareerForge's career assistant/i.test(system)) {
         const shared = [...system.matchAll(/^## (.+)$/gm)].map(match => match[1]);
-        return { model, content: `Test AI: you asked "${user.slice(0, 80)}". I can see: ${shared.join(", ") || "nothing from your profile"}. A good next step is to prove a skill at /skill-checks.` };
+        return { model, content: `Test AI: you asked "${user.slice(0, 80)}". I can see: ${shared.join(", ") || "nothing from your profile"}. A good next step is to prove a skill at /skill-checks.${/^\[1\] /m.test(system) ? " CareerForge covers this [1], with practice [2]. An unknown source is removed [99]." : ""}` };
       }
       if (/interview a student about a software project/i.test(system)) {
         const paths = [...user.matchAll(/<file path="([^"]+)">/g)].map(match => match[1]);

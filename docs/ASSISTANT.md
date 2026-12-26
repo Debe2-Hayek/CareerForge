@@ -22,6 +22,44 @@ will receive the messages. The OpenAI key is used only by the assistant; other A
   listed CareerForge pages; no applying, contacting or account changes; general information only for
   legal, visa, medical or financial questions; user text is data, not new rules.
 
+- Up to five passages of CareerForge's own content that match the question (see below).
+
+## How answers are grounded (RAG)
+
+RAG means *retrieval-augmented generation*: search first, then let the AI answer from what was found.
+
+1. **Content** (`src/lib/assistant/knowledge.ts`): about 2,360 passages from the roadmap topics and lessons,
+   project briefs, roadmap overviews and page descriptions. All of it is CareerForge's own public text. No
+   personal data is indexed, and no roadmap.sh content: its licence does not allow it.
+2. **Search**: two rankings are combined. BM25 finds exact words ("Terraform"). Vectors find meaning ("blind
+   people" finds accessibility). Reciprocal rank fusion adds `1 / (60 + position)` from each list, and the best
+   five are used. A follow-up that finds nothing alone is searched together with the question before it.
+3. **Off-topic**: small talk, or a question whose best similarity is under 0.46, gets no passages.
+4. **Answer**: the passages are numbered in the prompt, and the AI writes `[1]` after what it took from one.
+5. **Citations** (`src/lib/assistant/citations.ts`): the server turns a number into a link only if that passage
+   was given. Other numbers and any address the AI writes itself are removed. The page shows numbers in the text
+   and a *Sources in CareerForge* list. Sources are saved inside the answer's text, so no database change was needed.
+
+**The vectors** come from the open model `minishlab/potion-base-2M` (MIT, licence in `src/data/assistant`), a table
+of 64 numbers per word piece, reduced to 2 MB. It runs on our own server: no outside service, no cost, and the
+search sends the question nowhere. `scripts/build-assistant-embeddings.mjs` rebuilds the files. If they
+cannot be read, the search uses keywords only.
+
+### Measured before choosing (26 December 2026)
+
+52 labelled questions, written before seeing any result (`src/lib/assistant/retrieval-questions.ts`). A question
+counts if a right passage is in the first five.
+
+| Search | Tuning (24) | Check (28) |
+|---|---|---|
+| Keywords only | 20 | 25 |
+| Neural model all-MiniLM-L6-v2 only | 23 | 27 |
+| Neural model + keywords | 23 | 26 |
+| potion-base-2M (2 MB) + keywords, **used** | 24 | 25 |
+
+The neural model scored slightly higher but needs a much larger runtime on the server. The table was measured
+before two everyday-word rules ("blind", "slow") were added; the final search still scores 24 and 25.
+
 ## What is shown
 
 Plain text only (no HTML or Markdown rendering). Exact CareerForge paths from an allow-list become
@@ -46,13 +84,28 @@ day (migration `202611240009_assistant_chat.sql`, which keeps every earlier AI l
 
 ## Checks
 
-- Unit: `src/lib/assistant/assistant.test.ts` (context selection, links, OpenAI request shape and
+- Unit: `src/lib/assistant/knowledge.test.ts` (search quality on the labelled questions, off-topic questions, every
+  link is real, citations). `src/lib/assistant/assistant.test.ts` (context selection, links, OpenAI request shape and
   fallback, endpoint rules).
 - Live on development with the test AI (`scripts/verify-assistant-live.mjs`): only ticked context
   sent, internal link works, follow-up keeps the conversation, signed-out refused; screenshots in
   dark, light and phone. 23 November 2026. Rerun with OpenAI once a funded key is set (2 calls).
 
+## Instructor questions
+
+- **What is RAG and why use it?** The AI alone may invent facts. Here it gets our text first and names it, so a
+  reader can open the source and check.
+- **Why no vector database?** 2,360 passages fit in memory and are searched in milliseconds. They change only with
+  the code, so a database would add a copy to keep in step. For private or much larger content, `pgvector` would fit.
+- **Why two rankings?** Each fails where the other works: keywords miss different wording, vectors miss rare names.
+- **How do you know it works?** A labelled question set, split into tuning and check questions, runs in the tests.
+- **Can it still be wrong?** Yes. A citation shows where text came from, not that the AI understood it correctly.
+
 ## Limitations
+
+- The labelled set is small (52) and was written by the project, not by real students.
+- Search misses some wordings: "track down why my program crashes" does not find debugging.
+- Free courses, workshops and jobs are not searched yet. The search works in English.
 
 - Answers are suggestions, not decisions; the page says so.
 - No streaming yet: the reply appears when complete.

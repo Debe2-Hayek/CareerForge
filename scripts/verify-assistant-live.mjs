@@ -66,10 +66,16 @@ try {
   }
 
   stage = "a follow-up keeps the conversation";
-  await s.page.getByLabel("Your message").fill("And how do I prove Docker?");
+  await s.page.getByLabel("Your message").fill("How do SQL joins work?");
   await s.page.getByLabel("Your message").press("Enter");
   await expect(replies).toHaveCount(2, { timeout: 90000 });
   await expect(s.page.locator(".assistant-message.from-user")).toHaveCount(2);
+  stage = "the answer names its sources, which open the topic";
+  const sources = replies.nth(1).getByRole("navigation", { name: "Sources in CareerForge" }).getByRole("link");
+  await expect(sources.first()).toHaveAttribute("href", /^\/learning-roadmap\/[a-z0-9-]+/);
+  await expect(replies.nth(1).locator(".assistant-cite").first()).toHaveText("1");
+  assert.equal(/\[\d+\]|\]\(/.test(await replies.nth(1).innerText()), false, "no raw citation marks are shown");
+  console.log("Sources:", (await sources.allTextContents()).join(" | "));
   await s.page.waitForTimeout(1000);
   await noOverflow(s.page);
   await s.page.screenshot({ path: `${shots}/1-chat-dark.png`, fullPage: true });
@@ -134,6 +140,9 @@ try {
     await v.page.goto("/career-assistant");
     await v.page.locator(".chat-starters button", { hasText: "Which career fits me best, and why?" }).click();
     await expect(v.page.locator(".assistant-message.from-assistant:not(.typing)")).toHaveCount(1, { timeout: 90000 });
+    await v.page.getByLabel("Your message").fill("How do I make a website work for blind people?");
+    await v.page.getByLabel("Your message").press("Enter");
+    await expect(v.page.locator(".chat-sources a").first()).toBeVisible({ timeout: 90000 });
     await v.page.waitForTimeout(1000);
     await noOverflow(v.page);
     await v.page.screenshot({ path: `${shots}/2-${name}.png`, fullPage: true });

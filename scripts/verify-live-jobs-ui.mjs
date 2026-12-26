@@ -16,8 +16,11 @@ const db = new Client({ connectionString: process.env.DATABASE_URL, connectionTi
 let browser, stage = "setup";
 try {
   await db.connect();
-  // Count only current listings, as the app does (isCurrentListing: fetched within 7 days, not expired).
-  const live = (await db.query("select count(*)::int n from public.job_postings where source <> 'fictional' and is_active and fetched_at > now() - interval '7 days' and (expires_at is null or expires_at > now())")).rows[0].n;
+  // Count what the app shows: current listings (fetched within 7 days, not expired), each job once.
+  const shown = "is_active and duplicate_of is null and (source = 'fictional' or (fetched_at > now() - interval '7 days' and (expires_at is null or expires_at > now())))";
+  const count = async (where = "true", values = []) => (await db.query(`select count(*)::int n from public.job_postings where ${shown} and ${where}`, values)).rows[0].n;
+  const comma = number => number.toLocaleString("en");
+  const live = await count("source <> 'fictional'");
   assert.ok(live > 0, "run `npm run jobs:ingest` first");
   await db.query(`insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
     created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
@@ -40,44 +43,74 @@ try {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(`${baseURL}/account`, { timeout: 20000 });
 
+  const heading = page.locator(".results-heading > span").first();
+  const total = async number => expect(heading).toHaveText(new RegExp(`^${comma(number)} opportunit(y|ies)( ·|$)`), { timeout: 20000 });
+  const choose = (label, value) => page.getByLabel(label, { exact: true }).selectOption(value);
+  const clear = () => page.getByRole("button", { name: "Clear filters" }).click();
+
   stage = "catalog counts and paging";
   await page.goto("/jobs");
-  await expect(page.locator(".outline-label")).toHaveText(`${live} live · 6 demo`);
+  await expect(page.locator(".outline-label")).toHaveText(`${comma(live)} live · 6 demo`);
   await expect(page.locator(".job-card")).toHaveCount(24);
-  await page.getByRole("button", { name: /^Show \d+ more$/ }).click();
+  await total(live + 6);
+  await page.getByRole("button", { name: "Show more" }).click();
   await expect(page.locator(".job-card")).toHaveCount(Math.min(48, live + 6));
+  const titles = await page.locator(".job-card").evaluateAll(cards => cards.map(card => card.querySelector(".job-title").textContent + card.querySelector(".job-company").textContent + card.querySelector(".job-location").textContent));
+  assert.ok(new Set(titles).size >= titles.length - 1, "paging shows new jobs");
 
-  stage = "region and listing filters";
-  for (const [region, label] of [["lebanon", "Lebanon"], ["mena", "Middle East & North Africa"], ["worldwide", "Worldwide remote"]]) {
-    await page.getByLabel("Region", { exact: true }).selectOption(region);
-    const expected = (await db.query("select count(*)::int n from public.job_postings where source <> 'fictional' and is_active and fetched_at > now() - interval '7 days' and (expires_at is null or expires_at > now()) and region=$1", [region])).rows[0].n;
-    await expect(page.locator(".results-heading > span").first()).toContainText(`${expected} opportunities`);
-    if (expected) await expect(page.locator(".job-card").first().locator(".tag", { hasText: label })).toBeVisible();
-  }
-  stage = "experience level filter";
-  await page.getByLabel("Region", { exact: true }).selectOption("all");
-  const levelCount = async level => (await db.query("select count(*)::int n from public.job_postings where is_active and experience_level=$1 and (source='fictional' or (fetched_at > now() - interval '7 days' and (expires_at is null or expires_at > now())))", [level])).rows[0].n;
-  for (const [level, label] of [["entry", "Entry level"], ["senior", "Senior"]]) {
-    await page.getByLabel("Experience level", { exact: true }).selectOption(level);
-    await expect(page.locator(".results-heading > span").first()).toContainText(`${await levelCount(level)} opportunities`);
+  stage = "filters";
+  for (const [region, label] of [["lebanon", "Lebanon"], ["mena", "Middle East & North Africa"], ["worldwide", "Worldwide remote"], ["abroad", "Abroad"]]) {
+    await choose("Region", region);
+    await total(await count("region = $1", [region]));
     await expect(page.locator(".job-card").first().locator(".tag", { hasText: label })).toBeVisible();
   }
-  await page.getByLabel("Experience level", { exact: true }).selectOption("entry");
-  const entryTitles = await page.locator(".job-card button.job-title").allTextContents();
-  assert.ok(entryTitles.every(title => !/\b(senior|sr\.?|lead|principal|head of|director)\b/i.test(title)), `no senior-titled role under Entry level: ${entryTitles.filter(title => /senior|lead|director/i.test(title)).join(" | ")}`);
-  assert.equal((await db.query("select count(*)::int n from public.job_postings where is_active and source <> 'fictional' and title ~* '\\m(senior|sr|principal|director|head of)\\M' and experience_level in ('entry','internship')")).rows[0].n, 0, "no senior-titled listing stored as entry level");
-  await page.getByLabel("Experience level", { exact: true }).selectOption("all");
-
-  await page.getByLabel("Region", { exact: true }).selectOption("lebanon");
-  await page.getByLabel("Listing type", { exact: true }).selectOption("demo");
+  await clear();
+  for (const [field, label] of [["health", "Health"], ["education", "Education"], ["software", "Software"]]) {
+    await choose("Field of work", field);
+    await total(await count("field = $1", [field]));
+    await expect(page.locator(".job-card").first().locator(".tag").first()).toContainText(label);
+  }
+  await clear();
+  for (const [level, label] of [["entry", "Entry level"], ["senior", "Senior"]]) {
+    await choose("Experience level", level);
+    await total(await count("experience_level = $1", [level]));
+    await expect(page.locator(".job-card").first().locator(".tag", { hasText: label })).toBeVisible();
+  }
+  assert.equal(await count("source <> 'fictional' and title ~* '\\m(senior|sr|principal|director|head of)\\M' and experience_level in ('entry','internship')"), 0, "no senior-titled listing stored as entry level");
+  await clear();
+  await choose("Region", "lebanon");
+  await choose("Listing type", "demo");
   await expect(page.locator(".empty-state")).toContainText("No opportunities found");
-  await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByLabel("Listing type", { exact: true }).selectOption("live");
+  await clear();
+  await total(live + 6);
+  await choose("Listing type", "live");
+  await total(live);
   await expect(page.locator(".job-card small", { hasText: "Fictional company" })).toHaveCount(0);
 
+  stage = "search";
+  await page.getByLabel("Search opportunities").fill("nurse");
+  await expect(page.locator(".job-card").first()).toContainText(/nurs/i, { timeout: 20000 });
+  await clear();
+  await page.goto("/jobs?q=React");
+  await expect(page.getByLabel("Search opportunities")).toHaveValue("React");
+  await expect(heading).not.toHaveText(new RegExp(`^${comma(live + 6)} `));
+
+  stage = "matching and preferences";
+  await page.goto("/jobs");
+  await expect(page.locator(".job-card").first().locator(".job-fit")).toContainText(/Strong|Good/);
+  await page.getByText("What are you looking for?").click();
+  await page.getByRole("checkbox", { name: "Health & care" }).check({ timeout: 5000 });
+  await page.getByRole("button", { name: "Save choices" }).click();
+  await expect(page.getByText("Saved. The list is sorted for you.")).toBeVisible();
+  assert.deepEqual((await db.query("select fields from public.job_preferences where user_id = $1", [user.id])).rows[0]?.fields, ["health"]);
+  await expect.poll(() => page.locator(".job-card").evaluateAll(cards => cards.slice(0, 5).filter(card => /Health/.test(card.querySelector(".tag")?.textContent ?? "")).length), { timeout: 20000 }).toBeGreaterThan(2);
+  await page.reload();
+  await expect(page.getByText("1 choice saved")).toBeVisible();
+
   stage = "live dialog attribution and apply link";
-  await page.getByLabel("Region", { exact: true }).selectOption("worldwide");
-  const card = page.locator(".job-card").first();
+  await choose("Region", "worldwide");
+  await total(await count("region = 'worldwide'"));
+  const card = page.locator(".job-card").filter({ hasText: "via Himalayas" }).first();
   await expect(card.locator(".job-company small")).toHaveText("Live listing · via Himalayas");
   await card.locator("button.job-title").click();
   const dialog = page.getByRole("dialog");
@@ -109,8 +142,21 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no horizontal overflow at ${width}px: ${wide.join(" | ")}`);
     await page.screenshot({ path: `test-results/live-jobs-${width}.png`, fullPage: false, animations: "disabled", caret: "initial" });
   }
+
+  stage = "guest view";
+  const visitor = await browser.newContext({ baseURL });
+  const open = await visitor.newPage();
+  open.on("pageerror", error => errors.push(`guest: ${error.message}`));
+  await open.goto("/jobs");
+  await expect(open.locator(".job-card")).toHaveCount(24);
+  await expect(open.getByRole("link", { name: "Create an account" })).toBeVisible();
+  await expect(open.locator(".job-fit")).toHaveCount(0);
+  await open.locator(".job-card.is-live button.job-title").first().click();
+  await expect(open.getByRole("dialog").getByRole("link", { name: /^Apply on/ })).toBeVisible();
+  await expect(open.getByRole("dialog").getByRole("link", { name: "Sign in to save" })).toBeVisible();
+  assert.equal((await visitor.request.put("/api/v1/jobs/preferences", { data: {}, headers: { Origin: baseURL } })).status(), 401);
   if (errors.length) { for (const error of errors) console.error(error); throw new Error(`${errors.length} browser error(s) logged`); }
-  console.log(`PASS: ${live} live listings, counts/paging, region+level+listing filters, attribution, unchanged apply links, tracker save, 320/768/1440 layouts`);
+  console.log(`PASS: ${live} live listings, counts/paging, every filter, search, matching, preferences, guest view, attribution, unchanged apply links, tracker save, 320/768/1440 layouts`);
 } catch (error) {
   console.error("Live jobs UI verification failed at", stage, ":", error.message?.split("\n").slice(0, 6).join("\n"));
   process.exitCode = 1;

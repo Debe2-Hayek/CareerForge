@@ -14,6 +14,23 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Jobs from eight sources, matched to each person
+- **What:** Find opportunities now holds about 3,800 real jobs in 18 fields, not only technology: Lebanon, the region, remote
+  and Europe. The same job on two sites is shown once, and closed jobs disappear.
+- **Where:** Find opportunities in the menu. Visitors can now browse it without an account.
+- **How to try:** open "What are you looking for?", tick Health & care and save: those jobs move up. Each card says why it
+  fits. Then search "nurse", or filter by Lebanon.
+- **Matching:** skills, meaning, level, field and your choices. With ten invented profiles, 98 of the first 100 jobs were in
+  the right field, against 58 before.
+- **Refresh:** three times a day by itself, with a database login that can only write jobs.
+- **Applying:** for real jobs the Application agent writes the CV text and letter and you send them on the employer's page.
+  Employers' systems do not allow outside programs to apply, so CareerForge does not.
+- **Remember:** Jooble (Emirates, Saudi Arabia, Egypt) is built but off until you register for its free key. Arbeitnow needs
+  an agreement if CareerForge ever becomes a business.
+- **Details and instructor questions:** [LIVE_JOBS.md](LIVE_JOBS.md).
+- **Status:** Ready. Needs its database step (`202612270002_job_search.sql`), the import login and a first import on the
+  live site.
+
 ## Application agent, part 2: practise sending
 - **What:** after you approve an application for a demo job, you fill in the employer's form and send it to a practice
   employer inside CareerForge. You get a reference number, the tracker moves to Applied, and you can withdraw.
@@ -25,7 +42,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Your rules:** the most applications in 24 hours, the match under which the agent asks first, companies to leave out.
 - **History:** also records every tracker change from now on, which Application insights will need.
 - **Details and instructor questions:** [APPLICATION_AGENT.md](APPLICATION_AGENT.md).
-- **Status:** Ready. Needs its database step (`202612270001_application_sending.sql`) on the live database before merging.
+- **Status:** Live (PR #63, 27 December 2026).
 
 ## Application agent, part 1: prepare and approve
 - **What:** choose a job and the agent writes CV text and a cover letter from your saved profile. You watch each step:

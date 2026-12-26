@@ -1,21 +1,23 @@
+import type { Embed } from "../assistant/embeddings";
 import { boundedFetchJson, SourceError, type FetchJson } from "./fetch";
+import { fieldOf } from "./fields";
 import type { LiveJob, LiveSource } from "./normalize";
-import { employerBoards, himalayasQueries, parseGreenhouse, parseHimalayas, parseWorkable, sourceHosts, type Exclusion } from "./sources";
+import {
+  employerBoards, joobleCountries, joobleKeywords, notAnOpening, parseArbeitnow, parseAshby, parseGreenhouse, parseHimalayas, parseJobicy, parseJooble, parseLever,
+  parseRemotive, parseWorkable, sourceHosts, type Exclusion, type ParseResult
+} from "./sources";
 
 /**
- * One unit of ingestion. `complete` means the fetch returned the entire board,
- * so absent jobs have closed. `closeIds` are external IDs confirmed closed or
- * not open to Lebanon (from exclusions or a recheck), closed even when
- * `complete` is false.
+ * One unit of ingestion. `complete` means the fetch returned everything the source has, so absent jobs have closed.
+ * Otherwise a job closes when it expires or has not been seen for 3 days. Excluded jobs (not open to Lebanon) always close.
  */
 export type SourceResult = {
   source: LiveSource; board: string | null; label: string; complete: boolean;
-  ok: boolean; jobs: LiveJob[]; skipped: number; error?: string;
-  exclusions: Exclusion[]; closeIds: string[];
-  recheck?: { still: number; gone: number; excluded: number; inconclusive: number };
+  ok: boolean; jobs: LiveJob[]; skipped: number; error?: string; exclusions: Exclusion[];
 };
 
-type Options = { himalayasKey?: string; fetchers?: Partial<Record<LiveSource, FetchJson>>; pause?: (ms: number) => Promise<void> };
+type Keys = { himalayasKey?: string; /** Country code to key. */ joobleKeys?: Record<string, string> };
+type Options = Keys & { /** Sources read too recently; see `readTooRecently`. */ skip?: ReadonlySet<LiveSource>; fetchers?: Partial<Record<LiveSource, FetchJson>>; pause?: (ms: number) => Promise<void> };
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 function describe(error: unknown) {
   if (error instanceof SourceError) return `${error.code}: ${error.message}${error.retryAfterSeconds ? ` (retry after ${error.retryAfterSeconds}s)` : ""}`;
@@ -23,141 +25,178 @@ function describe(error: unknown) {
   return "UNEXPECTED: source could not be processed";
 }
 
-export async function collectLiveJobs({ himalayasKey, fetchers = {}, pause = wait }: Options = {}): Promise<SourceResult[]> {
-  const get = (source: LiveSource) => fetchers[source] ?? boundedFetchJson(sourceHosts[source]);
-  const results: SourceResult[] = [];
-
-  // Himalayas refreshes daily and allows 60 requests/minute with a key; stay well below it.
-  const himalayas: SourceResult = { source: "himalayas", board: null, label: "Himalayas remote jobs open to Lebanon", complete: false, ok: true, jobs: [], skipped: 0, exclusions: [], closeIds: [] };
-  const seen = new Set<string>();
-  const fetchHimalayas = get("himalayas");
-  const headers: Record<string, string> = himalayasKey ? { Authorization: `Bearer ${himalayasKey}` } : {};
-  let requests = 0;
-  outer: for (const query of himalayasQueries) {
-    for (let page = 1; page <= query.pages; page++) {
-      if (requests++) await pause(1100);
-      try {
-        const url = `https://himalayas.app/jobs/api/search?${new URLSearchParams({ ...query.params, page: String(page) })}`;
-        const parsed = parseHimalayas(await fetchHimalayas(url, headers));
-        himalayas.skipped += parsed.skipped;
-        himalayas.exclusions.push(...parsed.exclusions);
-        for (const job of parsed.jobs) if (!seen.has(job.id)) { seen.add(job.id); himalayas.jobs.push(job); }
-        if (!parsed.jobs.length && !parsed.skipped) break;
-      } catch (error) {
-        // Keep what earlier pages returned; an error mid-way never removes stored jobs.
-        himalayas.error = describe(error);
-        if (!himalayas.jobs.length) himalayas.ok = false;
-        break outer;
-      }
-    }
-  }
-  results.push(himalayas);
-
-  for (const { source, board } of employerBoards) {
-    const result: SourceResult = { source, board, label: `${source === "greenhouse" ? "Greenhouse" : "Workable"} board: ${board}`, complete: true, ok: true, jobs: [], skipped: 0, exclusions: [], closeIds: [] };
-    try {
-      const url = source === "greenhouse"
-        ? `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board)}/jobs?content=true`
-        : `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(board)}`;
-      const parsed = source === "greenhouse" ? parseGreenhouse(board, await get(source)(url)) : parseWorkable(board, await get(source)(url));
-      result.jobs = [...new Map(parsed.jobs.map(job => [job.id, job])).values()];
-      result.skipped = parsed.skipped;
-      result.exclusions = parsed.exclusions;
-    } catch (error) {
-      result.ok = false;
-      result.complete = false;
-      result.error = describe(error);
-    }
-    results.push(result);
-  }
-  return results;
+/** "ae:key,sa:key" as set in JOOBLE_KEYS. Unknown countries and malformed keys are ignored. */
+export function readJoobleKeys(value: string | undefined): Record<string, string> {
+  return Object.fromEntries((value ?? "").split(",").map(pair => pair.trim().split(":")).filter(([country, key]) => country in joobleCountries && /^[a-zA-Z0-9-]{16,80}$/.test(key ?? "")) as [string, string][]);
 }
 
-export type StoredListing = { externalId: string; title: string };
+/** Hours a source asks us to leave between reads: Jobicy one an hour, Remotive four a day. */
+const hoursBetweenReads: Partial<Record<LiveSource, number>> = { jobicy: 1, remotive: 6 };
+/** Kept in the database, not in the schedule, so an import started by hand respects it too. */
+export async function readTooRecently(db: Queryable): Promise<Set<LiveSource>> {
+  const { rows } = await db.query("select source from public.job_postings where source = any($1::text[]) group by source having max(fetched_at) > now() - make_interval(hours => ($2::jsonb ->> source)::int)",
+    [Object.keys(hoursBetweenReads), JSON.stringify(hoursBetweenReads)]);
+  return new Set(rows.map(row => row.source as LiveSource));
+}
 
-/**
- * Himalayas searches only return the most recent pages, so a stored job that
- * is missing from them may still be open or may have been removed (its page
- * then shows "not found"). Each such job is looked up by title within its
- * company: found and still open to Lebanon → refreshed; found but restricted
- * → closed; search fully scanned without it → closed as removed. A failed or
- * truncated lookup is inconclusive and changes nothing.
- */
-export async function recheckHimalayas(result: SourceResult, stored: StoredListing[],
-  { himalayasKey, fetchers = {}, pause = wait, limit = 250 }: Options & { limit?: number } = {}): Promise<void> {
-  if (!result.ok || result.source !== "himalayas") return;
-  const fetchJson = fetchers.himalayas ?? boundedFetchJson(sourceHosts.himalayas);
-  const headers: Record<string, string> = himalayasKey ? { Authorization: `Bearer ${himalayasKey}` } : {};
-  const known = new Set([...result.jobs.map(job => job.externalId), ...result.exclusions.map(item => item.externalId)]);
-  const counts = { still: 0, gone: 0, excluded: 0, inconclusive: 0 };
-  const pending = stored.filter(row => !known.has(row.externalId));
-  for (const [index, row] of pending.entries()) {
-    const company = /^https:\/\/himalayas\.app\/companies\/([a-z0-9-]{1,120})\/jobs\//.exec(row.externalId)?.[1];
-    if (!company || index >= limit) { counts.inconclusive++; continue; }
-    await pause(1100);
-    try {
-      const url = `https://himalayas.app/jobs/api/search?${new URLSearchParams({ q: row.title.replace(/[^\p{L}\p{N}\s&+.#'-]/gu, " ").replace(/\s+/g, " ").trim(), company, country: "LB" })}`;
-      const payload = await fetchJson(url, headers);
-      const parsed = parseHimalayas(payload);
-      const job = parsed.jobs.find(item => item.externalId === row.externalId);
-      const total = typeof (payload as { totalCount?: unknown }).totalCount === "number" ? (payload as { totalCount: number }).totalCount : Infinity;
-      if (job) { counts.still++; result.jobs.push(job); }
-      else if (parsed.exclusions.some(item => item.externalId === row.externalId)) { counts.excluded++; result.closeIds.push(row.externalId); }
-      else if (total <= parsed.jobs.length + parsed.exclusions.length + parsed.skipped && !parsed.skipped) { counts.gone++; result.closeIds.push(row.externalId); }
-      else counts.inconclusive++;
-    } catch (error) {
-      counts.inconclusive += pending.length - index;
-      result.error = result.error ?? `recheck stopped — ${describe(error)}`;
-      break;
+/** Himalayas lists about 2,000 jobs open to Lebanon, 20 a page; the cap only guards against an endless feed. */
+const HIMALAYAS_PAGES = 200;
+/** Arbeitnow sends 300 jobs a page, newest first: about four days of new jobs. */
+const ARBEITNOW_PAGES = 5;
+
+export async function collectLiveJobs({ himalayasKey, joobleKeys = {}, skip = new Set(), fetchers = {}, pause = wait }: Options = {}): Promise<SourceResult[]> {
+  const get = (source: LiveSource) => fetchers[source] ?? boundedFetchJson(sourceHosts[source], { maxBytes: 12_000_000, timeoutMs: 25_000 });
+  const start = (source: LiveSource, board: string | null, label: string): SourceResult => ({ source, board, label, complete: false, ok: true, jobs: [], skipped: 0, exclusions: [] });
+  const seenIn = new Map<SourceResult, Set<string>>();
+  function add(result: SourceResult, parsed: ParseResult) {
+    const seen = seenIn.get(result) ?? new Set<string>();
+    seenIn.set(result, seen);
+    result.skipped += parsed.skipped;
+    result.exclusions.push(...parsed.exclusions);
+    for (const job of parsed.jobs) {
+      if (seen.has(job.id)) continue;
+      seen.add(job.id);
+      if (notAnOpening(job.title)) result.exclusions.push({ externalId: job.externalId, reason: `${job.title.slice(0, 60)} — not one job opening` });
+      else result.jobs.push(job);
     }
   }
-  result.recheck = counts;
+  /** Runs one source. An error half-way keeps what arrived, but never counts as a complete list. */
+  async function read(result: SourceResult, work: () => Promise<boolean>) {
+    try { result.complete = await work(); }
+    catch (error) { result.complete = false; result.error = describe(error); if (!result.jobs.length) result.ok = false; }
+    return result;
+  }
+
+  async function himalayas() {
+    const headers: Record<string, string> = himalayasKey ? { Authorization: `Bearer ${himalayasKey}` } : {};
+    const result = start("himalayas", null, "Himalayas remote jobs open to Lebanon");
+    return [await read(result, async () => {
+      for (let page = 1; page <= HIMALAYAS_PAGES; page++) {
+        if (page > 1) await pause(1100); // 60 requests a minute are allowed.
+        const payload = await get("himalayas")(`https://himalayas.app/jobs/api/search?${new URLSearchParams({ country: "LB", sort: "recent", page: String(page) })}`, headers);
+        add(result, parseHimalayas(payload));
+        const { jobs, totalCount } = payload as { jobs: unknown[]; totalCount?: number };
+        if (!jobs.length || (totalCount !== undefined && page * 20 >= totalCount)) return totalCount !== undefined;
+      }
+      return false;
+    })];
+  }
+  async function boards(source: "greenhouse" | "workable" | "lever" | "ashby") {
+    const results: SourceResult[] = [];
+    for (const entry of employerBoards.filter(item => item.source === source)) {
+      if (results.length) await pause(1100);
+      const { board } = entry, name = encodeURIComponent(board), label = source[0].toUpperCase() + source.slice(1);
+      const result = start(source, board, `${label} board: ${board}`);
+      results.push(await read(result, async () => {
+        if (source === "greenhouse") add(result, parseGreenhouse(board, await get(source)(`https://boards-api.greenhouse.io/v1/boards/${name}/jobs?content=true`)));
+        if (source === "workable") add(result, parseWorkable(board, await get(source)(`https://apply.workable.com/api/v1/widget/accounts/${name}`)));
+        if (source === "lever") add(result, parseLever(board, companyName(board), await get(source)(`https://api.${"eu" in entry ? "eu." : ""}lever.co/v0/postings/${name}?mode=json`)));
+        if (source === "ashby") add(result, parseAshby(board, companyName(board), await get(source)(`https://api.ashbyhq.com/posting-api/job-board/${name}`)));
+        return true;
+      }));
+    }
+    return results;
+  }
+  async function jobicy() {
+    const result = start("jobicy", null, "Jobicy remote jobs");
+    return [await read(result, async () => {
+      for (const geo of ["anywhere", "emea"]) {
+        let cursor: string | null | undefined;
+        for (let page = 0; page < 3; page++) {
+          if (page || geo !== "anywhere") await pause(1100);
+          const payload = await get("jobicy")(`https://jobicy.com/api/jobs?${new URLSearchParams({ count: "100", geo, ...(cursor ? { cursor } : {}) })}`) as { nextCursor?: string | null };
+          add(result, parseJobicy(payload));
+          if (!(cursor = payload.nextCursor)) break;
+        }
+      }
+      return false; // The feed covers seven days; a job that leaves it can still be open.
+    })];
+  }
+  async function remotive() {
+    const result = start("remotive", null, "Remotive remote jobs");
+    return [await read(result, async () => { add(result, parseRemotive(await get("remotive")("https://remotive.com/api/remote-jobs"))); return true; })];
+  }
+  async function arbeitnow() {
+    const result = start("arbeitnow", null, "Arbeitnow jobs in Europe");
+    return [await read(result, async () => {
+      for (let page = 1; page <= ARBEITNOW_PAGES; page++) {
+        if (page > 1) await pause(1500);
+        const payload = await get("arbeitnow")(`https://www.arbeitnow.com/api/job-board-api?page=${page}`) as { data?: unknown[] };
+        add(result, parseArbeitnow(payload));
+        if (!payload.data?.length) break;
+      }
+      return false;
+    })];
+  }
+  async function jooble() {
+    const results: SourceResult[] = [];
+    for (const [country, key] of Object.entries(joobleKeys)) {
+      const result = start("jooble", country, `Jooble: ${joobleCountries[country]}`);
+      results.push(await read(result, async () => {
+        for (const keywords of joobleKeywords) {
+          await pause(1100);
+          add(result, parseJooble(country, await get("jooble")(`https://${country}.jooble.org/api/${key}`, {}, { keywords, location: joobleCountries[country], page: "1" })));
+        }
+        return false;
+      }));
+    }
+    return results;
+  }
+  // Different companies' servers at the same time; one polite request after another within each.
+  return (await Promise.all([himalayas(), boards("greenhouse"), boards("workable"), boards("lever"), boards("ashby"), skip.has("jobicy") ? [] : jobicy(), skip.has("remotive") ? [] : remotive(), arbeitnow(), jooble()])).flat();
+}
+
+const names: Record<string, string> = { dreamgames: "Dream Games", rws: "RWS", xm: "XM" };
+const companyName = (board: string) => names[board] ?? board[0].toUpperCase() + board.slice(1);
+
+const plain = (text: string) => text.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}+#]+/gu, " ").trim();
+/** The same for one opening however a site writes it: company without its legal form, title without "(m/f/d)", first place. */
+export function fingerprint(job: Pick<LiveJob, "company" | "title" | "location" | "workMode">): string {
+  const company = plain(job.company).replace(/\b(gmbh|co kg|kg|ag|se|inc|llc|ltd|limited|plc|sa|sas|sarl|bv|b v|nv|fze?|fz llc|corp|corporation|group|holding)\b/g, " ").replace(/\s+/g, "") || plain(job.company);
+  const title = plain(job.title.replace(/\((?:[mwfdxhin*]\s*[/|,]\s*)+[mwfdxhin*]\)|\(all genders\)|\b[mwfdxh](?:\/[mwfdxh]){1,3}\b/gi, " ")).replace(/\s+/g, " ").trim();
+  const place = job.workMode === "Remote" ? "remote" : plain(job.location.split(/[,·|;]/)[0]);
+  return `${company}|${title}|${place}`.slice(0, 300);
 }
 
 export type Queryable = { query: (sql: string, params?: unknown[]) => Promise<{ rowCount: number | null; rows: Record<string, unknown>[] }> };
 export type WriteSummary = { label: string; upserted: number; closed: number; error?: string };
 
-const upsertSql = `
-insert into public.job_postings (id, title, company, initials, location, work_mode, employment_type, skills, description, color,
-  is_active, is_fictional, source, source_board, external_id, source_url, apply_url, region, seniority, salary_text,
-  published_at, expires_at, fetched_at, updated_at, experience_level)
-values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true,false,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21,$22)
-on conflict (source, external_id) where external_id is not null do update set
-  title=excluded.title, company=excluded.company, initials=excluded.initials, location=excluded.location,
-  work_mode=excluded.work_mode, employment_type=excluded.employment_type, skills=excluded.skills,
-  description=excluded.description, color=excluded.color, is_active=true, source_url=excluded.source_url,
-  apply_url=excluded.apply_url, region=excluded.region, seniority=excluded.seniority, salary_text=excluded.salary_text,
-  published_at=excluded.published_at, expires_at=excluded.expires_at, fetched_at=excluded.fetched_at, updated_at=excluded.updated_at,
-  experience_level=excluded.experience_level`;
+const columns = ["title", "company", "initials", "location", "work_mode", "employment_type", "skills", "description", "color", "is_active", "source_board", "source_url", "apply_url", "region",
+  "seniority", "salary_text", "published_at", "expires_at", "fetched_at", "updated_at", "experience_level", "field", "fingerprint", "meaning"];
+const all = ["id", "is_fictional", "source", "external_id", ...columns].join(", ");
+const upsertSql = `insert into public.job_postings (${all}) select ${all} from jsonb_populate_recordset(null::public.job_postings, $1::jsonb)
+on conflict (source, external_id) where external_id is not null do update set ${columns.map(name => `${name}=excluded.${name}`).join(", ")}`;
+const BATCH = 200;
+
+function row(job: LiveJob, now: Date, embed: Embed | null) {
+  const field = fieldOf(job.title, job.categories);
+  return {
+    id: job.id, is_fictional: false, source: job.source, external_id: job.externalId, title: job.title, company: job.company, initials: job.initials, location: job.location, work_mode: job.workMode,
+    employment_type: job.employmentType, skills: job.skills, description: job.description, color: job.color, is_active: true, source_board: job.sourceBoard, source_url: job.sourceUrl, apply_url: job.applyUrl,
+    region: job.region, seniority: job.seniority, salary_text: job.salaryText, published_at: job.publishedAt, expires_at: job.expiresAt, fetched_at: now, updated_at: now, experience_level: job.experienceLevel,
+    field, fingerprint: fingerprint(job), meaning: embed && `[${[...embed(jobMeaning(job))].map(value => value.toFixed(4)).join(",")}]`
+  };
+}
+/** What a job is about, for meaning-based matching: the title counts most, then its skills, then the text. */
+export const jobMeaning = (job: Pick<LiveJob, "title" | "skills" | "description">) => `${job.title}. ${job.title}. ${job.skills.join(", ")}. ${job.description.slice(0, 500)}`;
 
 /**
- * Writes successful sources, each in its own transaction. Failed sources are
- * left untouched; their rows stop being shown once they pass the 7-day
- * freshness window. Expired/closed rows are removed unless a user saved them,
- * in which case they stay inactive for that user's tracker history only.
+ * Writes successful sources, each in its own transaction. Failed sources are left untouched; their rows stop being
+ * shown once they pass the 7-day freshness window. The database then marks duplicates between sources and removes
+ * closed rows, except those a user saved, which stay for that user's tracker history only.
  */
-export async function writeLiveJobs(db: Queryable, results: SourceResult[], now: Date): Promise<WriteSummary[]> {
+export async function writeLiveJobs(db: Queryable, results: SourceResult[], now: Date, embed: Embed | null = null): Promise<WriteSummary[]> {
   const summaries: WriteSummary[] = [];
   for (const result of results) {
     if (!result.ok) { summaries.push({ label: result.label, upserted: 0, closed: 0, error: result.error }); continue; }
     await db.query("begin");
     try {
-      for (const job of result.jobs) {
-        await db.query(upsertSql, [job.id, job.title, job.company, job.initials, job.location, job.workMode, job.employmentType, job.skills,
-          job.description, job.color, job.source, job.sourceBoard, job.externalId, job.sourceUrl, job.applyUrl, job.region, job.seniority,
-          job.salaryText, job.publishedAt, job.expiresAt, now, job.experienceLevel]);
-      }
-      let closed = 0;
-      if (result.complete && result.board) {
-        closed = (await db.query(
-          "update public.job_postings set is_active=false, updated_at=$4 where source=$1 and source_board=$2 and is_active and not (external_id = any($3::text[]))",
-          [result.source, result.board, result.jobs.map(job => job.externalId), now])).rowCount ?? 0;
-      } else {
-        const confirmed = [...result.closeIds, ...result.exclusions.map(item => item.externalId)];
-        closed = (await db.query(
-          "update public.job_postings set is_active=false, updated_at=$2 where source=$1 and is_active and (expires_at <= $2 or fetched_at < $2 - interval '3 days' or external_id = any($3::text[]))",
-          [result.source, now, confirmed])).rowCount ?? 0;
-      }
+      for (let i = 0; i < result.jobs.length; i += BATCH) await db.query(upsertSql, [JSON.stringify(result.jobs.slice(i, i + BATCH).map(job => row(job, now, embed)))]);
+      // A feed read page by page can miss a job that moved between pages, so it must be missing twice (12 hours) to close.
+      const closed = (await db.query(
+        `update public.job_postings set is_active=false, updated_at=$3 where source=$1 and source_board is not distinct from $2 and is_active and (expires_at <= $3 or external_id = any($4::text[])
+          or fetched_at < $3::timestamptz - $5::interval)`,
+        [result.source, result.board, now, result.exclusions.map(item => item.externalId), !result.complete ? "3 days" : result.source === "himalayas" ? "12 hours" : "0"])).rowCount ?? 0;
       await db.query("commit");
       summaries.push({ label: result.label, upserted: result.jobs.length, closed, error: result.error });
     } catch (error) {
@@ -165,8 +204,6 @@ export async function writeLiveJobs(db: Queryable, results: SourceResult[], now:
       summaries.push({ label: result.label, upserted: 0, closed: 0, error: `WRITE_FAILED: ${error instanceof Error && "code" in error ? String((error as { code: unknown }).code) : "database error"}` });
     }
   }
-  await db.query(`delete from public.job_postings j where j.source <> 'fictional'
-    and (not j.is_active or j.expires_at <= $1 or j.fetched_at < $1 - interval '7 days')
-    and not exists (select 1 from public.saved_jobs s where s.job_id = j.id)`, [now]);
+  await db.query("select public.finish_job_import()");
   return summaries;
 }

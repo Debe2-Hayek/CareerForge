@@ -1,3 +1,3 @@
 import { trackerHandlers } from "@/lib/tracker/handlers";
-import { authorizeTracker } from "@/lib/tracker/server";
-export const GET = trackerHandlers(authorizeTracker).jobs;
+import { authorizeTracker, guestJobs } from "@/lib/tracker/server";
+export const GET = trackerHandlers(authorizeTracker, undefined, guestJobs).jobs;

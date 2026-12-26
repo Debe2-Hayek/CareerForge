@@ -1,0 +1,47 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { profileFromRow } from "../account/schemas";
+import { sharedEmbeddings } from "../assistant/embeddings";
+import { experienceYears } from "../cv-analysis/score";
+import { historyAccess } from "../profile-history-server";
+import { catalogJob } from "../tracker/schemas";
+import { matchInput, type MatchInput } from "./match";
+import { noPreferences, PAGE, preferencesSchema, type JobFilters, type JobPage, type JobPreferences, type Seeker } from "./search";
+
+export type Matcher = { input: MatchInput; seeker: Seeker };
+
+/** The person's profile, work history and preferences, ready for matching. Without history or preferences it still works. */
+export async function readMatcher(client: SupabaseClient, userId: string): Promise<Matcher> {
+  const [profile, history, saved] = await Promise.all([
+    client.from("profiles").select("full_name,headline,location,bio,education_summary,project_summary,self_reported_skills").eq("id", userId).single(),
+    historyAccess(client, userId).readAll().catch(() => null),
+    client.from("job_preferences").select("fields,regions,modes,types").eq("user_id", userId).maybeSingle()
+  ]);
+  if (profile.error) throw new Error("Profile unavailable");
+  const about = profileFromRow(profile.data);
+  if (!about.education && history?.education[0]) about.education = history.education.slice(0, 2).map(item => `${item.degree}, ${item.institution}`).join(". ");
+  const input = matchInput(about, (history?.experience ?? []).slice(0, 3).map(item => item.role), history ? experienceYears(history.experience) : null, sharedEmbeddings());
+  const preferences = preferencesSchema.catch(noPreferences).parse(saved.data ?? noPreferences);
+  return { input, seeker: { goal: input.goal, field: input.field, preferences, known: input.skills.length > 0 || input.goal !== null } };
+}
+
+const pageSchema = z.object({ total: z.number(), live: z.number(), demo: z.number(), jobs: z.array(z.unknown()) });
+/** One page of current listings. Without a matcher (guests) the newest come first and nothing personal is used. */
+export async function searchJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit = PAGE): Promise<JobPage> {
+  const wanted = matcher?.seeker.preferences ?? noPreferences;
+  const { data, error } = await client.rpc("search_jobs", {
+    p_terms: (filters.search ?? "").split(/\s+/).filter(Boolean).slice(0, 8), p_region: filters.region ?? null, p_mode: filters.mode ?? null, p_type: filters.type ?? null, p_level: filters.level ?? null,
+    p_field: filters.field ?? null, p_listing: filters.source ?? null, p_skills: matcher?.input.skills ?? [], p_meaning: matcher?.input.meaning ?? null, p_goal: matcher?.input.goal ?? null,
+    p_fields: wanted.fields.length ? wanted.fields : matcher?.input.field ? [matcher.input.field] : [], p_regions: wanted.regions, p_modes: wanted.modes, p_types: wanted.types, p_chosen: wanted.fields.length > 0,
+    p_newest: !matcher || filters.sort === "newest", p_limit: limit, p_offset: filters.offset ?? 0
+  });
+  if (error) throw error;
+  const page = pageSchema.parse(data);
+  return { ...page, jobs: page.jobs.map(catalogJob) };
+}
+
+export async function savePreferences(client: SupabaseClient, userId: string, preferences: JobPreferences) {
+  const { error } = await client.from("job_preferences").upsert({ user_id: userId, ...preferences }, { onConflict: "user_id" });
+  if (error) throw error;
+}

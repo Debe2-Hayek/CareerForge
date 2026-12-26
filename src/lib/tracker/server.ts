@@ -2,12 +2,12 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { catalogJob, jobColumns, trackerEntry } from "./schemas";
-import { isCurrentListing } from "@/lib/jobs/display";
+import { createAttemptLimit } from "@/lib/account/attempt-limit";
+import { readMatcher, savePreferences, searchJobs } from "@/lib/jobs/search-server";
+import type { JobFilters } from "@/lib/jobs/search";
 import { TrackerError, type TrackerAccess } from "./handlers";
 
 const selection = `job_id,status,revision,created_at,updated_at,job:job_postings(${jobColumns})`;
-// Bounded catalog read: demo roles plus the most recently published live listings.
-const catalogLimit = 500;
 const conflict = () => new TrackerError("CONFLICT", "This opportunity changed elsewhere. Refresh and choose again.", 409);
 const missing = () => new TrackerError("NOT_FOUND", "This opportunity is not available.", 404);
 
@@ -20,13 +20,8 @@ export function trackerAccess(client: SupabaseClient, userId: string): TrackerAc
   }
   return {
     userId,
-    async jobs() {
-      const { data, error } = await client.from("job_postings").select(jobColumns).eq("is_active", true)
-        .order("is_fictional", { ascending: false }).order("published_at", { ascending: false, nullsFirst: false }).order("id").limit(catalogLimit);
-      if (error) throw error;
-      // RLS hides stale/expired listings, but keeps saved ones visible to their owner, so filter the catalog as well.
-      return (data ?? []).map(catalogJob).filter(job => isCurrentListing(job));
-    },
+    async jobs(filters) { return searchJobs(client, filters, await readMatcher(client, userId)); },
+    savePreferences: preferences => savePreferences(client, userId, preferences),
     async job(id) {
       const { data, error } = await client.from("job_postings").select(jobColumns).eq("id", id).maybeSingle();
       if (error) throw error;
@@ -63,6 +58,13 @@ export function trackerAccess(client: SupabaseClient, userId: string): TrackerAc
       if (!data?.length && await read(id)) throw conflict();
     }
   };
+}
+
+const guestSearches = createAttemptLimit();
+/** Job search without an account: the newest first, nothing personal. Null when one address searches too often. */
+export async function guestJobs(filters: JobFilters, request: Request) {
+  const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  return guestSearches("guest-jobs", address, 60, 60_000) ? null : searchJobs(await createClient(), filters, null);
 }
 
 export async function authorizeTracker() {

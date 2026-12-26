@@ -15,11 +15,11 @@ export function useAccountTracker(initial: TrackerData | undefined) {
     if (!enabled) return;
     const request = ++generation.current;
     try {
-      const responses = await Promise.all([fetch("/api/v1/jobs", { cache: "no-store", signal: AbortSignal.timeout(15000) }), fetch("/api/v1/applications", { cache: "no-store", signal: AbortSignal.timeout(15000) })]);
-      if (responses.some(r => !r.ok)) throw new Error(responses.some(r => r.status === 401) ? "Your session expired. Sign in again to continue." : "Your opportunities could not be refreshed. Please retry.");
-      const [catalog, tracker] = await Promise.all(responses.map(r => r.json()));
-      if (!Array.isArray(catalog.jobs) || !Array.isArray(tracker.applications)) throw new Error("Your opportunities could not be refreshed. Please retry.");
-      if (generation.current === request) { setData({ jobs: catalog.jobs, applications: tracker.applications }); setError(""); }
+      const response = await fetch("/api/v1/applications", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error(response.status === 401 ? "Your session expired. Sign in again to continue." : "Your opportunities could not be refreshed. Please retry.");
+      const tracker = await response.json();
+      if (!Array.isArray(tracker.applications)) throw new Error("Your opportunities could not be refreshed. Please retry.");
+      if (generation.current === request) { setData(current => ({ jobs: current?.jobs ?? [], applications: tracker.applications })); setError(""); }
       return true;
     } catch (err) {
       if (generation.current === request) setError(err instanceof Error && err.name === "Error" ? err.message : "Connection interrupted. Refresh your opportunities before trying again.");

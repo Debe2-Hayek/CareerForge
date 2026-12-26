@@ -147,11 +147,11 @@ try {
   // The Overview constellation counts every saved fact (checked, in review or stated): the two skills.
   await expect.poll(() => a.page.locator(".constellation-legend b").evaluateAll(numbers => numbers.reduce((sum, number) => sum + Number(number.textContent), 0))).toBe(2);
   await a.page.goto("/jobs");
-  await expect(a.page.locator(".outline-label")).toContainText(/\d+ live · 6 demo/);
+  await expect(a.page.locator(".outline-label")).toContainText(/[\d,]+ live · 6 demo/);
   await a.page.getByLabel("Listing type").selectOption("demo");
   await expect(a.page.locator(".job-card")).toHaveCount(6);
   const frontend = a.page.locator(".job-card").filter({ has: a.page.getByRole("button", { name: "Junior Frontend Developer", exact: true }) });
-  await expect(frontend).toContainText("25% skill match");
+  await expect(frontend).toContainText("1 of 4 skills: React");
   await a.page.getByRole("button", { name: "Save Junior Frontend Developer", exact: true }).click();
   await expect(a.page.getByRole("status")).toContainText("saved to your account tracker");
   await a.page.goto("/applications");

@@ -4,7 +4,8 @@ export const regionLabels = {
   lebanon: "Lebanon",
   mena: "Middle East & North Africa",
   worldwide: "Worldwide remote",
-  international: "Remote, open to Lebanon"
+  international: "Remote, open to Lebanon",
+  abroad: "Abroad (visa likely)"
 } as const;
 export type RegionKey = keyof typeof regionLabels;
 
@@ -18,7 +19,10 @@ export const levelLabels = {
 } as const;
 export type LevelKey = keyof typeof levelLabels;
 
-export const sourceLabels: Record<string, string> = { himalayas: "Himalayas", greenhouse: "Greenhouse", workable: "Workable", fictional: "Demo" };
+export const sourceLabels: Record<string, string> = {
+  himalayas: "Himalayas", greenhouse: "Greenhouse", workable: "Workable", lever: "Lever", ashby: "Ashby",
+  jobicy: "Jobicy", remotive: "Remotive", arbeitnow: "Arbeitnow", jooble: "Jooble", fictional: "Demo"
+};
 
 /** Live rows stop counting as current after expiry or 7 days without a refresh (mirrors the database policy). */
 export const freshnessWindowMs = 7 * 24 * 60 * 60 * 1000;

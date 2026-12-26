@@ -5,9 +5,9 @@ import { detectSkills, requiredYears } from "./text-signals";
 // Moved to ./text-signals so the browser can use them; kept exported here for existing callers.
 export { detectSkills, requiredYears };
 
-export const liveSources = ["himalayas", "greenhouse", "workable"] as const;
+export const liveSources = ["himalayas", "greenhouse", "workable", "lever", "ashby", "jobicy", "remotive", "arbeitnow", "jooble"] as const;
 export type LiveSource = (typeof liveSources)[number];
-export const regions = ["lebanon", "mena", "worldwide", "international"] as const;
+export const regions = ["lebanon", "mena", "worldwide", "international", "abroad"] as const;
 export type Region = (typeof regions)[number];
 export const employmentTypes = ["Full-time", "Part-time", "Internship", "Contract", "Temporary", "Not specified"] as const;
 export type EmploymentType = (typeof employmentTypes)[number];
@@ -38,6 +38,8 @@ export type LiveJob = {
   salaryText: string | null;
   publishedAt: Date | null;
   expiresAt: Date | null;
+  /** The source's own categories, used only to find the profession. */
+  categories?: string;
 };
 
 const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", hellip: "…", bull: "•" };
@@ -77,7 +79,7 @@ export function clip(text: string, max: number): string {
 
 /** Stable catalog ID that fits the existing tracker ID contract. */
 export function liveJobId(source: LiveSource, externalId: string): string {
-  const prefix = { himalayas: "hm", greenhouse: "gh", workable: "wk" }[source];
+  const prefix = { himalayas: "hm", greenhouse: "gh", workable: "wk", lever: "lv", ashby: "as", jobicy: "jc", remotive: "rm", arbeitnow: "an", jooble: "jb" }[source];
   return `${prefix}-${createHash("sha256").update(`${source}:${externalId}`).digest("hex").slice(0, 24)}`;
 }
 
@@ -102,10 +104,11 @@ export function safeHttpsUrl(value: unknown, hostSuffixes: readonly string[]): s
 
 export function employmentType(value: unknown): EmploymentType {
   const text = typeof value === "string" ? value.toLowerCase() : "";
-  if (/intern/.test(text)) return "Internship";
-  if (/part/.test(text)) return "Part-time";
-  if (/full/.test(text)) return "Full-time";
-  if (/contract|freelance/.test(text)) return "Contract";
+  // Whole words: "international" is not an internship.
+  if (/\bintern(ship)?s?\b|praktik|(?<!early |growth |late |later )\bstage\b(?! (startup|company))|werkstudent|student college/.test(text)) return "Internship";
+  if (/part|teilzeit/.test(text)) return "Part-time";
+  if (/full|vollzeit/.test(text)) return "Full-time";
+  if (/contract|freelance|freiberuf/.test(text)) return "Contract";
   if (/temp/.test(text)) return "Temporary";
   return "Not specified";
 }
@@ -157,8 +160,8 @@ const rank = (level: ExperienceLevel) => experienceLevels.indexOf(level);
 
 /** Level stated by the job title itself; titles are the employer's own words and override source tags. */
 function titleLevel(title: string): ExperienceLevel | null {
-  if (/\bintern(ship)?\b|\btrainee\b|\bapprentice(ship)?\b/i.test(title)) return "internship";
-  if (/\b(head of|chief|vice president|vp|director|cto|ceo|coo|cfo|cmo|principal|engineering manager)\b|^head\b/i.test(title)) return "lead";
+  if (/\bintern(ship)?\b|\btrainee\b|\bapprentice(ship)?\b|praktik(um|ant)|werkstudent|\bstagiaire\b|(?<!early |growth |late |later )\bstage\b(?! (?:startup|company))|alternan(t|ce)/i.test(title)) return "internship";
+  if (/\b(leiter(in)?|geschäftsführer(in)?|directeur|directrice)\b|\b(head of|chief|vice president|vp|director|cto|ceo|coo|cfo|cmo|principal|engineering manager)\b|^head\b/i.test(title)) return "lead";
   if (/\b(senior|sr\.?|staff|architect|leader)\b|\blead\b(?!\s*gen)/i.test(title)) return "senior";
   if (/\b(intermediate|mid[- ]level)\b/i.test(title)) return "mid";
   if (/\b(junior|jr\.?|entry[- ]level|graduate|new grad)\b/i.test(title)) return "entry";
@@ -169,7 +172,7 @@ function titleLevel(title: string): ExperienceLevel | null {
 function sourceLevel(label: string): ExperienceLevel | null {
   const text = label.toLowerCase();
   if (/intern/.test(text)) return "internship";
-  if (/entry|junior/.test(text)) return "entry";
+  if (/entry|junior|berufseinstieg/.test(text)) return "entry";
   if (/associate|mid/.test(text)) return "mid";
   if (/senior/.test(text)) return "senior";
   if (/director|executive|manager|lead/.test(text)) return "lead";

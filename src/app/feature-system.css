@@ -80,7 +80,7 @@
 .learning-resource .text-button { min-height: 44px; display: inline-flex; gap: 12px; align-items: center; white-space: normal; text-align: left; }
 .learning-empty { margin: 32px 0; }
 .learning-empty p { max-width: 640px; margin: 16px auto; line-height: 1.8; }
-.role-learning-link { display: flex; align-items: center; min-height: 44px; margin: 16px 0; white-space: normal; }
+.role-learning-link { display: flex; align-items: center; min-height: 44px; margin: 0; white-space: normal; }.role-learning-link + .button { margin-top: 14px; }
 .learning-mode-nav { display: inline-flex; gap: 5px; margin-bottom: 20px; padding: 5px; border: 1px solid #3d5033; border-radius: 10px; background: #141c12cc; }
 .learning-mode-nav a { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 14px; border-radius: 7px; color: #91a384; font-size: 11px; transition: color .2s, background .2s; }
 .learning-mode-nav a span { color: #718264; font: 8px var(--mono); }

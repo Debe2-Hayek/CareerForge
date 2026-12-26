@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { boundedFetchJson, SourceError } from "./fetch";
-import { collectLiveJobs, recheckHimalayas, writeLiveJobs, type Queryable, type SourceResult } from "./ingest";
-import { detectSkills, htmlToText, inferExperience, lebanonRestriction, liveJobId, nationalityRestriction, requiredYears, regionOfPlace, regionOfRestrictions, safeHttpsUrl, salaryText } from "./normalize";
-import { parseGreenhouse, parseHimalayas, parseWorkable } from "./sources";
+import { fieldOf } from "./fields";
+import { collectLiveJobs, fingerprint, readJoobleKeys, readTooRecently, writeLiveJobs, type Queryable } from "./ingest";
+import { levelGoal, matchInput } from "./match";
+import { fitOf, noPreferences, type Seeker } from "./search";
+import { detectSkills, employmentType, htmlToText, inferExperience, lebanonRestriction, liveJobId, nationalityRestriction, requiredYears, regionOfPlace, regionOfRestrictions, safeHttpsUrl, salaryText } from "./normalize";
+import { notAnOpening, parseArbeitnow, parseAshby, parseGreenhouse, parseHimalayas, parseJobicy, parseJooble, parseLever, parseRemotive, parseWorkable, remoteRegion } from "./sources";
+import { emptyProfile } from "../account/schemas";
+import type { CatalogJob } from "../tracker/schemas";
 
 const himalayasJob = {
   title: "Junior React Developer", companyName: "Acme Remote", guid: "https://himalayas.app/companies/acme/jobs/junior-react",
@@ -115,22 +120,39 @@ test("bounded fetch refuses other hosts, oversize bodies, non-JSON and reports r
   assert.equal(options?.redirect, "error");
 });
 
-test("collection deduplicates overlapping pages, isolates failing sources and never fabricates jobs", async () => {
-  const calls: string[] = [];
+test("collection reads every page, isolates failing sources and never fabricates jobs", async () => {
+  const calls: string[] = [], quiet = async () => ({ jobs: [] });
   const results = await collectLiveJobs({
-    himalayasKey: "test-key", pause: async () => {},
+    himalayasKey: "test-key", joobleKeys: { ae: "0123456789abcdef0123" }, pause: async () => {},
     fetchers: {
-      himalayas: async (url, headers) => { calls.push(url); assert.equal(headers?.Authorization, "Bearer test-key"); return { jobs: url.includes("page=1") ? [himalayasJob] : [] }; },
+      himalayas: async (url, headers) => {
+        calls.push(url); assert.equal(headers?.Authorization, "Bearer test-key");
+        const page = Number(new URL(url).searchParams.get("page"));
+        return { totalCount: 41, jobs: page === 3 ? [{ ...himalayasJob, guid: himalayasJob.guid + "-3" }] : [himalayasJob, { ...himalayasJob, guid: himalayasJob.guid + "-pool", title: "Join our Talent Pool" }] };
+      },
       greenhouse: async () => { throw new SourceError("RATE_LIMITED", "slow down", 60); },
-      workable: async () => ({ name: "Valsoft", jobs: [] })
+      workable: async () => ({ name: "Valsoft", jobs: [] }), lever: async () => [], ashby: quiet, jobicy: quiet, remotive: quiet, arbeitnow: async () => ({ data: [] }),
+      jooble: async (url, _headers, body) => { assert.ok(url.startsWith("https://ae.jooble.org/api/")); assert.equal((body as { location: string }).location, "United Arab Emirates"); throw new SourceError("HTTP_ERROR", "Source responded 403"); }
     }
   });
   const himalayas = results.find(r => r.source === "himalayas")!;
-  assert.equal(himalayas.jobs.length, 1, "duplicate guid across queries is stored once");
+  assert.equal(calls.length, 3, "41 jobs are 3 pages");
+  assert.equal(himalayas.complete, true);
+  assert.equal(himalayas.jobs.length, 2, "a listing seen on two pages is stored once");
+  assert.equal(himalayas.exclusions.length, 1, "a talent pool is not a job, and is counted once");
   assert.ok(calls.every(url => url.startsWith("https://himalayas.app/jobs/api/search?") && url.includes("country=LB")));
   const greenhouse = results.filter(r => r.source === "greenhouse");
   assert.ok(greenhouse.length > 0 && greenhouse.every(r => !r.ok && !r.complete && !r.jobs.length && r.error?.startsWith("RATE_LIMITED")));
   assert.ok(results.filter(r => r.source === "workable").every(r => r.ok && r.complete && r.jobs.length === 0));
+  const jooble = results.find(r => r.source === "jooble")!;
+  assert.ok(!jooble.ok && !jooble.error!.includes("0123456789"), "the key never reaches a message");
+});
+
+test("a page that fails half-way keeps what arrived but never closes the rest", async () => {
+  const empty = async () => ({ jobs: [], data: [] });
+  const [himalayas] = await collectLiveJobs({ pause: async () => {}, fetchers: { greenhouse: empty, workable: empty, lever: async () => [], ashby: empty, jobicy: empty, remotive: empty, arbeitnow: empty,
+    himalayas: async url => { if (url.includes("page=2")) throw new SourceError("TIMEOUT", "x"); return { totalCount: 60, jobs: [himalayasJob] }; } } });
+  assert.deepEqual([himalayas.ok, himalayas.complete, himalayas.jobs.length], [true, false, 1]);
 });
 
 test("writer skips failed sources, closes absent board jobs and rolls back on write errors", async () => {
@@ -138,14 +160,14 @@ test("writer skips failed sources, closes absent board jobs and rolls back on wr
   const db: Queryable = { query: async (sql) => { log.push(sql.trim().split(/\s+/).slice(0, 3).join(" ")); if (sql.includes("insert into") && log.filter(l => l.startsWith("insert")).length === 2) throw Object.assign(new Error("x"), { code: "23514" }); return { rowCount: 0, rows: [] }; } };
   const [job] = parseHimalayas({ jobs: [himalayasJob] }).jobs;
   const summaries = await writeLiveJobs(db, [
-    { source: "workable", board: "b", label: "board", complete: true, ok: true, jobs: [{ ...job, source: "workable", sourceBoard: "b" }], skipped: 0, exclusions: [], closeIds: [] },
-    { source: "greenhouse", board: "g", label: "failed", complete: false, ok: false, jobs: [], skipped: 0, error: "TIMEOUT: x", exclusions: [], closeIds: [] },
-    { source: "himalayas", board: null, label: "partial", complete: false, ok: true, jobs: [job], skipped: 0, exclusions: [], closeIds: [] }
+    { source: "workable", board: "b", label: "board", complete: true, ok: true, jobs: [{ ...job, source: "workable", sourceBoard: "b" }], skipped: 0, exclusions: [] },
+    { source: "greenhouse", board: "g", label: "failed", complete: false, ok: false, jobs: [], skipped: 0, error: "TIMEOUT: x", exclusions: [] },
+    { source: "himalayas", board: null, label: "partial", complete: false, ok: true, jobs: [job], skipped: 0, exclusions: [] }
   ], new Date("2026-11-19T00:00:00Z"));
   assert.deepEqual(summaries.map(s => s.error ?? "ok"), ["ok", "TIMEOUT: x", "WRITE_FAILED: 23514"]);
   assert.ok(log.includes("rollback"));
   assert.equal(log.filter(l => l === "begin").length, 2, "failed sources open no transaction");
-  assert.ok(log.at(-1)?.startsWith("delete from public.job_postings"));
+  assert.ok(log.at(-1)?.startsWith("select public.finish_job_import()"), "duplicates and closed rows are handled once, at the end");
 });
 
 test("ambiguous English words are not detected as skills", () => {
@@ -222,36 +244,14 @@ test("Himalayas parsing excludes restricted listings and labels the inferred lev
   assert.equal(result.jobs[0].seniority, "Entry level");
 });
 
-test("stored Himalayas jobs missing from recent pages are rechecked; only confirmed removals close", async () => {
-  const guid = (slug: string) => `https://himalayas.app/companies/acme/jobs/${slug}`;
-  const stored = ["still", "gone", "restricted", "busy", "unknown"].map(slug => ({ externalId: guid(slug), title: `🌍 Role ${slug}` }));
-  const urls: string[] = [];
-  const fetchJson = async (url: string) => {
-    urls.push(url);
-    const q = new URL(url).searchParams.get("q") ?? "";
-    if (q.endsWith("still")) return { totalCount: 1, jobs: [{ ...himalayasJob, guid: guid("still"), title: "Role still" }] };
-    if (q.endsWith("gone")) return { totalCount: 1, jobs: [{ ...himalayasJob, guid: guid("other"), title: "Other" }] };
-    if (q.endsWith("restricted")) return { totalCount: 1, jobs: [{ ...himalayasJob, guid: guid("restricted"), title: "Role (USA only)" }] };
-    if (q.endsWith("busy")) return { totalCount: 80, jobs: [{ ...himalayasJob, guid: guid("x1") }] };
-    throw new SourceError("RATE_LIMITED", "429");
-  };
-  const result: SourceResult = { source: "himalayas", board: null, label: "h", complete: false, ok: true, jobs: [], skipped: 0, exclusions: [], closeIds: [] };
-  await recheckHimalayas(result, stored, { fetchers: { himalayas: fetchJson }, pause: async () => {} });
-  assert.deepEqual(result.recheck, { still: 1, gone: 1, excluded: 1, inconclusive: 2 });
-  assert.deepEqual(result.jobs.map(job => job.externalId), [guid("still")]);
-  assert.deepEqual(result.closeIds.sort(), [guid("gone"), guid("restricted")]);
-  assert.match(result.error ?? "", /recheck stopped/);
-  assert.equal(new URL(urls[0]).searchParams.get("company"), "acme");
-  assert.equal(new URL(urls[0]).searchParams.get("q"), "Role still", "emoji are stripped from the search");
-});
-
-test("writer closes confirmed removals and exclusions for partial sources", async () => {
+test("closing: whole lists at once, paged lists after two misses, feeds after three days", async () => {
   const calls: { sql: string; params?: unknown[] }[] = [];
-  const db: Queryable = { query: async (sql, params) => { calls.push({ sql, params }); return { rowCount: 1, rows: [] }; } };
-  await writeLiveJobs(db, [{ source: "himalayas", board: null, label: "h", complete: false, ok: true, jobs: [], skipped: 0,
-    exclusions: [{ externalId: "https://himalayas.app/companies/a/jobs/x", reason: "r" }], closeIds: ["https://himalayas.app/companies/a/jobs/y"] }], new Date("2026-11-19T00:00:00Z"));
-  const close = calls.find(call => call.sql.includes("external_id = any"));
-  assert.deepEqual(close?.params?.[2], ["https://himalayas.app/companies/a/jobs/y", "https://himalayas.app/companies/a/jobs/x"]);
+  const db: Queryable = { query: async (sql, params) => { calls.push({ sql, params }); return { rowCount: 0, rows: [] }; } };
+  const base = { label: "x", ok: true, jobs: [], skipped: 0, exclusions: [{ externalId: "restricted", reason: "r" }] };
+  await writeLiveJobs(db, [{ ...base, source: "lever", board: "b", complete: true }, { ...base, source: "himalayas", board: null, complete: true }, { ...base, source: "arbeitnow", board: null, complete: false }], new Date());
+  const closing = calls.filter(call => call.sql.startsWith("update"));
+  assert.deepEqual(closing.map(call => call.params![4]), ["0", "12 hours", "3 days"]);
+  assert.ok(closing.every(call => (call.params![3] as string[])[0] === "restricted"));
 });
 
 test("roles reserved for other nationalities are excluded from employer boards", () => {
@@ -266,4 +266,108 @@ test("roles reserved for other nationalities are excluded from employer boards",
   const parsed = parseGreenhouse("tamara", board);
   assert.deepEqual(parsed.jobs.map(job => job.title), ["Copy Writer"]);
   assert.deepEqual(parsed.exclusions.map(item => item.externalId), ["tamara:1"]);
+});
+
+const uuid = "b52d240f-2ccb-4aea-800b-623e9ca8ae09";
+test("Lever and Ashby keep only regional roles, with the employer's own links", () => {
+  const lever = { id: uuid, text: "Account Management Intern", hostedUrl: `https://jobs.lever.co/trendyol/${uuid}`, applyUrl: `https://jobs.lever.co/trendyol/${uuid}/apply`, descriptionPlain: "Help sellers.", createdAt: 1796923854000,
+    workplaceType: "hybrid", categories: { location: "Berlin", allLocations: ["Berlin", "Riyadh"], commitment: "Full-time", department: "Sales" }, lists: [{ text: "You have", content: "<li>Excellent English</li><li>CRM</li>" }] };
+  const { jobs, skipped } = parseLever("trendyol", "Trendyol", [lever, { ...lever, categories: { location: "Berlin" } }, { ...lever, hostedUrl: "https://evil.example/x" }]);
+  assert.equal(skipped, 1);
+  assert.equal(jobs.length, 1);
+  assert.deepEqual([jobs[0].location, jobs[0].region, jobs[0].workMode, jobs[0].employmentType, jobs[0].company], ["Riyadh", "mena", "Hybrid", "Internship", "Trendyol"]);
+  assert.deepEqual(jobs[0].skills, ["English", "Sales", "CRM"]);
+  assert.equal(jobs[0].publishedAt?.getUTCFullYear(), 2026);
+  const ashby = { id: uuid, title: "Backend Engineer", jobUrl: `https://jobs.ashbyhq.com/ziina/${uuid}`, applyUrl: `https://jobs.ashbyhq.com/ziina/${uuid}/application`, location: "Dubai", isListed: true, workplaceType: "OnSite", employmentType: "FullTime", descriptionHtml: "<p>Go and <b>PostgreSQL</b></p>" };
+  const board = parseAshby("ziina", "Ziina", { jobs: [ashby, { ...ashby, isListed: false }, { ...ashby, location: "London", secondaryLocations: [{ location: "Beirut" }] }] });
+  assert.deepEqual(board.jobs.map(job => [job.location, job.region, job.workMode, job.employmentType]), [["Dubai", "mena", "On-site", "Full-time"], ["Beirut", "lebanon", "On-site", "Full-time"]]);
+  assert.equal(board.jobs[0].applyUrl, ashby.applyUrl);
+});
+
+test("Jobicy and Remotive keep only remote jobs that people in Lebanon may take", () => {
+  for (const [places, region] of [["Anywhere", "worldwide"], ["Worldwide", "worldwide"], ["Europe,  EMEA", "international"], ["USA, Western Asia (Middle East)", "international"], ["Lebanon", "lebanon"], ["USA", null], ["Europe,  Israel", null], ["United Arab Emirates", null], ["", null]] as const) assert.equal(remoteRegion(places), region, places);
+  const jobicy = { id: 171967, url: "https://jobicy.com/jobs/171967-x", jobTitle: "Accountant &amp; Auditor", companyName: "Acme", jobIndustry: ["Finance &amp; Accounting"], jobType: ["Full-Time"], jobGeo: "Anywhere", jobLevel: "Any", jobDescription: "<p>IFRS</p>",
+    pubDate: "2026-12-26T10:00:00+00:00", expiryDate: "2027-01-26T10:00:00+00:00", salaryMin: 40000, salaryMax: 50000, salaryCurrency: "USD", salaryPeriod: "yearly" };
+  const first = parseJobicy({ jobs: [jobicy, { ...jobicy, id: 2, jobGeo: "USA" }, { ...jobicy, id: 3, jobDescription: "Candidates must be located in the United States." }], nextCursor: null });
+  assert.deepEqual(first.jobs.map(job => [job.title, job.location, job.salaryText, job.experienceLevel]), [["Accountant & Auditor", "Remote · Worldwide", "USD 40,000–50,000 / year", null]]);
+  assert.equal(first.exclusions.length, 2);
+  assert.ok(first.jobs[0].expiresAt);
+  const remotive = { id: 9, url: "https://remotive.com/remote-jobs/x-9", title: "Support Agent", company_name: "Acme", category: "Customer Service", job_type: "full_time", publication_date: "2026-12-18T17:17:18", candidate_required_location: "Worldwide", salary: "", description: "<p>Help people</p>" };
+  const second = parseRemotive({ "0-legal-notice": "…", jobs: [remotive, { ...remotive, id: 10, candidate_required_location: "USA" }] });
+  assert.deepEqual(second.jobs.map(job => [job.sourceUrl, job.employmentType, job.salaryText]), [[remotive.url, "Full-time", null]], "links go to Remotive, as its terms ask");
+});
+
+test("Arbeitnow jobs are shown as abroad, never as open to Lebanon", () => {
+  const item = { slug: "nurse-berlin-1", company_name: "Klinik", title: "Pflegefachkraft (m/w/d)", description: "<p>Teilzeit</p>", remote: false, url: "https://www.arbeitnow.com/jobs/companies/klinik/nurse-berlin-1", tags: ["Health"], job_types: ["berufserfahren", "Teilzeit"], location: "Berlin", created_at: 1796923854 };
+  const { jobs, skipped } = parseArbeitnow({ data: [item, { ...item, slug: "x", remote: true }, { ...item, url: "https://arbeitnow.com.evil.example/x" }] });
+  assert.equal(skipped, 1);
+  assert.deepEqual(jobs.map(job => [job.region, job.workMode, job.employmentType]), [["abroad", "Not specified", "Part-time"], ["abroad", "Remote", "Part-time"]]);
+});
+
+test("Jooble stays off without a valid key for a country in the region", () => {
+  assert.deepEqual(readJoobleKeys(undefined), {});
+  assert.deepEqual(readJoobleKeys("ae:0123456789abcdef0123, us:0123456789abcdef0123, sa:short"), { ae: "0123456789abcdef0123" });
+  // The example from Jooble's documentation, with its number id.
+  const { jobs } = parseJooble("ae", { totalCount: 1, jobs: [{ id: 1234567890, title: "Sales Manager", location: "Dubai", snippet: "This is a <b>great</b> opportunity...", salary: "", source: "x", type: "Full-time", link: "https://ae.jooble.org/jdp/12345", company: "", updated: "2026-12-15T12:55:35.3870000" }] });
+  assert.deepEqual(jobs.map(job => [job.company, job.region, job.salaryText, job.description]), [["Company not stated", "mena", null, "This is a great opportunity..."]]);
+});
+
+test("professions follow the title; the source's category only helps when the title says nothing", () => {
+  for (const [title, field] of [["Registered Nurse", "health"], ["Commis Chef", "hospitality"], ["Senior Accountant", "finance"], ["Math Teacher", "education"], ["Pashto Language Specialist - AI Trainer", "data"], ["Civil Engineer", "engineering"], ["Linux Engineer", "software"],
+    ["Sales Engineer", "sales"], ["HR Business Partner", "hr"], ["Warehouse Supervisor", "logistics"], ["Pflegefachkraft (m/w/d)", "health"], ["Arabic Speaking Content Writer", "writing"], ["Customer Service Representative", "support"], ["Chef de projet digital", "product"]] as const) assert.equal(fieldOf(title), field, title);
+  assert.equal(fieldOf("Manager", "Customer Support"), "support");
+  assert.equal(fieldOf("Ninja"), "other");
+  for (const title of ["Launch your own medical desk: monthly allowance + profit share", "Join the G2i Talent Pool", "Refer a Friend - Referral Program"]) assert.ok(notAnOpening(title), title);
+  for (const title of ["Talent Acquisition Specialist", "Referral Marketing Manager", "Launch Manager"]) assert.ok(!notAnOpening(title), title);
+});
+
+test("one opening has the same fingerprint on every site, and different openings do not", () => {
+  const base = { company: "Acme GmbH", title: "Data Analyst (m/f/d)", location: "Berlin, Germany", workMode: "On-site" as const };
+  assert.equal(fingerprint(base), fingerprint({ ...base, company: "ACME", title: "Data  Analyst", location: "Berlin" }));
+  assert.equal(fingerprint({ ...base, workMode: "Remote", location: "Remote · Worldwide" }), fingerprint({ ...base, workMode: "Remote", location: "Remote · EMEA" }));
+  for (const other of [{ company: "Acme Labs" }, { title: "Senior Data Analyst" }, { location: "Munich" }]) assert.notEqual(fingerprint(base), fingerprint({ ...base, ...other }));
+  assert.ok(!fingerprint({ ...base, company: "شركة المثال", title: "محاسب" }).startsWith("||"), "Arabic names are kept");
+});
+
+test("an international role is not an internship", () => {
+  const job = { id: 5, title: "International Sales Manager", absolute_url: "https://boards.greenhouse.io/careem/jobs/5", location: { name: "Dubai" }, content: "Full-time role" };
+  assert.equal(parseGreenhouse("careem", { jobs: [job] }).jobs[0].employmentType, "Full-time");
+  assert.equal(parseGreenhouse("careem", { jobs: [{ ...job, title: "Sales Intern" }] }).jobs[0].employmentType, "Internship");
+});
+
+test("matching knows a person's level, profession and the skills their skills show", () => {
+  assert.deepEqual([levelGoal(0, true), levelGoal(0, false), levelGoal(2, false), levelGoal(4, false), levelGoal(9, false)], [0, 1, 1, 2, 3]);
+  const input = matchInput({ ...emptyProfile, headline: "Computer science student", skills: ["Next.js"] }, [], null, null);
+  assert.equal(input.field, "software");
+  assert.equal(input.goal, 0);
+  assert.ok(input.skills.includes("React"), "Next.js shows React");
+  assert.deepEqual(matchInput(emptyProfile, [], null, null), { skills: [], field: null, meaning: null, goal: null });
+});
+
+test("a match is explained only with facts, and guests get none", () => {
+  const seeker: Seeker = { goal: 1, field: "software", preferences: { ...noPreferences, regions: ["lebanon"] }, known: true };
+  const job = { skills: ["React", "CSS"], matched: ["React"], closeness: 0.6, fit: 72, field: "software", level: "mid", region: "lebanon", mode: "Remote", type: "Full-time" } as unknown as CatalogJob;
+  assert.deepEqual(fitOf(job, seeker), { label: "Strong match", reasons: ["1 of 2 skills: React", "your field: Software & IT", "close to your profile", "one level up", "a place you want"] });
+  assert.equal(fitOf({ ...job, fit: 20 }, seeker)?.label, "Weak match");
+  assert.equal(fitOf(job, null), null);
+  // Choosing a field moves its jobs up, but never says that someone fits them.
+  const chose: Seeker = { ...seeker, preferences: { ...noPreferences, fields: ["health"] } };
+  assert.deepEqual(fitOf({ ...job, field: "health", fit: 85, matched: [], closeness: 0.1 }, chose), { label: "Possible match", reasons: ["none of its 2 listed skills yet", "a field you chose: Health & care", "one level up"] });
+  assert.equal(fitOf({ ...job, field: "health", fit: 60, matched: [], skills: [] , closeness: 0.1 }, chose)?.label, "Weak match");
+  assert.equal(fitOf(job, { ...seeker, known: false }), null);
+});
+
+test("an early-stage startup is not a French internship", () => {
+  assert.equal(inferExperience("Senior Full Stack Engineer (EMEA) at an Early Stage Startup", "").level, "senior");
+  assert.equal(inferExperience("Stage - Développeur web", "").level, "internship");
+  assert.equal(employmentType("Full-time, early stage startup"), "Full-time");
+});
+
+test("a source read a short time ago is left alone", async () => {
+  const asked: string[] = [];
+  const fetcher = (name: string) => async () => { asked.push(name); throw new Error("offline"); };
+  const fetchers = Object.fromEntries(["himalayas", "greenhouse", "workable", "lever", "ashby", "jobicy", "remotive", "arbeitnow"].map(name => [name, fetcher(name)]));
+  await collectLiveJobs({ pause: async () => {}, fetchers, skip: await readTooRecently({ query: async () => ({ rowCount: 1, rows: [{ source: "jobicy" }] }) }) });
+  assert.ok(!asked.includes("jobicy"));
+  assert.ok(asked.includes("remotive"));
 });

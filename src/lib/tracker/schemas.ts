@@ -1,32 +1,23 @@
 import { z } from "zod";
 import { statuses, type Job } from "@/lib/demo-workspace";
+import { fieldKeys, type FieldKey } from "@/lib/jobs/fields";
 import { levelLabels, regionLabels, type LevelKey, type RegionKey } from "@/lib/jobs/display";
 
 export const jobIdSchema = z.string().min(1).max(100).regex(/^[a-zA-Z0-9_-]+$/);
 export const saveSchema = z.object({ jobId: jobIdSchema }).strict();
 export const revisionSchema = z.object({ revision: z.uuid() }).strict();
 export const statusSchema = revisionSchema.extend({ status: z.enum(statuses) });
-export const filtersSchema = z.object({
-  search: z.string().max(160).optional(),
-  mode: z.enum(["Remote", "Hybrid", "On-site", "Not specified"]).optional(),
-  region: z.enum(Object.keys(regionLabels) as [RegionKey, ...RegionKey[]]).optional(),
-  source: z.enum(["live", "demo"]).optional(),
-  level: z.enum(Object.keys(levelLabels) as [LevelKey, ...LevelKey[]]).optional()
-}).strict();
 
 /** Live listing provenance. All null for fictional demo roles. */
 export type ListingFields = {
   source: string; region: RegionKey | null; sourceUrl: string | null; applyUrl: string | null;
   seniority: string | null; level: LevelKey | null; salaryText: string | null; publishedAt: string | null; expiresAt: string | null; fetchedAt: string | null;
 };
-export type CatalogJob = Job & { isActive: boolean; isFictional: boolean; /** The description is shortened; the full text loads on demand. */ excerpt?: boolean } & ListingFields;
+export type CatalogJob = Job & { isActive: boolean; isFictional: boolean;
+  field?: FieldKey;
+  /** Set by the job search for a signed-in person: their skills it asks for, how close in meaning (0 to 1), and ranking points. */
+  matched?: string[]; closeness?: number | null; fit?: number } & ListingFields;
 
-/** Long descriptions are cut on a word boundary for lists; the role dialog loads the full text. */
-export function withExcerpt(job: CatalogJob, length = 260): CatalogJob {
-  if (job.description.length <= length + 40) return job;
-  const cut = job.description.slice(0, length);
-  return { ...job, description: `${cut.slice(0, Math.max(cut.lastIndexOf(" "), length - 40)).trimEnd()}…`, excerpt: true };
-}
 export const demoListingFields: ListingFields = {
   source: "fictional", region: null, sourceUrl: null, applyUrl: null, seniority: null, level: "entry", salaryText: null, publishedAt: null, expiresAt: null, fetchedAt: null
 };
@@ -44,7 +35,8 @@ const jobRow = z.object({
   source: z.string().default("fictional"), region: z.enum(Object.keys(regionLabels) as [RegionKey, ...RegionKey[]]).nullish(),
   source_url: httpsUrl.nullish(), apply_url: httpsUrl.nullish(), seniority: z.string().nullish(),
   experience_level: z.enum(Object.keys(levelLabels) as [LevelKey, ...LevelKey[]]).nullish(), salary_text: z.string().nullish(),
-  published_at: z.string().nullish(), expires_at: z.string().nullish(), fetched_at: z.string().nullish()
+  published_at: z.string().nullish(), expires_at: z.string().nullish(), fetched_at: z.string().nullish(),
+  field: z.enum(fieldKeys).optional(), matched: z.array(z.string()).optional(), closeness: z.number().nullish(), fit: z.number().optional()
 });
 export function catalogJob(row: unknown): CatalogJob {
   const j = jobRow.parse(row);
@@ -53,7 +45,8 @@ export function catalogJob(row: unknown): CatalogJob {
     color: j.color, isActive: j.is_active, isFictional: j.is_fictional,
     source: j.source, region: j.region ?? null, sourceUrl: j.source_url ?? null, applyUrl: j.apply_url ?? null,
     seniority: j.seniority ?? null, level: j.experience_level ?? (j.is_fictional ? "entry" : null), salaryText: j.salary_text ?? null, publishedAt: j.published_at ?? null,
-    expiresAt: j.expires_at ?? null, fetchedAt: j.fetched_at ?? null };
+    expiresAt: j.expires_at ?? null, fetchedAt: j.fetched_at ?? null, ...(j.field ? { field: j.field } : {}),
+    ...(j.fit === undefined ? {} : { matched: j.matched ?? [], closeness: j.closeness ?? null, fit: j.fit }) };
 }
 export function trackerEntry(row: unknown): TrackerEntry {
   const r = z.object({ job_id: jobIdSchema, status: z.enum(statuses), revision: z.uuid(), created_at: z.string(), updated_at: z.string(), job: jobRow }).parse(row);

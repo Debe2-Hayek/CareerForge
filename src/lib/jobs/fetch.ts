@@ -4,17 +4,18 @@ export class SourceError extends Error {
   }
 }
 
-export type FetchJson = (url: string, headers?: Record<string, string>) => Promise<unknown>;
-export type FetchText = (url: string, headers?: Record<string, string>) => Promise<string>;
+/** `body` turns the request into a JSON POST. Error messages never contain the URL, because one source puts its key there. */
+export type FetchJson = (url: string, headers?: Record<string, string>, body?: unknown) => Promise<unknown>;
+export type FetchText = (url: string, headers?: Record<string, string>, body?: unknown) => Promise<string>;
 type TextOptions = { timeoutMs?: number; maxBytes?: number; fetchImpl?: typeof fetch; accept?: RegExp; userAgent?: string };
 
 /**
  * Fetches text from a configured host only: HTTPS, no redirects (a redirect to
  * another host could reach private networks), bounded time and body size.
  */
-export function boundedFetchText(allowedHosts: readonly string[], { timeoutMs = 15_000, maxBytes = 6_000_000, fetchImpl = fetch, accept = /json/i, userAgent = "CareerForge-JobIngest/1.0 (student career platform)" }: TextOptions = {}): FetchText {
+export function boundedFetchText(allowedHosts: readonly string[], { timeoutMs = 15_000, maxBytes = 6_000_000, fetchImpl = fetch, accept = /json/i, userAgent = "job-import/1.0" }: TextOptions = {}): FetchText {
   const unexpected = accept.source === "json" ? "NOT_JSON" as const : "UNEXPECTED_TYPE" as const;
-  return async (target, headers = {}) => {
+  return async (target, headers = {}, body) => {
     const url = new URL(target);
     const host = url.hostname.toLowerCase();
     if (url.protocol !== "https:" || !allowedHosts.some(allowed => host === allowed || host.endsWith(`.${allowed}`))) {
@@ -24,7 +25,8 @@ export function boundedFetchText(allowedHosts: readonly string[], { timeoutMs = 
     try {
       response = await fetchImpl(url, {
         redirect: "error", signal: AbortSignal.timeout(timeoutMs),
-        headers: { Accept: unexpected === "NOT_JSON" ? "application/json" : "text/calendar, text/plain;q=0.5", "User-Agent": userAgent, ...headers }
+        ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }),
+        headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), Accept: unexpected === "NOT_JSON" ? "application/json" : "text/calendar, text/plain;q=0.5", "User-Agent": userAgent, ...headers }
       });
     } catch (error) {
       if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new SourceError("TIMEOUT", `Timed out after ${timeoutMs}ms`);
@@ -57,9 +59,9 @@ export function boundedFetchText(allowedHosts: readonly string[], { timeoutMs = 
 /** The same limits for sources that must return JSON. */
 export function boundedFetchJson(allowedHosts: readonly string[], options: Omit<TextOptions, "accept" | "userAgent"> = {}): FetchJson {
   const fetchText = boundedFetchText(allowedHosts, options);
-  return async (target, headers) => {
-    const body = await fetchText(target, headers);
-    try { return JSON.parse(body); }
+  return async (target, headers, body) => {
+    const text = await fetchText(target, headers, body);
+    try { return JSON.parse(text); }
     catch { throw new SourceError("NOT_JSON", "Source returned malformed JSON"); }
   };
 }

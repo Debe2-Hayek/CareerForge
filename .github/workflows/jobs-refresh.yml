@@ -1,0 +1,40 @@
+name: Refresh live jobs
+
+# Three times a day (the most our strictest source allows is four). It signs in to the database with a login that can
+# only write job listings. GitHub emails the owner when a run fails; listings that are not refreshed disappear after 7 days.
+on:
+  schedule:
+    - cron: "23 4,12,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jobs-refresh
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      # No install scripts: nothing here needs them, and a later step holds a database login.
+      - run: npm ci --ignore-scripts
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Import
+        env:
+          DATABASE_URL: ${{ secrets.JOBS_DATABASE_URL }}
+          HIMALAYAS_API_KEY: ${{ secrets.HIMALAYAS_API_KEY }}
+          JOOBLE_KEYS: ${{ secrets.JOOBLE_KEYS }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::The secret JOBS_DATABASE_URL is not set. See docs/LIVE_JOBS.md, Scheduled refresh."; exit 1; fi
+          npm run -s jobs:ingest

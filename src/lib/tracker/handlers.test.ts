@@ -21,7 +21,7 @@ test("limited tracker writes share an owner budget while reads remain available"
   assert.equal((await handler.GET(request("GET"))).status, 200);
 });
 function access(overrides: Partial<TrackerAccess> = {}): TrackerAccess {
-  return { userId: "tracker-test-owner", jobs: async () => [job], list: async () => [entry], save: async () => ({ application: entry, created: false }), update: async () => entry, remove: async () => {}, ...overrides };
+  return { userId: "tracker-test-owner", jobs: async () => ({ jobs: [job], total: 1, live: 0, demo: 1 }), list: async () => [entry], save: async () => ({ application: entry, created: false }), update: async () => entry, remove: async () => {}, ...overrides };
 }
 function request(method: string, body?: unknown, headers = {}) {
   return new Request("http://localhost/api/v1/applications", { method, headers: { "Content-Type": "application/json", ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -55,8 +55,6 @@ test("tracker returns private uncached data and duplicate saves preserve current
   assert.equal((await h.POST(request("POST", { jobId: "1" }))).status, 200);
   assert.equal((await h.GET(request("GET"))).status, 200);
   assert.equal((await h.jobs(new Request("http://localhost/api/v1/jobs?search=React&mode=Hybrid"))).status, 200);
-  const filtered = await h.jobs(new Request("http://localhost/api/v1/jobs?search=does-not-exist"));
-  assert.deepEqual(await filtered.json(), { jobs: [] });
 });
 
 test("tracker forwards validated CAS revisions and returns proper create/delete responses", async () => {
@@ -89,18 +87,16 @@ test("catalog filters by region and live/demo source, and rejects unknown filter
   const live = catalogJob(row);
   assert.equal(live.applyUrl, "https://apply.workable.com/j/ABC123/apply");
   assert.throws(() => catalogJob({ ...row, source_url: "javascript:alert(1)" }));
-  const h = trackerHandlers(async () => access({ jobs: async () => [job, live] }));
-  const ids = async (query: string) => (await (await h.jobs(new Request(`http://localhost/api/v1/jobs?${query}`))).json()).jobs.map((j: { id: string }) => j.id);
-  assert.deepEqual(await ids("region=lebanon"), ["wk-abc"]);
-  assert.deepEqual(await ids("source=live"), ["wk-abc"]);
-  assert.deepEqual(await ids("source=demo"), [job.id]);
-  assert.deepEqual(await ids("region=mena"), []);
-  for (const bad of ["region=mars", "source=fake"]) assert.equal((await h.jobs(new Request(`http://localhost/api/v1/jobs?${bad}`))).status, 400);
+  let asked: unknown;
+  const h = trackerHandlers(async () => access({ jobs: async filters => { asked = filters; return { jobs: [live], total: 30, live: 1, demo: 6 }; } }));
+  const answer = await h.jobs(new Request("http://localhost/api/v1/jobs?region=lebanon&source=live&field=software&type=Internship&level=unstated&sort=newest&offset=24"));
+  assert.deepEqual(asked, { region: "lebanon", source: "live", field: "software", type: "Internship", level: "unstated", sort: "newest", offset: 24 });
+  assert.deepEqual(Object.keys(await answer.json()), ["jobs", "total", "live", "demo"]);
+  for (const bad of ["region=mars", "source=fake", "field=astronaut", "offset=-1", "offset=9999", "sort=random", "user_id=x"]) assert.equal((await h.jobs(new Request(`http://localhost/api/v1/jobs?${bad}`))).status, 400);
   assert.equal(demoListingFields.source, "fictional");
 });
 
 test("one job loads by id for its owner, refuses bad ids and anonymous callers, and 404s when missing", async () => {
-  const { withExcerpt } = await import("./schemas");
   const full = { ...job, description: "word ".repeat(200).trim() };
   const h = trackerHandlers(async () => access({ job: async id => id === "1" ? full : null }));
   const ok = await h.job(new Request("http://localhost/api/v1/jobs/1"), "1");
@@ -110,8 +106,24 @@ test("one job loads by id for its owner, refuses bad ids and anonymous callers, 
   assert.equal((await h.job(new Request("http://localhost/api/v1/jobs/x"), "../1")).status, 400);
   assert.equal((await trackerHandlers(async () => null).job(new Request("http://localhost/api/v1/jobs/1"), "1")).status, 401);
   // Lists get a word-boundary excerpt that says it is one; short descriptions stay whole.
-  const cut = withExcerpt(full);
-  assert.equal(cut.excerpt, true);
-  assert.ok(cut.description.length <= 261 && cut.description.endsWith("…") && !cut.description.includes("wor…"));
-  assert.equal(withExcerpt(job), job);
+});
+
+test("anyone can search jobs, within a limit; everything personal still needs an account", async () => {
+  const page = { jobs: [job], total: 1, live: 0, demo: 1 };
+  let left = 1;
+  const h = trackerHandlers(async () => null, undefined, async () => left-- > 0 ? page : null);
+  assert.equal((await h.jobs(new Request("http://localhost/api/v1/jobs"))).status, 200);
+  assert.equal((await h.jobs(new Request("http://localhost/api/v1/jobs"))).status, 429);
+  assert.equal((await h.GET(request("GET"))).status, 401);
+  assert.equal((await h.preferences(request("PUT", { fields: [], regions: [], modes: [], types: [] }))).status, 401);
+});
+
+test("job preferences accept only known choices and are saved once each", async () => {
+  let saved: unknown;
+  const h = trackerHandlers(async () => access({ savePreferences: async value => { saved = value; } }));
+  const good = { fields: ["health", "health"], regions: ["lebanon"], modes: ["Remote"], types: [] };
+  assert.equal((await h.preferences(request("PUT", good))).status, 200);
+  assert.deepEqual(saved, { ...good, fields: ["health"] });
+  for (const bad of [{ ...good, fields: ["astronaut"] }, { ...good, user_id: "x" }, { fields: [] }]) assert.equal((await h.preferences(request("PUT", bad))).status, 400);
+  assert.equal((await h.preferences(request("PUT", good, { Origin: "https://untrusted.example" }))).status, 403);
 });

@@ -44,7 +44,8 @@ Strictly validate path/query/body fields; reject owner/role/catalog injection.
 
 | Endpoint | Input | Result |
 | --- | --- | --- |
-| GET /api/v1/jobs | Optional bounded search/mode filters | `{ jobs: Job[] }`, active catalog only; client uses the current profile for transparent deterministic ranking. |
+| GET /api/v1/jobs | Optional search, field, region, level, type, mode, source, sort, offset | `{ jobs, total, live, demo }`: one page of 24 current listings, ranked in the database for the signed-in person, newest first for guests. **No account needed** (Remotive's terms); guests are limited to 60 a minute per address. |
+| PUT /api/v1/jobs/preferences | `{ fields, regions, modes, types }` | `{ preferences }`; owner only. Changes the order of the list, hides nothing. |
 | GET /api/v1/applications | No owner parameter | `{ applications: TrackerEntry[] }` including joined inactive job details for existing entries. |
 | POST /api/v1/applications | `{ jobId }` only | Create Saved once (201), or return unchanged existing entry (200). Never reset Applied/Interview/etc. |
 | PATCH /api/v1/applications/[jobId] | `{ status, revision }` | Atomic owner+job+revision conditional update; return updated entry/new revision (200). |

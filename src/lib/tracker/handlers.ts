@@ -1,14 +1,17 @@
 import { failure, isSameOrigin, json } from "@/lib/account/http";
 import { readBoundedJson } from "@/lib/account/request-body";
 import { privateWriteLimit } from "@/lib/account/attempt-limit";
-import { filtersSchema, jobIdSchema, revisionSchema, saveSchema, statusSchema, type TrackerEntry, type CatalogJob } from "./schemas";
+import { filtersSchema, preferencesSchema, type JobFilters, type JobPage, type JobPreferences } from "@/lib/jobs/search";
+import { jobIdSchema, revisionSchema, saveSchema, statusSchema, type CatalogJob, type TrackerEntry } from "./schemas";
 
 export class TrackerError extends Error {
   constructor(public code: string, message: string, public status: number) { super(message); }
 }
 export type TrackerAccess = {
   userId: string;
-  jobs: () => Promise<CatalogJob[]>;
+  /** One page of current listings, best matches for this person first. */
+  jobs: (filters: JobFilters) => Promise<JobPage>;
+  savePreferences?: (preferences: JobPreferences) => Promise<void>;
   /** One job by id, as the catalogue shows it (RLS still applies). */
   job?: (id: string) => Promise<CatalogJob | null>;
   list: () => Promise<TrackerEntry[]>;
@@ -16,7 +19,8 @@ export type TrackerAccess = {
   update: (id: string, revision: string, status: TrackerEntry["status"]) => Promise<TrackerEntry>;
   remove: (id: string, revision: string) => Promise<void>;
 };
-export function trackerHandlers(authorize: () => Promise<TrackerAccess | null>, limit = privateWriteLimit) {
+/** `guest` answers a job search without an account; everything else needs one. */
+export function trackerHandlers(authorize: () => Promise<TrackerAccess | null>, limit = privateWriteLimit, guest?: (filters: JobFilters, request: Request) => Promise<JobPage | null>) {
   function limited(access: TrackerAccess) {
     const wait = limit("tracker", access.userId);
     if (!wait) return null;
@@ -40,15 +44,24 @@ export function trackerHandlers(authorize: () => Promise<TrackerAccess | null>, 
   }
   const invalid = () => failure("INVALID_INPUT", "Check the opportunity, status and revision, then try again.", 400);
   return {
-    jobs: (request: Request) => run(request, async access => {
+    async jobs(request: Request) {
       const parsed = filtersSchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
       if (!parsed.success) return invalid();
-      const search = parsed.data.search?.toLowerCase() ?? "";
-      const { mode, region, source, level } = parsed.data;
-      const jobs = (await access.jobs()).filter(job => (!mode || mode === job.mode) && (!region || region === job.region) &&
-        (!source || (source === "demo") === job.isFictional) && (!level || level === job.level) &&
-        `${job.title} ${job.company} ${job.location} ${job.skills.join(" ")}`.toLowerCase().includes(search));
-      return json({ jobs });
+      try {
+        const access = await authorize();
+        if (access) return json(await access.jobs(parsed.data));
+        if (!guest) return failure("UNAUTHORIZED", "Sign in to access your saved opportunities.", 401);
+        const page = await guest(parsed.data, request);
+        return page ? json(page) : failure("RATE_LIMITED", "Too many searches. Please wait a minute.", 429);
+      } catch { return failure("TRACKER_UNAVAILABLE", "The jobs could not be loaded. Please retry.", 503); }
+    },
+    preferences: (request: Request) => run(request, async access => {
+      const parsed = preferencesSchema.safeParse(await body(request));
+      if (!parsed.success || !access.savePreferences) return failure("INVALID_INPUT", "Check your choices and try again.", 400);
+      const denied = limited(access);
+      if (denied) return denied;
+      await access.savePreferences(parsed.data);
+      return json({ preferences: parsed.data });
     }),
     job: (request: Request, id: string) => run(request, async access => {
       if (!jobIdSchema.safeParse(id).success || new URL(request.url).search) return invalid();

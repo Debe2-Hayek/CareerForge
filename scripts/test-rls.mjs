@@ -5,6 +5,7 @@ import { Client } from "pg";
 import { resolveAdminDatabaseUrl } from "./database-url.mjs";
 import { verifyTrackerRls } from "./verify-tracker-rls.mjs";
 import { verifyApplicationSending } from "./verify-application-sending.mjs";
+import { verifyJobSearch } from "./verify-job-search.mjs";
 import { verifyLiveJobsRls } from "./verify-live-jobs-rls.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
@@ -99,6 +100,7 @@ try {
   await client.query("reset role");
   await verifyTrackerRls(client, asUser, denied, a, b);
   await verifyLiveJobsRls(client, asUser, denied);
+  await verifyJobSearch(client, asUser, denied);
 } catch (error) {
   console.error("RLS verification failed:", error.code ?? error.name);
   process.exitCode = 1;

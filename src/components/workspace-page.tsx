@@ -13,8 +13,7 @@ import { journey, type Journey } from "@/lib/journey";
 import { sky, type Sky } from "@/lib/constellation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AccountProfile } from "@/lib/account/schemas";
-import { rankJobs } from "@/lib/demo-workspace";
-import { withExcerpt } from "@/lib/tracker/schemas";
+import { readMatcher, searchJobs } from "@/lib/jobs/search-server";
 
 /** "Your path" for the Overview. An addition: if anything fails, the Overview opens without it. */
 async function readJourney(client: SupabaseClient, userId: string, profile: AccountProfile, applications: { status: string }[]): Promise<{ path: Journey; sky: Sky } | null> {
@@ -36,12 +35,21 @@ async function readJourney(client: SupabaseClient, userId: string, profile: Acco
   } catch { return null; }
 }
 
+/** The job list without an account. Remotive's terms forbid asking for one before showing its jobs. */
+async function PublicJobs() {
+  const page = await createClient().then(client => searchJobs(client, {}, null)).catch(() => null);
+  if (page) return <CareerWorkspace view="jobs" guest={page} />;
+  return <main className="account-content"><div className="empty-state"><h1>The job list is temporarily unavailable.</h1><p>Please try again in a moment.</p><Link href="/jobs" className="button primary">Try again</Link><Link href="/login" className="text-button">Sign in</Link></div></main>;
+}
+
 export async function WorkspacePage({ view }: { view: "overview" | "profile" | "jobs" | "applications" }) {
   const cookieStore = await cookies();
   // Guests need neither a database connection nor sample data in an account.
-  if (!cookieStore.getAll().some(cookie => cookie.name.startsWith("sb-"))) {
+  const visitor = !cookieStore.getAll().some(cookie => cookie.name.startsWith("sb-"));
+  if (visitor && view !== "jobs") {
     redirect("/login");
   }
+  if (visitor) return <PublicJobs />;
   let account;
   let anonymous = false;
   try {
@@ -54,17 +62,16 @@ export async function WorkspacePage({ view }: { view: "overview" | "profile" | "
     if (profileError || !data) throw new Error("Profile unavailable");
     const tracker = trackerAccess(client, user.id);
     const profile = profileFromRow(data);
-    const listing = tracker.jobs();
+    // Only the pages that show jobs search for them: the best page of matches, not the whole catalogue.
+    const matching = view === "jobs" || view === "overview" ? readMatcher(client, user.id).then(async matcher => ({ seeker: matcher.seeker, page: await searchJobs(client, {}, matcher, view === "overview" ? 6 : undefined) })) : null;
+    matching?.catch(() => {}); // Awaited below; this only stops an early failure from being reported twice.
     const applications = await tracker.list();
-    // The journey needs the applications; it loads while the job catalog is still arriving.
-    const [catalog, guide, checks] = await Promise.all([listing, view === "overview" ? readJourney(client, user.id, profile, applications) : null, view === "jobs" ? readCheckableSkills(client) : []]);
-    // The Overview shows only the best matches (tracked roles arrive with the applications), so it
-    // sends a few jobs instead of the whole catalog. A refresh on focus loads the full list.
-    // Jobs: every listing, but with short descriptions; the dialog fetches the full one when opened.
-    const jobs = view === "overview" ? rankJobs(catalog, profile.skills).slice(0, 6) : view === "jobs" ? catalog.map(job => withExcerpt(job)) : catalog;
-    account = { id: user.id, profile, tracker: { jobs, applications }, journey: guide?.path ?? null, sky: guide?.sky ?? null, checks };
+    // The journey needs the applications; it loads while the jobs are still arriving.
+    const [found, guide, checks] = await Promise.all([matching, view === "overview" ? readJourney(client, user.id, profile, applications) : null, view === "jobs" ? readCheckableSkills(client) : []]);
+    account = { id: user.id, profile, tracker: { jobs: found?.page.jobs ?? [], applications }, search: found?.page, seeker: found?.seeker, journey: guide?.path ?? null, sky: guide?.sky ?? null, checks };
   } catch {
     if (anonymous) {
+      if (view === "jobs") return <PublicJobs />;
       redirect("/login");
     }
     return <main className="account-content"><div className="empty-state"><h1>Your workspace is temporarily unavailable.</h1><p>We could not load your account, profile or opportunities. Please try again or sign in again.</p><Link href={view === "overview" ? "/dashboard" : `/${view}`} className="button primary">Try again</Link><Link href="/login" className="text-button">Sign in</Link></div></main>;

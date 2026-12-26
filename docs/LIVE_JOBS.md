@@ -1,118 +1,114 @@
-# Live job listings (R2 / M4 FR-4.1, FR-4.5)
+# Live job listings (M4, FR-4.1 to FR-4.5)
 
-Owner request, 19 November 2026: real jobs from real APIs covering Lebanon,
-the region and the world, with no paid services. The owner supplied a free
-Himalayas API key in the local `.env` and authorized integrating permitted
-free sources.
+Real openings from nine permitted sources, in one table, shown once each, ranked for the person and refreshed three
+times a day. No paid service. First version 19 November 2026; rebuilt 27 December 2026.
 
-## Sources (reviewed 19 November 2026)
+## Sources
 
-| Source | Coverage | Access | Conditions we follow |
+Every row below was read from the provider's own pages on 27 December 2026. "Free to read" never means "free to apply":
+**no source here lets us submit an application**, so CareerForge never does.
+
+| Source | What it adds | Access | Rules we follow |
 | --- | --- | --- | --- |
-| Himalayas jobs API (`/jobs/api/search?country=LB`) | Remote jobs whose employers accept applicants in Lebanon, including worldwide roles | Free key, `Authorization: Bearer` (60 req/min, 10,000/day); works anonymously at lower limits | API terms (himalayas.app/terms, API clause): Apply uses the unchanged `applicationLink`; visible "Listing from Himalayas" link; shown only in CareerForge; no redistribution or JobPosting structured data; key server-side only; expired jobs removed |
-| Workable public job widget (`apply.workable.com/api/v1/widget/accounts/{board}`) | On-site roles in Lebanon/MENA: `valsoft-corp` (Beirut), `infoquest` | Public, unauthenticated; robots.txt allows | Link to the original posting and apply page; store only listed fields |
-| Greenhouse Job Board API (`boards-api.greenhouse.io/v1/boards/{board}/jobs`) | MENA roles: `careem`, `tamara` | Public, unauthenticated; robots.txt only disallows `/embed/` | Link to the original posting; `metadata` (which can contain staff emails) is never read |
+| Himalayas | Remote jobs open to people in Lebanon (about 1,900) | Free key; 60 requests a minute, 10,000 a day | Apply link unchanged, "Listing from Himalayas" link, shown only here, expired jobs removed |
+| Arbeitnow | Jobs of every kind in Europe, mostly on-site (about 1,500) | No key | Link back. **Commercial use needs an agreement with them** |
+| Greenhouse | Employers' own boards: Careem, Tamara, Bybit, Binance, Scale AI, Agoda, Ebury | Public, per employer | Only published jobs; link to the original |
+| Workable | Valsoft (Beirut), InfoQuest, Lucidya, Foodics, Salla | Public, per employer | As above; about one request a second |
+| Lever | Trendyol, Dream Games, Aleph, Kpler, RWS, XM | Public, per employer | As above; one request a second |
+| Ashby | Thndr, Ziina, Cohere, Cambly | Public, per employer | As above |
+| Jobicy | Remote jobs | No key | Credit and link; at most one read an hour |
+| Remotive | Remote jobs | No key | Name and link Remotive; at most four reads a day; **never ask for an account to see the jobs** |
+| Jooble | Jobs in the Emirates, Saudi Arabia, Egypt | A key per country, 100 requests a day | **Off**: nobody has registered for a key. It has no site for Lebanon |
 
-No free Lebanon-specific job-board API was found; Bayt and similar aggregators
-are paid or scraping-based and are not used. LinkedIn is not used. Workable and
-Greenhouse endpoints are intended for employers' own career pages; we only read
-published listings and always send users to the original page. Add employer
-boards in `src/lib/jobs/sources.ts` after checking the board is public.
+The hourly and daily limits of Jobicy and Remotive are checked against the database before each import, so an import
+started by hand respects them too.
 
-## Behavior and safeguards
+Looked at and not used: SmartRecruiters (its robots.txt refuses automated readers), LinkedIn, Bayt and Indeed (no free,
+permitted access). Add an employer board in `src/lib/jobs/sources.ts` after checking that it is public.
 
-- `npm run jobs:ingest` (or `-- --dry-run`) runs server-side with `DATABASE_URL`.
-  Only configured HTTPS hosts are fetched; no redirects; 15 s timeout; 6 MB body
-  cap; JSON content type required; 429 reports `Retry-After`; ~1.1 s between
-  Himalayas requests. Each item is schema-validated; malformed items are skipped
-  and counted; a malformed page fails that source only.
-- Text is converted to bounded plain text (no source HTML is rendered). Skills
-  are detected deterministically by whole-word keyword matching; ambiguous words
-  (Swift, React, Excel) require context. Detection can miss or over-match.
-- Rows share `job_postings` with the fictional seeds so saving, tracking and
-  learning plans work. Live rows store source, board, external ID, original and
-  apply URLs, region, published/expiry/fetched times. `unique(source, external_id)`
-  deduplicates repeat imports; IDs are stable hashes (`hm-`, `wk-`, `gh-`).
-- Each source is written in its own transaction. Full-board sources close jobs
-  absent from the latest fetch; Himalayas rows close on expiry or after 3 days
-  without being seen. A failed source is left untouched and never replaced with
-  demo data. Closed/expired rows are deleted unless a user saved them; saved
-  ones stay visible only to that owner's tracker, labeled "No longer active",
-  without an Apply link.
-- **Open to Lebanon (19 November feedback).** Himalayas tags many US-, LATAM-
-  or Europe-only roles as worldwide. At import, a remote listing is excluded when
-  its title ("(U.S. Based…)", "(LATAM)", "(…, DE, 64625)", "… - Europe") or text
-  restricts applicants elsewhere ("seeks US-based attorneys", "must be located in
-  the United States", "authorized to work in the US", "Location: Remote within
-  Europe", "experts based in Latin America", US citizenship/clearance/veterans),
-  or its time zones exclude UTC+2/+3. Phrases next to EMEA/Middle East/Lebanon/
-  worldwide are kept, as are company descriptions ("a US-based company") and
-  privacy notices. Gulf roles reserved for other nationals ("(Emirati National)")
-  are excluded on every source. Exclusions are counted in the import log
-  (`--verbose` lists them).
-- **Experience level.** Stored as `experience_level` (internship, entry, mid,
-  senior, lead) with a short label. The title's own words decide (Intern,
-  Junior, Intermediate, Senior/Lead/Leader/Architect, Director/Head/Chief/
-  Engineering Manager); otherwise the source's tag (Himalayas seniority,
-  Workable experience), raised (never lowered) by explicitly requested years
-  (≥5 senior, 3–4 mid). Years above 15 are treated as company history. The page
-  has an Experience level filter; demo roles are entry level.
-- **Removed jobs.** Himalayas search pages only cover recent jobs, so each stored
-  Himalayas job missing from them is looked up by title within its company (about
-  1 request/second). Found and still open → refreshed; found but now restricted
-  → closed; search complete without it → closed as removed. Failed or truncated
-  lookups change nothing. (Himalayas' website blocks automated page checks, so
-  the API is the evidence.)
-- RLS (`careerforge_job_is_current`) shows a live row only while active,
-  unexpired and refreshed within 7 days; students cannot write the catalog; the
-  save trigger refuses expired/stale listings.
-- UI: region filter (Lebanon / Middle East & North Africa / Worldwide remote /
-  Remote, open to Lebanon), live/demo filter, 24-card paging, "Live listing · via
-  {source}" labels, posted/checked times, matched/total skill counts, and a
-  "Match unavailable" state when no skills are detected. Ranking puts more
-  matched skills first. CareerForge never submits
-  applications to live listings; only the fictional demo jobs accept practice applications.
+## From a source to the page
 
-## Verification (19 November 2026)
+1. **Read** (`ingest.ts`, `fetch.ts`): only configured HTTPS hosts, no redirects, time and size caps. Different companies
+   are read at the same time; requests to one company go one after another with a pause. One source failing changes
+   nothing for the others, and its stored jobs stay until they are 7 days old.
+2. **Clean** (`sources.ts`, `normalize.ts`): each item is checked against a schema and turned into plain text. Left out:
+   jobs whose title or text excludes people in Lebanon, Gulf jobs reserved for other nationals, and adverts that are not
+   one job (talent pools, "start your own business").
+3. **Describe** (`fields.ts`, `text-signals.ts`): code reads the profession (18 groups), level, required years, work mode and
+   skills. A small language model running on our own server turns the text into 64 numbers that stand for its meaning.
+4. **Show once**: jobs with the same company, title and place (written the same way after cleaning) are one job. The
+   employer's own board wins, then the site that had it first.
+5. **Close**: a complete list closes what is missing from it (for Himalayas after 12 hours, because its pages can shift
+   while we read). Other feeds close a job on its end date or after 3 days unseen. Nothing older than 7 days is shown. A closed job
+   that someone saved stays in that person's tracker, marked "No longer active".
 
-- 11 new unit tests (`src/lib/jobs/jobs.test.ts`) plus catalog filter tests; all
-  110 unit tests, lint, TypeScript and production build passed.
-- Real dry run and two real imports into the development database: 191 listings
-  (Lebanon 46, MENA 41, worldwide remote 81, international remote open to
-  Lebanon 23); the second import created no duplicates (191 distinct keys).
-- `npm run test:rls` passed new checks: expired/stale rows hidden, saving them
-  refused, owner keeps saved history, student writes denied, duplicate key and
-  non-HTTPS/unknown source/region rows rejected.
-- `npm run test:jobs:live` (development server) passed three consecutive runs:
-  counts, paging, region/listing filters, Himalayas attribution and unchanged
-  apply link, saving a live listing, no horizontal overflow at 320/768/1440 px
-  and no browser errors. Screenshots reviewed.
+## Search and matching
 
-Feedback fix, 19 November 2026: 116 unit tests (restriction, level and recheck
-rules built from real listings, including cases that must be kept); `test:rls`
-level constraint; three `test:jobs:live` passes with the level filter, no
-senior-titled role stored or listed as entry level, and loaded 320/768/1440
-layouts. Real import: 177 listings (Himalayas 95, Workable 45, Greenhouse 37);
-14 Himalayas and 2 Tamara listings excluded as not open to Lebanon; 6 stored
-Himalayas jobs confirmed removed and closed (API search, with and without the
-Lebanon filter); no restricted titles remain active.
+`search_jobs` in the database filters, ranks and returns one page (at most 48), so the browser never loads the catalogue.
 
-## Limitations and next steps
+| Part of the score | Points |
+| --- | --- |
+| Skills in common, including those a skill shows (Next.js shows React) | up to 36 |
+| Similar meaning between profile and job | up to 30 |
+| Profession: read from the profile, or **chosen** by the person | 24, or 45 |
+| Level: same, one step away, two or more above | 10, 6, −15 |
+| Place, way of working, job type the person chose | 14, 4, 4 |
+| New | up to 5 |
 
-- Restriction and level detection are text heuristics. Unusual wording can still
-  slip through (for example "experience at a US-based law firm" is kept); the
-  role dialog asks students to confirm location and work-permit requirements.
-- Region "Middle East & North Africa" lists on-site roles in other countries
-  (UAE, Saudi Arabia); they may require relocation and a work visa.
+- Each further job of one company moves down a little, so one employer cannot fill the page.
+- "What are you looking for?" changes the order and hides nothing. It is saved per person and only they can read it.
+- The label (Strong, Good, Possible, Weak) leaves out the extra points for a choice: wanting a job is not fitting it. "Good"
+  needs a shared skill or a similar meaning. Every reason on the card is a fact the student can check.
+- `/jobs` is open to everyone, newest first; matching, saving and preparing an application need an account.
 
-- Ingestion is manual; there is no scheduled refresh yet. Listings disappear
-  from view 7 days after the last import. A scheduled job needs a server-side
-  secret and owner approval for the hosting configuration.
-- The hosted preview uses a separate database and has not been migrated or
-  ingested.
-- Only four employer boards are configured for on-site Lebanon/MENA roles.
-- Skill detection is a keyword heuristic; many listings have no detected
-  skills. Work mode is often unspecified, and 7 listings state no level.
-- The pre-existing `/cv/saved` 320/1440 overflow assertion in
-  `test:account:live` fails on the unmodified baseline as well; that suite
-  therefore did not reach its jobs stage.
+**Measured** (`npx tsx scripts/measure-job-matching.ts`, ten invented profiles from nurse to backend student, the first ten
+jobs each, 27 December 2026): right profession 58 → **98 of 100**, suitable level 68 → **98 of 100** against the old
+"count shared skills" order. Slowest search 0.4 to 1.2 s from a laptop. Read it with care: the profession is judged by the same rules the
+ranking uses, so it shows that the ranking obeys those rules, not that each job is right. "Before" and "after" use the same rules.
+
+## Applying
+
+For any live job, "Prepare my application" opens the [Application agent](APPLICATION_AGENT.md): a CV text and a letter for
+that job, checked against the profile and approved by the student, with copy buttons and a link to the employer's page. The student
+applies there. Greenhouse, Lever, Ashby and Workable accept applications by API only with **the employer's own key**, and
+Remotive forbids passing its jobs to other sites. Automatic sending therefore exists only for the practice employers.
+
+## Scheduled refresh
+
+`.github/workflows/jobs-refresh.yml` runs at 04:23, 12:23 and 20:23 UTC, and by hand from the Actions tab. It signs in as
+`careerforge_job_importer`, which can write live listings and nothing else: tests show it cannot read users, profiles, saved jobs
+or demo jobs. It has no password until one is set, so it cannot sign in before that.
+
+Repository secrets: `JOBS_DATABASE_URL` (that login), `HIMALAYAS_API_KEY`, and optionally `JOOBLE_KEYS` (`ae:key,sa:key,eg:key`).
+Without the first, the run fails with a clear message. GitHub pauses schedules in a public repository after 60 days without any
+activity; the Actions tab then shows a button to switch it on again.
+
+By hand: `npm run jobs:ingest` (about two and a half minutes) or `npm run jobs:ingest -- --dry-run`.
+
+## Tests
+
+- `npm test`: parsers against real response shapes, exclusions, levels, professions, duplicates, matching, wording.
+- `npm run test:rls`: expired, stale and duplicate jobs never shown; page cap; ranking; private preferences; what the import
+  login is refused.
+- `npm run test:jobs:live` (development server): totals against the database for every filter, search, paging, matching,
+  preferences, guest view, unchanged apply links, saving, 320/768/1440 layouts.
+
+## What an instructor may ask
+
+- **Why not apply automatically?** The sources do not permit it without the employer's key, and a wrong application harms the
+  student. We prepare, the student approves and sends.
+- **Why is the ranking in the database?** It sees all jobs and returns 24. Ranking in the browser meant sending thousands of
+  jobs to a phone, and the old page stopped at 500.
+- **Is this AI?** The meaning part is: a small embedding model on our server. The rest is plain rules, so each reason can be shown
+  and checked. No profile text goes to an outside service for matching.
+- **How do you know two adverts are the same job?** Company without "GmbH/Ltd", title without "(m/f/d)", and place must be equal.
+  Different wording is not merged, because hiding a real job is worse than showing it twice.
+- **What if a source changes its format?** Its schema check fails, that source is skipped, the run shows a warning, and its jobs
+  leave the page after 7 days instead of going stale.
+
+## Known weaknesses
+
+- Few jobs in Lebanon itself (about 150): no free, permitted source lists local on-site jobs. An agreement with a local
+  job board would be the real fix.
+- Profession, level and country rules are read from text by code; unusual wording can slip through. The dialog asks
+  students to check the original posting.

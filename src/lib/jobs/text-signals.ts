@@ -22,7 +22,23 @@ const vocabulary: [string, RegExp][] = ([
   ["Figma", /\bfigma\b/i], ["UI/UX", /\bui\s?\/\s?ux\b|\bux design\b|\bui design\b/i], ["SEO", /\bseo\b/i],
   ["Salesforce", /\bsalesforce\b/i], ["HubSpot", /\bhubspot\b/i], ["Accounting", /\baccounting\b|\baccountant\b/i],
   ["Project Management", /\bproject management\b|\bproject manager\b/i], ["Agile", /\bagile\b|\bscrum\b/i],
-  ["Cybersecurity", /\bcyber ?security\b|\binformation security\b/i], ["Arabic", /\barabic\b/i], ["French", /\bfrench\b/i]
+  ["Cybersecurity", /\bcyber ?security\b|\binformation security\b/i], ["Arabic", /\barabic\b/i], ["French", /\bfrench\b/i],
+  // Other professions. Names are the usual CV wording; a word that is common in any text needs its context.
+  ["English", /\b(fluent|proficient|excellent|good|strong|native|professional|written|spoken|business)\b[^.;•]{0,40}\benglish\b|\benglish\b[^.;•]{0,25}\b(fluent|fluency|proficien\w*|c1|c2|b2|native|required|speaking)\b|\benglischkenntnisse\b/i],
+  ["German", /\bgerman\b[^.;•]{0,30}\b(fluent|fluency|proficien\w*|c1|c2|b2|native|required|speaking|skills)\b|\b(fluent|native|good)\b[^.;•]{0,30}\bgerman\b|\bdeutschkenntnisse\b/i],
+  ["Customer Service", /\bcustomer (service|support|care|success)\b|\bkundenservice\b/i], ["Sales", /\bsales\b|\bvertrieb\b/i], ["Negotiation", /\bnegotiat(e|ion|ing)\b/i],
+  ["Business Development", /\bbusiness development\b/i], ["CRM", /\bcrm\b/i], ["Digital Marketing", /\bdigital marketing\b|\bperformance marketing\b|\bonline marketing\b/i],
+  ["Social Media", /\bsocial media\b/i], ["Google Ads", /\bgoogle ads\b|\badwords\b/i], ["Google Analytics", /\bgoogle analytics\b|\bga4\b/i],
+  ["Content Writing", /\bcontent (writing|creation)\b|\bcopywriting\b/i], ["Translation", /\btranslation\b|\btranslating\b/i],
+  ["Photoshop", /\bphotoshop\b/i], ["Illustrator", /\badobe illustrator\b|\bphotoshop\b[^.]{0,40}\billustrator\b/i], ["Video Editing", /\bvideo editing\b|\bpremiere pro\b|\bafter effects\b/i],
+  ["Financial Reporting", /\bfinancial (reporting|statements?)\b/i], ["IFRS", /\bifrs\b/i], ["Auditing", /\baudit(ing)?\b/i], ["Budgeting", /\bbudget(ing)?\b/i],
+  ["Financial Modeling", /\bfinancial model(l)?ing\b/i], ["Bookkeeping", /\bbookkeeping\b|\bbuchhaltung\b/i], ["Payroll", /\bpayroll\b/i], ["SAP", /\bSAP\b/], ["QuickBooks", /\bquickbooks\b/i],
+  ["Recruitment", /\brecruit(ment|ing)\b|\btalent acquisition\b/i], ["Compliance", /\bcompliance\b/i], ["Contract Management", /\bcontract (management|drafting|review)\b/i],
+  ["Procurement", /\bprocurement\b|\bpurchasing\b/i], ["Supply Chain", /\bsupply chain\b/i], ["Inventory Management", /\binventory\b/i], ["Logistics", /\blogistics\b|\blogistik\b/i],
+  ["Data Entry", /\bdata entry\b/i], ["Microsoft Office", /\b(ms|microsoft)[- ]office\b/i], ["Event Planning", /\bevent (planning|management)\b/i],
+  ["Nursing", /\bnurs(e|ing)\b/i], ["Patient Care", /\bpatient care\b/i], ["First Aid", /\bfirst aid\b|\bBLS\b|\bCPR\b/], ["Teaching", /\bteaching\b|\blesson plan(s|ning)\b/i],
+  ["Food Safety", /\bfood safety\b|\bhaccp\b/i], ["Hospitality", /\bhospitality\b/i], ["AutoCAD", /\bautocad\b/i], ["Revit", /\brevit\b|\bBIM\b/], ["SolidWorks", /\bsolidworks\b/i],
+  ["PLC", /\bPLC\b|\bSPS\b/], ["Quality Control", /\bquality (control|assurance)\b/i], ["Health and Safety", /\bhealth (and|&) safety\b|\bHSE\b/]
 ] as [string, RegExp][]);
 
 /** The skills job listings ask for, in a stable order (used for suggestions while typing skills). */

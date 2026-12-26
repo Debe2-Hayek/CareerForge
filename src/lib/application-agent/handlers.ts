@@ -1,0 +1,124 @@
+import { failure, isSameOrigin, json } from "@/lib/account/http";
+import { readBoundedJson } from "@/lib/account/request-body";
+import { AiError, type AiProvider } from "@/lib/ai/provider";
+import { AiLimitError, type AiRunStore } from "@/lib/ai/runner";
+import type { CandidateInput } from "@/lib/cv-analysis/score";
+import { problemWith, sentencesOf, type Section } from "./check";
+import { initialState, judgeSentences, runAgent, type AgentJob } from "./graph";
+import { decideSchema, removeSchema, startSchema, type AgentEvent, type AgentFact, type AgentRun, type AgentState, type EditWarning, type RunStatus } from "./model";
+
+export type AgentAccess = {
+  job(id: string): Promise<AgentJob | null>;
+  applicant(): Promise<{ candidate: CandidateInput; facts: Omit<AgentFact, "id">[] }>;
+  read(jobId: string): Promise<AgentRun | null>;
+  save(jobId: string, status: RunStatus, state: AgentState): Promise<void>;
+  remove(jobId: string): Promise<void>;
+  /** Adds the job to the owner's tracker as "Saved", if it is not there yet. */
+  track(jobId: string): Promise<void>;
+  runs: AiRunStore;
+};
+
+const statusOf = (state: AgentState): RunStatus => state.next !== "end" ? "running" : state.stopped ? "stopped" : "review";
+
+/** /api/v1/application-agent: POST prepares (live steps, one JSON object per line), PATCH decides, DELETE removes. */
+export function agentHandlers(authorize: () => Promise<AgentAccess | null>, provider: () => AiProvider | null) {
+  async function open(request: Request) {
+    if (!isSameOrigin(request)) return failure("FORBIDDEN", "This request must come from CareerForge.", 403);
+    try { return (await authorize()) ?? failure("UNAUTHORIZED", "Sign in to use the Application agent.", 401); }
+    catch { return failure("AUTH_UNAVAILABLE", "Your session could not be verified. Please try again.", 503); }
+  }
+  const unavailable = () => failure("AGENT_UNAVAILABLE", "The Application agent could not be reached. Please try again.", 503);
+
+  async function POST(request: Request) {
+    const access = await open(request);
+    if (access instanceof Response) return access;
+    const input = startSchema.safeParse(await readBoundedJson(request, 1024));
+    if (!input.success) return failure("INVALID_INPUT", "Choose a job.", 400);
+    const ai = provider();
+    if (!ai) return failure("AI_NOT_CONFIGURED", "The Application agent is not available right now.", 501);
+    const { jobId, anyway, resume } = input.data;
+    let job: AgentJob | null, applicant: Awaited<ReturnType<AgentAccess["applicant"]>>, before: AgentRun | null;
+    try { [job, applicant, before] = await Promise.all([access.job(jobId), access.applicant(), access.read(jobId)]); }
+    catch { return unavailable(); }
+    if (!job) return failure("NOT_FOUND", "This job is no longer available.", 404);
+    const found = job;
+    const from = resume && before?.status === "running" ? before.state : initialState(found);
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        // A closed page must not stop the work: every step is saved, so nothing already paid for is lost.
+        const send = (event: AgentEvent) => { try { controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`)); } catch { /* the page has gone */ } };
+        const run = (state: AgentState): AgentRun => ({ jobId, status: statusOf(state), state, updatedAt: new Date().toISOString() });
+        let state = from;
+        try {
+          for await (const next of runAgent(from, { job: found, ...applicant, anyway, provider: ai, runs: access.runs })) {
+            state = next;
+            await access.save(jobId, statusOf(state), state);
+            const last = state.log[state.log.length - 1];
+            send({ type: "step", node: last.node, note: last.note, next: state.next });
+          }
+          send({ type: "done", run: run(state) });
+        } catch (error) {
+          const [code, message] = error instanceof AiLimitError ? [error.code, `${error.message} Your progress is saved.`]
+            : error instanceof AiError ? [error.code, "The AI could not finish this step. Your progress is saved, so you can continue."]
+            : ["AGENT_UNAVAILABLE", "The agent stopped before it finished. You can continue in a moment."];
+          send({ type: "error", code, message, run: state.log.length ? run(state) : null });
+        } finally { try { controller.close(); } catch { /* already closed */ } }
+      }
+    });
+    return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
+  }
+
+  /** Checks only the sentences the student wrote or changed, against all their facts. */
+  async function checkEdits(access: AgentAccess, run: AgentRun, before: string[], after: [Section, string][]): Promise<EditWarning> {
+    const known = new Set(before.flatMap(text => text.split(/\n+/).flatMap(sentencesOf)));
+    const fresh = after.flatMap(([section, text]) => text.split(/\n+/).flatMap(sentencesOf).filter(sentence => !known.has(sentence)).map(sentence => ({ section, sentence }))).slice(0, 40);
+    if (!fresh.length) return { issues: [], meaningChecked: true };
+    const [job, { candidate, facts: own }] = await Promise.all([access.job(run.jobId), access.applicant()]);
+    const facts = own.slice(0, 60).map((fact, i): AgentFact => ({ ...fact, id: `f${i + 1}` })), ids = facts.map(fact => fact.id);
+    const context = { facts, job: job ?? { ...run.state.job, description: "" }, skills: candidate.skills.map(skill => skill.name) };
+    const issues = fresh.flatMap(({ section, sentence }) => { const problem = problemWith(sentence, ids, section, context); return problem ? [{ text: sentence, problem }] : []; });
+    const rest = fresh.map(item => item.sentence).filter(sentence => !issues.some(issue => issue.text === sentence));
+    const ai = provider();
+    if (!rest.length || !ai) return { issues, meaningChecked: !rest.length };
+    try { return { issues: [...issues, ...await judgeSentences(access.runs, ai, context.job, facts, rest)], meaningChecked: true }; }
+    catch { return { issues, meaningChecked: false }; }
+  }
+
+  async function PATCH(request: Request) {
+    const access = await open(request);
+    if (access instanceof Response) return access;
+    const input = decideSchema.safeParse(await readBoundedJson(request, 32768));
+    if (!input.success) return failure("INVALID_INPUT", "Check the text and try again.", 400);
+    const { jobId, decision, headline, summary, letter, highlights, confirmed } = input.data;
+    try {
+      const run = await access.read(jobId);
+      if (!run?.state.result) return failure("NOT_FOUND", "There is no prepared application for this job.", 404);
+      if (run.status !== "review") return failure("CONFLICT", "You have already decided on this application.", 409);
+      const old = run.state.result;
+      const text = { headline: headline ?? old.headline, summary: summary ?? old.summary, letter: letter ?? old.letter, highlights: highlights?.filter(Boolean) ?? old.highlights };
+      const edited = text.headline !== old.headline || text.summary !== old.summary || text.letter !== old.letter || text.highlights.join("\n") !== old.highlights.join("\n");
+      if (decision === "approve" && edited && !confirmed) {
+        const warning = await checkEdits(access, run, [old.headline, old.summary, old.letter, ...old.highlights],
+          [["summary", text.headline], ["summary", text.summary], ["highlights", text.highlights.join("\n")], ["letter", text.letter]]);
+        if (warning.issues.length || !warning.meaningChecked) return json({ warning });
+      }
+      const state: AgentState = decision === "approve" ? { ...run.state, result: { ...old, ...text, edited: old.edited || edited } } : run.state;
+      const status = decision === "approve" ? "approved" as const : "declined" as const;
+      await access.save(jobId, status, state);
+      // The tracker is a convenience: approving still counts if the listing has just closed.
+      if (decision === "approve") await access.track(jobId).catch(() => {});
+      return json({ run: { jobId, status, state, updatedAt: new Date().toISOString() } });
+    } catch { return unavailable(); }
+  }
+
+  async function DELETE(request: Request) {
+    const access = await open(request);
+    if (access instanceof Response) return access;
+    const input = removeSchema.safeParse(await readBoundedJson(request, 1024));
+    if (!input.success) return failure("INVALID_INPUT", "Choose a job.", 400);
+    try { await access.remove(input.data.jobId); return json({ removed: true }); } catch { return unavailable(); }
+  }
+  return { POST, PATCH, DELETE };
+}

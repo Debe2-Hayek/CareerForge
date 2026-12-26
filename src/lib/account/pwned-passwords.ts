@@ -88,4 +88,9 @@ export async function pwnedPasswordCount(password: string, options: PasswordScre
   }
 }
 
-export const isPwnedPassword: PasswordScreen = async password => (await pwnedPasswordCount(password)) > 0;
+/** One slow or dropped answer must not stop someone from changing a password: ask once more, with more time. Still fails closed. */
+export async function screenPassword(password: string, options: PasswordScreenOptions = {}) {
+  try { return (await pwnedPasswordCount(password, options)) > 0; }
+  catch { return (await pwnedPasswordCount(password, { ...options, timeoutMs: (options.timeoutMs ?? DEFAULT_TIMEOUT_MS) * 2 })) > 0; }
+}
+export const isPwnedPassword: PasswordScreen = password => screenPassword(password);

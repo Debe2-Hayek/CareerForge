@@ -39,6 +39,8 @@
     "test:jobs:live": "node scripts/verify-live-jobs-ui.mjs"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.7",
+    "@langchain/langgraph": "^1.8.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@supabase/ssr": "^0.7.0",

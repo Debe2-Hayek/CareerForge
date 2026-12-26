@@ -40,12 +40,13 @@ const noIndexSources = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // CV text extraction: load the PDF.js build as published (it relies on Node APIs).
-  serverExternalPackages: ["unpdf", "sharp", "tesseract.js"],
+  serverExternalPackages: ["unpdf", "sharp", "tesseract.js", "@langchain/langgraph", "@langchain/core", "langsmith"],
   // Free OCR of proof files: Tesseract starts a worker script and loads WebAssembly from its
   // package folders at run time, which file tracing cannot see.
   // The assistant's search reads its word vectors from disk.
   outputFileTracingIncludes: {
     "/api/v1/assistant": ["./src/data/assistant/*"],
+    "/api/v1/application-agent": ["./src/data/assistant/*"],
     "/api/v1/learning/adapt-project": ["./src/data/assistant/*"],
     "/api/v1/admin/claims/read": ["./node_modules/tesseract.js/**/*", "./node_modules/tesseract.js-core/*.{js,wasm,json}", "./node_modules/{is-url,regenerator-runtime,wasm-feature-detect,bmp-js,zlibjs,node-fetch,whatwg-url,tr46,webidl-conversions}/**/*"]
   },

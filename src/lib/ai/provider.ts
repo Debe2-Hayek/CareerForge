@@ -192,6 +192,21 @@ export function createFakeProvider(): AiProvider {
         }));
         return { model, content: JSON.stringify({ questions }) };
       }
+      if (/the writer in CareerForge's application agent/i.test(system)) {
+        const part = <T>(tag: string, fallback: T): T => { try { return JSON.parse(user.split(`<${tag}>\n`)[1].split(`\n</${tag}>`)[0]) as T; } catch { return fallback; } };
+        const facts = part<{ id: string; kind: string; text: string }[]>("facts", []);
+        const lead = facts.find(fact => fact.kind === "experience" || fact.kind === "project") ?? facts[0];
+        // The first draft invents a claim on purpose, so the fact check and the revision can be seen working.
+        const lie = user.includes("<issues>") ? [] : [{ text: "Led 40 engineers at Google.", facts: [lead?.id ?? "f1"] }];
+        const said = lead?.text.split(/(?<=\.)\s/)[0] ?? "";
+        return { model, content: JSON.stringify({ headline: "", summary: [{ text: `Test draft: ${said}`, facts: [lead?.id] }], highlights: [{ text: said, facts: [lead?.id] }, ...lie],
+          letter: [{ text: `Test draft: this letter is for ${part("job", { title: "" }).title}.`, facts: [] }, { text: said, facts: [lead?.id] }] }) };
+      }
+      if (/the meaning checker in CareerForge's application agent/i.test(system)) {
+        const sentences = JSON.parse(user.split("<sentences>\n")[1].split("\n</sentences>")[0]) as { id: string; text: string }[];
+        return { model, content: JSON.stringify({ sentences: sentences.map(({ id, text }) => ({ id, claim: text.slice(0, 80), verdict: /\bled\b/i.test(text) ? "false" : "true" })) }) };
+      }
+      if (/the reviewer in CareerForge's application agent/i.test(system)) return { model, content: JSON.stringify({ issues: [] }) };
       if (/adapt a project brief for a CareerForge learner/i.test(system)) {
         let facts: { requirements?: { id: string; text: string }[]; gaps?: { id: string; topic: string }[] } = {};
         try { facts = JSON.parse(user.slice(user.indexOf("{"), user.lastIndexOf("}") + 1)); } catch { /* keep defaults */ }

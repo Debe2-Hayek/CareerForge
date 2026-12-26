@@ -126,7 +126,7 @@ export async function verifyLearningLive(context) {
     await page.getByRole("searchbox", { name: "Search courses" }).fill("machine learning");
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page).toHaveURL(/q=machine\+learning/);
-    await expect(page.getByText(/\d+ free courses/)).toBeVisible();
+    await expect(page.getByText(/\d+ free courses/)).toBeVisible({ timeout: 15000 }); // waits on an outside course search
     assert.ok(await page.locator('a[target="_blank"][rel="noopener noreferrer"]').count() > 10);
 
     step = "API validation";

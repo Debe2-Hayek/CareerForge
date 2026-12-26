@@ -8,8 +8,9 @@ Status words: **Live** = on careerforge-phi.vercel.app. **Ready** = built and te
 waiting for its production database step and merge (none right now). **Waiting on credits** = works, but its AI
 part needs OpenRouter credits before it gives real answers.
 
-**26 December 2026:** the site is offline. Vercel reports the deployment as paused and neither Supabase
-project address exists. "Live" below means released to production; it is reachable again once both are resumed.
+**26 December 2026:** the site and its database were paused and are back online. The old shared development database is
+replaced by "CareerForge Development", in the same Supabase organisation as the live one. The live database is the one
+called "CareerForge Preview" there: do not delete it.
 
 ---
 

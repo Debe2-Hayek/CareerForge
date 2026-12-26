@@ -14,6 +14,16 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Adapt this project to me
+- **What:** on any CareerForge project brief, "Adapt with AI" rewrites it as build steps around the topics you still
+  need, in a theme you choose (for example "a football club"). Your version is saved to your account.
+- **Where:** open a project from Project ideas or any roadmap; look for "Make it yours" under the brief.
+- **How to try:** open Project ideas, choose a brief, type a theme and press Adapt with AI. Refresh: it is still there.
+- **What keeps it honest:** the AI cannot drop a requirement (code puts it back), add invented numbers or links, or
+  name a gap you do not have. The original brief stays below your version.
+- **Limits:** 5 a day per student. Details and instructor questions: [PROJECT_IDEAS.md](PROJECT_IDEAS.md).
+- **Status:** Ready. Needs its database step (`202612260001_project_adaptations.sql`) on the live database before merging.
+
 ## The AI assistant names its sources (RAG)
 - **What:** before answering, the assistant searches CareerForge's own roadmaps, lessons, projects and pages. The
   answer shows small numbers and a "Sources in CareerForge" list that opens the exact topic.
@@ -24,7 +34,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How it works:** the search runs on our own server with a small free model. It adds no extra AI calls and needs
   no database change. Details and instructor questions: [ASSISTANT.md](ASSISTANT.md).
 - **Remember:** roadmap.sh content is not used. Its licence allows personal use only without the owner's consent.
-- **Status:** Ready (no database change).
+- **Status:** Live (PR #60, 26 December 2026).
 
 ## Projects picked for your skill gaps
 - **What:** Project ideas now starts with up to three projects chosen for you. Each one practises several of your

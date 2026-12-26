@@ -378,3 +378,12 @@
 .picksNote { margin: 14px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
 .picksNote a { color: var(--ink); }
 @media (max-width: 560px) { .careerForm { flex-basis: 100%; } }
+
+/* A brief adapted to the learner */
+.adapt { padding: 18px; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line)); border-radius: 14px; background: var(--surface); }
+.adapt h3 em { margin-left: 6px; color: var(--muted); font-size: 12.5px; font-style: normal; font-weight: 500; }
+.panelBlock ol.adaptSteps { gap: 18px; padding: 0; list-style: none; counter-reset: step; }
+.adaptSteps > li { position: relative; display: grid; gap: 6px; padding-left: 38px; counter-increment: step; }
+.adaptSteps > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); font-size: 13px; font-weight: 600; }
+.adaptSteps strong { color: var(--ink); font-weight: 600; }
+.adapt .hint:empty { display: none; }

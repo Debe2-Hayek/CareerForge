@@ -47,6 +47,28 @@ try {
   await client.query("set local role anon");
   await denied("select id from public.profiles");
   console.log("PASS: profile trigger, owner CRUD, two-way isolation, role/id protection, anonymous denial");
+  await client.query("reset role");
+  await asUser(a);
+  await client.query("select public.save_project_adaptation('frontend', 'recipe-finder', '{\"steps\":[]}'::jsonb)");
+  await client.query("select public.save_project_adaptation('frontend', 'recipe-finder', '{\"steps\":[1]}'::jsonb)");
+  assert.deepEqual((await client.query("select plan from public.project_adaptations")).rows, [{ plan: { steps: [1] } }], "one version per project");
+  await denied("insert into public.project_adaptations (user_id, roadmap_id, project_id, plan) values ($1, 'x', 'x', '{}')", [a]);
+  await denied("select public.save_project_adaptation('Bad id', 'x', '{}'::jsonb)", [], "23514");
+  await denied("select public.save_project_adaptation('x', 'x', jsonb_build_object('a', repeat('x', 17000)))", [], "23514");
+  await asUser(b);
+  assert.equal((await client.query("select 1 from public.project_adaptations")).rowCount, 0);
+  await client.query("select public.save_project_adaptation('frontend', 'recipe-finder', null)");
+  await asUser(a);
+  assert.equal((await client.query("select 1 from public.project_adaptations")).rowCount, 1, "another user cannot remove it");
+  await client.query("select public.save_project_adaptation('frontend', 'recipe-finder', null)");
+  assert.equal((await client.query("select 1 from public.project_adaptations")).rowCount, 0);
+  assert.equal((await client.query("select public.reserve_ai_run('project_adapt', repeat('a', 64), 'project-adapt.v1') r")).rows[0].r.remaining, 4);
+  assert.equal((await client.query("select public.reserve_ai_run('assistant_chat', repeat('a', 64), 'assistant.v2') r")).rows[0].r.remaining, 19, "earlier limits are kept");
+  await client.query("reset role");
+  await client.query("set local role anon");
+  await denied("select public.save_project_adaptation('x', 'x', '{}'::jsonb)");
+  await denied("select 1 from public.project_adaptations");
+  console.log("PASS: adapted projects are owner-only, one per project, bounded; AI limits kept");
   await verifyTrackerRls(client, asUser, denied, a, b);
   await verifyLiveJobsRls(client, asUser, denied);
 } catch (error) {

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { z } from "zod";
 import { AiError, completeJson, type AiProvider, type AiRequest } from "./provider";
 
-export type AiFeature = "profile_autofill" | "document_generate" | "evidence_check" | "skill_bank_draft" | "cv_analysis" | "career_analysis" | "interview_questions" | "interview_review" | "assistant_chat";
+export type AiFeature = "profile_autofill" | "document_generate" | "evidence_check" | "skill_bank_draft" | "cv_analysis" | "career_analysis" | "interview_questions" | "interview_review" | "assistant_chat" | "project_adapt";
 export type Reservation =
   | { status: "cached"; output: unknown }
   | { status: "reserved"; runId: string; remaining: number }

@@ -3,7 +3,7 @@ import { claimStatusInfo } from "@/lib/claims/model";
 import { features } from "@/lib/features";
 import { roadmaps } from "@/lib/roadmaps/catalog";
 import { isAssistantHref } from "./citations";
-import { loadEmbeddings, similarity, type Embed } from "./embeddings";
+import { sharedEmbeddings, similarity, type Embed } from "./embeddings";
 
 /**
  * Retrieval for the assistant (the "R" in RAG). It searches CareerForge's own public content:
@@ -92,9 +92,8 @@ type Index = { entries: Entry[]; seenIn: Map<string, number>; average: number; e
 let index: Index | null = null;
 
 function buildIndex(): Index {
-  let embed: Embed | null = null;
   // Without the vector files the assistant still searches by keyword.
-  try { embed = loadEmbeddings(); } catch (error) { console.error("Assistant search is using keywords only:", error instanceof Error ? error.message : "unknown error"); }
+  const embed = sharedEmbeddings();
   const seenIn = new Map<string, number>();
   const entries = passages().map((passage): Entry => {
     const terms = new Map<string, number>();

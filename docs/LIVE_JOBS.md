@@ -1,6 +1,6 @@
 # Live job listings (M4, FR-4.1 to FR-4.5)
 
-Real openings from nine permitted sources, in one table, shown once each, ranked for the person and refreshed three
+Real openings from eight permitted sources (a ninth, Jooble, waits for a key), in one table, shown once each, ranked for the person and refreshed three
 times a day. No paid service. First version 19 November 2026; rebuilt 27 December 2026.
 
 ## Sources

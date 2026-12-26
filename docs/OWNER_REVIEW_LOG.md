@@ -14,7 +14,7 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
-## Jobs from nine sources, matched to each person
+## Jobs from eight sources, matched to each person
 - **What:** Find opportunities now holds about 3,800 real jobs in 18 fields, not only technology: Lebanon, the region, remote
   and Europe. The same job on two sites is shown once, and closed jobs disappear.
 - **Where:** Find opportunities in the menu. Visitors can now browse it without an account.

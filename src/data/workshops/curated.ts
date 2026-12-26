@@ -12,52 +12,6 @@ const reactor = { ...verified, format: "Live Online", platform: "Microsoft React
 export const curatedWorkshops: Workshop[] = [
   // ---- Verified live sessions (times as published in UTC by Microsoft) ----
   {
-    ...reactor, id: "reactor-27765", sourceId: "reactor:27765", title: "Durable Execution for .NET Workflows with Dapr, Aspire and Diagrid",
-    outcomeHook: "See a workflow survive a crash and continue where it stopped.",
-    description: "A live build of a durable workflow in .NET with Dapr Workflow, run and debugged locally with Aspire, then moved to a managed engine. Useful if you want services that recover from restarts, timeouts and mid-run deployments.",
-    instructorOrHost: "Microsoft Reactor", category: "Cloud & DevOps", difficulty: "Intermediate", startDateTime: "2026-12-09T17:00:00Z", durationMinutes: 60,
-    prerequisites: ["Basic C# or another backend language"], keyTakeaways: ["What durable execution means", "How Dapr Workflow keeps state", "How to inspect a running workflow"],
-    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27765/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27765/",
-    accessNotes: "Free registration with an email address.", isFeatured: true, relatedRoadmaps: ["devops", "csharp", "cloud-engineer"]
-  },
-  {
-    ...reactor, id: "reactor-27746", sourceId: "reactor:27746", title: "Building Multi-Agent Workflows with Microsoft Foundry & Microsoft Agent Framework",
-    outcomeHook: "Learn to coordinate several AI agents with people in control.",
-    description: "A closer look at graph-based workflows for AI agents: routing messages, branching, running steps in parallel, pausing and resuming, and asking a person to approve an action.",
-    instructorOrHost: "Microsoft Reactor", category: "AI & ML", difficulty: "Advanced", startDateTime: "2026-12-09T04:00:00Z", durationMinutes: 60,
-    prerequisites: ["Some experience calling a language model from code"], keyTakeaways: ["When agents need an explicit workflow", "Parallel and conditional steps", "Checkpoints and human approval"],
-    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27746/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27746/",
-    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["ai-agents", "ai-engineer"]
-  },
-  {
-    ...reactor, id: "reactor-27723", sourceId: "reactor:27723", title: "From Insight to Action: Build a Real Workplace App",
-    outcomeHook: "Follow a data app from a real problem to a working product.",
-    description: "Starts with a problem people have at work and builds a working app on Microsoft Fabric, explaining the decisions, trade-offs and lessons along the way.",
-    instructorOrHost: "Microsoft Reactor", category: "AI & ML", difficulty: "Beginner", startDateTime: "2026-12-04T01:00:00Z", durationMinutes: 60,
-    prerequisites: [], keyTakeaways: ["Turning a question into data you need", "Moving from insight to an app", "Trade-offs in a small data product"],
-    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27723/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27723/",
-    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["data-analyst", "power-bi"]
-  },
-
-  {
-    ...reactor, id: "reactor-27815", sourceId: "reactor:27815", title: "Strengthening Your Cloud Applications: Layer 7 Security Essentials",
-    outcomeHook: "Learn how web application firewalls stop real attacks.",
-    description: "Key ideas and practical steps for protecting web traffic: why application-layer security matters, how Azure's web application firewall and DDoS protection work, and how to deploy them well.",
-    instructorOrHost: "Microsoft Reactor", category: "Cybersecurity", difficulty: "Intermediate", startDateTime: "2026-12-08T02:00:00Z", durationMinutes: 60,
-    prerequisites: ["How HTTP works"], keyTakeaways: ["Why layer 7 security matters", "Web application firewalls", "Protection against denial of service"],
-    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27815/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27815/",
-    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["cyber-security", "devsecops", "cloud-engineer"]
-  },
-  {
-    ...reactor, id: "reactor-27794", sourceId: "reactor:27794", title: "VS Code Live: Release Recap",
-    outcomeHook: "See the newest editor features you can use the same day.",
-    description: "A monthly live tour of the latest Visual Studio Code features with members of the team, useful from your first project onwards.",
-    instructorOrHost: "Microsoft Reactor", category: "Web Dev", difficulty: "Beginner", startDateTime: "2026-12-10T16:00:00Z", durationMinutes: 60,
-    prerequisites: [], keyTakeaways: ["New VS Code features", "Faster everyday editing", "Working with the team's tips"],
-    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27794/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27794/",
-    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["frontend", "ai-coding"]
-  },
-  {
     ...reactor, id: "reactor-27814", sourceId: "reactor:27814", title: "Bicep 101: Learning the Fundamentals of Microsoft's Infrastructure as Code Language",
     outcomeHook: "Write and deploy your first infrastructure as code file.",
     description: "An introduction for people new to infrastructure as code. The demo writes a Bicep file in VS Code, deploys it, reuses verified modules and previews each change before making it.",
@@ -65,6 +19,78 @@ export const curatedWorkshops: Workshop[] = [
     prerequisites: [], keyTakeaways: ["What infrastructure as code solves", "A first Bicep file", "Previewing and deploying changes"],
     registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27814/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27814/",
     accessNotes: "Free registration with an email address.", relatedRoadmaps: ["terraform", "devops", "cloud-engineer"]
+  },
+  {
+    ...reactor, id: "reactor-27780", sourceId: "reactor:27780", title: "Durable Execution for Any Agent on Microsoft Foundry", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "See an AI agent crash and carry on without losing its work.",
+    description: "Shows how durable execution saves every step of a long-running agent, so progress and memory survive a restart, and then deploys the result to managed Kubernetes on Azure.",
+    instructorOrHost: "Microsoft Reactor", category: "AI & ML", difficulty: "Intermediate", startDateTime: "2027-01-06T19:00:00Z", durationMinutes: 60,
+    prerequisites: ["Some experience building with AI agents"], keyTakeaways: ["Why long-running agents lose work", "Checkpoints and recovery", "Running agents on Kubernetes"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27780/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27780/",
+    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["ai-agents", "ai-engineer", "kubernetes"]
+  },
+  {
+    ...reactor, id: "reactor-27812", sourceId: "reactor:27812", title: "GitHub Copilot App Hands-On: From Sessions to Pull Requests", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "Fix a bug with an AI assistant and open a pull request you can defend.",
+    description: "A guided exercise with a sample book app: plan and make a bug fix in an isolated session, check it with tests, builds and previews, then open a pull request and look into failing checks.",
+    instructorOrHost: "Microsoft Reactor", category: "Web Dev", difficulty: "Beginner", startDateTime: "2027-01-19T18:00:00Z", durationMinutes: 90,
+    prerequisites: ["Basic Git"], keyTakeaways: ["Planning a change with an assistant", "Checking its work with tests", "Reviewing a pull request"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27812/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27812/",
+    accessNotes: "Free registration with an email address.", isFeatured: true, relatedRoadmaps: ["ai-coding", "git-github", "frontend"]
+  },
+  {
+    ...reactor, id: "reactor-27816", sourceId: "reactor:27816", title: "Deployment Stacks: Azure's Standard for Infrastructure as Code", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "Catch and undo changes made by hand in the cloud.",
+    description: "A live demo that deploys an environment from Bicep, changes it by hand, finds the difference and puts it back, then protects the resources from accidental edits.",
+    instructorOrHost: "Microsoft Reactor", category: "Cloud & DevOps", difficulty: "Intermediate", startDateTime: "2027-01-27T18:00:00Z", durationMinutes: 60,
+    prerequisites: ["Basic infrastructure as code"], keyTakeaways: ["What drift is and how to find it", "Managing resources as one unit", "Blocking unwanted changes"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27816/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27816/",
+    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["azure", "terraform", "devops"]
+  },
+  {
+    ...reactor, id: "reactor-27974", sourceId: "reactor:27974", title: "AI on Device: Running Microsoft Phi Models on a Raspberry Pi", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "Run a language model on a small computer, with no cloud.",
+    description: "Starts in the browser with JavaScript, then runs a small Phi model live on a Raspberry Pi with Python, covering privacy, offline use, cost and what small hardware can really do.",
+    instructorOrHost: "Microsoft Reactor", category: "AI & ML", difficulty: "Intermediate", startDateTime: "2027-02-08T21:30:00Z", durationMinutes: 30,
+    prerequisites: ["Basic Python"], keyTakeaways: ["Why run a model on the device", "Phi on a Raspberry Pi", "Limits of small hardware"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27974/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27974/",
+    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["embedded-engineer", "ai-engineer", "python"]
+  },
+  {
+    ...reactor, id: "reactor-27946", sourceId: "reactor:27946", title: "Build Agentic AI Apps That Choose the Right Model for Every Request", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "Send each request to the model that fits it, and spend less.",
+    description: "A hands-on session that builds an app using several models: start with an efficient one and move up to a stronger one only when the task needs it.",
+    instructorOrHost: "Microsoft Reactor", category: "AI & ML", difficulty: "Intermediate", startDateTime: "2027-02-09T17:00:00Z", durationMinutes: 60,
+    prerequisites: ["Some experience calling a language model from code"], keyTakeaways: ["Routing requests between models", "Balancing cost, speed and quality", "Choosing models as a design decision"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27946/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27946/",
+    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["ai-engineer", "ai-agents", "software-architect"]
+  },
+  {
+    ...reactor, id: "reactor-27836", sourceId: "reactor:27836", title: "Bicep 102: Beyond the Basics, Scaling Your Infrastructure as Code with Bicep", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "Turn one Bicep file into code that several teams can share.",
+    description: "Follows on from Bicep 101. The demo splits a file into modules, shares them through a private registry, adds settings for each environment and checks every deployment in a pipeline.",
+    instructorOrHost: "Microsoft Reactor", category: "Cloud & DevOps", difficulty: "Advanced", startDateTime: "2027-02-10T18:00:00Z", durationMinutes: 60,
+    prerequisites: ["Bicep basics"], keyTakeaways: ["Modules and shared registries", "Settings for each environment", "Previewing changes in a pipeline"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27836/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27836/",
+    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["azure", "devops", "cloud-engineer"]
+  },
+  {
+    ...reactor, id: "reactor-27950", sourceId: "reactor:27950", title: "Build AI Agents That Can Use Tools and Take Action", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "Go from a chatbot to an agent that gets a task done.",
+    description: "Builds an agent that works through a task, reads company data and calls tools, with controls on what it may access and do.",
+    instructorOrHost: "Microsoft Reactor", category: "AI & ML", difficulty: "Intermediate", startDateTime: "2027-03-02T17:00:00Z", durationMinutes: 60,
+    prerequisites: ["Some experience calling a language model from code"], keyTakeaways: ["Connecting tools and MCP", "Coordinating a multi-step task", "Limiting what an agent can do"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27950/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27950/",
+    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["ai-agents", "ai-engineer", "ai-security"]
+  },
+  {
+    ...reactor, id: "reactor-27968", sourceId: "reactor:27968", title: "POSETTE: An Event for Postgres 2027", lastVerifiedAt: "2026-12-26",
+    outcomeHook: "Learn PostgreSQL from the people who build and run it.",
+    description: "The livestream timed for Europe, the Middle East, Africa and Asia: a free online event about PostgreSQL with talks by users, contributors and Microsoft's Postgres team. The organisers publish the full schedule on 26 January 2027.",
+    instructorOrHost: "Microsoft Reactor", category: "Cloud & DevOps", difficulty: "Intermediate", startDateTime: "2027-03-31T07:00:00Z", durationMinutes: 210,
+    prerequisites: ["Basic SQL"], keyTakeaways: ["How others use PostgreSQL", "News from contributors", "Ideas for your own database"],
+    registrationOrWatchUrl: "https://developer.microsoft.com/en-us/reactor/events/27968/", sourceUrl: "https://developer.microsoft.com/en-us/reactor/events/27968/",
+    accessNotes: "Free registration with an email address.", relatedRoadmaps: ["postgresql-dba", "sql", "backend"]
   },
 
   // ---- AI & ML ----

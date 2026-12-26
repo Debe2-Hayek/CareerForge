@@ -1,6 +1,6 @@
 # Career analysis (report M2, FR-2.1 to 2.3)
 
-`/career-analysis` scores every career roadmap (34 roles) for the signed-in user, ranks them,
+`/career-analysis` scores every career roadmap (39 roles) for the signed-in user, ranks them,
 and shows one career in detail (`?career=<id>`).
 
 ## The match is code
@@ -40,7 +40,7 @@ coach, then the topics by priority (Gaps, Covered, All; six per group with "Show
 ## Checks
 
 - Unit: `src/lib/career-analysis/career-analysis.test.ts` (matching, priorities, evidence
-  weights, all 34 careers ranked with a web profile ranking a web career first, the guard, the
+  weights, all 39 careers ranked with a web profile ranking a web career first, the guard, the
   endpoint with the test AI).
 - Live on development with the test AI (`scripts/verify-career-analysis-live.mjs`): closest
   careers Full Stack 16%, Frontend 15%; React shown Proven; the coach answered and its invented

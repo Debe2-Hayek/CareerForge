@@ -19,7 +19,7 @@ uses CSS 3D transforms only.
 
 ## Content
 
-- **Curated** (`src/data/workshops/curated.ts`): 20 self-paced resources and 6
+- **Curated** (`src/data/workshops/curated.ts`): 20 self-paced resources and 9
   Microsoft Reactor live sessions (AI, web, security and cloud). Every page was opened on `lastVerifiedAt`.
   Hooks and descriptions are original. `durationNote` quotes a range the
   publisher states; `durationEstimated` marks a length nobody states ("our estimate").
@@ -44,7 +44,7 @@ Popularity, seats and ratings are never shown because no source supports them.
 | Cloud Native Now webinars | Cost could not be confirmed |
 | Security Boulevard, DevOps.com | Calendar requests are refused (403) |
 | Company Luma calendars (Pulumi, Convex, MotherDuck and others) | Mix venues and online events without saying which |
-| Reactor listing pages | No public feed; verified events are curated by hand |
+| Reactor listing pages | Only an undocumented feed the site uses itself; verified events are curated by hand |
 | Automatic Reactor proposals | Microsoft's site terms limit use to personal and non-commercial and do not clearly allow automated collection, so no job collects its listings |
 
 ## Pictures

@@ -39,7 +39,7 @@ See [timed assessment behavior](docs/TIMED_SKILL_CHECKS.md).
 Workshops (`/workshops`) lists verified live sessions and hand-checked self-paced
 practice; see [workshops](docs/WORKSHOPS.md). Account storage uses migrations
 `202611230001_workshop_bookmarks.sql` and `202611230002_workshop_suggestions.sql` (in production).
-Learning roadmap offers 90 simple, free roadmaps (34 roles, 56 skills): open one,
+Learning roadmap offers 99 simple, free roadmaps (39 roles, 60 skills): open one,
 follow the boxes, tick topics as you learn. It includes project briefs, a library
 of openly licensed free courses and tutorials, and owner-only progress across
 devices; topics shared between roadmaps count everywhere. Python and JavaScript &

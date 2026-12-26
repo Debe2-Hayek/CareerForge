@@ -34,9 +34,9 @@ they offered too many choices at once.
 5. **Career roadmaps** (`/learning-roadmap/careers`) and the **product map**
    (`/learning-roadmap/product`) are linked from the footer, unchanged.
 
-## Content (22 November 2026)
+## Content (26 December 2026)
 
-90 roadmaps (34 roles, 56 skills), about 2,200 topics, 286 project briefs, 1,194
+99 roadmaps (39 roles, 60 skills), about 2,440 topics, 313 project briefs, 1,194
 free courses and 457 tutorials. Every shared topic and every core topic of the six
 main roles (front end, back end, full stack, data analyst, AI engineer, cyber
 security) has a short lesson; Python and JavaScript & Web have full lessons.
@@ -50,6 +50,12 @@ security) has a short lesson; Python and JavaScript & Web have full lessons.
 | In-depth lessons | `src/data/learning/{python,web}.ts` | Original CareerForge text |
 | Free courses | `src/data/open-catalog/courses.json` | Free Programming Books, CC BY 4.0 |
 | Tutorials | `src/data/open-catalog/tutorials.json` | build-your-own-x (CC0), project-based-learning (MIT) |
+
+**Official-source tracks** (`src/data/roadmaps/official.ts`): nine roadmaps whose own
+topics link only to the sites in `officialHosts`: standards bodies, public agencies,
+universities, teaching non-profits and the maker of each tool. A unit test enforces
+the list. Shared topics keep their usual links. The text is original and has had no
+subject-expert review.
 
 **Adding a roadmap** takes one text block (format in `src/lib/roadmaps/parse.ts`):
 `## Section | goal | task`, `- Core topic | summary | resources`, `+` good to know,

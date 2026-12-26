@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { officialHosts, officialRoadmaps } from "@/data/roadmaps/official";
 import { progressInputSchema, validateAgainstCatalog, type LearningSnapshot } from "@/lib/learning/api";
 import { courses, getCourse } from "@/lib/learning/catalog";
 import { courseSchema } from "@/lib/learning/schema";
@@ -31,6 +32,19 @@ test("the catalogue is large, unique and every reference resolves", () => {
       assert.ok(resource.free, `${roadmap.id}/${topic.id}`);
     }
   }
+});
+
+test("official tracks link their own topics only to primary sources", () => {
+  const allowed = new Set(officialHosts), used = new Set<string>();
+  for (const [{ id }] of officialRoadmaps) for (const topic of allTopics(id).filter(item => !item.shared)) {
+    assert.ok(topic.resources.length, `${id}/${topic.id} has no source`);
+    for (const resource of topic.resources) {
+      const host = new URL(resource.url).hostname;
+      assert.ok(allowed.has(host), `${id}/${topic.id} links to ${host}`);
+      used.add(host);
+    }
+  }
+  assert.deepEqual(officialHosts.filter(host => !used.has(host)), [], "the list names only sites in use");
 });
 
 test("a shared topic is identical in every roadmap that uses it", () => {

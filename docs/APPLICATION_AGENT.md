@@ -1,7 +1,8 @@
-# Application agent (part 1: prepare and approve)
+# Application agent
 
 Prepares CV text and a cover letter for one job, using only the student's saved profile (report
-module M7). It stops at the student's decision. **It sends nothing to an employer.**
+module M7). The student approves, and can then send it to a **practice employer** inside CareerForge.
+**Real employers never get anything from CareerForge.**
 
 ## The state graph
 
@@ -57,6 +58,36 @@ the checks and are not real student data, so this shows that the meaning check i
 When the student changes the text, the new sentences go through both checks against the whole profile. Problems are
 shown as a warning; the student can fix them or approve anyway, because it is their application.
 
+## Sending to the practice employer
+
+The app's fictional jobs belong to a practice employer (the report's "Mock ATS"). Its inbox is a table students cannot
+reach directly. Real listings cannot be sent: the database refuses, whatever the page asks.
+
+**The form** (`sending.ts`) is filled with what the profile knows: name, e-mail, place, education, languages, years of
+work. Work permit, start date, salary, hours, phone and working on site are always left empty for the student.
+
+**The rules** are the student's: consent (off until they turn it on), a maximum in 24 hours (1 to 20), a match under
+which the agent asks first, and companies to leave out. The database reads them again at the moment of sending.
+
+**Three steps**, all in `202612270001_application_sending.sql`:
+
+1. `begin` checks every rule and reserves one submission with one fixed key.
+2. `deliver` gives it to the inbox, which stores one application per key.
+3. `finish` looks in the inbox and records the truth: sent, or not delivered.
+
+| What goes wrong | What happens |
+|---|---|
+| Double click, or two tabs | The second one finds the first; one application |
+| The employer system is down | Recorded as not delivered. Nothing is retried automatically |
+| It arrived but the reply was lost | `finish` finds it in the inbox: sent |
+| The server stops halfway | The next try finds it, or sends it with the same key |
+
+While an application is with the employer its text cannot change. The student can withdraw it. A withdrawn application
+still counts towards the maximum in 24 hours.
+
+**History** (`application_events`) lists consent, rule changes, every try, and every tracker status change with its
+date. Students can read it but not change it. Application insights will use it.
+
 ## Data and privacy
 
 - Table `application_packages`: one row per student and job, readable only by its owner (RLS). Writes go
@@ -64,7 +95,8 @@ shown as a warning; the student can fix them or approve anyway, because it is th
 - The agent only reads the profile; no code path in it writes to profile tables.
 - Sent to the AI: the job text and the chosen facts. The name is added to the letter by our own code. A name or
   contact detail that the student typed into a description would be sent with that description.
-- Approving stores the text and saves the job in the tracker as "Saved", never "Applied".
+- Approving stores the text and saves the job in the tracker as "Saved". Only a confirmed delivery makes it "Applied".
+- Form answers and e-mail are stored only with that application. They are not sent to the AI. Deleting the account deletes them.
 - An application takes 3 to 8 AI steps; a student can use 60 a day (`reserve_ai_run`), which only stops abuse. The same step with the same input reuses the earlier answer for 30 days.
 
 ## Limits of this version
@@ -73,7 +105,7 @@ shown as a warning; the student can fix them or approve anyway, because it is th
 - An AI judges the meaning, so it can be wrong. The student must still read the text.
 - Live listings often hold only an excerpt of the posting, so the agent may miss requirements.
 - Text is in English only.
-- Not built yet (part 2): sending to the Mock ATS, daily application limit, exclusions, consent, audit history, outcomes.
+- The practice employer never answers. An invented answer would only teach something false.
 
 ## Checks
 
@@ -82,6 +114,21 @@ shown as a warning; the student can fix them or approve anyway, because it is th
 - `scripts/verify-agent-live.mjs`: the full journey in a browser, on development, with a temporary student.
 
 ## Instructor questions
+
+**Why a practice employer?** Most job sites forbid automatic applications, and a test must not bother real recruiters.
+It lets the whole process be shown and tested honestly.
+
+**How do you guarantee an application is not sent twice?** One fixed key per application, a unique key in the inbox, one
+open submission per student and job (a unique index), and a lock per student. A database test repeats the delivery and checks there is one.
+
+**Why does the database check the rules, not only the page?** A page can be old or bypassed. Consent withdrawn a second ago must count.
+
+**Why is there no API key between CareerForge and the practice employer, as the plan suggested?** Both live in the same
+database, so a key would protect nothing. The boundary is the inbox table and one function. A real employer system
+would replace `deliver` with a web request and a secret key; the other two steps stay the same.
+
+**Why three functions instead of one?** With a real employer the delivery is outside our transaction and can fail halfway.
+The design handles that already.
 
 **Why a graph and not one prompt?** The path is not fixed: the agent can stop early, loop back, or continue
 later. A graph makes those paths explicit and testable, and each step has one job.

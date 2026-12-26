@@ -116,8 +116,77 @@ try {
   const row = await saved(job.id);
   assert.deepEqual([row.status, row.state.result.letter, row.state.result.edited], ["approved", "I would like to help.", true]);
   assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Saved" }], "tracked, but not marked as applied");
-  await expect(approved.getByText(/no employer to apply to/)).toBeVisible();
+  const history = s.page.getByRole("region", { name: "History" });
+  await expect(history.getByText(/added as Saved/)).toBeVisible({ timeout: 15000 });
   await s.page.screenshot({ path: `${shots}/approved.png`, fullPage: true });
+
+  stage = "sending needs consent, and the form never guesses sensitive answers";
+  const send = s.page.getByRole("region", { name: /^Send it to/ }), rules = s.page.getByRole("region", { name: "Your rules" });
+  await expect(send.getByRole("button", { name: "Send application" })).toBeDisabled();
+  await expect(send.getByLabel("Full name")).toHaveValue("Rana Haddad");
+  await expect(send.getByLabel("Email")).toHaveValue(user.email);
+  await expect(send.getByLabel(/allowed to work/)).toHaveValue("");
+  await rules.getByLabel(/Allow sending to practice employers/).check();
+  await rules.getByRole("button", { name: "Save rules" }).click();
+  await expect(rules.getByText("Saved.")).toBeVisible({ timeout: 15000 });
+  await expect(history.getByText(/You allowed CareerForge/)).toBeVisible({ timeout: 15000 });
+  await send.getByRole("textbox", { name: "Where you live" }).fill("Beirut");
+  await send.getByLabel(/allowed to work/).selectOption("Yes");
+  await send.getByLabel("When can you start?").fill("2027-03-01");
+  const hours = send.getByLabel("Hours you can work each week");
+  if (await hours.count()) await hours.fill("20");
+  const place = send.getByLabel(/^Can you work/);
+  if (await place.count()) await place.selectOption("Yes");
+  await s.page.screenshot({ path: `${shots}/send-form.png`, fullPage: true });
+  const submissions = async () => (await db.query("select status, attempts, reference, payload from public.application_submissions where user_id = $1", [user.id])).rows;
+  const inbox = async () => (await db.query("select payload from careerforge_internal.practice_inbox where user_id = $1", [user.id])).rows;
+
+  if (fake) {
+    stage = "a failed delivery is shown, keeps the answers and can be repeated";
+    await s.page.route("**/api/v1/application-agent/send", route => route.continue({ headers: { ...route.request().headers(), "x-practice-employer": "down" } }));
+    await send.getByRole("button", { name: "Send application" }).click();
+    await expect(send.getByText("The last try was not delivered.")).toBeVisible({ timeout: 20000 });
+    await expect(send.getByLabel("When can you start?")).toHaveValue("2027-03-01");
+    assert.deepEqual([(await submissions())[0].status, (await inbox()).length], ["failed", 0]);
+    await s.page.screenshot({ path: `${shots}/send-failed.png`, fullPage: true });
+    await s.page.unroute("**/api/v1/application-agent/send");
+  }
+
+  stage = "send once, even when asked twice at the same time";
+  await send.getByRole("button", { name: "Send application" }).dblclick();
+  const sent = s.page.getByRole("region", { name: /received your application/ });
+  await expect(sent).toBeVisible({ timeout: 20000 });
+  const answers = { name: "Rana Haddad", email: user.email, location: "Beirut", permit: "Yes", start: "2027-03-01", ...(job.id === "2" ? { hours: "20" } : { onsite: "Yes" }) };
+  const repeats = await Promise.all([1, 2, 3].map(() => s.context.request.post("/api/v1/application-agent/send", { headers: { Origin: baseURL }, data: { jobId: job.id, answers } })));
+  for (const response of repeats) assert.equal(response.status(), 200);
+  assert.deepEqual([(await submissions()).length, (await inbox()).length], [1, 1]);
+  assert.match((await inbox())[0].payload.letter, /^Dear .+ hiring team,\n\nI would like to help\.\n\nKind regards,\nRana Haddad$/);
+  assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Applied" }]);
+  assert.equal(await profile(), profileBefore, "sending does not write to the profile");
+  await expect(s.page.getByRole("button", { name: "Start again" })).toHaveCount(0);
+  await expect(s.page.getByRole("region", { name: "History" }).getByText(/Received by the practice employer/)).toBeVisible({ timeout: 15000 });
+  await sent.getByText("What was sent").click();
+  await s.page.screenshot({ path: `${shots}/sent.png`, fullPage: true });
+  for (const [name, options] of [["sent-phone", { viewport: { width: 390, height: 844 } }], ["sent-light", {}]]) {
+    const v = await signIn(options);
+    if (name === "sent-light") await v.page.evaluate(() => localStorage.setItem("careerforge-theme", "light"));
+    await v.page.goto(`/application-agent?job=${job.id}`);
+    await expect(v.page.getByRole("region", { name: /received your application/ })).toBeVisible({ timeout: 15000 });
+    await v.page.waitForTimeout(600);
+    await noOverflow(v.page);
+    await v.page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
+    await v.context.close();
+  }
+
+  stage = "withdraw, and turning consent off blocks the next one";
+  await sent.getByRole("button", { name: "Withdraw" }).click();
+  await expect(send).toBeVisible({ timeout: 15000 });
+  assert.deepEqual([(await submissions())[0].status, (await tracked())[0].status], ["withdrawn", "Saved"]);
+  await rules.getByLabel(/Allow sending to practice employers/).uncheck();
+  await rules.getByRole("button", { name: "Save rules" }).click();
+  await expect(rules.getByText("Saved.")).toBeVisible({ timeout: 15000 });
+  const refused = await s.context.request.post("/api/v1/application-agent/send", { headers: { Origin: baseURL }, data: { jobId: job.id, answers } });
+  assert.deepEqual([refused.status(), (await refused.json()).error.code], [409, "CONSENT"]);
 
   stage = "a cut-off run can continue";
   await db.query("insert into public.application_packages (user_id, job_id, status, state) select user_id, $2, 'running', jsonb_set(jsonb_set(jsonb_set(state, '{next}', '\"finish\"'), '{result}', 'null'), '{job,id}', to_jsonb($2::text)) from public.application_packages where user_id = $1 and job_id = $3", [user.id, other.id, job.id]);
@@ -141,6 +210,7 @@ try {
   stage = "signed-out access is refused";
   const anonymous = await browser.newContext({ baseURL });
   assert.equal((await anonymous.request.post("/api/v1/application-agent", { headers: { Origin: baseURL }, data: { jobId: job.id } })).status(), 401);
+  assert.equal((await anonymous.request.post("/api/v1/application-agent/send", { headers: { Origin: baseURL }, data: { jobId: job.id, answers } })).status(), 401);
   await anonymous.close();
   console.log("Application agent live test passed.");
 } catch (error) {

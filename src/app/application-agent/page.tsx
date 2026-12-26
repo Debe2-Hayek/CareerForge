@@ -25,8 +25,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   if (!data) return <AppShell pageTitle="Application agent" privateAccount><div className="empty-state"><h1>The Application agent is temporarily unavailable.</h1><p>We could not load your profile or saved jobs.</p><Link href="/application-agent" className="button primary">Try again</Link></div></AppShell>;
   return <AppShell pageTitle="Application agent" privateAccount displayName={data.name}>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">APPLICATION AGENT</p><h1>Prepare it well. You decide<span>.</span></h1><p>Pick a job. The agent writes CV text and a cover letter from your saved profile, and checks each sentence against it. It never sends anything to an employer.</p></div></div>
-      <ApplicationAgent jobs={data.jobs} name={data.name} initialJobId={requested} available={aiProvider() !== null} />
+      <div className="page-heading"><div><p className="eyebrow">APPLICATION AGENT</p><h1>Prepare it well. You decide<span>.</span></h1><p>Pick a job. The agent writes CV text and a cover letter from your saved profile, and checks each sentence against it. Then practise sending it. Real employers never get anything from CareerForge.</p></div></div>
+      <ApplicationAgent {...data} initialJobId={requested} available={aiProvider() !== null} />
     </div>
   </AppShell>;
 }

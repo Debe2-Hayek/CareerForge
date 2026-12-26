@@ -19,9 +19,9 @@ import { MAX_REVISIONS, type AgentFact, type AgentNode, type AgentState } from "
  * the graph ends at the student's decision.
  */
 export type AgentJob = JobInput & { id: string; demo: boolean; applyUrl: string | null; open: boolean; trackerStatus: string | null };
-export type AgentDeps = { job: AgentJob; candidate: CandidateInput; facts: Omit<AgentFact, "id">[]; anyway: boolean; provider: AiProvider; runs: AiRunStore; now?: Date };
+export type AgentDeps = { job: AgentJob; candidate: CandidateInput; facts: Omit<AgentFact, "id">[]; anyway: boolean; minMatch?: number; excluded?: readonly string[]; provider: AiProvider; runs: AiRunStore; now?: Date };
 
-/** Under this match the agent asks first: the application would likely be wasted. */
+/** Under this match the agent asks first, unless the student set their own number. */
 export const LOW_MATCH = 35;
 const MAX_FACTS = 16;
 
@@ -63,8 +63,9 @@ function buildGraph(deps: AgentDeps) {
     const stop = (code: NonNullable<AgentState["stopped"]>["code"], text: string) => step("eligibility", text, { match, stopped: { code, text }, next: "end" });
     if (!job.open) return stop("closed", "This listing is closed or out of date.");
     if (job.trackerStatus && job.trackerStatus !== "Saved") return stop("applied", `Your tracker already says "${job.trackerStatus}" for this job.`);
+    if (deps.excluded?.some(name => name.trim().toLowerCase() === job.company.trim().toLowerCase())) return stop("excluded", `${job.company} is on your list of companies to leave out.`);
     if (!skills.length && !candidate.experience.length && !candidate.project) return stop("empty_profile", "Your profile has no skills, work or projects yet, so there is nothing true to write from.");
-    if (fit.score < LOW_MATCH && !deps.anyway) return stop("low_match", `Your match is ${fit.score}%. ${match.missing.length ? `The job also asks for ${match.missing.slice(0, 4).join(", ")}.` : "The job asks for more than your profile shows."}`);
+    if (fit.score < (deps.minMatch ?? LOW_MATCH) && !deps.anyway) return stop("low_match", `Your match is ${fit.score}%. ${match.missing.length ? `The job also asks for ${match.missing.slice(0, 4).join(", ")}.` : "The job asks for more than your profile shows."}`);
     return step("eligibility", `Open, not applied to yet, ${fit.score}% match.`, { match, stopped: null, next: "evidence" });
   }
 

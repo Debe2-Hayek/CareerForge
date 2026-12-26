@@ -70,7 +70,8 @@ boards in `src/lib/jobs/sources.ts` after checking the board is public.
   Remote, open to Lebanon), live/demo filter, 24-card paging, "Live listing · via
   {source}" labels, posted/checked times, matched/total skill counts, and a
   "Match unavailable" state when no skills are detected. Ranking puts more
-  matched skills first. CareerForge never submits applications.
+  matched skills first. CareerForge never submits
+  applications to live listings; only the fictional demo jobs accept practice applications.
 
 ## Verification (19 November 2026)
 

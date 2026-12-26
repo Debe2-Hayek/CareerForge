@@ -27,7 +27,7 @@ export const agentStateSchema = z.object({
   next: z.enum([...NODES, "end"]),
   match: z.object({ score: z.number(), label: z.string(), matched: z.array(z.string()), missing: z.array(z.string()) }).strict().nullable(),
   /** Why the agent stopped before writing, or null. */
-  stopped: z.object({ code: z.enum(["closed", "applied", "empty_profile", "low_match"]), text: line(400) }).strict().nullable(),
+  stopped: z.object({ code: z.enum(["closed", "applied", "empty_profile", "low_match", "excluded"]), text: line(400) }).strict().nullable(),
   facts: z.array(factSchema).max(40),
   draft: draftSchema.nullable(),
   issues: z.array(issueSchema).max(20),

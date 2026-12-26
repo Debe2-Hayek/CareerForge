@@ -14,6 +14,19 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Application agent, part 2: practise sending
+- **What:** after you approve an application for a demo job, you fill in the employer's form and send it to a practice
+  employer inside CareerForge. You get a reference number, the tracker moves to Applied, and you can withdraw.
+- **Where:** Application agent in the menu, under your approved application. "Your rules" and "History" are below it.
+- **How to try:** save a demo job (for example Software Engineering Intern), prepare and approve it, tick "Allow sending to
+  practice employers", save, answer the questions and press Send application. Press it twice: only one arrives.
+- **What keeps it safe:** nothing is sent without your consent and your click. Questions about work permits, salary or start
+  dates are never guessed. Real jobs cannot be sent; you apply on the employer's own page.
+- **Your rules:** the most applications in 24 hours, the match under which the agent asks first, companies to leave out.
+- **History:** also records every tracker change from now on, which Application insights will need.
+- **Details and instructor questions:** [APPLICATION_AGENT.md](APPLICATION_AGENT.md).
+- **Status:** Ready. Needs its database step (`202612270001_application_sending.sql`) on the live database before merging.
+
 ## Application agent, part 1: prepare and approve
 - **What:** choose a job and the agent writes CV text and a cover letter from your saved profile. You watch each step:
   a writer, a reviewer and a meaning checker (AI), with a fact check in plain code. You edit, approve or decline.
@@ -27,9 +40,7 @@ called "CareerForge Preview" there: do not delete it.
   per student instead of 15, and 1,000 a day for the whole site instead of 150.
 - **Also fixed:** changing a password no longer fails because the leaked-password service was slow once; it asks twice.
 - **Details, measurements and instructor questions:** [APPLICATION_AGENT.md](APPLICATION_AGENT.md).
-- **Remember:** part 2 is still to build: sending to the practice employer system, daily limits, consent and history.
-- **Status:** Ready. Needs two database steps (`202612260002_application_packages.sql` and `202612260003_ai_allowance.sql`) on the live
-  database before merging.
+- **Status:** Live (PR #62, 27 December 2026).
 
 ## Adapt this project to me
 - **What:** on any CareerForge project brief, "Adapt with AI" rewrites it as build steps around the topics you still

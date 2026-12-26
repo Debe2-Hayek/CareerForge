@@ -4,6 +4,7 @@ import nextEnv from "@next/env";
 import { Client } from "pg";
 import { resolveAdminDatabaseUrl } from "./database-url.mjs";
 import { verifyTrackerRls } from "./verify-tracker-rls.mjs";
+import { verifyApplicationSending } from "./verify-application-sending.mjs";
 import { verifyLiveJobsRls } from "./verify-live-jobs-rls.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
@@ -93,6 +94,9 @@ try {
   await denied("select public.save_application_package('x', 'review', '{}'::jsonb)");
   await denied("select 1 from public.application_packages");
   console.log("PASS: application packages are owner-only, one per job, bounded; AI limits kept");
+  await client.query("reset role");
+  await verifyApplicationSending(client, { a, b, asUser, denied });
+  await client.query("reset role");
   await verifyTrackerRls(client, asUser, denied, a, b);
   await verifyLiveJobsRls(client, asUser, denied);
 } catch (error) {

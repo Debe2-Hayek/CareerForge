@@ -11,6 +11,8 @@ import { historyAccess } from "@/lib/profile-history-server";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
 import { trackerAccess } from "@/lib/tracker/server";
 import type { AgentAccess } from "./handlers";
+import type { AgentHistoryEvent, AgentRules, FormProfile, Submission } from "./sending";
+import { readFormProfile, readHistory, readRules, readSubmissions } from "./sending-server";
 import { agentRunSchema, type AgentFact, type AgentRun } from "./model";
 
 const columns = "job_id,status,state,updated_at";
@@ -67,6 +69,12 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
       if (error) throw new Error("Prepared application unavailable");
       return data ? runFrom(data) : null;
     },
+    async rules() { return readRules(client); },
+    async locked(jobId) {
+      const { data, error } = await client.from("application_submissions").select("id").eq("job_id", jobId).in("status", ["sending", "sent"]).limit(1);
+      if (error) throw new Error("Submissions unavailable");
+      return data.length > 0;
+    },
     async save(jobId, status, state) {
       const { error } = await client.rpc("save_application_package", { p_job_id: jobId, p_status: status, p_state: state });
       if (error) throw new Error("Prepared application not saved");
@@ -79,22 +87,24 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
   };
 }
 
-export type AgentJobOption = { id: string; title: string; company: string; location: string; demo: boolean; closed: boolean; status: string | null; run: AgentRun | null };
+export type AgentJobOption = { id: string; title: string; company: string; location: string; demo: boolean; closed: boolean; status: string | null; run: AgentRun | null; mode: string; type: string; submission: Submission | null };
+export type AgentPage = { name: string; jobs: AgentJobOption[]; rules: AgentRules; history: AgentHistoryEvent[]; form: FormProfile };
 
 /** What the page shows: jobs saved in the tracker, the requested one, and every earlier run, even if its listing is gone. */
-export async function readAgentPage(client: SupabaseClient, userId: string, requested: string | null): Promise<{ name: string; jobs: AgentJobOption[] }> {
+export async function readAgentPage(client: SupabaseClient, userId: string, requested: string | null): Promise<AgentPage> {
   const tracker = trackerAccess(client, userId);
-  const [entries, runs, { name }] = await Promise.all([tracker.list(), readAgentRuns(client), readCandidate(client, userId)]);
+  const [entries, runs, form, rules, history, submissions] = await Promise.all([tracker.list(), readAgentRuns(client), readFormProfile(client, userId), readRules(client), readHistory(client), readSubmissions(client)]);
+  const sentOf = new Map(submissions.map(item => [item.jobId, item]));
   const runOf = new Map(runs.map(run => [run.jobId, run]));
   const jobs: AgentJobOption[] = entries.filter(entry => entry.status === "Saved" || runOf.has(entry.job.id)).map(({ job, status }) => ({
-    id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status, run: runOf.get(job.id) ?? null
+    id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status, run: runOf.get(job.id) ?? null, mode: job.mode, type: job.type, submission: sentOf.get(job.id) ?? null
   }));
   const listed = () => new Set(jobs.map(job => job.id));
   if (requested && /^[a-zA-Z0-9_-]{1,100}$/.test(requested) && !listed().has(requested)) {
     const job = await tracker.job!(requested);
-    if (job) jobs.unshift({ id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status: entries.find(entry => entry.job.id === job.id)?.status ?? null, run: runOf.get(job.id) ?? null });
+    if (job) jobs.unshift({ id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status: entries.find(entry => entry.job.id === job.id)?.status ?? null, run: runOf.get(job.id) ?? null, mode: job.mode, type: job.type, submission: sentOf.get(job.id) ?? null });
   }
   const shown = listed();
-  for (const run of runs) if (!shown.has(run.jobId)) jobs.push({ id: run.jobId, title: run.state.job.title, company: run.state.job.company, location: "", demo: run.state.job.demo, closed: false, status: null, run });
-  return { name, jobs };
+  for (const run of runs) if (!shown.has(run.jobId)) jobs.push({ id: run.jobId, title: run.state.job.title, company: run.state.job.company, location: "", demo: run.state.job.demo, closed: true, status: null, run, mode: "", type: "", submission: sentOf.get(run.jobId) ?? null });
+  return { name: form.name, jobs, rules, history, form };
 }

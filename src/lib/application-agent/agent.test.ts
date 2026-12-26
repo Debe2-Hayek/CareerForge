@@ -167,6 +167,7 @@ test("graph: a repeat run reads every stored answer back and calls no AI", async
 test("graph: code stops a job that should not be written for, without any AI call", async () => {
   for (const [over, code] of [
     [{ job: { ...job, open: false } }, "closed"], [{ job: { ...job, trackerStatus: "Applied" } }, "applied"],
+    [{ excluded: [" cedar APPS "] }, "excluded"], [{ minMatch: 100 }, "low_match"],
     [{ candidate: { ...candidate, skills: [], experience: [], project: "" } }, "empty_profile"],
     [{ job: { ...job, title: "Head Chef", skills: ["Kotlin", "Swift"], description: "8+ years. Degree not needed.", experienceLevel: "senior" } }, "low_match"]
   ] as const) {
@@ -202,7 +203,7 @@ const events = async (response: Response) => (await response.text()).trim().spli
 function memory(over: Partial<AgentAccess> = {}) {
   let saved: AgentRun | null = null; const tracked: string[] = [];
   const access: AgentAccess = { runs: store(), job: async id => id === "j1" ? job : null, applicant: async () => ({ candidate, facts: facts.map(({ kind, text }) => ({ kind, text })) }),
-    read: async () => saved, save: async (jobId, status, state) => { saved = { jobId, status, state, updatedAt: "2026-12-26T00:00:00Z" }; }, remove: async () => { saved = null; }, track: async id => { tracked.push(id); }, ...over };
+    read: async () => saved, save: async (jobId, status, state) => { saved = { jobId, status, state, updatedAt: "2026-12-26T00:00:00Z" }; }, rules: async () => ({ minMatch: 35, excluded: [] }), locked: async () => false, remove: async () => { saved = null; }, track: async id => { tracked.push(id); }, ...over };
   return { access, tracked, get: () => saved };
 }
 
@@ -244,6 +245,13 @@ test("endpoint: the student's own sentences are checked, with a warning they can
   down = true;
   assert.equal((await edit({ highlights: ["Wrote unit tests in Python."] })).warning?.meaningChecked, false, "a failed check is said, not hidden");
   assert.deepEqual((await edit({ ...mine, confirmed: true })).run?.state.result?.highlights, mine.highlights);
+});
+
+test("endpoint: an application that was sent cannot be prepared again or deleted", async () => {
+  const box = memory({ locked: async () => true });
+  const { POST, DELETE } = agentHandlers(async () => box.access, createFakeProvider);
+  assert.equal((await POST(req("POST", { jobId: "j1" }))).status, 409);
+  assert.equal((await DELETE(req("DELETE", { jobId: "j1" }))).status, 409);
 });
 
 test("endpoint: a limit or AI failure keeps the progress, and the run can continue", async () => {

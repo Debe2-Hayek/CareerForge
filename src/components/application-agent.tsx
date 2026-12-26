@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { agentEventSchema, agentRunSchema, editWarningSchema, MAX_REVISIONS, NODES, nodeInfo, type AgentNode, type AgentRun, type EditWarning, type RunStatus } from "@/lib/application-agent/model";
 import type { AgentJobOption } from "@/lib/application-agent/server";
+import type { AgentHistoryEvent, AgentRules, FormProfile, Submission } from "@/lib/application-agent/sending";
+import { useRouter } from "next/navigation";
+import { HistoryPanel, RulesPanel, SendPanel } from "./application-send";
 import styles from "./application-agent.module.css";
 
 type Log = { node: AgentNode; note: string }[];
@@ -56,7 +59,7 @@ function Result({ run, name, busy, onDecide }: { run: AgentRun; name: string; bu
   return <section className={`panel ${styles.result}`} aria-labelledby="agent-result">
     <div className={styles.head}>
       <div><h2 id="agent-result">{open ? "Review your application" : status === "approved" ? "Your approved application" : "Declined application"}{state.test && <em> test AI, not real</em>}</h2>
-        <p>{open ? "Read it as if you wrote it, because it goes out under your name. You can edit everything." : status === "approved" ? "Copy it into the employer's form or your CV. CareerForge has not sent it." : "Nothing was saved to your tracker."}</p></div>
+        <p>{open ? "Read it as if you wrote it, because it goes out under your name. You can edit everything." : status === "approved" ? state.job.demo ? "This is the text the practice employer gets. You can also use it in your CV." : "Copy it into the employer's form or your CV. CareerForge does not send it." : "Nothing was saved to your tracker."}</p></div>
       <span className={styles.status} data-status={status}>{statusLabel[status]}</span>
     </div>
     {state.removed > 0 && <p className={styles.note}>{state.removed} {state.removed === 1 ? "sentence was" : "sentences were"} left out because your profile does not back {state.removed === 1 ? "it" : "them"} up.</p>}
@@ -88,18 +91,19 @@ function Result({ run, name, busy, onDecide }: { run: AgentRun; name: string; bu
     {open && <div className={styles.actions}>
       <button type="button" className="button primary" disabled={busy || !text.summary.trim() || !text.letter.trim()} onClick={() => void approve(warning !== null)}>{busy ? "Checking…" : warning ? "Approve anyway" : changed ? "Approve with my edits" : "Approve"}</button>
       <button type="button" className={styles.quiet} disabled={busy} onClick={() => void onDecide({ decision: "decline" })}>Decline</button>
-      <small>Approving saves the text and keeps the job in your tracker. It does not apply for you.</small>
+      <small>Approving saves the text and keeps the job in your tracker. It is not sent yet.</small>
     </div>}
-    {status === "approved" && <div className={styles.actions}>
-      {state.job.applyUrl && !state.job.demo && <a className="button primary" href={state.job.applyUrl} target="_blank" rel="noopener noreferrer">Open the job posting<span className="sr-only"> (opens in a new tab)</span></a>}
+    {status === "approved" && !state.job.demo && <div className={styles.actions}>
+      {state.job.applyUrl && <a className="button primary" href={state.job.applyUrl} target="_blank" rel="noopener noreferrer">Open the job posting<span className="sr-only"> (opens in a new tab)</span></a>}
       <Link className={styles.quiet} href="/applications">Mark it as Applied in your tracker</Link>
-      {state.job.demo && <small>This is a fictional demo job, so there is no employer to apply to.</small>}
     </div>}
   </section>;
 }
 
-export function ApplicationAgent({ jobs: initial, name, initialJobId, available }: { jobs: AgentJobOption[]; name: string; initialJobId: string | null; available: boolean }) {
+export function ApplicationAgent({ jobs: initial, name, rules: savedRules, history, form, initialJobId, available }: { jobs: AgentJobOption[]; name: string; rules: AgentRules; history: AgentHistoryEvent[]; form: FormProfile; initialJobId: string | null; available: boolean }) {
   const [jobs, setJobs] = useState(initial);
+  const [rules, setRules] = useState(savedRules);
+  const router = useRouter();
   const [selected, setSelected] = useState(() => initial.find(job => job.id === initialJobId)?.id ?? initial[0]?.id ?? null);
   const [live, setLive] = useState<Live | null>(null);
   const [busy, setBusy] = useState(false);
@@ -108,6 +112,9 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
   const job = jobs.find(item => item.id === selected) ?? null;
   const run = job?.run ?? null;
   const setRun = (jobId: string, next: AgentRun | null) => setJobs(list => list.map(item => item.id === jobId ? { ...item, run: next } : item));
+
+  const setSubmission = (jobId: string, submission: Submission) => { setJobs(list => list.map(item => item.id === jobId ? { ...item, submission } : item)); router.refresh(); };
+  const locked = job?.submission?.status === "sent" || job?.submission?.status === "sending";
 
   async function prepare(options: { anyway?: boolean; resume?: boolean } = {}) {
     if (!job || busy) return;
@@ -145,6 +152,7 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
       if (!response.ok) { setError(answer?.error?.message ?? "That did not work. Please try again."); return null; }
       if (answer?.warning) return editWarningSchema.parse(answer.warning);
       setRun(job.id, method === "DELETE" ? null : agentRunSchema.parse(answer.run));
+      router.refresh(); // approving also saves the job, which belongs in the history
     } catch { setError("The request did not finish. Please try again."); }
     finally { setBusy(false); }
     return null;
@@ -154,11 +162,12 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
     if (window.confirm("Delete this prepared application?")) void change("DELETE", {});
   }
 
-  if (!jobs.length) return <section className={`panel ${styles.empty}`}>
+  const extras = <><RulesPanel rules={rules} onRules={next => { setRules(next); router.refresh(); }} /><HistoryPanel events={history} /></>;
+  if (!jobs.length) return <div className={styles.page}><section className={`panel ${styles.empty}`}>
     <h2>Save a job first</h2>
     <p>The agent works on one real job at a time. Save a role you like, then come back here.</p>
     <Link href="/jobs" className="button primary">Find opportunities</Link>
-  </section>;
+  </section>{extras}</div>;
 
   const log = live?.log ?? run?.state.log ?? [];
   const running = live !== null;
@@ -170,7 +179,7 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
       <div className={styles.jobs} role="radiogroup" aria-labelledby="agent-jobs">{jobs.map(item => <label key={item.id} className={styles.job}>
         <input type="radio" name="agent-job" checked={item.id === selected} disabled={busy} onChange={() => { setSelected(item.id); setError(""); }} />
         <span><strong>{item.title}</strong><small>{[item.company, item.location, item.demo && "Demo role", item.closed && "Closed"].filter(Boolean).join(" · ")}</small></span>
-        {item.run && <em className={styles.status} data-status={item.run.status}>{statusLabel[item.run.status]}</em>}
+        {item.submission?.status === "sent" ? <em className={styles.status} data-status="approved">Sent</em> : item.run && <em className={styles.status} data-status={item.run.status}>{statusLabel[item.run.status]}</em>}
       </label>)}</div>
     </section>
 
@@ -180,8 +189,8 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
         <div className={styles.buttons}>
           {run?.status === "running" && !running && <button type="button" className="button primary" disabled={busy || !available} onClick={() => void prepare({ resume: true })}>Continue</button>}
           {run?.status === "stopped" && run.state.stopped?.code === "low_match" && !running && <button type="button" className="button primary" disabled={busy || !available} onClick={() => void prepare({ anyway: true })}>Prepare anyway</button>}
-          <button type="button" className={run ? styles.quiet : "button primary"} disabled={busy || !available} onClick={() => void prepare()}>{running ? "Working…" : run ? "Start again" : "Prepare application"}</button>
-          {run && !running && <form onSubmit={remove}><button type="submit" className={styles.quiet} disabled={busy}>Delete</button></form>}
+          {!locked && <button type="button" className={run ? styles.quiet : "button primary"} disabled={busy || !available} onClick={() => void prepare()}>{running ? "Working…" : run ? "Start again" : "Prepare application"}</button>}
+          {run && !running && !locked && <form onSubmit={remove}><button type="submit" className={styles.quiet} disabled={busy}>Delete</button></form>}
         </div>
       </div>
       <Flow log={log} active={live && live.next !== "end" ? live.next : null} />
@@ -195,7 +204,9 @@ export function ApplicationAgent({ jobs: initial, name, initialJobId, available 
     </section>}
 
     <div ref={outcome} tabIndex={-1} className={styles.outcome}>
-      {run?.state.result && !running && run.status !== "running" && run.status !== "stopped" && <Result key={`${run.jobId} ${run.updatedAt}`} run={run} name={name} busy={busy} onDecide={body => change("PATCH", body)} />}
+      {run?.state.result && !running && job?.submission?.status !== "sent" && run.status !== "running" && run.status !== "stopped" && <Result key={`${run.jobId} ${run.updatedAt}`} run={run} name={name} busy={busy} onDecide={body => change("PATCH", body)} />}
     </div>
+    {job?.demo && !job.closed && run?.status === "approved" && !running && <SendPanel key={job.id} job={job} profile={form} consent={rules.consent} submission={job.submission} onSubmission={submission => setSubmission(job.id, submission)} />}
+    {extras}
   </div>;
 }

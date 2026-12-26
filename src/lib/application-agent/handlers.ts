@@ -11,6 +11,10 @@ export type AgentAccess = {
   job(id: string): Promise<AgentJob | null>;
   applicant(): Promise<{ candidate: CandidateInput; facts: Omit<AgentFact, "id">[] }>;
   read(jobId: string): Promise<AgentRun | null>;
+  /** The student's own rules for the first step. */
+  rules(): Promise<{ minMatch: number; excluded: string[] }>;
+  /** True while the application is with an employer: then its text may not change. */
+  locked(jobId: string): Promise<boolean>;
   save(jobId: string, status: RunStatus, state: AgentState): Promise<void>;
   remove(jobId: string): Promise<void>;
   /** Adds the job to the owner's tracker as "Saved", if it is not there yet. */
@@ -29,6 +33,8 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
   }
   const unavailable = () => failure("AGENT_UNAVAILABLE", "The Application agent could not be reached. Please try again.", 503);
 
+  const alreadySent = () => failure("ALREADY_SENT", "This application was sent. Withdraw it before you change or delete it.", 409);
+
   async function POST(request: Request) {
     const access = await open(request);
     if (access instanceof Response) return access;
@@ -37,9 +43,10 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
     const ai = provider();
     if (!ai) return failure("AI_NOT_CONFIGURED", "The Application agent is not available right now.", 501);
     const { jobId, anyway, resume } = input.data;
-    let job: AgentJob | null, applicant: Awaited<ReturnType<AgentAccess["applicant"]>>, before: AgentRun | null;
-    try { [job, applicant, before] = await Promise.all([access.job(jobId), access.applicant(), access.read(jobId)]); }
+    let job: AgentJob | null, applicant: Awaited<ReturnType<AgentAccess["applicant"]>>, before: AgentRun | null, rules: Awaited<ReturnType<AgentAccess["rules"]>>, locked: boolean;
+    try { [job, applicant, before, rules, locked] = await Promise.all([access.job(jobId), access.applicant(), access.read(jobId), access.rules(), access.locked(jobId)]); }
     catch { return unavailable(); }
+    if (locked) return alreadySent();
     if (!job) return failure("NOT_FOUND", "This job is no longer available.", 404);
     const found = job;
     const from = resume && before?.status === "running" ? before.state : initialState(found);
@@ -52,7 +59,7 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
         const run = (state: AgentState): AgentRun => ({ jobId, status: statusOf(state), state, updatedAt: new Date().toISOString() });
         let state = from;
         try {
-          for await (const next of runAgent(from, { job: found, ...applicant, anyway, provider: ai, runs: access.runs })) {
+          for await (const next of runAgent(from, { job: found, ...applicant, anyway, minMatch: rules.minMatch, excluded: rules.excluded, provider: ai, runs: access.runs })) {
             state = next;
             await access.save(jobId, statusOf(state), state);
             const last = state.log[state.log.length - 1];
@@ -118,7 +125,7 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
     if (access instanceof Response) return access;
     const input = removeSchema.safeParse(await readBoundedJson(request, 1024));
     if (!input.success) return failure("INVALID_INPUT", "Choose a job.", 400);
-    try { await access.remove(input.data.jobId); return json({ removed: true }); } catch { return unavailable(); }
+    try { if (await access.locked(input.data.jobId)) return alreadySent(); await access.remove(input.data.jobId); return json({ removed: true }); } catch { return unavailable(); }
   }
   return { POST, PATCH, DELETE };
 }

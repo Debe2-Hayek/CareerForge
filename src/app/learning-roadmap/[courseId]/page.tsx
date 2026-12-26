@@ -5,6 +5,8 @@ import { toViewRoadmap } from "@/components/roadmaps/client-types";
 import { RoadmapExtras } from "@/components/roadmaps/roadmap-extras";
 import { RoadmapView } from "@/components/roadmaps/roadmap-view";
 import { loadLearningAccount } from "@/lib/learning/page-data";
+import { aiProvider } from "@/lib/ai/server";
+import { readAdaptations } from "@/lib/project-ideas/adapt-server";
 import { slugSchema } from "@/lib/learning/schema";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
 import { roadmapLookup } from "@/lib/roadmaps/lookup";
@@ -34,6 +36,7 @@ export default async function RoadmapPage({ params, searchParams }: { params: Pa
   const project = slugSchema.safeParse(search.project);
   const topicId = topic.success && roadmap.sections.some(section => section.topics.some(item => item.id === topic.data)) ? topic.data : null;
   const projectId = project.success && roadmap.projects.some(item => item.id === project.data) ? project.data : null;
+  const plans = await readAdaptations(account.client, roadmap.id).catch(() => null);
   const enrollment = account.snapshot?.enrollments.find(item => item.courseId === roadmap.id);
 
   return <AppShell pageTitle="Learning roadmap" privateAccount displayName={account.profile.name}>
@@ -45,6 +48,8 @@ export default async function RoadmapPage({ params, searchParams }: { params: Pa
       initialTrack={trackShowing(roadmap, trackFor(roadmap, account.snapshot), topicId)}
       started={Boolean(enrollment)}
       settings={{ level: enrollment?.level ?? "new", weeklyHours: enrollment?.weeklyHours ?? 6, format: enrollment?.format ?? "mixed" }}
+      initialPlans={plans}
+      adaptAvailable={aiProvider() !== null}
       storageAvailable={account.snapshot !== null}
       initialOpen={topicId ? { kind: "topic", id: topicId } : projectId ? { kind: "project", id: projectId } : null}
     >

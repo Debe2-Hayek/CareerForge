@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
   // The assistant's search reads its word vectors from disk.
   outputFileTracingIncludes: {
     "/api/v1/assistant": ["./src/data/assistant/*"],
+    "/api/v1/learning/adapt-project": ["./src/data/assistant/*"],
     "/api/v1/admin/claims/read": ["./node_modules/tesseract.js/**/*", "./node_modules/tesseract.js-core/*.{js,wasm,json}", "./node_modules/{is-url,regenerator-runtime,wasm-feature-detect,bmp-js,zlibjs,node-fetch,whatwg-url,tr46,webidl-conversions}/**/*"]
   },
   turbopack: {

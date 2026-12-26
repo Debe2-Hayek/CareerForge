@@ -192,6 +192,17 @@ export function createFakeProvider(): AiProvider {
         }));
         return { model, content: JSON.stringify({ questions }) };
       }
+      if (/adapt a project brief for a CareerForge learner/i.test(system)) {
+        let facts: { requirements?: { id: string; text: string }[]; gaps?: { id: string; topic: string }[] } = {};
+        try { facts = JSON.parse(user.slice(user.indexOf("{"), user.lastIndexOf("}") + 1)); } catch { /* keep defaults */ }
+        const [requirements, gaps] = [facts.requirements ?? [], facts.gaps ?? []];
+        return { model, content: JSON.stringify({
+          intro: "Test AI: the same project, built around what you still need.",
+          // The last requirement is left out and a false gap and number are added on purpose, so the guard can be seen.
+          steps: [...requirements.slice(0, -1).map((item, i) => ({ title: `Test step ${i + 1}`, detail: `${item.text}${gaps[i] ? ` Practise ${gaps[i].topic} here.` : ""}`, requirements: [item.id], gaps: gaps[i] ? [gaps[i].id, "g99"] : [] })),
+            { title: "Invented step", detail: "Reach 98765 users.", requirements: [], gaps: [] }]
+        }) };
+      }
       // Autofill and builder: echo the first line of the source as a name; grounding removes the rest.
       const first = user.replace(/<\/?\w+>/g, "").trim().split(/\n|,|\./)[0]?.trim().slice(0, 60) ?? "";
       return { model, content: JSON.stringify({ name: first, headline: "", location: "", summary: "", education: [], experience: [], skills: [], projects: [], languages: [] }) };

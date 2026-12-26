@@ -39,4 +39,12 @@ export function loadEmbeddings(folder = join(process.cwd(), "src", "data", "assi
     return vector.map(value => value / length);
   };
 }
+let shared: Embed | null | undefined;
+/** Loaded once per server; null when the files cannot be read, so callers can do without. */
+export function sharedEmbeddings(): Embed | null {
+  if (shared !== undefined) return shared;
+  try { shared = loadEmbeddings(); }
+  catch (error) { shared = null; console.error("Meaning-based search is off:", error instanceof Error ? error.message : "unknown error"); }
+  return shared;
+}
 export const similarity = (a: Float32Array, b: Float32Array) => { let sum = 0; for (let i = 0; i < a.length; i++) sum += a[i] * b[i]; return sum; };

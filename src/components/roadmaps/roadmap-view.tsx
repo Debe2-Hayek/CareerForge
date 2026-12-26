@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { AdaptedProject } from "@/lib/project-ideas/adapted";
 import type { ProjectState, TopicState } from "@/lib/learning/schema";
 import { isDone, sectionsFor, summarize, type TopicMarks } from "@/lib/roadmaps/marks";
 import { resetProgress, saveEnrollment, saveProgress } from "../learning/learning-client";
@@ -15,7 +16,7 @@ import styles from "./roadmaps.module.css";
 type Open = { kind: "topic" | "project"; id: string } | null;
 
 /** One roadmap: header, map, projects and the side panel. Changes show at once and are rolled back if saving fails. */
-export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTrack, started, settings, storageAvailable, initialOpen, children }: {
+export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTrack, started, settings, storageAvailable, initialOpen, initialPlans = null, adaptAvailable = false, children }: {
   roadmap: ViewRoadmap;
   initialMarks: TopicMarks;
   initialProjects: ProjectStates;
@@ -24,11 +25,15 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
   settings: ViewSettings;
   storageAvailable: boolean;
   initialOpen: Open;
+  /** The learner's adapted projects by project id; null when they cannot be read. */
+  initialPlans?: Record<string, AdaptedProject> | null;
+  adaptAvailable?: boolean;
   children?: ReactNode;
 }) {
   const router = useRouter();
   const [marks, setMarks] = useState(initialMarks);
   const [projects, setProjects] = useState(initialProjects);
+  const [plans, setPlans] = useState<Record<string, AdaptedProject | null>>(initialPlans ?? {});
   const [track, setTrack] = useState(initialTrack);
   const [open, setOpen] = useState<Open>(initialOpen);
   const [inList, setInList] = useState(started);
@@ -198,7 +203,8 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
       sectionTitle={sections.find(section => section.topics.includes(openedTopic))?.title ?? roadmap.title}
       previous={topics[topicIndex - 1] ?? null} next={topics[topicIndex + 1] ?? null}
       onMark={state => void mark(openedTopic.id, state)} onOpen={openTopic} onClose={() => show(null)} />}
-    {openedProject && <ProjectPanel key={openedProject.id} project={openedProject} roadmapTitle={roadmap.title} area={roadmap.area} progress={projects[openedProject.id]} readOnly={!storageAvailable} busy={busy}
+    {openedProject && <ProjectPanel key={openedProject.id} project={openedProject} roadmapId={roadmap.id} plan={plans[openedProject.id] ?? null} adaptAvailable={adaptAvailable && initialPlans !== null}
+      onPlan={plan => setPlans(current => ({ ...current, [openedProject.id]: plan }))} roadmapTitle={roadmap.title} area={roadmap.area} progress={projects[openedProject.id]} readOnly={!storageAvailable} busy={busy}
       onSave={(state, url) => void saveProject(openedProject.id, state, url)} onClose={() => show(null)} />}
   </div>;
 }

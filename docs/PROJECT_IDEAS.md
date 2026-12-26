@@ -38,15 +38,43 @@ Everything is in `src/lib/project-ideas/recommend.ts`. It is plain code, with no
 
 The weights are design choices, not values learned from data.
 
+## Adapt this project to me
+
+"Make it yours" on a project brief gives the student their own version, with an optional theme.
+
+1. **Code picks the gaps** (`gapsFor` in `adapt.ts`): up to four open topics the brief already practises, then the
+   roadmap's other open topics closest in meaning to the brief (the same local vectors as the assistant's search),
+   six in total.
+2. **Retrieval**: for each gap, our own topic summary and lesson text is added to the prompt, so the steps follow
+   what CareerForge teaches.
+3. **One AI call** returns 4 to 7 steps. Each names the requirements and gaps it covers.
+4. **Code checks the answer** (`guardAdaptation`):
+   - a sentence with a number that is not in the inputs, a web address or a claim such as "certified" is removed;
+   - a gap label stays only if the gap is real and the step mentions it;
+   - a requirement whose words no step contains is put back from the brief.
+5. The plan is saved (`project_adaptations`, one per student and project, readable only by its owner) and checked
+   again each time it is read. The original brief always stays visible.
+
+Sent to the AI: the brief, the theme, and the names of topics the student knows or still needs. No name, headline, work or
+education. Limit: 5 a day (`reserve_ai_run`); the same input within 30 days reuses the earlier answer.
+
+**Why one call and not several agents?** The task has one step, and code can check the result. A second agent would add
+cost and time without a decision to make.
+
 ## Limits
+
+- The checks compare words. They cannot tell whether an adapted step is good advice; the page says so.
 
 - The topic lists were written for this project and have not been reviewed by an outside expert.
 - "Practises" means the project uses the topic. Only a skill check verifies a skill.
 - Greedy choice is simple and explainable, but it does not guarantee the best possible set of three.
 - Projects from the 60 skill roadmaps and the outside tutorials are in the library, not in the picks.
-- Nothing new is stored: picks are worked out on each visit from existing profile and progress data.
+- Picks are not stored: they are worked out on each visit from existing profile and progress data.
 
 ## Tests
+
+`src/lib/project-ideas/adapt.test.ts` checks the gaps, the prompt data, every rule of the check and the endpoint.
+`scripts/verify-adapt-live.mjs` runs it signed in. `scripts/test-rls.mjs` checks that plans are private.
 
 `src/lib/project-ideas/recommend.test.ts` checks that every career project has a topic list, that
 every named gap is a real gap for all 39 careers, the minimum number of gaps, that known skills are
@@ -55,11 +83,13 @@ test (`scripts/verify-learning-live.mjs`) checks the page itself.
 
 ## Instructor questions
 
-- **Why not use AI?** The report asks for a reason with each project. Fixed rules give the same answer
+- **Why not use AI for the picks?** The report asks for a reason with each project. Fixed rules give the same answer
   every time, cost nothing, and each reason can be traced to a gap.
 - **Why a written list instead of matching words?** We tried matching words first. General words such
   as "Data" or "Security" linked projects to unrelated topics, which made the reasons false.
 - **What kind of algorithm is it?** Greedy weighted maximum coverage. Finding the best set is NP-hard
   in general; greedy choice is the standard simple approximation.
-- **How is another student's data kept out?** The page reads through the signed-in user's own database
-  session, so row level security applies. There is no new table or endpoint.
+- **How do you stop the AI from inventing things?** It never decides facts. Code chooses the gaps, and code removes
+  or restores text after the answer.
+- **How is another student's data kept out?** Everything is read through the signed-in user's own database session,
+  so row level security applies. Adapted plans can only be written through a function that uses the caller's id.

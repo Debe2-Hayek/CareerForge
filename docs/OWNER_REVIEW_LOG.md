@@ -14,6 +14,17 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Projects picked for your skill gaps
+- **What:** Project ideas now starts with up to three projects chosen for you. Each one practises several of your
+  missing skills at once and says which ones. Projects you started come first; finished ones are not offered again.
+- **Where:** Project ideas in the menu, or "Projects for these gaps" in Career analysis.
+- **How to try:** open Project ideas, choose a career and press Show. Click a gap to open its topic. Start a project,
+  come back, and it is first in the list.
+- **How it works:** fixed rules, no AI and no database change. Details: [PROJECT_IDEAS.md](PROJECT_IDEAS.md).
+- **Remember:** the list of topics each project practises was written for this project; no expert has reviewed it.
+- **Instructor questions:** answered in PROJECT_IDEAS.md (why no AI, why a written list, which algorithm, privacy).
+- **Status:** Ready (no database change).
+
 ## Nine new roadmaps from official sources, fresh live sessions, and a sync that stops failing
 - **New roadmaps (99 in total):** careers: Penetration Tester, SOC Analyst & Incident Responder, Security Compliance
   & Privacy Analyst, Site Reliability Engineer, Business Analyst. Skills: Microsoft Azure, Google Cloud, Statistics
@@ -35,7 +46,7 @@ called "CareerForge Preview" there: do not delete it.
   - *Why not copy roadmap.sh?* Its licence forbids republishing, so the text is original and we only link to it.
   - *How is a roadmap stored?* As short text in the code. A parser and a schema check it when the app loads, so a
     mistake stops the build. Only a learner's progress is in the database.
-- **Status:** Ready (no database change).
+- **Status:** Live (PR #58, 26 December 2026).
 
 ## Admin accounts get their own dashboard, and no student pages
 - **What:** signing in with an admin account now opens the **Admin dashboard** (`/admin`): how many things need

@@ -79,6 +79,21 @@ export async function verifyLearningLive(context) {
     await expect(project.getByText("Code / demo: https://github.com/example/recipes")).toBeVisible();
     await page.keyboard.press("Escape");
 
+    step = "projects picked for the gaps";
+    await page.goto("/learning-roadmap/projects");
+    await page.getByRole("combobox", { name: "Career", exact: true }).selectOption("frontend");
+    await page.getByRole("button", { name: "Show", exact: true }).click();
+    await expect(page).toHaveURL(/career=frontend/);
+    const picked = page.getByRole("region", { name: "Picked for your gaps" });
+    await expect(picked.getByText(/practises? \d+ of your \d+ gaps for Frontend Developer, the career you chose/)).toBeVisible();
+    assert.ok(await picked.getByRole("article").count() >= 2);
+    for (const reason of await picked.getByText(/^Practises \d+ of your gaps at once/).allTextContents()) assert.ok(Number(/\d+/.exec(reason)[0]) >= 2, reason);
+    // The project finished above is no longer offered.
+    await expect(picked.getByRole("heading", { name: "Recipe finder" })).toHaveCount(0);
+    await expect(picked.getByText(/Topics from the project you finished are not counted again/)).toBeVisible();
+    await page.goto("/learning-roadmap/projects?career=frontend&q=api");
+    await expect(picked).toHaveCount(0);
+
     step = "goal of a guided path";
     await page.goto("/learning-roadmap/python");
     await expect(page.getByRole("heading", { level: 3, name: "Data analysis" })).toHaveCount(0);
@@ -142,7 +157,7 @@ export async function verifyLearningLive(context) {
     }
     await page.goto("/learning-roadmap");
     await expect(page.getByRole("heading", { name: "Continue learning" })).toHaveCount(0);
-    console.log("PASS: private roadmaps, search, first tick starts a roadmap, topic panel with keyboard and deep links, rollback on failed save, shared topic credit, project evidence, guided goals, resume, 320/768/1440px layout, free course search, API validation, career target redirect, clear progress.");
+    console.log("PASS: private roadmaps, search, first tick starts a roadmap, topic panel with keyboard and deep links, rollback on failed save, shared topic credit, project evidence, projects picked for gaps, guided goals, resume, 320/768/1440px layout, free course search, API validation, career target redirect, clear progress.");
   } catch (error) {
     await page.screenshot({ path: "test-results/learning-failure.png", fullPage: true }).catch(() => {});
     error.message = `[learning step: ${step}] ${error.message}`;

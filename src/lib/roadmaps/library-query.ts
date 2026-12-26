@@ -1,4 +1,4 @@
-const names = ["q", "area", "topic", "level", "type", "page"] as const;
+const names = ["q", "area", "topic", "level", "type", "page", "career"] as const;
 
 /** Keeps only known, short, single-valued filters from the URL. */
 export function readLibraryQuery(search: Record<string, string | string[] | undefined>): Partial<Record<(typeof names)[number], string>> {

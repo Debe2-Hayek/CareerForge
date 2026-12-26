@@ -26,7 +26,7 @@ they offered too many choices at once.
    - The in-depth paths (Python, JavaScript & Web) add *Your goal*, which chooses
      the sections shown, and full lessons inside the panel.
    - Below the map: portfolio projects, free courses, related roadmaps.
-3. **Projects** (`/learning-roadmap/projects`): project briefs by level and
+3. **Projects** (`/learning-roadmap/projects`): [picks for the student's gaps](PROJECT_IDEAS.md), then project briefs by level and
    subject, plus step-by-step tutorials. A brief opens in its roadmap, where it
    can be started, marked built with an `https://` link, and turned into a
    portfolio entry.

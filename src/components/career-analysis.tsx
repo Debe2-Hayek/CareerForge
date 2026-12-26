@@ -102,6 +102,7 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
         <p className="muted-note">Critical topics are the foundations in the first half of the roadmap; Important ones come after. Optional topics never lower your match.</p>
         {detail.score < 50 && <p className="career-hint"><strong>Already know some of these?</strong> Mark them as known on the roadmap; they count as learned and raise this match right away. Proving a skill raises it most.</p>}
         <Link href={`/learning-roadmap/${detail.id}`} className="button primary career-open">Open the {detail.title} roadmap <span aria-hidden="true">→</span></Link>
+        <Link href={`/learning-roadmap/projects?career=${encodeURIComponent(detail.id)}`} className="text-button">Projects for these gaps <span aria-hidden="true">→</span></Link>
       </div>
     </section>
 

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { roadmaps } from "@/lib/roadmaps/catalog";
 import { catalogCredits, courseArea, courseTopicList, hostOf, searchCourses, searchTutorials, type OpenCourse, type OpenTutorial } from "@/lib/roadmaps/open-catalog";
 import { areaLabels, areas, type RoadmapArea } from "@/lib/roadmaps/schema";
+import type { ProjectPicksView } from "@/lib/project-ideas/server";
+import { ProjectPicks } from "./project-picks";
 import { LearnFooter, LearnHeader, projectIdeaCount } from "./learn-header";
 import styles from "./roadmaps.module.css";
 
@@ -98,7 +100,8 @@ function TutorialCard({ item }: { item: OpenTutorial }) {
   </a>;
 }
 
-export function ProjectsPage({ search }: { search: Query }) {
+/** `picks`: undefined while searching or filtering, null when they could not be worked out. */
+export function ProjectsPage({ search, picks }: { search: Query; picks?: ProjectPicksView | null }) {
   const base = "/learning-roadmap/projects";
   const tutorials = search.type === "tutorials";
   const level = levels.find(item => item === search.level);
@@ -112,6 +115,8 @@ export function ProjectsPage({ search }: { search: Query }) {
   const page = clampPage(search.page, total);
   return <div className={styles.page}>
     <LearnHeader active="projects" title="Build to learn." text="Choose a project that matches your level. Finished projects with a public link are your strongest evidence." />
+    {picks !== undefined && <ProjectPicks view={picks} />}
+    {picks !== undefined && <h2 className={styles.libraryTitle}>All projects</h2>}
     <nav className={styles.switch} aria-label="Kind of project">
       <Link href={href(base, { q: search.q })} aria-current={!tutorials ? "true" : undefined}>Project ideas <span>{projectIdeaCount}</span></Link>
       <Link href={href(base, { type: "tutorials", q: search.q })} aria-current={tutorials ? "true" : undefined}>Step-by-step tutorials <span>{searchTutorials().length}</span></Link>

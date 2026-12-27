@@ -4,6 +4,7 @@ import { boundedFetchJson, SourceError } from "./fetch";
 import { fieldOf } from "./fields";
 import { collectLiveJobs, fingerprint, readJoobleKeys, readTooRecently, writeLiveJobs, type Queryable } from "./ingest";
 import { levelGoal, matchInput } from "./match";
+import { searchTerms } from "./search-words";
 import { fitOf, noPreferences, type Seeker } from "./search";
 import { detectSkills, employmentType, htmlToText, inferExperience, lebanonRestriction, liveJobId, nationalityRestriction, requiredYears, regionOfPlace, regionOfRestrictions, safeHttpsUrl, salaryText } from "./normalize";
 import { notAnOpening, parseArbeitnow, parseAshby, parseGreenhouse, parseHimalayas, parseJobicy, parseJooble, parseLever, parseRemotive, parseWorkable, remoteRegion } from "./sources";
@@ -370,4 +371,16 @@ test("a source read a short time ago is left alone", async () => {
   await collectLiveJobs({ pause: async () => {}, fetchers, skip: await readTooRecently({ query: async () => ({ rowCount: 1, rows: [{ source: "jobicy" }] }) }) });
   assert.ok(!asked.includes("jobicy"));
   assert.ok(asked.includes("remotive"));
+});
+
+test("a search also accepts job words that mean the same", () => {
+  const first = (typed: string) => searchTerms(typed).map(term => term.split("|")[0]);
+  assert.ok(searchTerms("Nurse")[0].startsWith("nurse|nursing|"));
+  assert.deepEqual(searchTerms("nurses"), searchTerms("nurse"));
+  assert.deepEqual(first("human resources Beirut"), ["human resources", "beirut"]);
+  assert.deepEqual(searchTerms("front end react"), [...searchTerms("frontend"), "react"]);
+  assert.ok(searchTerms("cook")[0].startsWith("cook|chef"), "what was typed stays first");
+  assert.deepEqual(searchTerms("careem"), ["careem"]);
+  assert.deepEqual(searchTerms("  a|b  "), ["a", "b"], "the separator cannot be typed");
+  assert.equal(searchTerms("a b c d e f g h i j").length, 8);
 });

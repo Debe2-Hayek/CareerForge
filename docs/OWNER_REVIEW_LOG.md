@@ -14,6 +14,18 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Application insights
+- **What:** a page that counts your own applications: how many employers replied, how long they took, where applications stop,
+  what gets interviews, and up to three next steps. No AI, so the same history always gives the same answer.
+- **Where:** Application insights in the menu, or "See what works" on the Applications page.
+- **How to try:** save a job, mark it Applied, then Interview, and open the page. Press "Correct days" to say when it really happened.
+- **Honest numbers:** new applications get two weeks before silence counts, practice ones are kept apart, and a difference is
+  only called clear when it is unlikely to be chance.
+- **Also:** a ready follow-up message for employers who stayed silent, and the CV & Portfolio editor now has the calm style too.
+- **Remember:** history began on 27 December 2026. For jobs moved earlier, the day is shown as unknown.
+- **Details and instructor questions:** [APPLICATION_INSIGHTS.md](APPLICATION_INSIGHTS.md).
+- **Status:** Ready. Needs its database step (`202612270004_application_insights.sql`) on the live database before merging.
+
 ## A calmer look, and a new homepage strip
 - **What:** the homepage and every page of the app share one calm style: one clear font, soft panels instead of outlined
   boxes, round buttons, labels in normal letters and more space. The ideas come from studying Mobbin; its pictures and words
@@ -25,7 +37,7 @@ called "CareerForge Preview" there: do not delete it.
   button beside it pauses the strip.
 - **Kept:** the side menu, the moving background, the workshops ring, the Forge and the profile ring.
 - **Remember:** the people and companies on the example screens are invented, and the page says so.
-- **Status:** Ready. No database step.
+- **Status:** Live (PR #66, 27 December 2026).
 
 **Instructor questions**
 1. *Why one stylesheet loaded last (`src/app/calm.css`)?* Shape and type are decided in one place, so every page stays the same

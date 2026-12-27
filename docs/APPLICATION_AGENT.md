@@ -86,7 +86,7 @@ While an application is with the employer its text cannot change. The student ca
 still counts towards the maximum in 24 hours.
 
 **History** (`application_events`) lists consent, rule changes, every try, and every tracker status change with its
-date. Students can read it but not change it. Application insights will use it.
+date. Students can read it but not change it. [Application insights](APPLICATION_INSIGHTS.md) uses it.
 
 ## Data and privacy
 

@@ -68,7 +68,7 @@ export function RoadmapMap({ sections, marks, nextId, readOnly, onOpen, onToggle
           <p>{section.goal}</p>
           {section.checkpoint && <p className={styles.checkpoint}><span>Try it</span>{section.checkpoint}</p>}
         </div>;
-        return <li key={section.id} className={styles.section} data-complete={complete || undefined} data-split={split || undefined}>
+        return <li key={section.id} className={styles.section} aria-current={section.topics.some(topic => topic.id === nextId) ? "step" : undefined} data-complete={complete || undefined} data-current={section.topics.some(topic => topic.id === nextId) || undefined} data-split={split || undefined}>
           <div className={styles.node}>
             <div className={styles.nodeBox}>
               <h3>{section.title}</h3>

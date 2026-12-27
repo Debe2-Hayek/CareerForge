@@ -161,7 +161,7 @@ export function LearningRoadmap({ profile, jobs: catalog, targetId, trackId, evi
         <p>Source reviewed {plan.source.reviewedAt}. No roadmap.sh content or progress is imported into your account.</p>
       </footer>
     </section> : <section className={styles.emptyPlan}>
-      <h2>Your roadmap should answer “what do I do next?”</h2>
+      <h2>Your plan</h2>
       <p>Choose a career above and your ordered plan appears here.</p>
     </section>}
   </div>;

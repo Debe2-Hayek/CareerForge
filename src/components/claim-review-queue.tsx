@@ -6,6 +6,7 @@ import type { ProofMatch, QueueItem, StoredLinkCheck } from "@/lib/claims/server
 import { issuerForLink } from "@/lib/claims/issuers";
 import { compareLevel, levelFromScore, levelInfo, levelLabel, resultAge, testResultText } from "@/lib/languages";
 import { checkResultSchema, type CheckResult } from "@/lib/claims/evidence-check";
+import { AppIcon } from "@/components/app-icons";
 
 const resultText = { match: "Matches", mismatch: "Does not match", missing: "Not found on the document", check: "Compare yourself" } as const;
 const statusText = { consistent: "Consistent with the claim", attention: "Needs your attention", unreadable: "Could not be read" } as const;
@@ -115,7 +116,7 @@ function FileIntegrity({ file }: { file: QueueItem["evidence"][number] }) {
     <MatchList matches={file.matches} />
   </div>;
   return <p className="proof-integrity" data-state={file.fingerprint}>
-    {file.fingerprint === "verified" ? <><span aria-hidden="true">✓</span> Fingerprint checked · no match in other accounts</> : "Fingerprint pending: reload in a moment."}
+    {file.fingerprint === "verified" ? <><AppIcon name="check" /> Fingerprint checked · no match in other accounts</> : "Fingerprint pending: reload in a moment."}
   </p>;
 }
 
@@ -131,7 +132,7 @@ function MatchList({ matches }: { matches: ProofMatch[] }) {
         <span>{match.ownerName} · {match.subject} · {claimState[match.status] ?? match.status}</span>
         <small>{matchText[match.reason].help}</small>
       </div>
-      {match.url ? <a href={match.url} target="_blank" rel="noopener noreferrer" className="text-button">Open ↗</a> : <span className="muted-note">Link unavailable</span>}
+      {match.url ? <a href={match.url} target="_blank" rel="noopener noreferrer" className="text-button">Open <AppIcon name="external" /></a> : <span className="muted-note">Link unavailable</span>}
     </li>)}
   </ul>;
 }
@@ -164,7 +165,7 @@ function LinkRow({ link, ownerName, disabled }: { link: QueueItem["links"][numbe
     <div className="proof-link-head">
       <span className="proof-link-issuer">{known?.issuer.name ?? "Link"}</span>
       <code title={link.url}>{link.url.replace(/^https:\/\//, "")}</code>
-      <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" className="text-button">Open ↗</a>
+      <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" className="text-button">Open <AppIcon name="external" /></a>
       {auto && <button type="button" className="text-button" onClick={run} disabled={busy || disabled}>{busy ? "Asking Coursera…" : check ? "Check again" : `Check with ${known!.issuer.name}`}</button>}
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -242,7 +243,7 @@ function ReviewCard({ item, onDecided }: { item: QueueItem; onDecided: (text: st
           <strong>{file.fileName}</strong>
           <span>{file.mime === "application/pdf" ? "PDF" : file.mime === "image/png" ? "PNG" : "JPG"} · {size(file.size)}</span>
         </div>
-        {file.url ? <a href={file.url} target="_blank" rel="noopener noreferrer" className="text-button">Open ↗</a> : <span className="muted-note">Link unavailable</span>}
+        {file.url ? <a href={file.url} target="_blank" rel="noopener noreferrer" className="text-button">Open <AppIcon name="external" /></a> : <span className="muted-note">Link unavailable</span>}
         <FileIntegrity file={file} />
         <TextCheckPanel evidenceId={file.id} initial={file.text} disabled={busy} />
         <AiCheck evidenceId={file.id} initial={file.check} disabled={busy} />
@@ -274,7 +275,7 @@ export function ClaimReviewQueue({ items }: { items: QueueItem[] }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   return <div className="review-queue">
-    <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     {!items.length ? <div className="empty-state"><h2>Nothing to review.</h2><p>New proof appears here as users send it, oldest first.</p></div>
       : items.map(item => <ReviewCard key={item.id} item={item} onDecided={text => { setMessage(text); router.refresh(); }} />)}
   </div>;

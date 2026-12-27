@@ -222,7 +222,7 @@ try {
   const title = `Containers in practice (demo ${run})`;
   await step("TC-08", "Workshop with a certificate", "The student enrols, the trainer records attendance and score 88, and a checkable certificate is issued", async () => {
     await rp.goto("/admin/workshops");
-    await rp.locator(".workshop-new summary").click();
+    if (!await rp.locator(".workshop-new").evaluate(box => box.open)) await rp.locator(".workshop-new summary").click();
     const form = rp.locator(".workshop-new");
     const local = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     const start = new Date(Date.now() + 3 * 86400000);

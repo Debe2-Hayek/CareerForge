@@ -110,7 +110,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
         <div><h1>Your profile</h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
       </div>
       {message && <div className="notice" role="status"><span>{message}</span>{needsDocuments
-        ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <span aria-hidden="true">→</span></Link>
+        ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <AppIcon name="arrow" /></Link>
         : <Link className="text-button" href="/jobs">See updated matches</Link>}</div>}
       {error && <p className="form-error account-error" role="alert">{error}</p>}
 

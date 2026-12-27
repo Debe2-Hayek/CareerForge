@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { profileSchema, type AccountProfile } from "@/lib/account/schemas";
 import type { ProfileAutofill } from "@/lib/ai/profile-autofill";
+import { AppIcon } from "@/components/app-icons";
 
 type FieldKey = "name" | "headline" | "location" | "bio" | "education" | "project";
 // Short fields first so they pair in the two-column grid; the long ones span the full width.
@@ -149,7 +150,7 @@ export function ProfileAutofillReview({ result, cached, remaining, profile, dirt
       <div aria-live="polite">
         {dirty && <p className="form-error" role="status">You have unsaved edits in the form below. Save or undo them first so nothing is overwritten.</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
-        {message && <p className="profile-ai-done" role="status">✓ {message}</p>}
+        {message && <p className="profile-ai-done" role="status"><AppIcon name="check" /> {message}</p>}
         {!dirty && !error && !message && <p className="profile-ai-count">{selectedCount ? `${plural(selectedCount, "item")} selected` : "Nothing selected"}</p>}
       </div>
       <div className="profile-ai-buttons">

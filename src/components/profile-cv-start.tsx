@@ -131,7 +131,7 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
         </label>
         <div className="profile-start-actions">
           <button type="button" className="button primary" onClick={() => ask("notes")} disabled={locked || notesLength < 40}>{busy === "notes" ? <><span className="profile-ai-spinner" aria-hidden="true" />Thinking…</> : <><AppIcon name="spark" />Suggest my details</>}</button>
-          <Link href="/documents" className="text-button">Build a CV instead <span aria-hidden="true">↗</span></Link>
+          <Link href="/documents" className="text-button">Build a CV instead <AppIcon name="external" /></Link>
         </div>
       </section>
     </div>

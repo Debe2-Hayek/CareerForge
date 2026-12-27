@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { followUpMessage, GROUP_MIN, longDate, WAIT_DAYS, type Application, type Insights } from "@/lib/application-insights/model";
 import styles from "./application-insights.module.css";
+import { AppIcon } from "@/components/app-icons";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const stageText = { Applied: "Applied", Interview: "Interview", Offer: "Offer", Rejected: "Said no" } as const;
@@ -87,7 +88,7 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
 
     <section aria-labelledby="next-title">
       <h2 id="next-title" className={styles.title}>What to do next</h2>
-      <ul className={styles.tips}>{data.tips.map(tip => <li key={tip.id}><h3>{tip.title}</h3><p>{tip.text}</p><Link href={tip.href} className="text-button">{tip.action} <span aria-hidden="true">→</span></Link></li>)}</ul>
+      <ul className={styles.tips}>{data.tips.map(tip => <li key={tip.id}><h3>{tip.title}</h3><p>{tip.text}</p><Link href={tip.href} className="text-button">{tip.action} <AppIcon name="arrow" /></Link></li>)}</ul>
     </section>
 
     {total > 0 && <section className={styles.card} aria-labelledby="stop-title">

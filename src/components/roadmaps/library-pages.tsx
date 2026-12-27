@@ -7,6 +7,7 @@ import { ProjectPicks } from "./project-picks";
 import { LearnFooter, LearnHeader, projectIdeaCount } from "./learn-header";
 import styles from "./roadmaps.module.css";
 import { Choice } from "@/components/ui/select";
+import { AppIcon } from "@/components/app-icons";
 
 // Projects and Free courses: server-rendered lists filtered through the URL, so
 // they work without JavaScript, can be bookmarked and never ship the full
@@ -47,7 +48,7 @@ function Pager({ base, query, page, total }: { base: string; query: Query; page:
   return <nav className={styles.pager} aria-label="Pages">
     {page > 1 ? <Link href={href(base, { ...query, page: page > 2 ? String(page - 1) : undefined })}>← Previous</Link> : <span />}
     <span>Page {page} of {pages}</span>
-    {page < pages ? <Link href={href(base, { ...query, page: String(page + 1) })}>Next →</Link> : <span />}
+    {page < pages ? <Link href={href(base, { ...query, page: String(page + 1) })}>Next <AppIcon name="arrow" /></Link> : <span />}
   </nav>;
 }
 

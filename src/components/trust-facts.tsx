@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { formatPeriod, languageLine, methodText, type ConfirmedFacts } from "@/lib/trust-page";
 import { kindLabel } from "@/lib/certified-workshops";
+import { AppIcon } from "@/components/app-icons";
 
 function Fact({ title, detail, method, href }: { title: string; detail?: string; method: string; href?: string }) {
   return <li className="trust-fact">
-    <span className="trust-tick" aria-hidden="true">✓</span>
+    <span className="trust-tick"><AppIcon name="check" /></span>
     <div>
       <strong>{title}</strong>
       {detail && <span>{detail}</span>}

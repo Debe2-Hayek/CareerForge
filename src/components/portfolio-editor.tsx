@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { composePortfolio, portfolioDataSchema, portfolioSections, type PortfolioData, type PortfolioSection, type PortfolioWrite } from "@/lib/portfolio";
 import { PortfolioPreview } from "./portfolio-preview";
 import { useUnsavedProfileGuard } from "./unsaved-profile-guard";
+import { AppIcon } from "@/components/app-icons";
 
 const sectionNames: Record<PortfolioSection, string> = { about: "About", project: "Featured project", skills: "Assessed skills", education: "Education", location: "Location" };
 export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
@@ -51,7 +52,7 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
 
   return <div className="feature-page portfolio-page">
     <div className="page-heading"><div><h1>Profile portfolio</h1><p>A simple public page made from your saved profile. You choose what it shows and when.</p></div></div>
-    <div className="portfolio-visibility"><strong>{saved.settings.isPublic ? "Public snapshot active" : "Private · Only you can view"}</strong><p>Changes stay private until you publish. Then anyone with the link can open it, and later profile edits do not change it by themselves.</p>{saved.settings.isPublic && saved.settings.slug && <Link className="text-button" href={`/p/${saved.settings.slug}`} target="_blank" rel="noopener noreferrer">Open public portfolio <span className="sr-only">(new tab)</span> ↗</Link>}</div>
+    <div className="portfolio-visibility"><strong>{saved.settings.isPublic ? "Public snapshot active" : "Private · Only you can view"}</strong><p>Changes stay private until you publish. Then anyone with the link can open it, and later profile edits do not change it by themselves.</p>{saved.settings.isPublic && saved.settings.slug && <Link className="text-button" href={`/p/${saved.settings.slug}`} target="_blank" rel="noopener noreferrer">Open public portfolio <span className="sr-only">(new tab)</span> <AppIcon name="external" /></Link>}</div>
     {message && <p className="notice" role="status">{message}</p>}{error && <p className="form-error" role="alert">{error}</p>}
     <div className="portfolio-editor-layout">
       <aside className="panel portfolio-controls" aria-label="Portfolio controls">

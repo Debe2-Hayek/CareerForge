@@ -137,7 +137,7 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
       <ul>{(["self_declared", "evidence_submitted", "reviewed", "verified", "rejected"] as const).map(status => <li key={status}><ClaimBadge status={status} /><span>{claimStatusInfo[status].help}</span></li>)}</ul>
     </details>
 
-    <div aria-live="polite">{message && <p className="notice claims-message" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice claims-message" role="status"><AppIcon name="check" /> {message}</p>}</div>
 
     <p className="claims-rules">Send a PDF, PNG or JPG up to 4 MB, or a public verification link. Only you and CareerForge reviewers can open your files.</p>
 

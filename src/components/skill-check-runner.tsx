@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { PASS_MARK, QUESTION_COUNT, RETRY_HOURS, sessionReplySchema, submissionResultSchema, type CheckOutcome, type CheckSession } from "@/lib/skill-checks";
+import { AppIcon } from "@/components/app-icons";
 
 type Phase = "intro" | "answering" | "review" | "result";
 const LETTERS = ["A", "B", "C"];
@@ -129,7 +130,7 @@ export function SkillCheckRunner({ skill, onProfile, initialSession = null, with
       <div className="check-buttons">
         <button type="button" className="button primary" onClick={() => void begin()} disabled={pending || Boolean(retryAt)}>{pending ? "Starting…" : onProfile ? "Start the check" : "Add to profile and start"}</button>
         <button type="button" className="button ghost" onClick={onClose}>Not now</button>
-        {retryAt && learnHref && <Link href={learnHref} className="text-button">Learn {skill} meanwhile <span aria-hidden="true">→</span></Link>}
+        {retryAt && learnHref && <Link href={learnHref} className="text-button">Learn {skill} meanwhile <AppIcon name="arrow" /></Link>}
       </div>
     </div>}
 
@@ -187,9 +188,9 @@ export function SkillCheckRunner({ skill, onProfile, initialSession = null, with
         : <>Go over the fundamentals, then try again {outcome.retryAt ? <b>{when(outcome.retryAt)}</b> : `in ${RETRY_HOURS} hours`}.</>}</p>
       <div className="check-buttons">
         {outcome.passed ? <>
-          <Link href="/cv/saved" className="button primary">See it on your CV <span aria-hidden="true">→</span></Link>
+          <Link href="/cv/saved" className="button primary">See it on your CV <AppIcon name="arrow" /></Link>
           <Link href={`/jobs?q=${encodeURIComponent(outcome.skill)}`} className="button ghost">Jobs that ask for {outcome.skill}</Link>
-        </> : learnHref && <Link href={learnHref} className="button primary">Learn {outcome.skill} for free <span aria-hidden="true">→</span></Link>}
+        </> : learnHref && <Link href={learnHref} className="button primary">Learn {outcome.skill} for free <AppIcon name="arrow" /></Link>}
         <button type="button" className="button ghost" onClick={onClose}>Done</button>
       </div>
     </div>}

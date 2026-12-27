@@ -74,7 +74,7 @@ try {
   stage = "the admin creates an assessed workshop and assigns the trainer (no agreement yet)";
   const a = await signIn(admin);
   await a.page.goto("/admin/workshops");
-  await a.page.locator(".workshop-new summary").click();
+  if (!await a.page.locator(".workshop-new").evaluate(box => box.open)) await a.page.locator(".workshop-new summary").click();
   const form = a.page.locator(".workshop-new");
   await form.getByLabel("Title").fill(TITLE);
   await form.getByLabel("Summary").fill("Build, run and ship a container, hands on.");

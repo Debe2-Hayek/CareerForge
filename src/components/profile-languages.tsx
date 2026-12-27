@@ -7,6 +7,7 @@ import {
   type LanguageLevel, type LanguageTest, type ProfileLanguage
 } from "@/lib/languages";
 import { Choice } from "@/components/ui/select";
+import { AppIcon } from "@/components/app-icons";
 
 const COMMON = ["Arabic", "English", "French", "German", "Spanish", "Italian", "Turkish", "Armenian", "Chinese", "Portuguese", "Russian", "Japanese"];
 type Form = { id: string | null; language: string; level: LanguageLevel | ""; test: LanguageTest | ""; score: string; testDate: string };
@@ -73,7 +74,7 @@ export function ProfileLanguages({ initial }: { initial: ProfileLanguage[] }) {
       </div>
       {!form && languages.length < 10 && <button type="button" className="button soft" onClick={() => { setMessage(""); setError(""); setForm({ ...blank }); }} disabled={busy}>Add a language</button>}
     </header>
-    <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     {error && !form && <p className="form-error" role="alert">{error}</p>}
 
     {languages.length > 0 && <ul className="language-list">

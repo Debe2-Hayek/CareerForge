@@ -247,3 +247,59 @@
 .recovery-card h1 { margin: 0 0 18px; font-weight: 600; letter-spacing: -.045em; }
 .recovery-description { font-size: 17px; line-height: 1.6; }
 .recovery-actions .button { min-height: 50px; padding-inline: 24px; }
+
+/* Icons that sit in a line of text */
+:is(.text-button, .button, .notice, .trust-share-note, .trust-seal, .published-site-trust, .password-checks li) > svg { flex: none; width: 1.15em; height: 1.15em; }
+.text-button:has(> svg) { display: inline-flex; align-items: center; gap: 6px; }
+.published-site-trust > svg { vertical-align: -.2em; }
+
+/* Public pages: a checked profile and a certificate check. Strangers read these, so nothing is small. */
+.trust-sheet { gap: 32px; padding: clamp(24px, 5vw, 56px); border: 0; border-radius: 32px; background: var(--plane); box-shadow: none; }
+.trust-hero { gap: 12px; padding-bottom: 28px; border-bottom-color: var(--line); }
+.trust-hero h1 { margin-top: 22px; font-size: clamp(34px, 5.4vw, 54px); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; text-wrap: balance; }
+.trust-headline { color: var(--ink); font-size: 18px; }
+.trust-lede { max-width: 56ch; color: var(--muted); font-size: 15.5px; }
+.trust-seal { gap: 8px; padding: 8px 15px; font-size: 13.5px; }
+.trust-seal:not([data-revoked="yes"]) { border-color: transparent; background: var(--green); color: var(--accent-ink); }
+.trust-facts h2, .trust-facts h3 { margin-bottom: 12px; color: var(--ink); font-size: 16px; font-weight: 600; }
+.trust-fact { grid-template-columns: 38px minmax(0, 1fr); gap: 15px; padding: 18px; border-radius: 20px; background: var(--inset); }
+.trust-tick { width: 38px; height: 38px; background: var(--plane); color: var(--ink); }
+.trust-tick svg { width: 17px; height: 17px; }
+.trust-fact strong { font-size: 16.5px; font-weight: 600; }
+.trust-fact span:not(.trust-tick) { color: var(--ink); font-size: 14.5px; }
+.trust-fact small, .trust-stamp { font-size: 14px; line-height: 1.55; }
+.trust-fact small a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.trust-footer { gap: 18px; padding-top: 28px; border-top-color: var(--line); }
+.trust-footer h2 { font-size: 18px; font-weight: 600; }
+.trust-meaning { gap: 14px; }
+.trust-meaning div { grid-template-columns: 180px minmax(0, 1fr); gap: 4px 18px; font-size: 14.5px; }
+.trust-meaning dt { font-weight: 600; }
+.certificate-fields { gap: 2px; overflow: hidden; border-radius: 20px; }
+.certificate-fields div { padding: 15px 18px; background: var(--inset); }
+.certificate-fields dd { color: var(--ink); }
+.certificate-revoked { padding: 14px 18px; border-radius: 16px; font-size: 14.5px; }
+@media (max-width: 560px) { .trust-page { padding: 12px 10px 32px; } .trust-meaning div { grid-template-columns: minmax(0, 1fr); } }
+
+/* Admin */
+.admin-stat { padding: 22px; border: 0; border-radius: 24px; background: var(--plane); transition: background .18s; }
+.admin-stat::before { display: none; }
+.admin-stat:hover { background: var(--inset); transform: none; }
+.admin-stat-label { color: var(--ink); font-size: 14px; }
+.admin-stat strong { font-size: 44px; font-weight: 600; }
+.admin-stat small, .admin-note, .admin-rules ul { font-size: 14px; }
+.admin-panel { padding: 26px !important; }
+.admin-panel h2 { font-size: 20px; letter-spacing: -.02em; }
+.admin-kind { background: var(--plane); color: var(--ink); }
+.admin-item b { font-size: 15px; }
+.admin-item small, .admin-empty { font-size: 14px; }
+.admin-list li { padding: 14px 16px; }
+.admin-bar { background: light-dark(#e4e4e2, #2b3028); }
+.review-card h3 { font-weight: 600; letter-spacing: -.02em; }
+.review-card header small, .review-files > li > div > span, .review-reason { font-size: 14px; }
+.review-files > li > div > strong { font-size: 14.5px; font-weight: 600; }
+.review-card.has-duplicate { border-color: transparent; }
+.review-flag { padding: 14px 16px; border-radius: 16px; font-size: 14px; }
+.trust-share-preview .trust-fact { background: var(--plane); } .trust-share-preview .trust-tick { background: var(--inset); }
+.admin-tabs a { min-height: 44px; padding: 0 17px; font-size: 14.5px; }
+@media (max-width: 760px) { .admin-tabs { border-radius: 26px; } }
+@media (max-width: 520px) { .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-stat { padding: 18px; } .admin-stat strong { font-size: 36px; } }

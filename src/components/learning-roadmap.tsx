@@ -10,6 +10,7 @@ import {
 import { strongestEvidence, type SkillEvidence } from "@/lib/learning/evidence";
 import styles from "./learning-roadmap.module.css";
 import { Choice } from "@/components/ui/select";
+import { AppIcon } from "@/components/app-icons";
 
 const statusLabels = {
   priority: "Priority gap",
@@ -44,7 +45,7 @@ function Step({ step, number, evidence, guided }: { step: CareerLearningStep; nu
           <div><dt>Ready for review when</dt><dd>{step.doneWhen}</dd></div>
           <div><dt>Your evidence</dt><dd>{evidence ? evidence.label : step.status === "covered" ? "Listed in your profile only (self-reported). Build or assess it to strengthen the claim." : "None recorded yet."}</dd></div>
         </dl>
-        {guided && <Link className={styles.sourceLink} href={guided.href}>{guided.label} →</Link>}
+        {guided && <Link className={styles.sourceLink} href={guided.href}>{guided.label} <AppIcon name="arrow" /></Link>}
         {step.sourceUrl
           ? <a className={styles.sourceLink} href={step.sourceUrl} target="_blank" rel="noopener noreferrer">Open the original roadmap.sh topic<span className="sr-only"> (opens in a new tab)</span></a>
           : <p className={styles.noSource}>No reviewed roadmap.sh topic maps cleanly to this role requirement yet. CareerForge kept the gap visible instead of inventing a source.</p>}

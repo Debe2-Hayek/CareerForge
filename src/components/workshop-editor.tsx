@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { kindHelp, type CertifiedWorkshop } from "@/lib/certified-workshops";
 import { Choice } from "@/components/ui/select";
+import { AppIcon } from "@/components/app-icons";
 
 type Values = { title: string; summary: string; mode: "online" | "in_person"; location: string; startsAt: string; endsAt: string; capacity: string;
   certificateKind: "attendance" | "assessed"; passMark: string; trainerDisplay: string; agreementNote: string; status: CertifiedWorkshop["status"] };
@@ -67,7 +68,7 @@ export function WorkshopEditor({ workshop, agreementNote = "", trainerEmail = ""
         <small>Required before certificates can be issued. Record where the signed agreement is kept; CareerForge does not sign it for anyone.</small></label>
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     <div className="workshop-editor-actions"><button type="submit" className="button primary" disabled={busy}>{busy ? "Saving…" : workshop ? "Save workshop" : "Create workshop"}</button></div>
   </form>;
 }

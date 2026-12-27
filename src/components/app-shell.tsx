@@ -85,7 +85,7 @@ function AccountMenu({ privateAccount, displayName, initials, admin, onNavigate,
   const [drawer, setDrawer] = useState<Element | null>(null);
   if (!privateAccount) return <Link className="app-sidebar-account" href="/login" onClick={onNavigate} {...tipProps}><span className="avatar"><AppIcon name="account" /></span><span className="app-account-label"><strong>Sign in</strong><small>Save jobs and your profile</small></span><AppIcon name="arrow" /></Link>;
   return <DropdownMenu onOpenChange={open => { if (open) setDrawer(trigger.current?.closest("dialog") ?? null); }}>
-    <DropdownMenuTrigger ref={trigger} className="app-sidebar-account" aria-label={`Account menu, ${displayName}`} {...tipProps}><span className="avatar">{initials || <AppIcon name="account" />}</span><span className="app-account-label"><strong>{displayName}</strong></span><AppIcon name="chevron" /></DropdownMenuTrigger>
+    <DropdownMenuTrigger ref={trigger} className="app-sidebar-account" aria-label={`Account menu, ${displayName}`} {...tipProps}><span className="avatar" aria-hidden="true">{initials || <AppIcon name="account" />}</span><span className="app-account-label"><strong>{displayName}</strong></span><AppIcon name="chevron" /></DropdownMenuTrigger>
     <DropdownMenuContent side="top" align="start" container={drawer ?? undefined}>
       {!admin && <><DropdownMenuItem asChild><Link href="/account" onClick={onNavigate}><AppIcon name="profile" />My profile</Link></DropdownMenuItem>
       <DropdownMenuItem asChild><Link href="/account/verification" onClick={onNavigate}><AppIcon name="shield" />Verify my profile</Link></DropdownMenuItem></>}

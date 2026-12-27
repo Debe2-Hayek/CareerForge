@@ -7,6 +7,7 @@ import { AreaIcon } from "./area-icon";
 import { checkHref } from "@/lib/skill-checks";
 import { LearnFooter } from "./learn-header";
 import styles from "./roadmaps.module.css";
+import { AppIcon } from "@/components/app-icons";
 
 /** Below the map: a few full courses, related roadmaps and attribution. */
 export function RoadmapExtras({ roadmap, check = null }: { roadmap: Roadmap; check?: string | null }) {
@@ -21,7 +22,7 @@ export function RoadmapExtras({ roadmap, check = null }: { roadmap: Roadmap; che
         <h2 id="prove-heading" className={styles.blockTitle}>Prove {check} when you are ready</h2>
         <p>Five questions on the fundamentals, no time limit. Get four right and {check} is Verified on your profile, CV and portfolio.</p>
       </div>
-      <Link className={styles.proveLink} href={checkHref(check)}>Take the {check} check <span aria-hidden="true">→</span></Link>
+      <Link className={styles.proveLink} href={checkHref(check)}>Take the {check} check <AppIcon name="arrow" /></Link>
     </section>}
     {practice.length > 0 && <section className={styles.block} aria-labelledby="practice-heading">
       <div className={styles.blockHead}><h2 id="practice-heading" className={styles.blockTitle}>Practice this skill</h2><Link href="/workshops">All workshops</Link></div>

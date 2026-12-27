@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { InterviewRow } from "@/lib/project-interview/server";
+import { AppIcon } from "@/components/app-icons";
 
 const statusText: Record<InterviewRow["status"], string> = {
   draft: "Step 1 · Prove it is your repository", ready: "Step 2 · Ready to start", in_progress: "Step 3 · Interview in progress",
@@ -49,7 +50,7 @@ function Interview({ row, offset, onChanged }: { row: InterviewRow; offset: numb
 
   return <article className="panel interview-card" data-status={row.status} aria-labelledby={`interview-${row.id}`}>
     <header className="interview-head">
-      <div><p className="eyebrow">{statusText[row.status]}</p><h3 id={`interview-${row.id}`}><a href={`https://${repo}`} target="_blank" rel="noopener noreferrer">{repo}<span className="sr-only"> (opens in a new tab)</span> ↗</a></h3></div>
+      <div><p className="eyebrow">{statusText[row.status]}</p><h3 id={`interview-${row.id}`}><a href={`https://${repo}`} target="_blank" rel="noopener noreferrer">{repo}<span className="sr-only"> (opens in a new tab)</span> <AppIcon name="external" /></a></h3></div>
       {row.status === "in_progress" && row.deadline_at && <Clock deadline={row.deadline_at} offset={offset} onEnd={() => setEnded(true)} />}
     </header>
 
@@ -115,7 +116,7 @@ export function ProjectInterviews({ rows, serverNow }: { rows: InterviewRow[]; s
         <label>Public GitHub repository<input type="url" value={repoUrl} onChange={event => setRepoUrl(event.target.value)} placeholder="https://github.com/you/your-project" required maxLength={300} /></label>
         <button type="submit" className="button primary" disabled={busy || repoUrl.trim().length < 10}>{busy ? "Creating…" : "Start a project interview"}</button>
       </form>
-      <div aria-live="polite">{error && <p className="form-error" role="alert">{error}</p>}{message && <p className="notice" role="status">✓ {message}</p>}</div>
+      <div aria-live="polite">{error && <p className="form-error" role="alert">{error}</p>}{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     </section>
     {rows.length ? rows.map(row => <Interview key={`${row.id}:${row.status}`} row={row} offset={offset} onChanged={text => { setMessage(text); router.refresh(); }} />)
       : <p className="fit-empty">No project interviews yet.</p>}

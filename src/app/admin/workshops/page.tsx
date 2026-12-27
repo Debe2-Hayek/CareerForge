@@ -33,7 +33,7 @@ export default async function Page() {
     <div className="account-content">
       <div className="page-heading"><div><h1>CareerForge workshops</h1><p>Create a workshop, assign its trainer and record the trainer agreement. The trainer (or you) records attendance; certificates are issued once, from that record, after the session ends.</p></div><span className="outline-label">{items.length} {items.length === 1 ? "workshop" : "workshops"}</span></div>
       <AdminTabs current="workshops" />
-      <details className="panel workshop-new"><summary>New workshop</summary><WorkshopEditor /></details>
+      <details className="panel workshop-new" open={!items.length}><summary>New workshop</summary><WorkshopEditor /></details>
       {items.map(({ workshop, roster }) => <article key={workshop.id} className="admin-workshop" data-status={workshop.status}>
         <WorkshopRoster workshop={workshop} roster={roster} isAdmin now={now} />
         <details className="panel workshop-edit"><summary>Edit “{workshop.title}” · {statusLabel[workshop.status]} · {sessionText(workshop.startsAt, workshop.endsAt)}</summary>

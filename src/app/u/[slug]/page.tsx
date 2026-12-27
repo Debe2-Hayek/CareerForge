@@ -4,6 +4,7 @@ import { PublishedPortfolio } from "@/components/PortfolioBuilder.jsx";
 import { readPublicPortfolioSite } from "@/lib/portfolio-site-server";
 import "./published-site.css";
 import { builderFonts } from "@/lib/builder-fonts";
+import { AppIcon } from "@/components/app-icons";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export default async function PublishedSitePage({ params }: { params: Params }) 
     <PublishedPortfolio state={result.site} />
     <footer className="published-site-credit">
       Made with <Link href="/">CareerForge</Link>
-      {result.trustSlug && <> · <Link href={`/v/${result.trustSlug}`} className="published-site-trust">✓ See the facts CareerForge checked</Link></>}
+      {result.trustSlug && <> · <Link href={`/v/${result.trustSlug}`} className="published-site-trust"><AppIcon name="check" /> See the facts CareerForge checked</Link></>}
     </footer>
   </main>;
 }

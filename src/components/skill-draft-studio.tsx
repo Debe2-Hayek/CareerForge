@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { draftRowSchema, reviewDraft, type BankOverview, type DraftQuestion, type DraftRow } from "@/lib/skill-check-drafts";
+import { AppIcon } from "@/components/app-icons";
 
 const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 const letters = ["A", "B", "C"];
@@ -133,7 +134,7 @@ export function SkillDraftStudio({ drafts, live }: { drafts: DraftRow[]; live: B
       </form>
       <div aria-live="polite">
         {error && <p className="form-error" role="alert">{error}</p>}
-        {message && <p className="notice" role="status">✓ {message}</p>}
+        {message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}
       </div>
     </section>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { AppIcon } from "@/components/app-icons";
 
 /**
  * Owner control for the public trust page: off by default; when on, a private link that
@@ -45,10 +46,10 @@ export function TrustShare({ initialSlug, origin, count, preview }: { initialSlu
       <label className="sr-only" htmlFor="trust-link">Your checked-profile link</label>
       <input id="trust-link" readOnly value={link} onFocus={event => event.currentTarget.select()} />
       <button type="button" className="button primary" onClick={copy}>Copy link</button>
-      <a className="text-button" href={`/v/${slug}`} target="_blank" rel="noopener noreferrer">Open ↗</a>
+      <a className="text-button" href={`/v/${slug}`} target="_blank" rel="noopener noreferrer">Open <AppIcon name="external" /></a>
       <button type="button" className="text-button" onClick={() => change(true, true)} disabled={busy}>Make a new link</button>
     </div>}
-    <div aria-live="polite">{note && <p className="trust-share-note">✓ {note}</p>}</div>
+    <div aria-live="polite">{note && <p className="trust-share-note"><AppIcon name="check" /> {note}</p>}</div>
     {error && <p className="form-error" role="alert">{error}</p>}
     <details className="trust-share-preview">
       <summary>Preview what employers see</summary>

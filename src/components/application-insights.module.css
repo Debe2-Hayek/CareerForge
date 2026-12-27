@@ -1,5 +1,6 @@
 /* Application insights: soft panels, one colour for amounts, and every number written beside its bar. */
-.page { display: grid; gap: 28px; }
+.page { display: grid; gap: 16px; }
+.page > section:not([class]) { margin: 16px 0; }
 .title { margin: 0 0 18px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
 .note { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .tabs { display: flex; gap: 4px; width: fit-content; padding: 4px; border-radius: 99px; background: var(--plane); }
@@ -21,7 +22,7 @@
 .tips li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; border-radius: 24px; background: var(--plane); }
 .tips h3 { margin: 0; font-size: 18px; font-weight: 600; }
 .tips p { margin: 0 0 8px; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.tips a { min-height: 32px; margin-top: auto; }
+.tips a { min-height: 44px; margin-top: auto; }
 
 .card { padding: clamp(20px, 3vw, 32px); border-radius: 28px; background: var(--plane); scroll-margin-top: 90px; }
 .bars, .compare ul, .waiting, .rows, .gaps ul { margin: 0; padding: 0; list-style: none; }
@@ -41,7 +42,7 @@
 .days { color: var(--muted); font-size: 14px; white-space: nowrap; }
 .waiting li[data-late] .days { color: var(--ink); font-weight: 600; }
 .message { grid-column: 1 / -1; }
-.message summary, .how summary { width: fit-content; min-height: 32px; padding: 6px 0; color: var(--muted); font-size: 14px; cursor: pointer; }
+.message summary, .how summary { width: fit-content; min-height: 44px; padding: 12px 0; color: var(--muted); font-size: 14px; cursor: pointer; }
 .message pre { margin: 6px 0 12px; padding: 16px; border-radius: 14px; background: var(--plane); font: 14px/1.6 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
@@ -51,6 +52,8 @@
 .compare li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: 14px; }
 .compare li strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .compare .barTrack { grid-row: 2; grid-column: 1 / -1; height: 10px; background: var(--plane); }
+/* Too few results to mean anything yet: the bars stay grey. */
+.compare [data-early] .barTrack i { background: light-dark(#b9b9b5, #5b6156); }
 .compare p { margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .card > .note { margin-top: 14px; }
 .card > .title + .note { margin: -8px 0 16px; }
@@ -62,11 +65,12 @@
 
 .rowTop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; align-items: center; gap: 10px 20px; }
 .steps { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; }
-.steps li { display: grid; gap: 2px; padding-left: 14px; border-left: 3px solid var(--green); font-size: 14px; }
-.steps li[data-stage="Rejected"] { border-left-color: var(--muted); }
-.steps small { color: var(--muted); font-size: 12px; }
+.steps li { display: grid; gap: 2px; position: relative; padding-left: 18px; font-size: 14px; }
+.steps li::before { content: ""; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.steps li[data-stage="Rejected"]::before { background: var(--muted); }
+.steps small { color: var(--muted); font-size: 13px; }
 .rowActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
-.rowActions button { min-height: 32px; }
+.rowActions button { min-height: 44px; }
 .dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 16px; }
 .dates label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
 .dates input { min-height: 44px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 14px; background: var(--field-bg); color: var(--ink); color-scheme: inherit; font: inherit; font-size: 15px; }

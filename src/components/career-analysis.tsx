@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { checkHref, findCheck } from "@/lib/skill-checks";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { AppIcon } from "./app-icons";
 import { careerLabel, type CareerDetail, type CareerSummary, type EvidenceLevel, type Priority } from "@/lib/career-analysis/score";
 import { careerExplanationResponseSchema, type CareerExplanation } from "@/lib/career-analysis/explain";
+import { Choice } from "@/components/ui/select";
 
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -40,8 +42,8 @@ function Explain({ careerId }: { careerId: string }) {
   }
   return <section className="panel fit-ai" aria-labelledby="career-ai-title" aria-busy={busy}>
     <div className="fit-ai-head">
-      <h3 id="career-ai-title"><span aria-hidden="true">✦</span> AI coach{current?.test && <em>test AI, not real</em>}</h3>
-      <button type="button" className={current ? "text-button" : "button primary"} onClick={run} disabled={busy}>{busy ? "Thinking…" : current ? "Explain again" : "Explain with AI"}</button>
+      <h3 id="career-ai-title"><AppIcon name="spark" />AI coach{current?.test && <em>test AI, not real</em>}</h3>
+      <button type="button" className={current ? "text-button" : "button soft"} onClick={run} disabled={busy}>{busy ? "Thinking…" : current ? "Explain again" : "Explain with AI"}</button>
     </div>
     {!current && !error && <p className="muted-note">The AI explains where you stand and picks your top three priorities from the gap list below. It cannot change the score. Uses one AI request.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -55,6 +57,9 @@ function Explain({ careerId }: { careerId: string }) {
 
 export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked: CareerSummary[]; detail: CareerDetail; empty: boolean; checks?: string[] }) {
   const router = useRouter();
+  // Another career is worked out on the server: the reader stays in place and sees that it is loading.
+  const [loading, startLoading] = useTransition();
+  const choose = (id: string) => startLoading(() => router.push(`/career-analysis?career=${encodeURIComponent(id)}`, { scroll: false }));
   const [view, setView] = useState<View>("gaps");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const PREVIEW = 6;
@@ -70,13 +75,11 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
       <div className="career-top-head">
         <h2 id="career-top-title">Your closest careers</h2>
         <label className="career-select">Any career
-          <select value={detail.id} onChange={event => router.push(`/career-analysis?career=${encodeURIComponent(event.target.value)}`)}>
-            {ranked.map(career => <option key={career.id} value={career.id}>{career.title} · {career.score}%</option>)}
-          </select>
+          <Choice className="w-72 max-sm:w-full" value={detail.id} onValueChange={choose} options={ranked.map(career => [career.id, `${career.title} · ${career.score}%`] as const)} />
         </label>
       </div>
       <ol className="career-cards">{top.map((career, index) => <li key={career.id}>
-        <Link href={`/career-analysis?career=${encodeURIComponent(career.id)}`} className={`panel career-card${career.id === detail.id ? " selected" : ""}`} aria-current={career.id === detail.id ? "true" : undefined}>
+        <Link href={`/career-analysis?career=${encodeURIComponent(career.id)}`} scroll={false} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); if (career.id !== detail.id) choose(career.id); }} className={`panel career-card${career.id === detail.id ? " selected" : ""}`} aria-current={career.id === detail.id ? "true" : undefined}>
           <span className="career-rank">#{index + 1}</span>
           <Ring score={career.score} size="small" />
           <span className="career-card-copy"><strong>{career.title}</strong><small>Critical {career.critical.done}/{career.critical.total} · Important {career.important.done}/{career.important.total}</small></span>
@@ -84,7 +87,7 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
       </li>)}</ol>
     </section>
 
-    <section className="panel career-detail" aria-labelledby="career-detail-title">
+    <section className="panel career-detail" aria-labelledby="career-detail-title" aria-busy={loading}>
       <div className="fit-score">
         <Ring score={detail.score} />
         <div>
@@ -101,8 +104,8 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
         </div>; })}
         <p className="muted-note">Critical topics are the foundations in the first half of the roadmap; Important ones come after. Optional topics never lower your match.</p>
         {detail.score < 50 && <p className="career-hint"><strong>Already know some of these?</strong> Mark them as known on the roadmap; they count as learned and raise this match right away. Proving a skill raises it most.</p>}
-        <Link href={`/learning-roadmap/${detail.id}`} className="button primary career-open">Open the {detail.title} roadmap <span aria-hidden="true">→</span></Link>
-        <Link href={`/learning-roadmap/projects?career=${encodeURIComponent(detail.id)}`} className="text-button">Projects for these gaps <span aria-hidden="true">→</span></Link>
+        <Link href={`/learning-roadmap/${detail.id}`} className="button primary career-open">Open the {detail.title} roadmap<AppIcon name="arrow" /></Link>
+        <Link href={`/learning-roadmap/projects?career=${encodeURIComponent(detail.id)}`} className="text-button">Projects for these gaps<AppIcon name="arrow" /></Link>
       </div>
     </section>
 
@@ -121,8 +124,8 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
           <ul>{list.map(topic => <li key={topic.id} className={`career-topic evidence-${topic.evidence}`}>
             <span className="career-topic-main"><strong>{topic.title}</strong><small>{topic.evidence === "none" ? topic.section : `${topic.section} · ${topic.detail}`}</small></span>
             {topic.evidence !== "none" ? <span className={`evidence-chip evidence-${topic.evidence}`}>{evidenceLabel[topic.evidence]}</span> : null}
-            {(() => { const check = topic.evidence !== "proven" ? findCheck(checks, topic.title) : null; return check ? <Link href={checkHref(check)} className="text-button career-prove">Prove it ✓<span className="sr-only"> with the {check} check</span></Link> : null; })()}
-            <Link href={topic.href} className="text-button">{isGap(topic.evidence) ? "Learn" : "Review"}<span className="sr-only"> {topic.title}</span> <span aria-hidden="true">→</span></Link>
+            {(() => { const check = topic.evidence !== "proven" ? findCheck(checks, topic.title) : null; return check ? <Link href={checkHref(check)} className="text-button career-prove">Prove it<span className="sr-only"> with the {check} check</span></Link> : null; })()}
+            <Link href={topic.href} className="text-button">{isGap(topic.evidence) ? "Learn" : "Review"}<span className="sr-only"> {topic.title}</span><AppIcon name="arrow" /></Link>
           </li>)}</ul>
           {group.topics.length > PREVIEW && <button type="button" className="text-button career-more" aria-expanded={open} onClick={() => setExpanded(current => { const next = new Set(current); if (open) next.delete(key); else next.add(key); return next; })}>{open ? "Show fewer" : `Show all ${group.topics.length}`}</button>}
         </div>; })}

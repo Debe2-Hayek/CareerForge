@@ -22,7 +22,7 @@ export default async function Page() {
   if (!data) return <AppShell pageTitle="Application insights" privateAccount><div className="empty-state"><h1>Application insights are temporarily unavailable.</h1><p>We could not load your tracker.</p><Link href="/application-insights" className="button primary">Try again</Link></div></AppShell>;
   return <AppShell pageTitle="Application insights" privateAccount displayName={data.name}>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Application insights</p><h1>See what works<span>.</span></h1><p>Who replies, where applications stop and what to do next, counted from your own tracker.</p></div><Link href="/applications" className="button soft">Open my tracker</Link></div>
+      <div className="page-heading"><div><h1>See what works</h1><p>Who replies, where applications stop and what to do next, counted from your own tracker.</p></div><Link href="/applications" className="button soft">Open my tracker</Link></div>
       <ApplicationInsights {...data} />
     </div>
   </AppShell>;

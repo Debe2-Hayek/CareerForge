@@ -2,6 +2,7 @@
 
 import { useId, useState, type KeyboardEvent } from "react";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_SYMBOLS } from "@/lib/account/password-policy";
+import { AppIcon } from "@/components/app-icons";
 
 /** What a new password still needs, in the order people usually type. */
 export function passwordChecks(password: string) {
@@ -49,7 +50,7 @@ export function PasswordField({ name, label, autoComplete, disabled, minLength, 
     {caps && <small id={`${id}-caps`} className="password-caps" role="status">Caps Lock is on</small>}
     {checklist && <div className="password-meter" aria-hidden="true"><span style={{ width: `${(met / checks.length) * 100}%` }} data-level={met <= 2 ? "low" : met < checks.length ? "mid" : "high"} /></div>}
     {checklist && <ul id={`${id}-checks`} className="password-checks" aria-label="Password needs">
-      {checks.map(check => <li key={check.id} data-met={check.met || undefined}><span aria-hidden="true">{check.met ? "✓" : "·"}</span>{check.label}<span className="sr-only">{check.met ? " (done)" : " (still needed)"}</span></li>)}
+      {checks.map(check => <li key={check.id} data-met={check.met || undefined}>{check.met && <AppIcon name="check" />}{check.label}<span className="sr-only">{check.met ? " (done)" : " (still needed)"}</span></li>)}
     </ul>}
     {matches !== undefined && value && <small id={`${id}-match`} className={`password-match${value === matches ? " is-match" : ""}`} role="status">{value === matches ? "✓ Passwords match" : "Passwords don't match yet"}</small>}
   </div>;

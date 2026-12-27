@@ -61,10 +61,10 @@ try {
   await s.page.getByLabel("Public GitHub repository").fill("https://github.com/rana-test/budget-app");
   await s.page.getByRole("button", { name: "Start a project interview" }).click();
   const card = s.page.locator(".interview-card").first();
-  await expect(card).toContainText("PROVE IT IS YOUR REPOSITORY", { timeout: 15000 });
+  await expect(card).toContainText("Prove it is your repository", { timeout: 15000 });
   await expect(card.locator(".interview-code code")).toHaveText(/^careerforge-[0-9a-f]{12}$/);
   await card.getByRole("button", { name: "Check my repository" }).click();
-  await expect(s.page.locator(".interview-card").first()).toContainText("READY TO START", { timeout: 60000 });
+  await expect(s.page.locator(".interview-card").first()).toContainText("Ready to start", { timeout: 60000 });
 
   stage = "the 20-minute interview";
   await s.page.locator(".interview-card").first().getByRole("button", { name: "Start the 20-minute interview" }).click();

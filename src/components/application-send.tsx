@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { eventText, practiceForm, submissionSchema, type AgentHistoryEvent, type AgentRules, type FormField, type FormJob, type FormProfile, type Submission } from "@/lib/application-agent/sending";
 import styles from "./application-agent.module.css";
+import { Choice } from "@/components/ui/select";
 
 const when = (value: string) => <time dateTime={value} suppressHydrationWarning>{new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>;
 async function api(path: string, method: string, body: unknown) {
@@ -16,7 +17,7 @@ async function api(path: string, method: string, body: unknown) {
 function Field({ field, busy }: { field: FormField; busy: boolean }) {
   const shared = { name: field.id, required: field.required, disabled: busy, defaultValue: field.value };
   return <label>{field.label}
-    {field.options ? <select {...shared}><option value="">Choose an answer</option>{field.options.map(option => <option key={option}>{option}</option>)}</select>
+    {field.options ? <Choice {...shared} defaultValue={String(field.value ?? "")} placeholder="Choose an answer" options={field.options.map(option => [option, option] as const)} />
       : <input {...shared} type={field.type} maxLength={500} {...(field.type === "number" ? { min: 1, max: 60 } : {})} />}
   </label>;
 }
@@ -102,9 +103,23 @@ export function RulesPanel({ rules, onRules }: { rules: AgentRules; onRules: (ru
   </section>;
 }
 
+/** Newest first, grouped by day, a few at a time: no scrolling box inside the page. */
+const FIRST_EVENTS = 8;
+const dayOf = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
 export function HistoryPanel({ events }: { events: AgentHistoryEvent[] }) {
+  const [all, setAll] = useState(false);
+  const days: { day: string; items: AgentHistoryEvent[] }[] = [];
+  for (const event of all ? events : events.slice(0, FIRST_EVENTS)) {
+    const day = dayOf(event.createdAt);
+    if (days.at(-1)?.day === day) days.at(-1)!.items.push(event); else days.push({ day, items: [event] });
+  }
   return <section className={`panel ${styles.result}`} aria-labelledby="agent-history">
-    <div className={styles.head}><div><h2 id="agent-history">History</h2><p>What was sent and what changed, newest first. Only you can see it, and nobody can edit it.</p></div></div>
-    {events.length ? <ol className={`${styles.log} ${styles.history}`}>{events.map(event => <li key={event.id}>{when(event.createdAt)}<span>{eventText(event)}</span></li>)}</ol> : <p className={styles.note}>Nothing yet. Saving a job or sending an application appears here.</p>}
+    <div className={styles.head}><div><h2 id="agent-history">History</h2><p>Everything sent or changed, newest first. Only you see it, and nobody can edit it.</p></div></div>
+    {events.length ? <>
+      {days.map(({ day, items }) => <div key={day} className={styles.day}><h3 suppressHydrationWarning>{day}</h3>
+        <ol className={styles.history}>{items.map(event => <li key={event.id}><span>{eventText(event)}</span><time dateTime={event.createdAt} suppressHydrationWarning>{new Date(event.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</time></li>)}</ol></div>)}
+      {events.length > FIRST_EVENTS && <button type="button" className={`${styles.quiet} ${styles.more}`} aria-expanded={all} onClick={() => setAll(open => !open)}>{all ? "Show fewer" : `Show all ${events.length}`}</button>}
+    </> : <p className={styles.note}>Nothing yet. Saving a job or sending an application appears here.</p>}
   </section>;
 }

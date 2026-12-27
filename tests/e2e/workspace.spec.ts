@@ -23,6 +23,6 @@ test("guests can open the jobs page, which shows nothing private and still works
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The job list is temporarily unavailable.");
   await expect(page.getByRole("link", { name: "Try again" })).toBeVisible();
   await expect(page.getByText("Unauthorized local user")).toHaveCount(0);
-  await page.getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
 });

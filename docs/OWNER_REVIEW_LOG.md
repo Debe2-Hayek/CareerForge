@@ -14,6 +14,21 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## One design for the whole app
+- **What:** every page was redesigned, one at a time, with the same cards, buttons, icons and spacing in both themes.
+- **Biggest changes:**
+  - Overview and Applications open with the one next step.
+  - Find opportunities is a list with the job details beside it.
+  - All features has four groups: Start here, Learn, Show it, Find work.
+  - A skill check shows only the question while you answer.
+  - On a phone, the sign-in form is visible at once.
+  - Public pages (checked profile, certificate) have larger text.
+- **Homepage strip:** larger product screens, and it no longer stops under the pointer.
+- **Renamed:** "Saved-profile CV" is now "Simple CV".
+- **How to try:** open All features and visit each page, once in dark and once in light, also on your phone.
+- **Details:** [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)
+- **Status:** Ready. No database step.
+
 ## New homepage
 - **What:** the first line now says what CareerForge does and for whom. New: a real job search with the real number of
   openings, an example you can play with ("What if I fail this course?"), common questions, and a full footer.
@@ -23,7 +38,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Good to know:** the number of openings is renewed every hour. If the database is away, the number is left out. The
   graduation and career examples use an invented student and the same code as the real tools.
 - **Details:** [HOMEPAGE.md](HOMEPAGE.md)
-- **Status:** Ready. No database step.
+- **Status:** Live (PR #71, 27 December 2026).
 
 ## Instructor questions, and a fairer career score
 - **What:** 22 likely questions with short answers for skill checks, trust badges and career scoring, each tied to the code.

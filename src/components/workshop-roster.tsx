@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { eligible, kindLabel, sessionText, type CertifiedWorkshop, type Roster } from "@/lib/certified-workshops";
+import { AppIcon } from "@/components/app-icons";
 
 async function staff(body: unknown): Promise<{ ok: boolean; data: Record<string, unknown> | null }> {
   const response = await fetch("/api/v1/certified-workshops/staff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
@@ -58,7 +59,7 @@ export function WorkshopRoster({ workshop, roster, isAdmin, now }: { workshop: C
     {!ready && <p className="workshop-warning" role="note">Certificates need an assigned trainer and a recorded trainer agreement{isAdmin ? " (edit the workshop below)." : ". Ask a CareerForge admin."}</p>}
     {!started && <p className="muted-note">Attendance can be recorded once the workshop starts.</p>}
     {started && !ended && <p className="muted-note">Record attendance now; certificates can be issued once the workshop ends.</p>}
-    <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {!roster.learners.length ? <p className="claims-empty">No learners yet.</p> : <ul className="roster-list">
       {roster.learners.map(learner => <li key={learner.enrollmentId} data-state={learner.certificate ? (learner.certificate.revokedAt ? "revoked" : "issued") : learner.status === "withdrawn" ? "withdrawn" : learner.attended === null ? "pending" : learner.attended ? "present" : "absent"}>
@@ -68,7 +69,7 @@ export function WorkshopRoster({ workshop, roster, isAdmin, now }: { workshop: C
         </div>
         {learner.certificate ? <div className="roster-cert">
           <span>{learner.certificate.revokedAt ? "Certificate revoked" : "Certificate issued"}</span>
-          <a className="text-button" href={`/certificates/${learner.certificate.id}`} target="_blank" rel="noopener noreferrer">Open ↗</a>
+          <a className="text-button" href={`/certificates/${learner.certificate.id}`} target="_blank" rel="noopener noreferrer">Open <AppIcon name="external" /></a>
           {isAdmin && !learner.certificate.revokedAt && <button type="button" className="text-button" onClick={() => revoke(learner.certificate!.id)} disabled={Boolean(busy)}>Revoke…</button>}
         </div> : learner.status === "enrolled" && <div className="roster-actions">
           {workshop.certificateKind === "assessed" && <label>Score <input inputMode="numeric" value={scores[learner.enrollmentId] ?? ""} onChange={event => setScores(current => ({ ...current, [learner.enrollmentId]: event.target.value }))} disabled={!started || Boolean(busy)} aria-label={`Score for ${learner.name}`} maxLength={3} /></label>}

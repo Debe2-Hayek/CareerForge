@@ -5,6 +5,7 @@ import { AppIcon } from "@/components/app-icons";
 import { buildSubmission, validateEssentials, type SubmissionErrors, type SubmissionInput } from "@/lib/workshops/submission";
 import { workshopCategories, workshopDifficulties, workshopFormats, workshopPriceTypes, type Workshop } from "@/lib/workshops/types";
 import styles from "./workshops.module.css";
+import { Choice } from "@/components/ui/select";
 
 const blank: SubmissionInput = { url: "", title: "", category: "", format: "", hook: "", difficulty: "", durationMinutes: "", priceType: "", startLocal: "" };
 
@@ -27,6 +28,8 @@ export function SubmitWorkshop({ existing, inAccount, onSave, onClose }: { exist
 
   useEffect(() => { const element = dialog.current; if (element && !element.open) element.showModal(); }, []);
 
+  /** The same for a list box, which hands over the value itself. */
+  const pick = (id: keyof SubmissionInput) => { const { onChange, value, ...rest } = bind(id); return { ...rest, value: String(value), onValueChange: (next: string) => onChange({ target: { value: next } }) }; };
   const bind = (id: keyof SubmissionInput) => ({
     id: `submit-${id}`,
     value: input[id],
@@ -80,16 +83,16 @@ export function SubmitWorkshop({ existing, inAccount, onSave, onClose }: { exist
         <Field id="url" label="Workshop link" error={errors.url}><input {...bind("url")} type="url" inputMode="url" placeholder="https://" maxLength={500} autoComplete="off" /></Field>
         <Field id="title" label="Title" error={errors.title}><input {...bind("title")} type="text" maxLength={140} autoComplete="off" /></Field>
         <div className={styles.fieldRow}>
-          <Field id="category" label="Topic" error={errors.category}><select {...bind("category")}><option value="">Choose</option>{workshopCategories.map(item => <option key={item}>{item}</option>)}</select></Field>
-          <Field id="format" label="Format" error={errors.format}><select {...bind("format")}><option value="">Choose</option>{workshopFormats.map(item => <option key={item}>{item}</option>)}</select></Field>
+          <Field id="category" label="Topic" error={errors.category}><Choice {...pick("category")} options={workshopCategories.map(item => [item, item] as const)} /></Field>
+          <Field id="format" label="Format" error={errors.format}><Choice {...pick("format")} options={workshopFormats.map(item => [item, item] as const)} /></Field>
         </div>
       </> : <>
         <Field id="hook" label="What will you be able to do?" error={errors.hook}><input {...bind("hook")} type="text" maxLength={160} placeholder="Build and deploy a small API" autoComplete="off" /></Field>
         {live && <Field id="startLocal" label="Starts" error={errors.startLocal} hint="In your local time."><input {...bind("startLocal")} type="datetime-local" /></Field>}
         <div className={styles.fieldRow}>
-          <Field id="difficulty" label="Level" error={errors.difficulty}><select {...bind("difficulty")}><option value="">Choose</option>{workshopDifficulties.map(item => <option key={item}>{item}</option>)}</select></Field>
+          <Field id="difficulty" label="Level" error={errors.difficulty}><Choice {...pick("difficulty")} options={workshopDifficulties.map(item => [item, item] as const)} /></Field>
           <Field id="durationMinutes" label="Minutes" error={errors.durationMinutes}><input {...bind("durationMinutes")} type="number" inputMode="numeric" min={5} max={60000} /></Field>
-          <Field id="priceType" label="Cost" error={errors.priceType}><select {...bind("priceType")}><option value="">Choose</option>{workshopPriceTypes.map(item => <option key={item}>{item}</option>)}</select></Field>
+          <Field id="priceType" label="Cost" error={errors.priceType}><Choice {...pick("priceType")} options={workshopPriceTypes.map(item => [item, item] as const)} /></Field>
         </div>
       </>}
 

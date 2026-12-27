@@ -1,3 +1,4 @@
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
 
@@ -13,7 +14,7 @@ export async function verifyLearningLive(context) {
     assert.equal(response.status(), 200);
     assert.ok(response.headers()["cache-control"].includes("no-store"));
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page.getByRole("heading", { level: 1, name: "Choose your path." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Choose your path" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Continue learning" })).toHaveCount(0);
 
     step = "search and open";
@@ -81,7 +82,7 @@ export async function verifyLearningLive(context) {
 
     step = "projects picked for the gaps";
     await page.goto("/learning-roadmap/projects");
-    await page.getByRole("combobox", { name: "Career", exact: true }).selectOption("frontend");
+    await choose(page.getByRole("combobox", { name: "Career", exact: true }), "frontend");
     await page.getByRole("button", { name: "Show", exact: true }).click();
     await expect(page).toHaveURL(/career=frontend/);
     const picked = page.getByRole("region", { name: "Picked for your gaps" });

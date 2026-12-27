@@ -6,6 +6,8 @@ import type { ProjectPicksView } from "@/lib/project-ideas/server";
 import { ProjectPicks } from "./project-picks";
 import { LearnFooter, LearnHeader, projectIdeaCount } from "./learn-header";
 import styles from "./roadmaps.module.css";
+import { Choice } from "@/components/ui/select";
+import { AppIcon } from "@/components/app-icons";
 
 // Projects and Free courses: server-rendered lists filtered through the URL, so
 // they work without JavaScript, can be bookmarked and never ship the full
@@ -35,7 +37,7 @@ function SearchForm({ base, query, label, placeholder, subjects }: { base: strin
     <input id="library-search" key={query.q ?? ""} type="search" name="q" defaultValue={query.q ?? ""} maxLength={60} placeholder={placeholder} autoComplete="off" />
     {Object.entries(query).map(([key, value]) => value && key !== "q" && key !== "page" && !(subjects && (key === "area" || key === "topic")) ? <input key={key} type="hidden" name={key} value={value} /> : null)}
     {subjects && <><label htmlFor="library-area" className="sr-only">Subject</label>
-      <select id="library-area" key={`area-${query.area ?? ""}`} name="area" defaultValue={query.area ?? ""}><option value="">All subjects</option>{subjects.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></>}
+      <Choice className="w-44 flex-none max-sm:flex-1" id="library-area" key={`area-${query.area ?? ""}`} name="area" defaultValue={query.area ?? ""} options={[["", "All subjects"], ...subjects.map(item => [item.id, item.label] as const)]} /></>}
     <button type="submit" className={styles.ghostButton}>Search</button>
   </form>;
 }
@@ -46,7 +48,7 @@ function Pager({ base, query, page, total }: { base: string; query: Query; page:
   return <nav className={styles.pager} aria-label="Pages">
     {page > 1 ? <Link href={href(base, { ...query, page: page > 2 ? String(page - 1) : undefined })}>← Previous</Link> : <span />}
     <span>Page {page} of {pages}</span>
-    {page < pages ? <Link href={href(base, { ...query, page: String(page + 1) })}>Next →</Link> : <span />}
+    {page < pages ? <Link href={href(base, { ...query, page: String(page + 1) })}>Next <AppIcon name="arrow" /></Link> : <span />}
   </nav>;
 }
 
@@ -73,7 +75,7 @@ export function CoursesPage({ search }: { search: Query }) {
   const page = clampPage(search.page, results.length);
   const credit = catalogCredits.courses;
   return <div className={styles.page}>
-    <LearnHeader active="courses" title="Learn from the best, free." text="Full courses from universities, companies and great teachers. Pick a subject and start." />
+    <LearnHeader active="courses" title="Free courses" text="Full courses from universities, companies and great teachers. Pick a subject and start." />
     <div className={styles.filters}>
       <SearchForm base={base} query={query} label="Search courses" placeholder="Search courses, teachers or topics" />
       <Chips label="Subject" base={base} query={{ q: search.q, area }} name="area" options={areaOptions(new Set(courseTopicList.map(courseArea)))} />
@@ -114,7 +116,7 @@ export function ProjectsPage({ search, picks }: { search: Query; picks?: Project
   const total = tutorials ? tutorialResults.length : ideaResults.length;
   const page = clampPage(search.page, total);
   return <div className={styles.page}>
-    <LearnHeader active="projects" title="Build to learn." text="Choose a project that matches your level. Finished projects with a public link are your strongest evidence." />
+    <LearnHeader active="projects" title="Build to learn" text="Choose a project that matches your level. Finished projects with a public link are your strongest evidence." />
     {picks !== undefined && <ProjectPicks view={picks} />}
     {picks !== undefined && <h2 className={styles.libraryTitle}>All projects</h2>}
     <nav className={styles.switch} aria-label="Kind of project">

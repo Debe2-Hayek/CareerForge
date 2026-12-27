@@ -22,7 +22,7 @@ colors, light/dark mode, photo control, editing, effects and print action. It
 starts with its original Web portfolio tab. Legacy `/cv` and `/portfolio` links
 redirect to `/documents`.
 
-Saved-profile CV functionality remains at `/cv/saved`; reviewed publication
+The Simple CV (called "Saved-profile CV" before) remains at `/cv/saved`; reviewed publication
 management remains at `/portfolio/publication`. Both are contextual account tools
 under the merged navigation entry. Existing reviewed public snapshots remain at
 `/p/[slug]`; builder websites use `/u/[slug]` and do not change that contract.

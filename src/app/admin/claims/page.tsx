@@ -22,13 +22,13 @@ export default async function Page() {
       items = await readReviewQueue(access.client);
     }
   } catch {
-    return <AppShell pageTitle="Review claims" privateAccount><div className="empty-state"><h1>The review queue is temporarily unavailable.</h1><Link href="/admin/claims" className="button primary">Try again</Link></div></AppShell>;
+    return <AppShell pageTitle="Review claims" privateAccount displayName="CareerForge Admin"><div className="empty-state"><h1>The review queue is temporarily unavailable.</h1><Link href="/admin/claims" className="button primary">Try again</Link></div></AppShell>;
   }
   // Non-admins get the same answer as for a page that does not exist.
   if (!access) notFound();
-  return <AppShell pageTitle="Review claims" privateAccount>
+  return <AppShell pageTitle="Review claims" privateAccount displayName="CareerForge Admin">
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Admin · review queue</p><h1>Review claims<span>.</span></h1><p>Open each file and compare it with the claim: the name, the institution or company, the title and the dates. Approve only when the proof matches; reject with a reason the user will see. Every file is fingerprinted and compared with proof from other accounts.</p></div><span className="outline-label">{items.length} waiting</span></div>
+      <div className="page-heading"><div><h1>Review claims</h1><p>Open each file and compare it with the claim: the name, the institution or company, the title and the dates. Approve only when the proof matches; reject with a reason the user will see. Every file is fingerprinted and compared with proof from other accounts.</p></div><span className="outline-label">{items.length} waiting</span></div>
       <AdminTabs current="claims" />
       <ClaimReviewQueue items={items} />
     </div>

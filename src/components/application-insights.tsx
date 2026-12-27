@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { followUpMessage, GROUP_MIN, longDate, WAIT_DAYS, type Application, type Insights } from "@/lib/application-insights/model";
 import styles from "./application-insights.module.css";
+import { AppIcon } from "@/components/app-icons";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const stageText = { Applied: "Applied", Interview: "Interview", Offer: "Offer", Rejected: "Said no" } as const;
@@ -80,14 +81,14 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
       </div>
       <dl>
         <div><dt>Got an interview</dt><dd>{data.interviewed}<small> of {data.ready}</small></dd></div>
-        <div><dt>Usual time to a reply</dt><dd>{data.medianReplyDays === null ? "–" : <>{data.medianReplyDays}<small> {data.medianReplyDays === 1 ? "day" : "days"}</small></>}</dd></div>
+        <div><dt>Usual time to a reply</dt><dd>{data.medianReplyDays === null ? "–" : data.medianReplyDays === 0 ? <small>Same day</small> : <>{data.medianReplyDays}<small> {data.medianReplyDays === 1 ? "day" : "days"}</small></>}</dd></div>
         <div><dt>Waiting now</dt><dd>{data.waiting.length}</dd></div>
       </dl>
     </section>}
 
     <section aria-labelledby="next-title">
       <h2 id="next-title" className={styles.title}>What to do next</h2>
-      <ul className={styles.tips}>{data.tips.map(tip => <li key={tip.id}><h3>{tip.title}</h3><p>{tip.text}</p><Link href={tip.href} className="text-button">{tip.action} <span aria-hidden="true">→</span></Link></li>)}</ul>
+      <ul className={styles.tips}>{data.tips.map(tip => <li key={tip.id}><h3>{tip.title}</h3><p>{tip.text}</p><Link href={tip.href} className="text-button">{tip.action} <AppIcon name="arrow" /></Link></li>)}</ul>
     </section>
 
     {total > 0 && <section className={styles.card} aria-labelledby="stop-title">
@@ -109,7 +110,7 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
 
     {total > 0 && <section className={styles.card} aria-labelledby="works-title">
       <h2 id="works-title" className={styles.title}>What gets you interviews</h2>
-      {data.comparisons.length ? <div className={styles.compare}>{data.comparisons.map(item => <div key={item.id}>
+      {data.comparisons.length ? <div className={styles.compare}>{data.comparisons.map(item => <div key={item.id} data-early={item.clear === null || undefined}>
         <h3>{item.title}</h3>
         <ul>{item.groups.map(side => <li key={side.label}><span>{side.label}</span><span className={styles.barTrack} aria-hidden="true" title={`${side.label}: ${side.hits} of ${side.total}`}><i style={{ width: `${side.total ? side.hits / side.total * 100 : 0}%` }} /></span><strong>{side.hits} of {side.total}</strong></li>)}</ul>
         <p>{item.clear === null ? `Needs ${GROUP_MIN} on each side before it means anything.` : item.clear ? "A clear difference: unlikely to be chance." : "Too close to call: this could be chance."}</p>

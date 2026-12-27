@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AppIcon } from "./app-icons";
 import { AppShell } from "./app-shell";
 import { ProfileCVStart } from "./profile-cv-start";
 import { ProfileOverview } from "./profile-overview";
@@ -40,42 +41,28 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
   </section>;
 }
 
-/** Which parts of the form already hold something (from the saved profile). */
-function sectionStatus(profile: AccountProfile) {
-  return [
-    { id: "basics", label: "The basics", done: Boolean(profile.name && profile.headline && profile.location) },
-    { id: "story", label: "Your story", done: Boolean(profile.bio && profile.project) },
-    { id: "education", label: "Education", done: Boolean(profile.education) },
-    { id: "skills", label: "Skills", done: profile.skills.length >= 3 }
-  ];
-}
-
 /** Shown until a CV or portfolio exists: one clear way to make them, with a picture of the result. */
 function DocumentsNudge() {
   return <section className="panel docs-nudge" aria-labelledby="docs-nudge-title">
-    <div className="docs-nudge-copy">
-      <p className="eyebrow">Your next big step</p>
-      <h2 id="docs-nudge-title">You don&apos;t have a CV or portfolio yet</h2>
-      <p>Write a few rough notes about yourself. The AI turns them into a clean CV you can download and a one-page portfolio website at your own link. It takes about two minutes, and you can edit every word.</p>
-      <Link href="/documents" className="button primary">Create my CV &amp; portfolio <span aria-hidden="true">→</span></Link>
-    </div>
     <div className="docs-nudge-art" aria-hidden="true">
       <div className="art-cv"><i className="art-name" /><i className="art-line w70" /><i className="art-rule" /><i className="art-line" /><i className="art-line w80" /><i className="art-line w60" /><i className="art-rule" /><i className="art-line w75" /><i className="art-line w50" /></div>
       <div className="art-site"><div className="art-bar"><b /><b /><b /></div><div className="art-hero"><i className="art-kicker" /><i className="art-title" /><i className="art-title w60" /><span className="art-btn" /></div><div className="art-cards"><i /><i /><i /></div></div>
     </div>
+    <h2 id="docs-nudge-title">Make your CV and portfolio</h2>
+    <p>Write a few rough notes. The AI turns them into a CV to download and a website at your own link. You can edit every word.</p>
+    <Link href="/documents" className="button soft">Create my CV &amp; portfolio</Link>
   </section>;
 }
 
 function DocumentsCard({ status }: { status: NonNullable<DocumentsStatus> }) {
   const live = status.isPublic && status.slug;
   return <section className="panel docs-card" aria-labelledby="docs-card-title">
-    <p className="eyebrow">CV &amp; portfolio</p>
     <h2 id="docs-card-title">{live ? "Your portfolio is live" : "Your draft is saved"}</h2>
     {live
       ? <a className="docs-card-link" href={`/u/${status.slug}`} target="_blank" rel="noopener noreferrer"><span className="docs-live-dot" aria-hidden="true" />/u/{status.slug}<span className="sr-only"> (opens in a new tab)</span></a>
       : <p className="muted-note">It isn&apos;t published yet. Publish it to get your own link to share with employers.</p>}
     {live && status.hasUnpublishedChanges && <p className="muted-note">You have edits that aren&apos;t on the live site yet.</p>}
-    <Link href="/documents" className="button secondary">{live ? "Edit CV & portfolio" : "Finish and publish"} <span aria-hidden="true">→</span></Link>
+    <Link href="/documents" className="button soft">{live ? "Edit CV & portfolio" : "Finish and publish"}</Link>
   </section>;
 }
 
@@ -114,53 +101,28 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
     } catch { setError("Unable to save. Check your connection and try again. Your form has not been cleared."); }
     finally { setPending(false); }
   }
-  async function logout() {
-    if (pending) return;
-    if (dirty && !window.confirm("Discard your unsaved profile changes and sign out?")) return;
-    setPending(true); setError(""); setMessage("");
-    try {
-      const response = await fetch("/api/v1/auth/logout", { method: "POST" });
-      if (!response.ok) { setError("Sign out failed. Please try again."); return; }
-      setDirty(false);
-      router.replace("/login");
-      router.refresh();
-    } catch { setError("Unable to sign out. Check your connection and try again."); }
-    finally { setPending(false); }
-  }
-
   const autofill = <ProfileCVStart disabled={!ready || pending} profile={profile} dirty={dirty} onSaved={saved => { setProfile(saved); setDirty(false); router.refresh(); }} />;
   const percentConfirmed = trust?.total ? Math.round((trust.confirmed / trust.total) * 100) : 0;
 
-  return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount accountActions={<button className="button primary" onClick={logout} disabled={!ready || pending}>Sign out</button>}>
+  return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount>
     <div className="account-content profile-page">
       <div className="page-heading profile-heading">
-        <div><p className="eyebrow">My profile</p><h1>Your story starts here<span>.</span></h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
+        <div><h1>Your profile</h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
       </div>
       {message && <div className="notice" role="status"><span>{message}</span>{needsDocuments
-        ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <span aria-hidden="true">→</span></Link>
+        ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <AppIcon name="arrow" /></Link>
         : <Link className="text-button" href="/jobs">See updated matches</Link>}</div>}
       {error && <p className="form-error account-error" role="alert">{error}</p>}
 
       <ProfileOverview profile={profile} counts={counts} />
-      {/* A filled profile goes straight to "make your CV"; a new one fills the profile first, then the CV. */}
-      {needsDocuments && established && <DocumentsNudge />}
-
       {established
-        ? <details className="panel profile-ai-compact"><summary><span className="profile-ai-compact-icon" aria-hidden="true">✦</span><span><strong>Update your profile with AI</strong><small>Upload a newer CV or describe what changed; you review every suggestion.</small></span></summary>{autofill}</details>
+        ? <details className="panel profile-ai-compact"><summary><span className="profile-ai-compact-icon" aria-hidden="true"><AppIcon name="spark" /></span><span><strong>Update your profile with AI</strong><small>Upload a newer CV or say what changed. You check every suggestion.</small></span></summary>{autofill}</details>
         : autofill}
-      {needsDocuments && !established && <DocumentsNudge />}
 
       <div className="profile-layout">
         <form className="panel profile-form" method="post" onInput={event => setDirty(!sameDraft(readDraft(event.currentTarget), profile))}
           onReset={() => { setDirty(false); setError(""); }} onSubmit={save} key={JSON.stringify(profile)} aria-busy={pending || undefined}>
-          <div className="profile-form-head"><h2>Your profile details</h2><p>Everything here can appear on your CV and portfolio. Only include what you can talk about in an interview.</p>
-            {/* A small map of the form: each part with a tick once it has something saved in it. */}
-            <nav className="profile-section-nav" aria-label="Parts of your profile">
-              {sectionStatus(profile).map(part => <a key={part.id} href={`#profile-${part.id}`} data-done={part.done || undefined}>
-                <span className="section-dot" aria-hidden="true">{part.done ? "✓" : ""}</span>{part.label}<span className="sr-only">{part.done ? ", filled in" : ", not filled in yet"}</span>
-              </a>)}
-            </nav>
-          </div>
+          <div className="profile-form-head"><h2>Your details</h2><p>Your CV and portfolio use these. Only include what you can talk about in an interview.</p></div>
           <fieldset className="profile-fields" disabled={!ready || pending}>
             <Section id="basics" title="The basics" intro="How you appear to employers, on your CV and in job matches.">
               <label>Full name<input id="account-name" name="name" required maxLength={100} autoComplete="name" defaultValue={profile.name} placeholder="e.g. Karim Nassar" /></label>
@@ -178,7 +140,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
               <div className="full-field tag-field-wrap">
                 <span className="field-label-row"><label htmlFor="account-skills">Your skills</label><small className="field-counter">{profile.skills.length} saved · up to 40</small></span>
                 <SkillTags id="account-skills" name="skills" initial={profile.skills} statusOf={trust?.skillStatus} suggestions={JOB_SKILLS} describedBy="account-skills-help" />
-                <small id="account-skills-help">Press Enter or a comma after each skill. Paste a list to add many at once. Suggestions are skills employers ask for.</small>
+                <small id="account-skills-help">Press Enter after each skill, or paste a list.</small>
                 {trust?.provable?.length ? <p className="tag-prove"><span className="tag-proof" aria-hidden="true">✓</span>Prove {trust.provable.length === 1 ? "it" : "them"} with a short check, no time limit: {trust.provable.map((skill, i) => <span key={skill}>{i ? " · " : ""}<Link href={checkHref(skill)}>{skill} check</Link></span>)}</p> : null}
               </div>
             </Section>
@@ -193,19 +155,18 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
         </form>
 
         <aside className="profile-aside">
-          {documents?.hasDraft && <DocumentsCard status={documents} />}
+          {documents?.hasDraft ? <DocumentsCard status={documents} /> : needsDocuments && <DocumentsNudge />}
           <section className="panel profile-trust" aria-labelledby="profile-trust-title">
-            <p className="eyebrow">Trust level</p>
-            <h2 id="profile-trust-title">{trust ? (trust.total ? `${trust.confirmed} of ${trust.total} facts confirmed` : "Add facts to verify") : "Verification"}</h2>
+                        <h2 id="profile-trust-title">{trust ? (trust.total ? `${trust.confirmed} of ${trust.total} facts confirmed` : "Add facts to verify") : "Verification"}</h2>
             {trust && trust.total > 0 && <div className="trust-meter" aria-hidden="true"><span style={{ width: `${percentConfirmed}%` }} /></div>}
             <p className="muted-note">{trust?.pending ? `${trust.pending} waiting for a reviewer. ` : ""}Proof turns what you say into what employers can trust.</p>
-            <Link href="/account/verification" className="button primary">Verify your profile <span aria-hidden="true">→</span></Link>
+            <Link href="/account/verification" className="button soft">Verify your profile</Link>
           </section>
           <nav className="panel profile-links" aria-label="Profile shortcuts">
             <p className="profile-signin">Signed in as <strong>{email}</strong></p>
-            <Link href="/account/history"><span>Education &amp; experience<small>Degrees and jobs with dates</small></span><span aria-hidden="true">→</span></Link>
-            <Link href="/cv/saved"><span>Your saved-profile CV<small>Built from this page</small></span><span aria-hidden="true">→</span></Link>
-            <Link href="/jobs"><span>Explore your matches<small>Jobs that fit your skills</small></span><span aria-hidden="true">→</span></Link>
+            <Link href="/account/history"><span>Education &amp; experience<small>Degrees and jobs with dates</small></span><AppIcon name="arrow" /></Link>
+            <Link href="/cv/saved"><span>Your simple CV<small>Built from this page</small></span><AppIcon name="arrow" /></Link>
+            <Link href="/jobs"><span>Explore your matches<small>Jobs that fit your skills</small></span><AppIcon name="arrow" /></Link>
           </nav>
         </aside>
       </div>

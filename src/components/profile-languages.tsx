@@ -6,6 +6,8 @@ import {
   compareLevel, levelFromScore, levelInfo, levelLabel, LEVELS, resultAge, TEST_IDS, TESTS, testResultText,
   type LanguageLevel, type LanguageTest, type ProfileLanguage
 } from "@/lib/languages";
+import { Choice } from "@/components/ui/select";
+import { AppIcon } from "@/components/app-icons";
 
 const COMMON = ["Arabic", "English", "French", "German", "Spanish", "Italian", "Turkish", "Armenian", "Chinese", "Portuguese", "Russian", "Japanese"];
 type Form = { id: string | null; language: string; level: LanguageLevel | ""; test: LanguageTest | ""; score: string; testDate: string };
@@ -67,13 +69,12 @@ export function ProfileLanguages({ initial }: { initial: ProfileLanguage[] }) {
   return <section id="languages" className="panel profile-languages" aria-labelledby="languages-title">
     <header>
       <div>
-        <p className="eyebrow">Languages</p>
-        <h2 id="languages-title">Languages you speak</h2>
-        <p>State each language at its CEFR level. A test result (IELTS, TOEFL, DELF…) lets CareerForge check the level; send the score report on the <Link href="/account/verification">Verify page</Link>.</p>
+        <h2 id="languages-title">Languages</h2>
+        <p>Have a test result (IELTS, TOEFL, DELF)? Add it here, then send the score report on the <Link href="/account/verification">Verify page</Link>.</p>
       </div>
-      {!form && languages.length < 10 && <button type="button" className="button primary" onClick={() => { setMessage(""); setError(""); setForm({ ...blank }); }} disabled={busy}>Add a language</button>}
+      {!form && languages.length < 10 && <button type="button" className="button soft" onClick={() => { setMessage(""); setError(""); setForm({ ...blank }); }} disabled={busy}>Add a language</button>}
     </header>
-    <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     {error && !form && <p className="form-error" role="alert">{error}</p>}
 
     {languages.length > 0 && <ul className="language-list">
@@ -99,16 +100,10 @@ export function ProfileLanguages({ initial }: { initial: ProfileLanguage[] }) {
           <datalist id="language-suggestions">{COMMON.map(name => <option key={name} value={name} />)}</datalist>
         </label>
         <label>Your level
-          <select value={form.level} onChange={event => set("level", event.target.value as LanguageLevel)} required disabled={busy}>
-            <option value="">Choose…</option>
-            {LEVELS.map(level => <option key={level} value={level}>{levelLabel(level)} · {levelInfo[level]}</option>)}
-          </select>
+          <Choice value={form.level} onValueChange={value => set("level", value as LanguageLevel)} required disabled={busy} placeholder="Choose…" options={LEVELS.map(level => [level, `${levelLabel(level)} · ${levelInfo[level]}`] as const)} />
         </label>
         <label><span>Test result <small>(optional)</small></span>
-          <select value={form.test} onChange={event => set("test", event.target.value as LanguageTest | "")} disabled={busy}>
-            <option value="">No test</option>
-            {TEST_IDS.map(test => <option key={test} value={test}>{TESTS[test].label}</option>)}
-          </select>
+          <Choice value={form.test} onValueChange={value => set("test", value as LanguageTest | "")} disabled={busy} options={[["", "No test"], ...TEST_IDS.map(test => [test, TESTS[test].label] as const)]} />
         </label>
         {form.test && <>
           <label>Score or level

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AppIcon } from "./app-icons";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { z } from "zod";
 import { useUnsavedProfileGuard } from "./unsaved-profile-guard";
@@ -182,17 +183,16 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
   }
 
   return <div className="profile-history-page">
-    <Link href="/account" className="text-button">← Back to profile</Link>
-    <div className="page-heading"><div><p className="eyebrow">Your private profile</p><h1>Education &amp; experience.</h1><p>Save the details behind your story, then include them in your saved-profile CV.</p></div>
-      <div className="history-page-actions"><button type="button" className="button dark" onClick={reload} disabled={!ready || pending}>Reload saved records</button><Link className="button primary" href="/cv/saved">Preview saved CV</Link></div>
+    <Link href="/account" className="back-link"><AppIcon name="arrow" />My profile</Link>
+    <div className="page-heading"><div><h1>Education &amp; experience</h1><p>Your degrees and jobs, with dates. Add proof on the <Link href="/account/verification">Verify page</Link> to get them confirmed.</p></div>
+      <Link className="button soft" href="/cv/saved">See them on your CV</Link>
     </div>
-    <p className="history-evidence-note">These records are self-reported. Issuer and employer verification are not connected. Your existing profile summaries remain separate.</p>
     {message && <p className="notice" role="status">{message}</p>}
     {error && <p className="form-error history-error" role="alert">{error}</p>}
-    {needsReload && <p className="muted-note">Reload saved records to review the latest state. Your open draft will be kept.</p>}
+    {needsReload && <p className="notice"><span>Load the saved records again to see the latest version. Your open draft is kept.</span><button type="button" className="button soft" onClick={reload} disabled={!ready || pending}>Reload saved records</button></p>}
     {draft && <form ref={form} className="panel history-form" onSubmit={save} aria-label={draft.kind === "education" ? "Education record editor" : "Experience record editor"}>
-      <div className="section-heading"><h2>{draft.id ? "Edit " : "Add "}{draft.kind}</h2><span className="outline-label">Self-reported</span></div>
-      <fieldset disabled={!ready || pending}><legend className="history-form-hint">Dates are optional. Leave unknown dates blank; mark current study or work explicitly.</legend>
+      <div className="section-heading"><h2>{draft.id ? "Edit " : "Add "}{draft.kind}</h2></div>
+      <fieldset disabled={!ready || pending}><legend className="history-form-hint">Dates are optional. Leave a date blank if you are not sure.</legend>
         <div className="history-fields">
           {draft.kind === "education" ? <>{field("institution", "Institution", { required: true, maxLength: 160, placeholder: "For example: Lebanese American University" })}{field("degree", "Degree", { required: true, maxLength: 160, placeholder: "For example: BS in Computer Science" })}</>
             : <>{field("company", "Company", { required: true, maxLength: 160, placeholder: "Where you worked or volunteered" })}{field("role", "Role", { required: true, maxLength: 160, placeholder: "For example: Junior web developer" })}</>}
@@ -209,24 +209,24 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
     </form>}
     <div className="history-columns">
       <section className="history-section" aria-label="Saved education">
-        <div className="section-heading"><div><h2>Education</h2><p>{history.education.length} of 20 records</p></div><button ref={educationAdd} type="button" className="button dark" onClick={() => openDraft("education")} disabled={!ready || pending || history.education.length >= 20}>Add education</button></div>
-        {history.education.length ? newestFirst(history.education).map(record => <article className="panel history-card" key={record.id}>
-          <p className="eyebrow">Self-reported</p><h3>{record.institution}</h3><p className="history-record-title">{record.degree}</p>
+        <div className="section-heading"><h2>Education</h2>{history.education.length >= 20 && <p>That is the most you can add (20).</p>}<button ref={educationAdd} type="button" className="button soft" onClick={() => openDraft("education")} disabled={!ready || pending || history.education.length >= 20}>Add education</button></div>
+        {history.education.length ? newestFirst(history.education).map(record => <article className="history-card" key={record.id}><div>
+          <h3>{record.institution}</h3><p className="history-record-title">{record.degree}</p>
           {formatHistoryPeriod(record) && <p className="muted-note">{formatHistoryPeriod(record)}</p>}
           {record.gpa !== null && <p>{formatHistoryGpa(record)}</p>}
-          <div className="history-card-actions"><button type="button" className="text-button" onClick={() => openDraft("education", record)} disabled={!ready || pending} aria-label={"Edit education at " + record.institution}>Edit</button>
+          </div><div className="history-card-actions"><button type="button" className="text-button" onClick={() => openDraft("education", record)} disabled={!ready || pending} aria-label={"Edit education at " + record.institution}>Edit</button>
             <button type="button" className="text-button history-delete" onClick={() => remove("education", record)} disabled={!ready || pending} aria-label={"Delete education at " + record.institution}>Delete</button></div>
-        </article>) : <div className="history-empty"><p>No education records yet.</p><p>Add your institution, degree and any dates or GPA you want to include.</p></div>}
+        </article>) : <div className="history-empty"><p>No education yet. Add your university or school, and your degree.</p></div>}
       </section>
       <section className="history-section" aria-label="Saved experience">
-        <div className="section-heading"><div><h2>Experience</h2><p>{history.experience.length} of 50 records</p></div><button ref={experienceAdd} type="button" className="button dark" onClick={() => openDraft("experience")} disabled={!ready || pending || history.experience.length >= 50}>Add experience</button></div>
-        {history.experience.length ? newestFirst(history.experience).map(record => <article className="panel history-card" key={record.id}>
-          <p className="eyebrow">Self-reported</p><h3>{record.role}</h3><p className="history-record-title">{record.company}</p>
+        <div className="section-heading"><h2>Experience</h2>{history.experience.length >= 50 && <p>That is the most you can add (50).</p>}<button ref={experienceAdd} type="button" className="button soft" onClick={() => openDraft("experience")} disabled={!ready || pending || history.experience.length >= 50}>Add experience</button></div>
+        {history.experience.length ? newestFirst(history.experience).map(record => <article className="history-card" key={record.id}><div>
+          <h3>{record.role}</h3><p className="history-record-title">{record.company}</p>
           {formatHistoryPeriod(record) && <p className="muted-note">{formatHistoryPeriod(record)}</p>}
           {record.description && <p className="history-description">{record.description}</p>}
-          <div className="history-card-actions"><button type="button" className="text-button" onClick={() => openDraft("experience", record)} disabled={!ready || pending} aria-label={"Edit experience at " + record.company}>Edit</button>
+          </div><div className="history-card-actions"><button type="button" className="text-button" onClick={() => openDraft("experience", record)} disabled={!ready || pending} aria-label={"Edit experience at " + record.company}>Edit</button>
             <button type="button" className="text-button history-delete" onClick={() => remove("experience", record)} disabled={!ready || pending} aria-label={"Delete experience at " + record.company}>Delete</button></div>
-        </article>) : <div className="history-empty"><p>No experience records yet.</p><p>Add work, internships or other roles and describe your own contribution.</p></div>}
+        </article>) : <div className="history-empty"><p>No experience yet. Jobs, internships and volunteering all count.</p></div>}
       </section>
     </div>
   </div>;

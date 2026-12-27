@@ -3,6 +3,7 @@
 // with only some context shared; links to CareerForge pages work; the chat is saved to the account (kept
 // after a refresh and after signing out, renamed, deleted); then the account is deleted.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-assistant-live.mjs
+import { signOut } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -108,7 +109,7 @@ try {
 
   stage = "chats stay after signing out, on another browser, and only for their owner";
   await s.page.goto("/account");
-  await s.page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(s.page);
   await expect(s.page).toHaveURL(/\/login/, { timeout: 30000 });
   await s.context.close();
   const again = await signIn();

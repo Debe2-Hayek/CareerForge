@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { verifyCertificate } from "@/lib/certified-workshops-server";
 import { CERTIFICATE_LIMITS, formatDay, kindHelp, kindLabel, sessionText } from "@/lib/certified-workshops";
+import { AppIcon } from "@/components/app-icons";
 
 export const dynamic = "force-dynamic";
 // Unlisted: shareable by link only, never indexed.
@@ -17,7 +18,7 @@ export default async function CertificateCheck({ params }: { params: Promise<{ i
     <div className="trust-sheet certificate-check" data-revoked={revoked ? "yes" : "no"}>
       <header className="trust-hero">
         <div className="trust-brand"><Link href="/">CareerForge<span>.</span></Link>
-          <span className="trust-seal" data-revoked={revoked ? "yes" : "no"}><span aria-hidden="true">{revoked ? "✗" : "✓"}</span> {revoked ? "Revoked" : "Valid certificate"}</span></div>
+          <span className="trust-seal" data-revoked={revoked ? "yes" : "no"}><AppIcon name={revoked ? "close" : "check"} /> {revoked ? "Revoked" : "Valid certificate"}</span></div>
         <p className="eyebrow">{kindLabel[certificate.kind]}</p>
         <h1>{certificate.workshop.title}</h1>
         <p className="trust-headline">{certificate.holderName ? <>Issued to <strong>{certificate.holderName}</strong></> : "The holder chose not to show their name on this check."}</p>

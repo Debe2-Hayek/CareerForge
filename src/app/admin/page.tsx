@@ -6,6 +6,7 @@ import { authorizeReview, readReviewQueue, type QueueItem } from "@/lib/claims/s
 import { readDraftsOverview } from "@/lib/skill-check-drafts-server";
 import { readInterviewQueue } from "@/lib/project-interview/server";
 import { readWorkshops } from "@/lib/certified-workshops-server";
+import { AppIcon } from "@/components/app-icons";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin dashboard - CareerForge", robots: { index: false, follow: false } };
@@ -49,8 +50,8 @@ export default async function AdminDashboard() {
     <div className="account-content admin-home">
       <div className="page-heading admin-heading">
         <div>
-          <p className="eyebrow">Admin</p>
-          <h1>{waiting ? <>{waiting} {waiting === 1 ? "thing needs" : "things need"} you<span>.</span></> : <>All caught up<span>.</span></>}</h1>
+          
+          <h1>{waiting ? <>{waiting} {waiting === 1 ? "thing needs" : "things need"} you</> : <>All caught up</>}</h1>
           <p>Review proof, keep skill checks fresh and run workshops. Every decision here changes what employers can trust.</p>
         </div>
       </div>
@@ -80,7 +81,7 @@ export default async function AdminDashboard() {
 
       <div className="admin-grid">
         <section className="panel admin-panel" aria-labelledby="admin-proof-title">
-          <header><h2 id="admin-proof-title">Proof waiting for you</h2><Link href="/admin/claims" className="text-button">Open the queue <span aria-hidden="true">→</span></Link></header>
+          <header><h2 id="admin-proof-title">Proof waiting for you</h2><Link href="/admin/claims" className="text-button">Open the queue <AppIcon name="arrow" /></Link></header>
           {!queue ? <p className="admin-empty">The review queue could not be loaded. Open it to try again.</p>
             : !proof.length ? <p className="admin-empty">Nothing waiting. New uploads appear here.</p>
             : <ul className="admin-list">{proof.slice(0, 6).map(item => {
@@ -94,19 +95,19 @@ export default async function AdminDashboard() {
         </section>
 
         <section className="panel admin-panel" aria-labelledby="admin-checks-title">
-          <header><h2 id="admin-checks-title">Skill checks</h2><Link href="/admin/skill-checks" className="text-button">Studio <span aria-hidden="true">→</span></Link></header>
+          <header><h2 id="admin-checks-title">Skill checks</h2><Link href="/admin/skill-checks" className="text-button">Studio <AppIcon name="arrow" /></Link></header>
           {!checks ? <p className="admin-empty">Skill checks could not be loaded.</p>
             : !live.length ? <p className="admin-empty">No checks published yet. Draft one in the studio.</p>
             : <ul className="admin-list">{live.map(bank => <li key={bank.skill}>
               <span className="admin-kind">v{bank.version}</span>
               <span className="admin-item"><b>{bank.skill}</b><small>{bank.attempts} attempt{bank.attempts === 1 ? "" : "s"} · {bank.passes} passed</small></span>
-              <span className="admin-bar" aria-label={`${bank.attempts ? Math.round(bank.passes / bank.attempts * 100) : 0}% pass rate`}><i style={{ width: `${bank.attempts ? Math.round(bank.passes / bank.attempts * 100) : 0}%` }} /></span>
+              <span className="admin-bar" role="img" aria-label={`${bank.attempts ? Math.round(bank.passes / bank.attempts * 100) : 0}% pass rate`}><i style={{ width: `${bank.attempts ? Math.round(bank.passes / bank.attempts * 100) : 0}%` }} /></span>
             </li>)}</ul>}
           {drafts.length > 0 && <p className="admin-note">{drafts.length} draft{drafts.length === 1 ? "" : "s"} waiting to be reviewed and published: {drafts.slice(0, 4).map(draft => draft.skill).join(", ")}.</p>}
         </section>
 
         <section className="panel admin-panel" aria-labelledby="admin-workshops-title">
-          <header><h2 id="admin-workshops-title">Upcoming workshops</h2><Link href="/admin/workshops" className="text-button">Manage <span aria-hidden="true">→</span></Link></header>
+          <header><h2 id="admin-workshops-title">Upcoming workshops</h2><Link href="/admin/workshops" className="text-button">Manage <AppIcon name="arrow" /></Link></header>
           {!workshops ? <p className="admin-empty">Workshops could not be loaded.</p>
             : !upcoming.length ? <p className="admin-empty">No open workshops. Create one to start issuing certificates.</p>
             : <ul className="admin-list">{upcoming.slice(0, 5).map(workshop => <li key={workshop.id}>

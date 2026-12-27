@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { InterviewQueueItem } from "@/lib/project-interview/server";
 import type { InterviewReview } from "@/lib/project-interview/ai";
+import { AppIcon } from "@/components/app-icons";
 
 const suggestionText = { likely_own_work: "Answers fit the code well", unclear: "Mixed: read the answers closely", likely_not_own_work: "Answers do not fit the code" } as const;
 const minutes = (start: string | null, end: string | null) => start && end ? Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 60000)) : null;
@@ -44,7 +45,7 @@ function ReviewCard({ item, onDone }: { item: InterviewQueueItem; onDone: (text:
     <header className="interview-head">
       <div>
         <p className="eyebrow">Project interview · {item.ownerName}</p>
-        <h3 id={`ir-${item.id}`}><a href={`https://github.com/${repo}${item.commitSha ? `/tree/${item.commitSha}` : ""}`} target="_blank" rel="noopener noreferrer">{repo} ↗</a></h3>
+        <h3 id={`ir-${item.id}`}><a href={`https://github.com/${repo}${item.commitSha ? `/tree/${item.commitSha}` : ""}`} target="_blank" rel="noopener noreferrer">{repo} <AppIcon name="external" /></a></h3>
         <small>Commit {item.commitSha?.slice(0, 7) ?? "?"} · answered in {used ?? "?"} of 20 minutes · ownership code <code>{item.ownershipCode}</code></small>
       </div>
       <button type="button" className={review ? "text-button" : "button primary"} onClick={runReview} disabled={!!busy}>{busy === "review" ? "Reading code and answers…" : review ? "Run again" : "✦ Run AI review"}</button>
@@ -61,7 +62,7 @@ function ReviewCard({ item, onDone }: { item: InterviewQueueItem; onDone: (text:
         const cited = review?.citations.find(entry => entry.id === question.id);
         return <li key={question.id}>
           <p className="interview-q"><strong>{index + 1}. {question.question}</strong></p>
-          <p className="interview-ref"><a href={`${at}/${question.file.split("/").map(encodeURIComponent).join("/")}#L${question.startLine}-L${question.endLine}`} target="_blank" rel="noopener noreferrer"><code>{question.file}</code> lines {question.startLine}–{question.endLine} ↗</a>
+          <p className="interview-ref"><a href={`${at}/${question.file.split("/").map(encodeURIComponent).join("/")}#L${question.startLine}-L${question.endLine}`} target="_blank" rel="noopener noreferrer"><code>{question.file}</code> lines {question.startLine}–{question.endLine} <AppIcon name="external" /></a>
             {cited && <span className={cited.ok ? "ok" : "no"}>{cited.ok ? "✓ quote matches the repository" : "✗ quote not found in the repository"}</span>}</p>
           <pre className="interview-quote"><code>{question.quote}</code></pre>
           <blockquote className="interview-answer">{item.answers?.[question.id]?.trim() || <em>No answer</em>}</blockquote>
@@ -85,7 +86,7 @@ export function InterviewReviewQueue({ items }: { items: InterviewQueueItem[] })
   const router = useRouter();
   const [message, setMessage] = useState("");
   return <div className="review-queue">
-    <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     {!items.length ? <div className="empty-state"><h2>No interviews to review.</h2><p>Submitted project interviews appear here, oldest first.</p></div>
       : items.map(item => <ReviewCard key={item.id} item={item} onDone={text => { setMessage(text); router.refresh(); }} />)}
   </div>;

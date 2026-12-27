@@ -69,6 +69,7 @@ try {
   stage = "student uploads both files";
   const s = await signIn(student);
   await s.page.goto("/account/verification");
+  await s.page.waitForLoadState("networkidle"); // the file field only listens once the page has started
   const row = s.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" });
   await row.locator('input[type="file"]').setInputFiles({ name: "diploma.pdf", mimeType: "application/pdf", buffer: pdf });
   await expect(row.locator(".claim-badge")).toHaveText("Proof submitted", { timeout: 30000 });

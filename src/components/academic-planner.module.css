@@ -35,14 +35,15 @@
 .career { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
 .career select { max-width: 260px; }
 .page select, .page input, .page textarea { min-height: 44px; padding: 10px 14px; border: 1px solid var(--field-line); border-radius: 14px; background: var(--field-bg); color: var(--ink); color-scheme: inherit; font: inherit; font-size: 15px; }
-.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
+.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
 .suggestions > li { display: grid; align-content: start; gap: 8px; padding: 22px; border-radius: 20px; background: var(--inset); }
+.rank { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 6px; border-radius: 50%; background: var(--plane); font-size: 14px; font-weight: 600; }
 .suggestions h3, .uncovered h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
 .suggestions small, .suggestions p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 .suggestions .wait { color: var(--ink); font-weight: 500; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .chips li { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 13px; border-radius: 99px; background: var(--plane); font-size: 13.5px; font-weight: 500; }
-.chips em { color: var(--muted); font-size: 12px; font-style: normal; font-weight: 400; }
+.chips em { color: var(--muted); font-size: 13px; font-style: normal; font-weight: 400; }
 .uncovered { display: grid; gap: 12px; margin-top: 26px; }
 .uncovered h3 { font-size: 15px; }
 .uncovered .chips li { background: var(--inset); }
@@ -94,7 +95,7 @@
 .preview table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .preview caption { padding: 14px 16px 6px; font-weight: 600; text-align: left; }
 .preview :is(th, td) { padding: 8px 16px; text-align: left; }
-.preview th { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+.preview th { color: var(--muted); font-size: 13px; font-weight: 500; }
 .unread { color: var(--muted); font-size: 14px; }
 .unread summary { min-height: 32px; cursor: pointer; }
 .unread ul { margin: 6px 0 0; padding-left: 18px; overflow-wrap: anywhere; }

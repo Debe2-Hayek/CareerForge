@@ -20,10 +20,10 @@ async function learningRoadmap() {
 test("roadmap opens with learner paths and never assumes a role for a new profile", async () => {
   const LearningRoadmap = await learningRoadmap();
   const html = renderToStaticMarkup(<LearningRoadmap profile={emptyProfile} jobs={catalog} />);
-  assert.ok(html.includes("Six paths"));
+  assert.ok(html.includes("Choose a career"));
   assert.ok(html.includes("Frontend"));
   assert.ok(html.includes("Data analysis"));
-  assert.ok(html.includes("Your roadmap should answer"));
+  assert.ok(html.includes("your ordered plan appears here"));
   assert.ok(html.includes("no saved skills"));
   assert.equal(html.includes("Ready for review when"), false);
   assert.equal(html.includes("Product evolution"), false);

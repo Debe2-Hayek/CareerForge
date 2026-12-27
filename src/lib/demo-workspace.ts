@@ -1,7 +1,6 @@
 export const statuses = ["Saved", "Applied", "Interview", "Offer", "Rejected"] as const;
 export type ApplicationStatus = (typeof statuses)[number];
 export type DemoProfile = { name: string; headline: string; location: string; bio: string; education: string; project: string; skills: string[] };
-export type Workspace = { profile: DemoProfile; applications: Record<string, ApplicationStatus> };
 export type Job = { id: string; title: string; company: string; initials: string; location: string; mode: string; type: string; skills: string[]; description: string; color: string };
 
 export const jobs: Job[] = [
@@ -12,11 +11,6 @@ export const jobs: Job[] = [
   { id: "5", title: "UI Developer", company: "Outline", initials: "↗", location: "Dubai, UAE", mode: "Hybrid", type: "Full-time", skills: ["CSS", "JavaScript", "React", "Figma"], description: "Bring a design system to life through reusable components, responsive layouts, and careful attention to interaction details.", color: "blue" },
   { id: "6", title: "Backend Developer Intern", company: "Patchwork", initials: "P", location: "Remote", mode: "Remote", type: "Internship", skills: ["Node.js", "SQL", "Git", "Docker"], description: "Develop APIs and learn how dependable backend services are designed, tested, and maintained.", color: "pink" }
 ];
-
-export const initialWorkspace: Workspace = {
-  profile: { name: "Alex Morgan", headline: "Computer science student · Future frontend developer", location: "Beirut, Lebanon", bio: "I enjoy turning ideas into simple, useful web experiences. Currently building my portfolio and looking for my first opportunity.", education: "BSc Computer Science · Class of 2027", project: "Campus Connect — a student events web app built with React.", skills: ["React", "JavaScript", "CSS", "Git"] },
-  applications: {}
-};
 
 export function normalizeSkill(skill: string): string {
   const normalized = skill.trim().toLowerCase();
@@ -39,26 +33,4 @@ export function rankJobs<T extends { skills: string[]; publishedAt?: string | nu
   return jobs.map(job => { const { score, missing } = matchSkills(profileSkills, job.skills); return { job, matched: job.skills.length - missing.length, score }; })
     .sort((a, b) => b.matched - a.matched || b.score - a.score || (b.job.publishedAt ?? "").localeCompare(a.job.publishedAt ?? ""))
     .map(({ job }) => job);
-}
-
-export function readWorkspace(raw: string | null): Workspace {
-  if (!raw) return initialWorkspace;
-  try {
-    const data: unknown = JSON.parse(raw);
-    if (!data || typeof data !== "object" || !("profile" in data) || !("applications" in data)) return initialWorkspace;
-    const p = data.profile;
-    if (!p || typeof p !== "object") return initialWorkspace;
-    const fields = p as Record<string, unknown>;
-    for (const key of ["name", "headline", "location", "bio", "education", "project"] as const) {
-      if (typeof fields[key] !== "string") return initialWorkspace;
-    }
-    if (!("skills" in p) || !Array.isArray(p.skills) || !p.skills.every(s => typeof s === "string")) return initialWorkspace;
-    const applications: Record<string, ApplicationStatus> = {};
-    if (data.applications && typeof data.applications === "object") {
-      for (const [id, status] of Object.entries(data.applications)) {
-        if (jobs.some(j => j.id === id) && statuses.some(s => s === status)) applications[id] = status as ApplicationStatus;
-      }
-    }
-    return { profile: p as DemoProfile, applications };
-  } catch { return initialWorkspace; }
 }

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
-import type { RoadmapArea } from "@/lib/roadmaps/schema";
+import { areaLabels, type RoadmapArea } from "@/lib/roadmaps/schema";
+import { AppIcon } from "@/components/app-icons";
 import { AreaIcon } from "./area-icon";
 import styles from "./roadmaps.module.css";
 
@@ -28,14 +29,21 @@ const groups = [
   { kind: "skill", title: "Skills", text: "Start here to learn one technology." }
 ] as const;
 
-/** One search box and two plain lists: choosing a roadmap should take seconds. */
+/** Cards per list before "Show all": four rows on a desktop. */
+const FIRST = 12;
+
+/** One search box, one row of fields and two short lists: choosing a roadmap should take seconds. */
 export function RoadmapFinder({ items }: { items: FinderItem[] }) {
   const [query, setQuery] = useState("");
+  const [area, setArea] = useState<RoadmapArea | null>(null);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const deferred = useDeferredValue(query);
+  const areas = useMemo(() => [...new Set(items.map(item => item.area))].map(id => ({ id, count: items.filter(item => item.area === id).length })).sort((a, b) => b.count - a.count), [items]);
   const visible = useMemo(() => {
     const terms = deferred.toLowerCase().split(/\s+/).filter(Boolean);
-    return items.filter(item => terms.every(term => item.search.includes(term)));
-  }, [items, deferred]);
+    return items.filter(item => (!area || item.area === area) && terms.every(term => item.search.includes(term)));
+  }, [items, deferred, area]);
+  const narrowed = Boolean(deferred.trim() || area);
 
   return <section className={styles.block} aria-label="All roadmaps">
     <div className={styles.searchBar}>
@@ -43,29 +51,35 @@ export function RoadmapFinder({ items }: { items: FinderItem[] }) {
       <label htmlFor="roadmap-search" className="sr-only">Search roadmaps</label>
       <input id="roadmap-search" type="search" value={query} onChange={event => setQuery(event.target.value.slice(0, 60))} placeholder="Search a role or skill" autoComplete="off" />
     </div>
-    <p className="sr-only" role="status" aria-live="polite">{deferred ? `${visible.length} roadmaps found` : ""}</p>
+    <div className={styles.areas} role="group" aria-label="Field">
+      <button type="button" aria-pressed={area === null} onClick={() => setArea(null)}>All</button>
+      {areas.map(({ id, count }) => <button key={id} type="button" data-area={id} aria-pressed={area === id} onClick={() => setArea(area === id ? null : id)}><AreaIcon area={id} />{areaLabels[id]}<span>{count}</span></button>)}
+    </div>
+    <p className="sr-only" role="status" aria-live="polite">{narrowed ? `${visible.length} roadmaps found` : ""}</p>
     {groups.map(group => {
       const list = visible.filter(item => item.kind === group.kind);
       if (!list.length) return null;
+      const all = narrowed || open[group.kind] || list.length <= FIRST;
       return <div key={group.kind} className={styles.group}>
         <div className={styles.groupHead}><h2>{group.title}</h2><p>{group.text}</p><span aria-label={`${list.length} roadmaps`}>{list.length}</span></div>
         <ul className={styles.grid}>
-          {list.map(item => <li key={item.id}>
+          {list.map((item, index) => <li key={item.id} hidden={!all && index >= FIRST && item.percent === null}>
             <Link href={`/learning-roadmap/${item.id}`} className={styles.card} data-area={item.area} data-started={item.percent !== null || undefined}>
               <span className={styles.icon}><AreaIcon area={item.area} /></span>
               <span className={styles.cardText}><strong>{item.title}</strong><small>{item.headStart >= worthShowing ? `${item.headStart}% already covered` : `${item.topics} topics${item.inDepth ? " · full lessons" : ""}`}</small></span>
               {item.percent === null
-                ? <span className={styles.cardArrow} aria-hidden="true">→</span>
+                ? <span className={styles.cardArrow} aria-hidden="true"><AppIcon name="arrow" /></span>
                 : <span className={styles.cardPercent}>{item.percent}%<span className="sr-only"> done</span></span>}
               {item.percent !== null && <span className={styles.cardBar} aria-hidden="true"><span style={{ width: `${item.percent}%` }} /></span>}
             </Link>
           </li>)}
         </ul>
+        {!narrowed && list.length > FIRST && <button type="button" className={`${styles.ghostButton} ${styles.showAll}`} aria-expanded={all} onClick={() => setOpen(current => ({ ...current, [group.kind]: !current[group.kind] }))}>{all ? "Show fewer" : `Show all ${list.length} ${group.kind === "role" ? "roles" : "skills"}`}</button>}
       </div>;
     })}
     {!visible.length && <div className={styles.empty}>
-      <p>No roadmap matches “{deferred}”.</p>
-      <button type="button" className={styles.ghostButton} onClick={() => setQuery("")}>Show all roadmaps</button>
+      <p>No roadmap matches {deferred.trim() ? `“${deferred}”` : "this"}{area && ` in ${areaLabels[area]}`}.</p>
+      <button type="button" className={styles.ghostButton} onClick={() => { setQuery(""); setArea(null); }}>Show all roadmaps</button>
     </div>}
   </section>;
 }

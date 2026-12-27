@@ -7,6 +7,7 @@
 // Public checks show the name only with consent; the admin revokes one and its check says so;
 // the certificate appears on the holder's checked-profile page.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-workshop-certificates-live.mjs
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -73,7 +74,7 @@ try {
   stage = "the admin creates an assessed workshop and assigns the trainer (no agreement yet)";
   const a = await signIn(admin);
   await a.page.goto("/admin/workshops");
-  await a.page.locator(".workshop-new summary").click();
+  if (!await a.page.locator(".workshop-new").evaluate(box => box.open)) await a.page.locator(".workshop-new summary").click();
   const form = a.page.locator(".workshop-new");
   await form.getByLabel("Title").fill(TITLE);
   await form.getByLabel("Summary").fill("Build, run and ship a container, hands on.");
@@ -81,8 +82,8 @@ try {
   await form.getByLabel("Starts").fill(local(start));
   await form.getByLabel("Ends").fill(local(new Date(start.getTime() + 2 * 3600000)));
   await form.getByLabel("Seats").fill("3");
-  await form.getByLabel("Status").selectOption("open");
-  await form.getByLabel("Certificate type").selectOption("assessed");
+  await choose(form.getByLabel("Status"), "open");
+  await choose(form.getByLabel("Certificate type"), "assessed");
   await form.getByLabel("Pass mark (out of 100)").fill("70");
   await form.getByLabel("Trainer name on certificates").fill("Nadia Trainer");
   await form.getByLabel("Trainer's account email").fill(trainer.email);
@@ -98,7 +99,7 @@ try {
     const card = s.page.locator(".learner-workshop", { hasText: TITLE });
     if (!showName) await card.getByLabel("Show my name when someone checks my certificate").uncheck();
     await card.getByRole("button", { name: "Enroll" }).click();
-    await expect(card.locator(".learner-enrolled")).toHaveText("✓ Enrolled", { timeout: 20000 });
+    await expect(card.locator(".learner-enrolled")).toHaveText("Enrolled", { timeout: 20000 });
     if (user === alice) { await s.page.waitForTimeout(600); await s.page.screenshot({ path: `${shots}/1-learner-enrolled-dark.png`, fullPage: true }); }
     await s.context.close();
   }

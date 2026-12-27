@@ -35,6 +35,13 @@ export function applyStatus(steps: Step[], to: ApplicationStatus, on: string | n
   return kept.some(step => step.stage === to) ? kept : [...kept, { stage: to, on, eventId }];
 }
 
+/** The steps one job had before it was removed and saved again: what Undo brings back. `events` are that job's, the new save included. */
+export function stepsBeforeRemoval(events: StatusEvent[]): Step[] {
+  const sorted = [...events].sort((a, b) => a.id - b.id);
+  return sorted.slice(0, Math.max(0, sorted.findLastIndex(event => event.to === "Saved")))
+    .reduce<Step[]>((steps, event) => applyStatus(steps, event.to, event.happenedOn ?? dayOf(event.createdAt), event.id), []);
+}
+
 export function buildApplications(tracked: TrackedJob[], events: StatusEvent[], today: string): Application[] {
   const inTracker = new Map(tracked.map(item => [item.jobId, item]));
   const found = new Map<string, { steps: Step[]; job: InsightJob }>();
@@ -161,6 +168,7 @@ export const longDate = (day: string) => new Date(`${dayOf(day)}T12:00:00Z`).toL
 const daySchema = z.iso.date();
 export const datesSchema = z.object({ jobId: jobIdSchema, dates: z.array(z.object({ id: z.number().int().positive(), on: daySchema }).strict()).min(1).max(10) }).strict()
   .refine(value => new Set(value.dates.map(date => date.id)).size === value.dates.length);
+export const putBackSchema = z.object({ jobId: jobIdSchema, status: z.enum(statuses).exclude(["Saved"]), on: daySchema }).strict();
 export const leaveOutSchema = z.object({ jobId: jobIdSchema }).strict();
 const text = (max: number) => z.string().max(max).nullish().catch(null);
 export const eventRowSchema = z.object({

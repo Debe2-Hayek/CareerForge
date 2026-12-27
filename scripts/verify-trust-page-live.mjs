@@ -72,7 +72,7 @@ try {
   await s.page.goto("/account/verification");
   const panel = s.page.locator(".trust-share");
   await expect(panel.getByRole("switch")).toHaveAttribute("aria-checked", "false");
-  await expect(panel).toContainText("4 facts CareerForge checked");
+  await expect(panel).toContainText("CareerForge confirmed (4 facts now)");
   await panel.locator("summary").click();
   const preview = panel.locator(".trust-facts");
   for (const text of ["B.E. Computer Engineering", "French", "SQL", "rana-haddad/orders-api"]) await expect(preview).toContainText(text);
@@ -92,7 +92,7 @@ try {
   await v.goto(`/v/${slug}`);
   await expect(v.getByRole("heading", { level: 1 })).toHaveText("Rana Haddad");
   await expect(v.locator(".trust-lede")).toContainText("4 facts");
-  for (const text of ["B.E. Computer Engineering", "Lebanese American University · Sep 2016 – Jun 2020", "B2 · DELF B2", "Passed a timed CareerForge skill check", "Passed a timed CareerForge interview"]) await expect(v.locator(".trust-facts")).toContainText(text);
+  for (const text of ["B.E. Computer Engineering", "Lebanese American University · Sep 2016 – Jun 2020", "B2 · DELF B2", "Passed a CareerForge skill check", "Passed a timed CareerForge interview"]) await expect(v.locator(".trust-facts")).toContainText(text);
   const body = await v.locator("body").innerText();
   for (const hidden of ["Pending Corp", "Areeba", "Senior Backend Engineer", "Docker", student.email]) assert.equal(body.includes(hidden), false, `${hidden} is not shown`);
   assert.equal(await v.locator('meta[name="robots"]').getAttribute("content"), "noindex, nofollow");

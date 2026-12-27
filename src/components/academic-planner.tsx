@@ -8,6 +8,7 @@ import { courseStatuses, offerSeasons, resultOf, scales, seasons, showAverage, t
 import { readCourseList } from "@/lib/academic/paste";
 import type { Planner } from "@/lib/academic/server";
 import styles from "./academic-planner.module.css";
+import { Choice } from "@/components/ui/select";
 
 const statusText = { planned: "Planned", current: "Taking now", passed: "Passed", failed: "Failed", withdrawn: "Withdrawn" } as const;
 const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
@@ -49,9 +50,9 @@ export function PlanForm({ start, saved, onDone }: { start?: { program: string; 
       <Field label="Degree"><input name="program" required maxLength={160} defaultValue={saved?.program ?? start?.program} placeholder="BS Computer Science" /></Field>
       <Field label="University"><input name="institution" maxLength={160} defaultValue={saved?.institution ?? start?.institution} /></Field>
       <Field label="Credits needed to graduate" hint="Written in your university's catalogue."><input name="required" type="number" inputMode="decimal" min={0.5} max={600} step={0.5} required defaultValue={saved?.requiredCredits} /></Field>
-      <Field label="Grades"><select value={scale} onChange={event => { const next = event.target.value as Scale; setScale(next); setPass(String(scales[next].pass)); }}>{Object.entries(scales).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select></Field>
+      <Field label="Grades"><Choice value={scale} onValueChange={value => { const next = value as Scale; setScale(next); setPass(String(scales[next].pass)); }} options={Object.entries(scales).map(([id, item]) => [id, item.label] as const)} /></Field>
       <Field label="Pass mark" hint={scale === "letter" ? "In points: D is 1, C is 2." : undefined}><input type="number" inputMode="decimal" min={0} max={scales[scale].max} step={0.01} required value={pass} onChange={event => setPass(event.target.value)} /></Field>
-      <Field label="When I repeat a course, my average uses"><select name="repeat" defaultValue={saved?.repeatRule ?? "last"}><option value="last">The last grade</option><option value="best">The best grade</option><option value="all">Every grade</option></select></Field>
+      <Field label="When I repeat a course, my average uses"><Choice name="repeat" defaultValue={saved?.repeatRule ?? "last"} options={[["last", "The last grade"], ["best", "The best grade"], ["all", "Every grade"]]} /></Field>
     </div>
     {problem && <p className={styles.problem} role="alert">{problem}</p>}
     <button className="button primary" disabled={busy}>{busy ? "Saving…" : saved ? "Save" : "Create my plan"}</button>
@@ -88,11 +89,11 @@ function CourseForm({ course, plan, onClose }: { course: Course | null; plan: De
       <Field label="Name" wide><input name="name" required maxLength={160} defaultValue={course?.name} placeholder="Database Systems" onChange={event => { if (!own) setTeaches(suggestTeaches(event.target.value).join(", ")); }} /></Field>
       <Field label="Code"><input name="code" maxLength={16} defaultValue={course?.code} placeholder="CS310" /></Field>
       <Field label="Credits"><input name="credits" type="number" inputMode="decimal" min={0} max={60} step={0.5} required defaultValue={course?.credits ?? 3} /></Field>
-      <Field label="Status"><select value={status} onChange={event => setStatus(event.target.value as CourseFields["status"])}>{courseStatuses.map(id => <option key={id} value={id}>{statusText[id]}</option>)}</select></Field>
+      <Field label="Status"><Choice value={status} onValueChange={value => setStatus(value as CourseFields["status"])} options={courseStatuses.map(id => [id, statusText[id]] as const)} /></Field>
       {finished && <Field label="Grade" hint="Leave empty for a transfer credit. The pass mark decides the result."><input name="grade" maxLength={6} defaultValue={course?.grade ?? ""} placeholder={plan.scale === "letter" ? "B+" : plan.scale === "4" ? "3.3" : plan.scale === "20" ? "14" : "85"} /></Field>}
-      <Field label="Term"><select name="season" defaultValue={season}><option value="">Not decided</option>{seasons.map(item => <option key={item}>{item}</option>)}</select></Field>
+      <Field label="Term"><Choice name="season" defaultValue={season} options={[["", "Not decided"], ...seasons.map(item => [item, item] as const)]} /></Field>
       <Field label="Year"><input name="year" type="number" min={2000} max={2099} defaultValue={year} /></Field>
-      <Field label="Type"><select name="kind" defaultValue={course?.kind ?? "required"}><option value="required">Required</option><option value="elective">Elective</option></select></Field>
+      <Field label="Type"><Choice name="kind" defaultValue={course?.kind ?? "required"} options={[["required", "Required"], ["elective", "Elective"]]} /></Field>
       <Field label="What it teaches" hint="Suggested from the name. Change it to match your course. Separate with commas." wide><textarea rows={2} maxLength={900} value={teaches} onChange={event => { setTeaches(event.target.value); setOwn(true); }} /></Field>
       <Field label="Needs first" hint="Codes of the courses you must pass before this one, separated by commas." wide><input name="requires" maxLength={120} defaultValue={course?.requires.join(", ")} placeholder="CS201" /></Field>
       <fieldset className={`${styles.wide} ${styles.offered}`}><legend>Offered in</legend>{offerSeasons.map(item => <label key={item}><input type="checkbox" name={`offered-${item}`} defaultChecked={course?.offered.includes(item)} />{item}</label>)}<small>Leave empty if it runs every term. A course that runs once a year makes a failed one cost a full year.</small></fieldset>
@@ -146,10 +147,11 @@ export function AcademicPlanner({ plan, courses, progress, career, careers, next
     {courses.length === 0 ? <section className={`${styles.card} ${styles.empty}`}><h2 className={styles.title}>Add your courses</h2><p className={styles.note}>Paste the list from your transcript, then add the courses you still have to take.</p><div className={styles.buttons}><button type="button" className="button primary" onClick={() => setOpen("paste")}>Paste a list</button><button type="button" className="button soft" onClick={() => setOpen("new")}>Add one course</button></div></section> : <>
       <section className={styles.card} aria-labelledby="next-title">
         <div className={styles.head}><h2 id="next-title" className={styles.title}>Take these first</h2>
-          <label className={styles.career}><span>For</span><select aria-label="For this career" value={career.id} disabled={target.busy} onChange={event => target.send("PUT", "/api/v1/courses/plan", { revision, plan: { ...settings, targetCareer: event.target.value } })}>{careers.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label></div>
+          <label className={styles.career}><span>For</span><Choice className="w-64 max-sm:w-full" aria-label="For this career" value={career.id} disabled={target.busy} onValueChange={value => target.send("PUT", "/api/v1/courses/plan", { revision, plan: { ...settings, targetCareer: value } })} options={careers.map(item => [item.id, item.title] as const)} /></label></div>
         {target.problem && <p className={styles.problem} role="alert">{target.problem}</p>}
         {!career.chosen && <p className={styles.note}>{career.title} is your closest career today. Choose another one if you have a different goal.</p>}
-        {top.length ? <ol className={styles.suggestions}>{top.map(({ course, covers, waitsFor, opens, repeat }) => <li key={course.id} data-waits={waitsFor.length > 0 || undefined}>
+        {top.length ? <ol className={styles.suggestions}>{top.map(({ course, covers, waitsFor, opens, repeat }, rank) => <li key={course.id} data-waits={waitsFor.length > 0 || undefined}>
+          <span className={styles.rank} aria-hidden="true">{rank + 1}</span>
           <h3>{course.name}</h3><small>{[course.code, credits(course.credits), course.kind === "elective" ? "Elective" : "Required", repeat && "Repeat"].filter(Boolean).join(" · ")}</small>
           {covers.length > 0 && <p>Closes {covers.length === 1 ? "a gap" : `${covers.length} gaps`}:</p>}
           {covers.length > 0 && <ul className={styles.chips}>{covers.slice(0, 5).map(item => <li key={item.title}>{item.title}{item.priority === "critical" && <em>Critical</em>}</li>)}</ul>}

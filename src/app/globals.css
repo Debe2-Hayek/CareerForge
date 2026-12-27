@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+/* shadcn/ui names for CareerForge's own colours (visual-system.css, calm.css), so both follow the theme together. */
+@theme inline {
+  --font-sans: var(--sans);
+  --color-background: var(--paper); --color-foreground: var(--ink);
+  --color-card: var(--plane); --color-card-foreground: var(--ink);
+  --color-popover: light-dark(#ffffff, #222521); --color-popover-foreground: var(--ink);
+  --color-primary: var(--green); --color-primary-foreground: var(--accent-ink);
+  --color-secondary: var(--raised); --color-secondary-foreground: var(--ink);
+  --color-muted: var(--raised); --color-muted-foreground: var(--muted);
+  --color-accent: light-dark(#f1f1ef, #30342e); --color-accent-foreground: var(--ink);
+  --color-destructive: var(--field-danger); --color-border: var(--line); --color-ring: var(--green);
+  --color-field: var(--field-bg); --color-field-line: var(--field-line);
+  --shadow-float: 0 0 0 1px light-dark(#00000012, #ffffff14), 0 18px 50px -12px light-dark(#0000002e, #000000a6);
+  --animate-pop: ui-pop .16s cubic-bezier(.2, .9, .3, 1); --animate-unpop: ui-pop .1s ease-in reverse forwards;
+}
+@keyframes ui-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+
+/* Element defaults live in the base layer, so Tailwind classes can change them. */
+@layer base {
+  button, input, textarea, select { font: inherit; }
+  a { color: inherit; text-decoration: none; }
+  button { color: inherit; border: 0; cursor: pointer; }
+  h1, h2, h3, p { margin: 0; }
+}

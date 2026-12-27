@@ -7,6 +7,7 @@
 // The demo accounts are KEPT so the owner can sign in and look around; their passwords are written
 // only to the git-ignored file named by DEMO_CREDENTIALS. All names and documents are fictional.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> DEMO_OUT=<folder> DEMO_CREDENTIALS=<file> node --env-file=.env scripts/demo-showcase.mjs
+import { choose } from "./choose.mjs";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -149,8 +150,8 @@ try {
       const panel = sp.locator("#languages");
       await panel.getByRole("button", { name: "Add a language" }).click();
       await panel.getByLabel("Language", { exact: true }).fill(language);
-      await panel.getByLabel("Your level").selectOption(level);
-      if (test) { await panel.getByLabel("Test result").selectOption(test); await panel.getByLabel("Score or level").fill(score); await panel.getByLabel("Test date").fill(date); }
+      await choose(panel.getByLabel("Your level"), level);
+      if (test) { await choose(panel.getByLabel("Test result"), test); await panel.getByLabel("Score or level").fill(score); await panel.getByLabel("Test date").fill(date); }
       await sp.getByRole("button", { name: "Add language" }).click();
       await expect(panel.locator(".notice")).toContainText(`${language} added`, { timeout: 20000 });
     };
@@ -221,7 +222,7 @@ try {
   const title = `Containers in practice (demo ${run})`;
   await step("TC-08", "Workshop with a certificate", "The student enrols, the trainer records attendance and score 88, and a checkable certificate is issued", async () => {
     await rp.goto("/admin/workshops");
-    await rp.locator(".workshop-new summary").click();
+    if (!await rp.locator(".workshop-new").evaluate(box => box.open)) await rp.locator(".workshop-new summary").click();
     const form = rp.locator(".workshop-new");
     const local = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     const start = new Date(Date.now() + 3 * 86400000);
@@ -230,8 +231,8 @@ try {
     await form.getByLabel("Starts").fill(local(start));
     await form.getByLabel("Ends").fill(local(new Date(start.getTime() + 2 * 3600000)));
     await form.getByLabel("Seats").fill("20");
-    await form.getByLabel("Status").selectOption("open");
-    await form.getByLabel("Certificate type").selectOption("assessed");
+    await choose(form.getByLabel("Status"), "open");
+    await choose(form.getByLabel("Certificate type"), "assessed");
     await form.getByLabel("Pass mark (out of 100)").fill("70");
     await form.getByLabel("Trainer name on certificates").fill("Nadia Trainer");
     await form.getByLabel("Trainer's account email").fill(trainer.email);
@@ -241,7 +242,7 @@ try {
     await sp.goto("/account/certificates");
     const card = sp.locator(".learner-workshop", { hasText: title });
     await card.getByRole("button", { name: "Enroll" }).click();
-    await expect(card.locator(".learner-enrolled")).toHaveText("✓ Enrolled", { timeout: 20000 });
+    await expect(card.locator(".learner-enrolled")).toHaveText("Enrolled", { timeout: 20000 });
     // The session "takes place": its times move into the past so attendance can be recorded.
     await db.query("update public.certified_workshops set starts_at = now() - interval '3 hours', ends_at = now() - interval '1 hour' where id = $1", [workshopId]);
     const edit = rp.locator(".workshop-edit", { hasText: title });
@@ -280,15 +281,15 @@ try {
       const jobTitle = clean(await card.locator(".job-title").innerText());
       titles.push(`${jobTitle} (${clean(await card.locator(".job-match, .match-score, .skill-match").first().innerText().catch(() => "match shown"))})`);
       await card.getByRole("button", { name: `Save ${jobTitle}`, exact: true }).click();
-      await expect(sp.getByRole("status")).toContainText("saved to your account tracker", { timeout: 20000 });
+      await expect(sp.getByRole("region", { name: /Notifications/ })).toContainText("saved to your account tracker", { timeout: 20000 });
     }
     const jobsShot = await shot(sp, "09a-jobs");
     await sp.goto("/applications");
     const plain = titles.map(entry => entry.replace(/ \(.*\)$/, ""));
-    await sp.getByLabel(`Status for ${plain[0]}`).first().selectOption("Applied");
-    await expect(sp.getByRole("status")).toContainText("status saved", { timeout: 20000 });
-    await sp.getByLabel(`Status for ${plain[1]}`).first().selectOption("Interview");
-    await expect(sp.getByRole("status")).toContainText("status saved", { timeout: 20000 });
+    await choose(sp.getByLabel(`Status for ${plain[0]}`).first(), "Applied");
+    await expect(sp.getByRole("region", { name: /Notifications/ })).toContainText("status saved", { timeout: 20000 });
+    await choose(sp.getByLabel(`Status for ${plain[1]}`).first(), "Interview");
+    await expect(sp.getByRole("region", { name: /Notifications/ })).toContainText("status saved", { timeout: 20000 });
     return { actual: `Saved: ${titles.join("; ")}. Statuses: Applied, Interview`, shots: [jobsShot, await shot(sp, "09b-applications")] };
   });
 

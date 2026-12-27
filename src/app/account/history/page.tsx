@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { displayName } from "@/lib/account/display-name";
 import { ProfileHistoryEditor } from "@/components/profile-history-editor";
 import { authorizeHistory } from "@/lib/profile-history-server";
 import { ProfileLanguages } from "@/components/profile-languages";
@@ -14,6 +15,7 @@ export const metadata = { title: "Education, experience & languages - CareerForg
 
 export default async function Page() {
   if (!(await cookies()).getAll().some(cookie => cookie.name.startsWith("sb-"))) redirect("/login");
+  const name = displayName();
   let access;
   let history;
   let languages: ProfileLanguage[] | null = null;
@@ -29,7 +31,7 @@ export default async function Page() {
   }
   if (!access) redirect("/login");
   if (!history) throw new Error("Profile history unavailable");
-  return <AppShell pageTitle="Profile details" privateAccount>
+  return <AppShell pageTitle="Profile details" privateAccount displayName={await name}>
     <ProfileHistoryEditor initial={history} />
     <div className="profile-history-page profile-languages-page">
       {languages ? <ProfileLanguages initial={languages} /> : <p className="notice">Your languages could not be loaded right now. Reload the page to try again.</p>}

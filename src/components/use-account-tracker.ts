@@ -1,16 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { TrackerData, TrackerEntry } from "@/lib/tracker/schemas";
+
+/** A change that did not go through stays on screen long enough to read. */
+const problem = (text: string) => toast.error(text, { duration: 12000 });
 
 export function useAccountTracker(initial: TrackerData | undefined) {
   const [data, setData] = useState(initial);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [pending, setPending] = useState<string[]>([]);
   const locks = useRef(new Set<string>());
   const generation = useRef(0);
   const enabled = !!initial;
+  const router = useRouter();
   const refresh = useCallback(async () => {
     if (!enabled) return;
     const request = ++generation.current;
@@ -37,7 +42,7 @@ export function useAccountTracker(initial: TrackerData | undefined) {
 
   async function mutate(id: string, status?: TrackerEntry["status"]) {
     if (!data || error || locks.current.has(id)) return;
-    locks.current.add(id); setPending([...locks.current]); setMessage("");
+    locks.current.add(id); setPending([...locks.current]);
     const entry = data.applications.find(item => item.jobId === id);
     const method = status ? "PATCH" : entry ? "DELETE" : "POST";
     try {
@@ -46,14 +51,26 @@ export function useAccountTracker(initial: TrackerData | undefined) {
         body: JSON.stringify(method === "POST" ? { jobId: id } : { revision: entry?.revision, ...(status ? { status } : {}) })
       });
       if (!response.ok) {
-        if (response.status === 409) setMessage("This opportunity changed elsewhere. The latest status has been loaded; choose again.");
-        else if (response.status === 401) setMessage("Your session expired. Sign in again to continue.");
-        else setMessage("The change could not be confirmed. Review the refreshed tracker and try again.");
+        if (response.status === 409) problem("This opportunity changed elsewhere. The latest status has been loaded; choose again.");
+        else if (response.status === 401) problem("Your session expired. Sign in again to continue.");
+        else problem("The change could not be confirmed. Review the refreshed tracker and try again.");
       } else {
-        setMessage(status ? "Application status saved to your account." : entry ? "Opportunity removed from your account tracker." : "Opportunity saved to your account tracker.");
+        if (status) toast("Application status saved to your account.");
+        else if (entry) toast("Opportunity removed from your account tracker.", { duration: 8000, action: { label: "Undo", onClick: () => void restore(entry) } });
+        else toast("Opportunity saved to your account tracker.");
       }
-    } catch { setMessage("Connection interrupted. Review the refreshed tracker before trying again; the change may have reached the server."); }
+    } catch { problem("Connection interrupted. Review the refreshed tracker before trying again; the change may have reached the server."); }
     finally { await refresh(); locks.current.delete(id); setPending([...locks.current]); }
   }
-  return { data, error, message, pending, mutate, refresh };
+  /** Puts a removed opportunity back, with the status and the days it had. */
+  async function restore(entry: TrackerEntry) {
+    const send = (path: string, body: object) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000), body: JSON.stringify(body) });
+    try {
+      if (!(await send("/api/v1/applications", { jobId: entry.jobId })).ok) throw new Error();
+      if (entry.status !== "Saved" && !(await send("/api/v1/application-insights", { jobId: entry.jobId, status: entry.status, on: entry.updatedAt.slice(0, 10) })).ok) throw new Error();
+      toast("Back in your tracker.");
+    } catch { toast.error("It could not be put back completely. Check your tracker."); }
+    finally { await refresh(); router.refresh(); }
+  }
+  return { data, error, pending, mutate, refresh };
 }

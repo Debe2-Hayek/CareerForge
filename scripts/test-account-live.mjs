@@ -1,3 +1,4 @@
+import { choose, signOut } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { verifyTrackerLive } from "./verify-tracker-live.mjs";
 import { verifyCVLive } from "./verify-cv-live.mjs";
@@ -63,7 +64,7 @@ try {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     stage = "waiting for authenticated account page";
     await expect(page).toHaveURL(`${baseURL}/account`, { timeout: 20000 });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your story starts here");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your profile");
     const menu = page.getByRole("button", { name: "Open navigation", exact: true });
     const mobileNavigation = await menu.isVisible();
     if (mobileNavigation) await menu.click();
@@ -147,13 +148,13 @@ try {
   // The Overview constellation counts every saved fact (checked, in review or stated): the two skills.
   await expect.poll(() => a.page.locator(".constellation-legend b").evaluateAll(numbers => numbers.reduce((sum, number) => sum + Number(number.textContent), 0))).toBe(2);
   await a.page.goto("/jobs");
-  await expect(a.page.locator(".outline-label")).toContainText(/[\d,]+ live · 6 demo/);
-  await a.page.getByLabel("Listing type").selectOption("demo");
+  await expect(a.page.locator(".page-heading p")).toContainText(/[\d,]+ real openings today/);
+  await choose(a.page.getByLabel("Listing type"), "demo");
   await expect(a.page.locator(".job-card")).toHaveCount(6);
   const frontend = a.page.locator(".job-card").filter({ has: a.page.getByRole("button", { name: "Junior Frontend Developer", exact: true }) });
   await expect(frontend).toContainText("1 of 4 skills: React");
   await a.page.getByRole("button", { name: "Save Junior Frontend Developer", exact: true }).click();
-  await expect(a.page.getByRole("status")).toContainText("saved to your account tracker");
+  await expect(a.page.getByRole("region", { name: /Notifications/ })).toContainText("saved to your account tracker");
   await a.page.goto("/applications");
   await expect(a.page.locator(".tracker-row")).toHaveCount(1);
   await a.page.goto("/profile");
@@ -218,7 +219,7 @@ try {
   await a.page.goto("/account");
 
   stage = "logout and anonymous denial";
-  await a.page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await signOut(a.page);
   await expect(a.page).toHaveURL(`${baseURL}/login`);
   assert.equal((await a.context.request.get("/api/v1/profile")).status(), 401);
   assert.equal((await a.context.request.get("/api/v1/applications")).status(), 401);
@@ -231,7 +232,7 @@ try {
   assert.equal((await a.context.request.get("/api/v1/profile")).status(), 200);
   await a.context.request.post("/api/v1/auth/logout");
   console.log("PASS: verified password update, mismatch validation, old-password rejection and new-password login; no recovery mail sent");
-  await b.page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await signOut(b.page);
   await expect(b.page).toHaveURL(`${baseURL}/login`);
   assert.deepEqual(errors, []);
   console.log("PASS: real login, HttpOnly sessions, Supabase persistence, two-user isolation, phone layout, save-error recovery, logout, anonymous denial");

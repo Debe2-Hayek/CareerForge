@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { AppIcon } from "@/components/app-icons";
 
 /**
  * Owner control for the public trust page: off by default; when on, a private link that
@@ -34,9 +35,8 @@ export function TrustShare({ initialSlug, origin, count, preview }: { initialSlu
   return <section className="panel trust-share" aria-labelledby="trust-share-title" data-enabled={slug ? "on" : "off"}>
     <div className="trust-share-head">
       <div>
-        <p className="eyebrow">Share what is checked</p>
-        <h2 id="trust-share-title">Checked-profile link</h2>
-        <p>A private page employers can open from your CV: it lists only the {count === 1 ? "1 fact" : `${count} facts`} CareerForge checked, with how and when. Nothing self-declared, no files, no contact details. Off until you turn it on.</p>
+        <h2 id="trust-share-title">Share what is confirmed</h2>
+        <p>A page employers can open from your CV. It shows only what CareerForge confirmed ({count === 1 ? "1 fact" : `${count} facts`} now): no files, no contact details.</p>
       </div>
       <button type="button" role="switch" aria-checked={Boolean(slug)} className="trust-switch" onClick={() => change(!slug)} disabled={busy}>
         <span aria-hidden="true" /><b>{slug ? "On" : "Off"}</b><span className="sr-only">Share a checked-profile link</span>
@@ -46,10 +46,10 @@ export function TrustShare({ initialSlug, origin, count, preview }: { initialSlu
       <label className="sr-only" htmlFor="trust-link">Your checked-profile link</label>
       <input id="trust-link" readOnly value={link} onFocus={event => event.currentTarget.select()} />
       <button type="button" className="button primary" onClick={copy}>Copy link</button>
-      <a className="text-button" href={`/v/${slug}`} target="_blank" rel="noopener noreferrer">Open ↗</a>
+      <a className="text-button" href={`/v/${slug}`} target="_blank" rel="noopener noreferrer">Open <AppIcon name="external" /></a>
       <button type="button" className="text-button" onClick={() => change(true, true)} disabled={busy}>Make a new link</button>
     </div>}
-    <div aria-live="polite">{note && <p className="trust-share-note">✓ {note}</p>}</div>
+    <div aria-live="polite">{note && <p className="trust-share-note"><AppIcon name="check" /> {note}</p>}</div>
     {error && <p className="form-error" role="alert">{error}</p>}
     <details className="trust-share-preview">
       <summary>Preview what employers see</summary>

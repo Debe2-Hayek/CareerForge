@@ -4,6 +4,7 @@
 // A temporary admin sees what the score supports, cannot approve the outdated version, then
 // approves the corrected one. Database rules are checked directly too.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-languages-live.mjs
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -51,9 +52,9 @@ async function addLanguage(page, { language, level, test, score, date }) {
   const panel = page.locator("#languages");
   await panel.getByRole("button", { name: "Add a language" }).click();
   await panel.getByLabel("Language", { exact: true }).fill(language);
-  await panel.getByLabel("Your level").selectOption(level);
+  await choose(panel.getByLabel("Your level"), level);
   if (test) {
-    await panel.getByLabel("Test result").selectOption(test);
+    await choose(panel.getByLabel("Test result"), test);
     await panel.getByLabel("Score or level").fill(score);
     if (date) await panel.getByLabel("Test date").fill(date);
   }
@@ -134,7 +135,7 @@ try {
   stage = "the student corrects the level; the old proof can no longer be approved";
   await s.page.goto("/account/history#languages");
   await s.page.locator(".language-list > li", { hasText: "English" }).getByRole("button", { name: "Edit" }).click();
-  await s.page.locator("#languages").getByLabel("Your level").selectOption("C1");
+  await choose(s.page.locator("#languages").getByLabel("Your level"), "C1");
   await s.page.getByRole("button", { name: "Save changes" }).click();
   await expect(s.page.locator("#languages .notice")).toContainText("English updated");
   await card.getByRole("button", { name: "Approve: proof matches" }).click();

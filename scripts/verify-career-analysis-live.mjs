@@ -3,6 +3,7 @@
 // gaps and covered topics are listed by priority, the AI coach answers (test AI with
 // AI_FAKE=1, or the real AI: 1 call), and any career can be chosen. Then the account is deleted.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-career-analysis-live.mjs
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -81,9 +82,9 @@ try {
   await s.page.screenshot({ path: `${shots}/1-career-dark.png`, fullPage: true });
 
   stage = "any career can be chosen";
-  await s.page.getByLabel("Any career").selectOption("data-analyst").catch(async () => {
+  await choose(s.page.getByLabel("Any career"), "data-analyst").catch(async () => {
     const options = await s.page.locator(".career-select option").evaluateAll(list => list.map(option => option.value));
-    await s.page.getByLabel("Any career").selectOption(options[options.length - 1]);
+    await choose(s.page.getByLabel("Any career"), options[options.length - 1]);
   });
   await expect(s.page).toHaveURL(/career=/, { timeout: 15000 });
   await expect(s.page.locator(".career-detail h2")).not.toHaveText(firstTitle, { timeout: 15000 });

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onLeavePage } from "./unsaved-profile-guard";
 import { AppIcon } from "./app-shell";
 import PortfolioBuilder from "./PortfolioBuilder.jsx";
 import { PHOTO_MAX_CHARS, suggestSlug, type BuilderState, type SiteStatus } from "@/lib/portfolio-site";
@@ -109,7 +110,8 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (pending.current || inFlight.current) { void flush(); event.preventDefault(); } };
     addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
+    const stopAsking = onLeavePage(() => !(pending.current || inFlight.current) || window.confirm("Your last edits are still being saved. Leave anyway?"));
+    return () => { stopAsking(); removeEventListener("beforeunload", warn); };
   }, [flush]);
 
   async function publish() {
@@ -168,7 +170,7 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
           <summary className="docbar-button" aria-label="More document tools" title="More document tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg></summary>
           <nav className="docbar-menu" aria-label="Saved document tools">
             <p>Built from your saved profile</p>
-            <Link href="/cv/saved"><AppIcon name="cv" /><span>Saved-profile CV</span></Link>
+            <Link href="/cv/saved"><AppIcon name="cv" /><span>Simple CV</span></Link>
             <Link href="/portfolio/publication"><AppIcon name="portfolio" /><span>Profile portfolio</span></Link>
           </nav>
         </details>

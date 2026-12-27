@@ -10,7 +10,7 @@
   --field-line-hover: light-dark(#a6a69e, #525a4e);
   --field-focus: light-dark(#111111, #c6e49e);
   --field-ring: light-dark(#11111117, #c6e49e26);
-  --field-placeholder: light-dark(#8b8b85, #7d8f6d);
+  --field-placeholder: light-dark(#6f6f69, #8f948b);
   --field-danger: light-dark(#c2382a, #ff8f80);
   --field-danger-ring: light-dark(#c2382a1f, #ff8f8026);
   --field-ok: light-dark(#1d7a3a, #b7e38a);
@@ -48,7 +48,7 @@
 
 /* Labels read like a person talking; hints sit quietly underneath. */
 .form-grid label, .form-grid .password-field > label { display: grid; gap: 8px; color: var(--ink); font-size: 13.5px; font-weight: 560; letter-spacing: -.005em; }
-.form-grid small, .history-form small, .language-form small { color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.5; }
+.form-grid small, .history-form small, .language-form small { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
 
 /* Show/hide password, Caps Lock and the new-password checklist. */
@@ -66,7 +66,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
 .password-meter span[data-level="mid"] { background: light-dark(#c48a12, #f0d48a); }
 .password-meter span[data-level="high"] { background: light-dark(#1d7a3a, #b7e38a); }
 .password-checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
-.password-checks li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--field-line); border-radius: 999px; color: var(--muted); font-size: 12px; transition: color .2s, border-color .2s, background .2s; }
+.password-checks li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--field-line); border-radius: 999px; color: var(--muted); font-size: 13px; transition: color .2s, border-color .2s, background .2s; }
 .password-checks li[data-met] { border-color: light-dark(#1d7a3a59, #b7e38a59); background: light-dark(#1d7a3a0f, #b7e38a14); color: var(--field-ok); animation: field-pop .3s ease-out; }
 .password-match { color: var(--muted) !important; }
 .password-match.is-match { color: var(--field-ok) !important; font-weight: 560 !important; animation: field-pop .3s ease-out; }
@@ -102,11 +102,11 @@ form[aria-busy="true"] button[type="submit"]::after { content: ""; position: abs
 
 /* Profile form: counters, live skill chips and a save bar that stays in reach while editing. */
 .field-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.field-counter { color: var(--muted); font: 500 11.5px/1 var(--mono); font-variant-numeric: tabular-nums; transition: color .2s; }
+.field-counter { color: var(--muted); font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; transition: color .2s; }
 .field-counter[data-state="near"] { color: light-dark(#8a5a00, #f0d48a); }
 .field-counter[data-state="full"] { color: var(--field-danger); }
 .skill-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
-.skill-chip { max-width: 100%; overflow-wrap: anywhere; padding: 4px 10px; border: 1px solid light-dark(#1d7a3a40, #b7e38a40); border-radius: 999px; background: light-dark(#1d7a3a0d, #b7e38a12); color: var(--ink); font-size: 12.5px; font-weight: 500; animation: field-pop .22s ease-out; }
+.skill-chip { max-width: 100%; overflow-wrap: anywhere; padding: 4px 10px; border: 1px solid light-dark(#1d7a3a40, #b7e38a40); border-radius: 999px; background: light-dark(#1d7a3a0d, #b7e38a12); color: var(--ink); font-size: 13px; font-weight: 500; animation: field-pop .22s ease-out; }
 .skill-chip.is-over { border-color: var(--field-danger); color: var(--field-danger); background: none; }
 .profile-save-bar { position: sticky; bottom: 12px; z-index: 4; margin-inline: -12px; padding: 12px 12px 12px 18px; border: 1px solid transparent; border-radius: 16px; transition: background .25s, border-color .25s, box-shadow .25s; }
 .profile-save-bar[data-dirty] { border-color: light-dark(#d4d4ce, #3c4c31); background: light-dark(#ffffffeb, #141c10eb); box-shadow: 0 18px 40px -22px light-dark(#00000059, #000000cc); backdrop-filter: blur(8px); }
@@ -127,5 +127,3 @@ form[aria-busy="true"] button[type="submit"]::after { content: ""; position: abs
 .toolkit-list li > span:first-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
 
 /* Role dialog: the full description fades in after the short excerpt. */
-.role-description { transition: opacity .25s; }
-.role-description.is-loading { opacity: .7; }

@@ -1,5 +1,6 @@
 // Live check of the Academic planner on DEVELOPMENT only, with a temporary student who is deleted at the end.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3000 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-planner-live.mjs
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -47,7 +48,7 @@ try {
 
   stage = "a new plan starts from the degree on the profile";
   await page.goto("/academic-planner");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan your degree.", { timeout: 30000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan your degree", { timeout: 30000 });
   await expect(page.getByLabel("Degree", { exact: true })).toHaveValue("BS Computer Science");
   await page.screenshot({ caret: "initial", path: `${shots}/start.png` });
   await page.getByLabel(/^Credits needed/).fill("60");
@@ -68,7 +69,7 @@ try {
 
   stage = "the career decides the order, and only its gaps count";
   const career = page.getByLabel("For this career");
-  await career.selectOption({ label: "Backend Developer" });
+  await choose(career, { label: "Backend Developer" });
   await expect(page.getByText("is your closest career today")).toHaveCount(0, { timeout: 20000 });
   const first = page.locator("ol > li").first();
   await expect(first).toContainText("Database Systems");
@@ -83,7 +84,7 @@ try {
   await page.getByRole("button", { name: "Save course" }).click();
   await expect(page.getByText("First pass CS330.")).toBeVisible({ timeout: 20000 });
   await page.getByRole("button", { name: /^Computer Networks/ }).click();
-  await page.getByLabel("Status").selectOption("passed");
+  await choose(page.getByLabel("Status"), "passed");
   await page.getByLabel(/^Grade/).fill("55");
   await page.screenshot({ caret: "initial", path: `${shots}/edit.png` });
   await page.getByRole("button", { name: "Save course" }).click();
@@ -112,7 +113,7 @@ try {
   await page.getByRole("button", { name: "Add a course" }).click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("Operating Systems");
   await expect(page.getByLabel(/^What it teaches/)).toHaveValue(/Linux/);
-  await page.getByRole("textbox", { name: "Code", exact: true }).fill("cs 220"); await page.getByLabel("Term").selectOption("Fall"); await page.getByLabel("Year").fill("2025");
+  await page.getByRole("textbox", { name: "Code", exact: true }).fill("cs 220"); await choose(page.getByLabel("Term"), "Fall"); await page.getByLabel("Year").fill("2025");
   await page.getByRole("button", { name: "Save course" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("already have this course");
   await page.keyboard.press("Escape");
@@ -123,7 +124,7 @@ try {
 
   stage = "changed settings change the numbers";
   await page.getByRole("button", { name: "Degree settings" }).click();
-  await page.getByLabel(/^When I repeat/).selectOption("all");
+  await choose(page.getByLabel(/^When I repeat/), "all");
   await page.getByLabel(/^Pass mark/).fill("50");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("heading", { name: "18 of 60 credits." })).toBeVisible({ timeout: 20000 });

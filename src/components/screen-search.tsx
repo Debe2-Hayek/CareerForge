@@ -15,7 +15,7 @@ const TYPE = 55, ERASE = 26, STAY = 4200;
 /**
  * "Say what you need": a sentence types itself, and the row of CareerForge screens below drifts past and turns into the
  * screens for that sentence. The row is one track shown twice, moved by CSS only; each place keeps its size, so a new
- * set fades in place, one screen after another. It moves only while on screen, has a pause button, and with reduced
+ * set fades in place, one screen after another. It keeps moving under the pointer and rests only off screen; it has a pause button, and with reduced
  * motion it stands still and can be scrolled. The buttons do the same by hand.
  */
 export function ScreenSearch({ wishes }: { wishes: readonly Wish[] }) {

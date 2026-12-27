@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import { features, featureGroups, type FeatureIcon } from "@/lib/features";
 import { AppIcon, type IconName } from "./app-icons";
 import { CommandPalette, type PaletteItem } from "./command-palette";
+import { canLeavePage } from "./unsaved-profile-guard";
 import { ThemeToggle } from "./theme-toggle";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { toggleTheme } from "@/lib/theme";
 
 /** The admin pages, shown in the menu only to admins (the pages themselves check the role on the server). */
@@ -41,10 +43,11 @@ function useIsAdmin(signedIn: boolean) {
   }, [signedIn]);
   return signedIn && admin;
 }
-async function adminSignOut() {
+async function signOut() {
+  if (!canLeavePage()) return;
   rememberAdmin(null);
   await fetch("/api/v1/auth/logout", { method: "POST" }).catch(() => null);
-  // A full page load, so nothing from the admin session stays in memory.
+  // A full page load, so nothing from this session stays in memory.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/login");
 }
@@ -75,6 +78,24 @@ function NavIcon({ name }: { name: IconName }) {
   return <span className="app-nav-icon" aria-hidden="true"><AppIcon name={name} /></span>;
 }
 
+/** Who is signed in, and what belongs to the account: the only place in the shell that says it. */
+function AccountMenu({ privateAccount, displayName, initials, admin, onNavigate, tipProps }: { privateAccount: boolean; displayName: string; initials: string; admin: boolean; onNavigate: () => void; tipProps: object }) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  // In the phone drawer (a dialog) the menu has to open inside it: everything else is behind it.
+  const [drawer, setDrawer] = useState<Element | null>(null);
+  if (!privateAccount) return <Link className="app-sidebar-account" href="/login" onClick={onNavigate} {...tipProps}><span className="avatar"><AppIcon name="account" /></span><span className="app-account-label"><strong>Sign in</strong><small>Save jobs and your profile</small></span><AppIcon name="arrow" /></Link>;
+  return <DropdownMenu onOpenChange={open => { if (open) setDrawer(trigger.current?.closest("dialog") ?? null); }}>
+    <DropdownMenuTrigger ref={trigger} className="app-sidebar-account" aria-label={`Account menu, ${displayName}`} {...tipProps}><span className="avatar" aria-hidden="true">{initials || <AppIcon name="account" />}</span><span className="app-account-label"><strong>{displayName}</strong></span><AppIcon name="chevron" /></DropdownMenuTrigger>
+    <DropdownMenuContent side="top" align="start" container={drawer ?? undefined}>
+      {!admin && <><DropdownMenuItem asChild><Link href="/account" onClick={onNavigate}><AppIcon name="profile" />My profile</Link></DropdownMenuItem>
+      <DropdownMenuItem asChild><Link href="/account/verification" onClick={onNavigate}><AppIcon name="shield" />Verify my profile</Link></DropdownMenuItem></>}
+      <DropdownMenuItem onSelect={toggleTheme}><AppIcon name="spark" />Switch dark and light</DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={() => void signOut()}><AppIcon name="return" />Sign out</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>;
+}
+
 type NavItem = { id: string; href: string; label: string; icon: FeatureIcon; group: string; status?: string };
 const isPlanned = (item: NavItem) => item.status === "Planned" || item.status === "Stretch";
 type Tip = { label: string; y: number };
@@ -91,8 +112,8 @@ function isActivePath(pathname: string, href: string) {
  * The sidebar contents. One instance renders in the desktop sidebar and one in the mobile drawer.
  * A glowing indicator (.nav-lens) glides to whichever tab is current when the route changes.
  */
-function SidebarNav({ mobile, pathname, items, privateAccount, applicationCount, displayName, initials, collapsed, onNavigate, onTip, admin = false }: {
-  mobile: boolean; pathname: string; items: NavItem[]; privateAccount: boolean; applicationCount: number; displayName: string; initials: string; admin?: boolean;
+function SidebarNav({ mobile, pathname, items, privateAccount, applicationCount, displayName, initials, collapsed, onNavigate, onTip, admin = false, unknown = false }: {
+  mobile: boolean; pathname: string; items: NavItem[]; privateAccount: boolean; applicationCount: number; displayName: string; initials: string; admin?: boolean; /** Not known yet whether somebody is signed in. */ unknown?: boolean;
   collapsed: boolean; onNavigate: () => void; onTip?: (tip: Tip | null) => void;
 }) {
   const nav = useRef<HTMLElement>(null);
@@ -119,6 +140,8 @@ function SidebarNav({ mobile, pathname, items, privateAccount, applicationCount,
       el.style.setProperty("--lens-o", "1");
     };
     place();
+    const current = el.querySelector<HTMLElement>(".app-nav-item.selected");
+    if (current && (current.offsetTop < el.scrollTop || current.offsetTop + current.offsetHeight > el.scrollTop + el.clientHeight - 40)) el.scrollTop = current.offsetTop - el.clientHeight / 2;
     // Enable the glide only after the first placement, so the indicator doesn't fly in on page load.
     const frame = requestAnimationFrame(() => { el.dataset.ready = "true"; });
     const observer = new ResizeObserver(place);
@@ -156,7 +179,7 @@ function SidebarNav({ mobile, pathname, items, privateAccount, applicationCount,
       {admin && <div className="app-nav-group app-nav-admin"><p className="app-nav-heading">Admin</p>{ADMIN_LINKS.map(item => <Link key={item.href} href={item.href} aria-label={item.label}
         aria-current={(item.href === "/admin" ? pathname === "/admin" : isActivePath(pathname, item.href)) ? "page" : undefined} title={nativeTitle(item.label)} className={`app-nav-item ${(item.href === "/admin" ? pathname === "/admin" : isActivePath(pathname, item.href)) ? "selected" : ""}`} onClick={onNavigate}>
         <NavIcon name={item.icon} /><span className="app-nav-label">{item.label}</span></Link>)}
-        <button type="button" className="app-nav-item app-nav-signout" onClick={() => void adminSignOut()} aria-label="Sign out" title={nativeTitle("Sign out")}><NavIcon name="return" /><span className="app-nav-label">Sign out</span></button></div>}
+        <button type="button" className="app-nav-item app-nav-signout" onClick={() => void signOut()} aria-label="Sign out" title={nativeTitle("Sign out")}><NavIcon name="return" /><span className="app-nav-label">Sign out</span></button></div>}
       {!admin && soon.length > 0 && <div className={`app-nav-soon ${soonOpen ? "is-open" : ""}`}>
         <button type="button" className={`app-nav-item app-nav-soon-toggle ${soonActive ? "selected" : ""}`} aria-expanded={soonOpen} aria-controls={`${mobile ? "m" : "d"}-coming-soon`} onClick={toggleSoon} title={nativeTitle(`Coming soon (${soon.length})`)} {...tipProps(`Coming soon · ${soon.length}`)}>
           <NavIcon name="grid" /><span className="app-nav-label">Coming soon</span><span className="app-nav-soon-count" aria-hidden="true">{soon.length}</span><span className="app-nav-soon-chevron" aria-hidden="true"><AppIcon name="chevron" /></span>
@@ -165,17 +188,24 @@ function SidebarNav({ mobile, pathname, items, privateAccount, applicationCount,
           {soon.map(item => <Link key={item.href} href={item.href} prefetch={false} aria-label={`${item.label} (${item.status?.toLowerCase()})`} aria-current={isActivePath(pathname, item.href) ? "page" : undefined} title={nativeTitle(`${item.label} (${item.status?.toLowerCase()})`)} className={`app-nav-item ${isActivePath(pathname, item.href) ? "selected" : ""}`} onClick={onNavigate} {...tipProps(`${item.label} · ${item.status?.toLowerCase()}`)}><NavIcon name={item.icon} /><span className="app-nav-label">{item.label}</span><span className="app-nav-planned" role="img" aria-label={item.status} /></Link>)}
         </div>
       </div>}
-      {!privateAccount && <><p className="app-nav-heading account-group-label">Account</p>
-      <Link href="/account" aria-label="My account" aria-current={isActivePath(pathname, "/account") ? "page" : undefined} title={nativeTitle("My account")} className={`app-nav-item ${isActivePath(pathname, "/account") ? "selected" : ""}`} onClick={onNavigate} {...tipProps("My account")}><NavIcon name="account" /><span className="app-nav-label">My account</span><span className="private-indicator" aria-hidden="true" /></Link></>}
     </nav>
-    <Link className="app-sidebar-account" href="/account" title={nativeTitle("Open your private account")} onClick={onNavigate} {...tipProps(privateAccount ? displayName : "Your private account")}><span className="avatar">{privateAccount && initials ? initials : <AppIcon name="account" />}</span><span className="app-account-label"><strong>{privateAccount ? displayName : "Your private account"}</strong><small>{privateAccount ? "Signed in · Owner-only profile" : "Open your private profile"}</small></span><AppIcon name="arrow" /></Link>
+    {unknown ? <span className="app-sidebar-account" aria-hidden="true" /> : <AccountMenu privateAccount={privateAccount} displayName={displayName} initials={initials} admin={admin} onNavigate={onNavigate} tipProps={tipProps(privateAccount ? displayName : "Sign in")} />}
   </>;
 }
 
-export function AppShell({ children, pageTitle, displayName = "Your workspace", applicationCount = 0, privateAccount = false, accountActions, contentClassName = "" }: {
-  children: ReactNode; pageTitle: string; displayName?: string; applicationCount?: number; privateAccount?: boolean; accountActions?: ReactNode; contentClassName?: string;
+// What the last page said about the person, kept in this browser tab only, so a loading page does not forget the name.
+let known: { privateAccount: boolean; displayName: string } | null = null;
+
+export function AppShell({ children, pageTitle: title, displayName: givenName, applicationCount = 0, privateAccount: givenPrivate = false, loading = false, accountActions, contentClassName = "" }: {
+  children: ReactNode; pageTitle: string; displayName?: string; applicationCount?: number; privateAccount?: boolean; /** The page's content is still on its way. */ loading?: boolean; accountActions?: ReactNode; contentClassName?: string;
 }) {
   const pathname = usePathname();
+  const [remembered] = useState(() => known);
+  const privateAccount = loading ? remembered?.privateAccount ?? false : givenPrivate;
+  const displayName = (loading ? remembered?.displayName : givenName) ?? "Your workspace";
+  const unknown = loading && !remembered;
+  const pageTitle = title || (features.find(item => isActivePath(pathname, item.href))?.label ?? "");
+  useEffect(() => { if (!loading) known = { privateAccount, displayName }; }, [loading, privateAccount, displayName]);
   const router = useRouter();
   const storedPreference = useSyncExternalStore(subscribe, snapshot, () => false);
   const mac = useSyncExternalStore(subscribeNever, readMac, () => false);
@@ -245,12 +275,12 @@ export function AppShell({ children, pageTitle, displayName = "Your workspace", 
         event.currentTarget.style.setProperty("--sx", `${event.clientX - box.left}px`);
         event.currentTarget.style.setProperty("--sy", `${event.clientY - box.top}px`);
       }}
-    ><span className="sidebar-glow" aria-hidden="true" /><SidebarNav admin={admin} mobile={false} pathname={pathname} items={navigationItems} privateAccount={privateAccount} applicationCount={applicationCount} displayName={displayName} initials={initials} collapsed={collapsed} onNavigate={closeDrawer} onTip={setTip} /></aside>
+    ><span className="sidebar-glow" aria-hidden="true" /><SidebarNav admin={admin} unknown={unknown} mobile={false} pathname={pathname} items={navigationItems} privateAccount={privateAccount} applicationCount={applicationCount} displayName={displayName} initials={initials} collapsed={collapsed} onNavigate={closeDrawer} onTip={setTip} /></aside>
     {collapsed && tip && <div className="nav-tip" role="presentation" style={{ top: tip.y }}>{tip.label}</div>}
     <dialog className="navigation-drawer" ref={drawer} aria-label="Navigation" onClose={() => menuButton.current?.focus()} onClick={event => {
       if (event.target === event.currentTarget) { const bounds = event.currentTarget.getBoundingClientRect(); if (event.clientX > bounds.right || event.clientY > bounds.bottom) drawer.current?.close(); }
-    }}><SidebarNav admin={admin} mobile pathname={pathname} items={navigationItems} privateAccount={privateAccount} applicationCount={applicationCount} displayName={displayName} initials={initials} collapsed={false} onNavigate={closeDrawer} /></dialog>
-    <div className="app-main"><header className="app-topbar"><button ref={menuButton} className="shell-icon-button mobile-menu-button" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("button")?.focus(); }}><AppIcon name="menu" /></button><div className="app-breadcrumb"><span>CareerForge</span><span aria-hidden="true">/</span><strong>{pageTitle}</strong></div><div className="app-topbar-actions"><button type="button" className="cmdk-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Search pages and actions" onClick={() => setPaletteOpen(true)}><AppIcon name="search" /><span className="cmdk-trigger-text">Search or jump to…</span><kbd>{mac ? "⌘" : "Ctrl"} K</kbd></button><ThemeToggle /><span className={`workspace-mode ${privateAccount ? "private-mode" : ""}`}><span />{privateAccount ? "Private account" : "Demo workspace"}</span>{accountActions ?? <Link className="shell-account-link" href="/account" aria-label="Open my account"><AppIcon name="account" /><span>My account</span></Link>}</div></header><main id="main-content" tabIndex={-1} className={`app-content ${contentClassName}`}>{children}</main></div>
+    }}><SidebarNav admin={admin} unknown={unknown} mobile pathname={pathname} items={navigationItems} privateAccount={privateAccount} applicationCount={applicationCount} displayName={displayName} initials={initials} collapsed={false} onNavigate={closeDrawer} /></dialog>
+    <div className="app-main"><header className="app-topbar"><button ref={menuButton} className="shell-icon-button mobile-menu-button" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("button")?.focus(); }}><AppIcon name="menu" /></button><p className="app-breadcrumb">{pageTitle}</p><div className="app-topbar-actions"><button type="button" className="cmdk-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Search pages and actions" onClick={() => setPaletteOpen(true)}><AppIcon name="search" /><span className="cmdk-trigger-text">Search or jump to…</span><kbd>{mac ? "⌘" : "Ctrl"} K</kbd></button><ThemeToggle />{accountActions}{!privateAccount && !unknown && <Link className="button primary app-topbar-join" href="/register">Create account</Link>}</div></header><main id="main-content" tabIndex={-1} className={`app-content ${contentClassName}`}>{children}</main></div>
     <CommandPalette open={paletteOpen} items={paletteItems} onClose={() => setPaletteOpen(false)} onPick={pick} />
   </div>;
 }

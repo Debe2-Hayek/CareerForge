@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { AppIcon } from "@/components/app-icons";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { displayName } from "@/lib/account/display-name";
 import { ClaimsBoard } from "@/components/claims-board";
 import { authorizeProfile } from "@/lib/account/server";
 import { readClaimsOverview } from "@/lib/claims/server";
@@ -19,6 +21,7 @@ export const metadata = { title: "Verify your profile - CareerForge", robots: { 
 
 export default async function Page() {
   if (!(await cookies()).getAll().some(cookie => cookie.name.startsWith("sb-"))) redirect("/login");
+  const name = displayName();
   let access;
   let items: ClaimItem[] = [];
   let trust: Awaited<ReturnType<typeof readOwnTrustPage>> | null = null;
@@ -37,9 +40,10 @@ export default async function Page() {
     return <AppShell pageTitle="Verify your profile" privateAccount><div className="empty-state"><h1>Verification is temporarily unavailable.</h1><p>We could not load your claims. Please try again.</p><Link href="/account/verification" className="button primary">Try again</Link><Link href="/account" className="text-button">Back to profile</Link></div></AppShell>;
   }
   if (!access) redirect("/login");
-  return <AppShell pageTitle="Verify your profile" privateAccount>
+  return <AppShell pageTitle="Verify your profile" privateAccount displayName={await name}>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Prove what you claim</p><h1>Verify your profile<span>.</span></h1><p>Add proof for your education, work and skills. Confirmed facts earn a badge employers can trust.</p></div><Link href="/account" className="text-button">← Back to profile</Link></div>
+      <Link href="/account" className="back-link"><AppIcon name="arrow" />My profile</Link>
+      <div className="page-heading"><div><h1>Verify your profile</h1><p>Proof turns what you say into something employers can trust.</p></div></div>
       <ClaimsBoard items={items} learnHrefs={Object.fromEntries(items.filter(item => item.kind === "skill" && item.checkAvailable).map(item => [item.title.toLowerCase(), learnHrefFor(item.title)]))} />
       {trust && <TrustShare initialSlug={trust.state.slug} origin={siteOrigin} count={factCount(trust.facts)} preview={<TrustFacts facts={trust.facts} headingLevel={3} />} />}
     </div>

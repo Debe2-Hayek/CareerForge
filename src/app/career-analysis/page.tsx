@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const empty = !account.profile.skills.length && !result.ranked.some(career => career.score > 0);
   return <AppShell pageTitle="Career analysis" privateAccount displayName={account.profile.name}>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Where you stand</p><h1>Find the career you are closest to<span>.</span></h1><p>Every career is scored against your skills, your proof and what you have learned on CareerForge, with the gaps ranked Critical, Important or Optional.</p></div></div>
+      <div className="page-heading"><div><h1>Find the career you are closest to</h1><p>Every career is scored against your skills, your proof and what you have learned on CareerForge, with the gaps ranked Critical, Important or Optional.</p></div></div>
       <CareerAnalysis ranked={result.ranked} detail={result.detail} empty={empty} checks={checks} />
     </div>
   </AppShell>;

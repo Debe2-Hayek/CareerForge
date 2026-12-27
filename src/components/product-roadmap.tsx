@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import type { ProductRoadmapNode, ProductRoadmapView, RoadmapHorizon, RoadmapStatus } from "@/lib/product-roadmap";
 import styles from "./product-roadmap.module.css";
+import { Choice } from "@/components/ui/select";
+import { AppIcon } from "@/components/app-icons";
 
 type FeedbackCounts = Record<string, { upvotes: number; frictionReports: number }>;
 type View = "graph" | "board";
@@ -129,7 +131,7 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
         <button type="button" aria-pressed={view === "board"} aria-keyshortcuts="B" onClick={() => setView("board")}><span aria-hidden="true">▥</span> Now / Next / Later <kbd>B</kbd></button>
       </div>
       <label className={styles.search}><span className="sr-only">Search roadmap</span><span aria-hidden="true">⌕</span><input ref={search} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && query.trim() && filtered.length === 0) window.dispatchEvent(new Event("careerforge:empty-search")); }} placeholder="Find a capability…" aria-keyshortcuts="/" /><kbd>/</kbd></label>
-      <label className={styles.track}><span className="sr-only">Filter by discipline</span><select value={track} onChange={event => setTrack(event.target.value)}><option value="all">All disciplines</option>{roadmap.tracks.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label>
+      <label className={styles.track}><span className="sr-only">Filter by discipline</span><Choice className="w-48 max-sm:w-full" value={track} onValueChange={setTrack} options={[["all", "All disciplines"], ...roadmap.tracks.map(item => [item.id, item.title] as const)]} /></label>
     </div>
 
     {filtered.length === 0 ? <div className={styles.empty}><strong>No nodes match that view.</strong><button type="button" onClick={() => { setQuery(""); setTrack("all"); }}>Clear filters</button></div> : view === "graph" ?
@@ -165,14 +167,14 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
           <p className="eyebrow">Live codebase proof</p><h2 id="roadmap-node-title">{selected.title}</h2><p className={styles.hook}>{selected.creativeHook}</p><p>{selected.summary}</p>
           <section><h3>Evidence in this repository</h3>{selected.linkedFiles.length ? <ul className={styles.fileList}>{selected.linkedFiles.map(file => <li key={file}><code>{file}</code></li>)}</ul> : <p className={styles.muted}>No CareerForge file is linked yet. This is an upstream discovery, not implementation evidence.</p>}
           {selected.proof.metrics.length > 0 && <ul className={styles.metrics}>{selected.proof.metrics.map(metric => <li key={metric}>{metric}</li>)}</ul>}
-          {selected.proof.revision && <a href={`https://github.com/Debe2-Hayek/CareerForge/commit/${selected.proof.revision}`} target="_blank" rel="noopener noreferrer">Inspect commit {selected.proof.revision.slice(0, 7)} <span aria-hidden="true">↗</span></a>}</section>
+          {selected.proof.revision && <a href={`https://github.com/Debe2-Hayek/CareerForge/commit/${selected.proof.revision}`} target="_blank" rel="noopener noreferrer">Inspect commit {selected.proof.revision.slice(0, 7)} <AppIcon name="external" /></a>}</section>
           {selected.acceptsFeedback === true ? <section className={styles.feedback}><div><h3>Shape this node</h3><p>Vote for priority or report where this workflow creates friction. Reports stay private to your account; only totals enter the public signal.</p></div>
             <button type="button" className={styles.vote} onClick={() => void sendFeedback("upvote")} disabled={feedbackState === "sending"}>↑ Upvote <span>{counts[selected.id]?.upvotes ?? 0}</span></button>
             <label><span>Report friction <small>(8–500 characters)</small></span><textarea value={friction} onChange={event => { setFriction(event.target.value.slice(0, 500)); setFeedbackState("idle"); }} placeholder="What slowed you down? Do not include private career details." rows={4} /></label>
             <button type="button" className="button primary" onClick={() => void sendFeedback("friction")} disabled={feedbackState === "sending" || friction.trim().length < 8}>Send private report</button>
             <span className={styles.feedbackMessage} role="status">{feedbackState === "sent" ? "Signal recorded. Thank you." : feedbackState === "error" ? "That signal could not be saved. Please retry." : ""}</span>
           </section> : <section className={styles.feedbackNotice}><h3>Upstream discovery</h3><p>This topic came from the industry sync and is not a CareerForge commitment yet. Voting opens only after it is reviewed and promoted into the curated product roadmap.</p></section>}
-          <a className={styles.upstream} href={selected.upstreamSourceUrl} target="_blank" rel="noopener noreferrer">Open the related roadmap.sh track <span aria-hidden="true">↗</span></a>
+          <a className={styles.upstream} href={selected.upstreamSourceUrl} target="_blank" rel="noopener noreferrer">Open the related roadmap.sh track <AppIcon name="external" /></a>
         </div>
       </article>}
     </dialog>

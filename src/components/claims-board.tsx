@@ -109,6 +109,8 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
   const [checking, setChecking] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const summary = trustSummary(items);
+  // The quickest way to a first or next badge: a check that gives its answer at once.
+  const quick = items.find(item => item.kind === "skill" && item.checkAvailable);
   const percent = summary.total ? Math.round((summary.confirmed / summary.total) * 100) : 0;
 
   function done(text: string) { setMessage(text); router.refresh(); }
@@ -116,9 +118,9 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
   return <div className="claims-board">
     <section className="panel claims-summary" aria-label="Verification summary">
       <div>
-        <p className="eyebrow">Your trust level</p>
         <h2>{summary.total ? `${summary.confirmed} of ${summary.total} facts confirmed` : "Nothing to verify yet"}</h2>
-        <p>Employers trust what is proven. Add proof to each fact; a CareerForge reviewer checks it, and confirmed facts get a badge on your CV.</p>
+        <p>{quick ? `The fastest one: pass the ${quick.title} check and it is confirmed at once.` : "Add proof to a fact. A CareerForge reviewer checks it, and it gets a badge on your CV."}</p>
+        {quick && <button type="button" className="button primary" onClick={() => setChecking(quick.title)}>Take the {quick.title} check <AppIcon name="arrow" /></button>}
       </div>
       <div className="claims-meter" role="img" aria-label={`${percent}% of your facts are confirmed`}>
         <div className="claims-meter-bar"><span style={{ width: `${percent}%` }} /></div>
@@ -135,26 +137,16 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
       <ul>{(["self_declared", "evidence_submitted", "reviewed", "verified", "rejected"] as const).map(status => <li key={status}><ClaimBadge status={status} /><span>{claimStatusInfo[status].help}</span></li>)}</ul>
     </details>
 
-    <div aria-live="polite">{message && <p className="notice claims-message" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice claims-message" role="status"><AppIcon name="check" /> {message}</p>}</div>
 
-    <Link href="/account/certificates" className="panel claims-project-link">
-      <span className="claims-project-icon" aria-hidden="true">✓</span>
-      <span><strong>Earn a CareerForge certificate</strong><small>Complete a CareerForge workshop and get a certificate anyone can check online.</small></span>
-      <span aria-hidden="true">→</span>
-    </Link>
-
-    <Link href="/account/projects" className="panel claims-project-link">
-      <span className="claims-project-icon" aria-hidden="true">{"</>"}</span>
-      <span><strong>Prove a project you built</strong><small>Answer four questions about your own GitHub code in 20 minutes. A reviewed interview is strong evidence.</small></span>
-      <span aria-hidden="true">→</span>
-    </Link>
+    <p className="claims-rules">Send a PDF, PNG or JPG up to 4 MB, or a public verification link. Only you and CareerForge reviewers can open your files.</p>
 
     {GROUPS.map(group => {
       const list = items.filter(item => item.kind === group.kind);
       return <section key={group.kind} className="panel claims-group" aria-labelledby={`claims-${group.kind}`}>
         <header>
-          <div><h3 id={`claims-${group.kind}`}>{group.title}</h3><p>Accepted proof: {group.proof}. PDF, PNG or JPG, up to 4 MB, or a public verification link. Only you and CareerForge reviewers can open your files.</p></div>
-          <Link href={group.add.href} className="text-button">{group.add.label} <span aria-hidden="true">→</span></Link>
+          <div><h3 id={`claims-${group.kind}`}>{group.title}</h3><p>{group.proof}</p></div>
+          <Link href={group.add.href} className="text-button">{group.add.label}</Link>
         </header>
         {!list.length ? <p className="claims-empty">{group.empty}</p> : <ul className="claims-list">
           {list.map(item => <li key={item.key} className="claim-row" data-status={item.status}>
@@ -169,7 +161,7 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
             </div>
             <ClaimBadge status={item.status} />
             <div className="claim-actions">
-              {item.checkAvailable && <button type="button" className="claim-check-button" onClick={() => setChecking(item.title)}><AppIcon name="checks" /><span>Take the check<small>instant ✓</small></span></button>}
+              {item.checkAvailable && <button type="button" className="claim-check-button" onClick={() => setChecking(item.title)}><AppIcon name="checks" />Take the check</button>}
               <ProofButton item={item} onDone={done} />
               <LinkButton item={item} onDone={done} />
             </div>
@@ -177,6 +169,11 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
         </ul>}
       </section>;
     })}
+    <section className="panel claims-group" aria-labelledby="claims-more">
+      <header><div><h3 id="claims-more">More ways to prove yourself</h3></div></header>
+      <ul className="claims-more">{([["/account/certificates", "workshops", "Earn a CareerForge certificate", "Complete a workshop. Anyone can check the certificate online."], ["/account/projects", "code", "Prove a project you built", "Answer four questions about your own GitHub code in 20 minutes."]] as const).map(([href, icon, title, text]) =>
+        <li key={href}><Link href={href}><span aria-hidden="true"><AppIcon name={icon} /></span><span><strong>{title}</strong><small>{text}</small></span><AppIcon name="arrow" /></Link></li>)}</ul>
+    </section>
     {checking && <CheckDialog skill={checking} learnHref={learnHrefs[checking.toLowerCase()] ?? null} onClose={passed => { setChecking(null); if (passed) done(`${checking} is now Verified.`); else router.refresh(); }} />}
   </div>;
 }

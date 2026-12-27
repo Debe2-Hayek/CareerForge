@@ -15,7 +15,11 @@ import "./checks.css";
 import "./forge.css";
 import "./admin.css";
 import "./calm.css";
+import "./shell.css";
+import "./jobs.css";
+import "./account.css";
 import localFont from "next/font/local";
+import { Toaster } from "@/components/ui/sonner";
 import { AmbientBackground } from "@/components/ambient-background";
 import { SelfDiagnoseProvider } from "@/components/self-diagnose-provider";
 import { siteOrigin } from "@/lib/site-url";
@@ -54,6 +58,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <div className="site-layer">{children}</div>
         <SelfDiagnoseProvider />
+        <Toaster />
         {/* After the page in the DOM so the skip link stays first in the tab order; it is fixed-position, so it still paints behind the page. */}
         <AmbientBackground />
       </body>

@@ -68,11 +68,10 @@ export function ProfileLanguages({ initial }: { initial: ProfileLanguage[] }) {
   return <section id="languages" className="panel profile-languages" aria-labelledby="languages-title">
     <header>
       <div>
-        <p className="eyebrow">Languages</p>
-        <h2 id="languages-title">Languages you speak</h2>
-        <p>State each language at its CEFR level. A test result (IELTS, TOEFL, DELF…) lets CareerForge check the level; send the score report on the <Link href="/account/verification">Verify page</Link>.</p>
+        <h2 id="languages-title">Languages</h2>
+        <p>Have a test result (IELTS, TOEFL, DELF)? Add it here, then send the score report on the <Link href="/account/verification">Verify page</Link>.</p>
       </div>
-      {!form && languages.length < 10 && <button type="button" className="button primary" onClick={() => { setMessage(""); setError(""); setForm({ ...blank }); }} disabled={busy}>Add a language</button>}
+      {!form && languages.length < 10 && <button type="button" className="button soft" onClick={() => { setMessage(""); setError(""); setForm({ ...blank }); }} disabled={busy}>Add a language</button>}
     </header>
     <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
     {error && !form && <p className="form-error" role="alert">{error}</p>}

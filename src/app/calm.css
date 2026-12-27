@@ -25,7 +25,7 @@ h2, h3 { letter-spacing: -.02em; }
 
 /* Cards are soft planes: no outline, larger corners. */
 .panel, .profile-setup, .portfolio-publication, .pipeline > div, .notice, .workspace-data-note[open] { border-color: transparent; border-radius: var(--round); }
-.panel, .pipeline > div { background: var(--surface); box-shadow: none; }
+.panel { background: var(--plane); box-shadow: none; }
 .panel:hover, .profile-setup:hover { border-color: transparent; box-shadow: none; }
 input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { border-radius: 14px; }
 
@@ -124,7 +124,7 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 .journey, .constellation { border-color: transparent; border-radius: 32px; background: var(--plane); box-shadow: none; }
 
 /* Lists inside cards: filled rows instead of outlined ones. */
-.claim-row, .review-files > li, .language-list > li, .language-review, .trust-fact, .certificate-list > li, .learner-workshop, .roster-list > li, .interview-question, .interview-summary, .draft-question, .proof-link, .fit-job, .fit-skill-list li, .fit-steps a, .career-topic, .toolkit-list li, .strength-steps a, .docs-card-link, .chat-starters button, .check-option { border-color: transparent; border-radius: 18px; background: var(--inset); }
+.claim-row, .review-files > li, .language-list > li, .language-review, .trust-fact, .certificate-list > li, .learner-workshop, .roster-list > li, .interview-question, .interview-summary, .draft-question, .proof-link, .fit-job, .fit-skill-list li, .fit-steps a, .career-topic, .toolkit-list li, .docs-card-link, .chat-starters button, .check-option { border-color: transparent; border-radius: 18px; background: var(--inset); }
 .fit-tabs, .admin-tabs { border-color: transparent; border-radius: 99px; background: var(--inset); }
 :is(.fit-tabs, .admin-tabs, .learning-mode-nav) :is(a, button) { border-radius: 99px; }
 .page-heading ~ :is(.fit-tabs, .admin-tabs, .learning-mode-nav) { background: var(--plane); }
@@ -144,11 +144,14 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 
 /* Finding jobs. */
 .outline-label { border-color: transparent; border-radius: 99px; background: var(--plane); }
-.strength-steps li.done a { border-color: transparent; background: var(--inset); }
 .nav-lens { border-radius: 14px; background: var(--raised); box-shadow: none; }
 .nav-lens::before { box-shadow: none; }
 .empty-state, .trust-empty, .muted-note.boxed { border-color: transparent; border-radius: var(--round); background: var(--plane); }
 .panel :is(.empty-state, .trust-empty) { background: var(--inset); }
+
+/* Not available yet: clearly grey, never a dirty green. A form that is saving keeps its button and its spinner. */
+.button:disabled { cursor: not-allowed; }
+.button.primary:disabled:not(form[aria-busy="true"] *) { background: light-dark(#dededb, #2b2f29); box-shadow: none; color: light-dark(#5d5d59, #a3a89e); opacity: 1; }
 
 /* The quieter of two buttons. */
 .button.soft { background: var(--raised); color: var(--ink); }

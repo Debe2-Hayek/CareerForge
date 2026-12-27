@@ -10,7 +10,7 @@
   --field-line-hover: light-dark(#a6a69e, #525a4e);
   --field-focus: light-dark(#111111, #c6e49e);
   --field-ring: light-dark(#11111117, #c6e49e26);
-  --field-placeholder: light-dark(#8b8b85, #7d8f6d);
+  --field-placeholder: light-dark(#6f6f69, #8f948b);
   --field-danger: light-dark(#c2382a, #ff8f80);
   --field-danger-ring: light-dark(#c2382a1f, #ff8f8026);
   --field-ok: light-dark(#1d7a3a, #b7e38a);

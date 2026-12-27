@@ -118,12 +118,6 @@
 .check-dialog-x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #35432b; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; }
 .check-dialog-x svg { width: 17px; height: 17px; }
 @keyframes check-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
-.claim-check-button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; border: 1px solid #5d8237; border-radius: 12px; background: #1c2816; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
-.claim-check-button:hover { background: #233219; border-color: var(--green); }
-.claim-check-button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.claim-check-button svg { width: 16px; height: 16px; color: #c6e49e; }
-.claim-check-button span { display: grid; text-align: left; line-height: 1.2; }
-.claim-check-button small { color: #c6e49e; font-size: 12px; font-weight: 500; }
 
 /* Links from jobs and career analysis. */
 .career-prove { color: #c6e49e !important; }

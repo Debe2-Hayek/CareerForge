@@ -83,9 +83,8 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
 
   return <section className="profile-cv-start" aria-labelledby="profile-start-title">
     <div className="profile-start-heading">
-      <p className="eyebrow">Start your profile</p>
-      <h2 id="profile-start-title">Let AI fill in your profile<span>.</span></h2>
-      <p>Upload your CV or describe yourself. The AI suggests your details, CareerForge removes anything that isn&apos;t in your own text, and you choose what to save.</p>
+      <h2 id="profile-start-title">Let AI fill in your profile</h2>
+      <p>The AI suggests your details from your own words only. You choose what to save.</p>
     </div>
 
     <ol className="profile-ai-steps" aria-label="How it works">
@@ -102,7 +101,6 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
 
     <div className="profile-start-options">
       <section className="panel profile-start-card" aria-labelledby="existing-cv-title">
-        <p className="eyebrow">Have a CV?</p>
         <h3 id="existing-cv-title">Upload your CV</h3>
         <p>The AI reads it and suggests your details, education and work experience.</p>
         <div className={`profile-cv-drop${dragging ? " dragging" : ""}${file ? " has-file" : ""}`} onDragOver={event => { event.preventDefault(); if (!locked) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop}>
@@ -124,7 +122,6 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
       </section>
 
       <section className="panel profile-start-card" aria-labelledby="new-cv-title">
-        <p className="eyebrow">No CV yet?</p>
         <h3 id="new-cv-title">Describe yourself</h3>
         <p>Where you studied, where you worked, what you know and what you built. Write it the way you&apos;d tell a friend.</p>
         <label className="profile-ai-notes">

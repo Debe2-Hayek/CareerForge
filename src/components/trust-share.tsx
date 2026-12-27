@@ -34,9 +34,8 @@ export function TrustShare({ initialSlug, origin, count, preview }: { initialSlu
   return <section className="panel trust-share" aria-labelledby="trust-share-title" data-enabled={slug ? "on" : "off"}>
     <div className="trust-share-head">
       <div>
-        <p className="eyebrow">Share what is checked</p>
-        <h2 id="trust-share-title">Checked-profile link</h2>
-        <p>A private page employers can open from your CV: it lists only the {count === 1 ? "1 fact" : `${count} facts`} CareerForge checked, with how and when. Nothing self-declared, no files, no contact details. Off until you turn it on.</p>
+        <h2 id="trust-share-title">Share what is confirmed</h2>
+        <p>A page employers can open from your CV. It shows only what CareerForge confirmed ({count === 1 ? "1 fact" : `${count} facts`} now): no files, no contact details.</p>
       </div>
       <button type="button" role="switch" aria-checked={Boolean(slug)} className="trust-switch" onClick={() => change(!slug)} disabled={busy}>
         <span aria-hidden="true" /><b>{slug ? "On" : "Off"}</b><span className="sr-only">Share a checked-profile link</span>

@@ -2,7 +2,6 @@
 .profile-cv-start { margin-bottom: 28px; }
 .profile-start-heading { margin-bottom: 18px; }
 .profile-start-heading h2 { margin: 10px 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; letter-spacing: -1px; }
-.profile-start-heading h2 > span { color: var(--green); }
 .profile-start-heading > p:last-child { max-width: 720px; color: var(--muted); font-size: 13px; line-height: 1.8; }
 
 /* Three-step guide */

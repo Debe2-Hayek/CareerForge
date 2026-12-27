@@ -17,6 +17,7 @@ import "./admin.css";
 import "./calm.css";
 import "./shell.css";
 import "./jobs.css";
+import "./account.css";
 import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/sonner";
 import { AmbientBackground } from "@/components/ambient-background";

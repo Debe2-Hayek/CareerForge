@@ -1,0 +1,160 @@
+/* ---------- My profile, Education & experience, Verify ---------- */
+.back-link { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 10px; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; }
+.back-link:hover { color: var(--ink); } .back-link svg { width: 16px; height: 16px; rotate: 180deg; }
+.button.secondary, .button.ghost { border: 0; background: var(--raised); color: var(--ink); }
+:is(.button.secondary, .button.ghost):hover { background: light-dark(#e4e4e2, #2f332d); }
+
+/* Who you are, how complete it is, and the one next step. */
+.profile-overview { margin-bottom: 16px; padding: 28px; border-radius: 28px; background: var(--plane); }
+.overview-identity { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; }
+.overview-avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 22px; background: var(--inset); color: var(--ink); font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.overview-identity h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
+.overview-identity p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.overview-identity .strength-ring { width: 92px; height: 92px; } .overview-identity .strength-ring strong { font-size: 25px; }
+.overview-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 24px; padding: 20px 22px; border-radius: 20px; background: var(--inset); }
+.overview-next > div { flex: 1 1 280px; min-width: 0; }
+.overview-next h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+.overview-next p { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.overview-next .button svg, .claims-summary .button svg { width: 16px; height: 16px; }
+.overview-steps { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 14px 0 0 -10px; padding: 0; list-style: none; }
+.overview-steps a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px 0 10px; border-radius: 99px; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; transition: background .15s; }
+.overview-steps a:hover { background: var(--inset); }
+.overview-steps b { color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.overview-steps [data-done] a { color: var(--muted); font-weight: 400; } .overview-steps svg { width: 15px; height: 15px; color: light-dark(#000000, #c5ed85); stroke-width: 2.4; }
+
+/* The AI helper, folded once the profile is filled. */
+.profile-ai-compact { margin-bottom: 16px; padding: 0; overflow: hidden; }
+.profile-ai-compact > summary { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 14px 28px; cursor: pointer; list-style: none; }
+.profile-ai-compact > summary::-webkit-details-marker { display: none; }
+.profile-ai-compact > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 auto; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .2s; }
+.profile-ai-compact[open] > summary::after { margin-top: 6px; rotate: 225deg; }
+.profile-ai-compact > summary:focus-visible { outline: 2px solid var(--green); outline-offset: -4px; border-radius: 28px; }
+.profile-ai-compact > summary strong, .profile-ai-compact > summary small { display: block; }
+.profile-ai-compact > summary strong { font-size: 16px; font-weight: 600; letter-spacing: -.01em; } .profile-ai-compact > summary small { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.profile-ai-compact-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--inset); } .profile-ai-compact-icon svg { width: 19px; height: 19px; }
+.profile-ai-compact > .profile-cv-start { margin: 0; padding: 4px 28px 28px; }
+
+/* The opened helper sits under its own title, so it does not repeat it. */
+.profile-ai-compact .profile-start-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.profile-cv-start:not(.profile-ai-compact *) { margin-bottom: 16px; padding: 28px; border-radius: 28px; background: var(--plane); }
+.profile-start-heading h2 { margin: 0; font-size: clamp(23px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.03em; } .profile-start-heading > p:last-child { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.profile-start-options { gap: 12px; } .profile-start-card.panel { padding: 24px; border-radius: 22px; background: var(--inset); }
+.profile-start-card h3 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; } .profile-start-card > p:not(.eyebrow) { font-size: 14.5px; line-height: 1.5; }
+.profile-ai-consent { border-color: transparent; border-radius: 18px; background: var(--inset); font-size: 14px; } .profile-ai-steps li { font-size: 14px; }
+.profile-cv-drop { border: 1.5px dashed var(--field-line-hover); border-radius: 16px; background: var(--field-bg); }
+
+/* The form. */
+.profile-page .profile-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+.profile-form { padding: 0 !important; overflow: visible; }
+.profile-form-head { padding: 28px 28px 4px; }
+.profile-form-head h2, .profile-aside h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
+.profile-form-head p { margin: 5px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.profile-section { display: grid; gap: 16px; padding: 26px 28px; scroll-margin-top: 90px; }
+.profile-section + .profile-section { border-top: 1px solid var(--line); }
+.profile-section-intro h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+.profile-section-intro p { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.profile-section-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0; } .profile-section-fields .full-field { grid-column: 1 / -1; }
+.profile-form label, .profile-form .field-label-row > label { font-size: 14px; font-weight: 500; }
+.profile-form :is(input, textarea) { font-weight: 400; }
+/* The box around the tags is the field; the input inside it has no box of its own. */
+.profile-page .profile-form .tag-field input[type="text"][id]:is(input, :hover, :focus, :focus-visible) { min-height: 36px; padding: 6px 8px; border: 0; outline: none; background: none; box-shadow: none; }
+.profile-form .skill-tags li { background: light-dark(#ececea, #262a24); }
+.tag-prove { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; } .tag-prove .tag-proof { display: none; }
+.profile-form .profile-save-bar { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; padding: 14px 16px 16px 28px; border: 0; border-radius: 0 0 28px 28px; }
+.profile-form .profile-save-bar[data-dirty] { position: sticky; bottom: 12px; margin: 0 10px 10px; padding: 10px 10px 10px 18px; border-radius: 22px; background: light-dark(#ffffff, #2b3028); }
+
+
+/* Beside the form. */
+.profile-aside { display: grid; gap: 16px; align-content: start; }
+.profile-aside > .panel { padding: 24px; } .profile-aside h2 { font-size: 19px; }
+.profile-aside .panel > p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; } .profile-aside .panel > .button { width: 100%; margin-top: 18px; }
+.docs-nudge-art { position: relative; height: 172px; margin: -4px 0 20px; }
+.docs-nudge-art .art-cv { height: 152px; } .docs-nudge-art .art-site { height: 134px; }
+.docs-card .docs-card-link { margin-top: 12px; border: 0; background: var(--inset); color: var(--ink); font-family: inherit; font-size: 14px; }
+.trust-meter { height: 8px; margin: 14px 0 12px; border-radius: 99px; background: var(--inset); overflow: hidden; } .trust-meter span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .6s; }
+.profile-aside > .profile-links { display: grid; padding: 12px; }
+.profile-aside .profile-links > .profile-signin { margin: 6px 12px 10px; color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; } .profile-signin strong { color: var(--ink); font-weight: 500; }
+.profile-links a, .claims-more a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 12px; border-radius: 16px; color: inherit; text-decoration: none; transition: background .15s; }
+.profile-links a { font-size: 15px; font-weight: 500; } .profile-links small { display: block; margin-top: 1px; color: var(--muted); font-size: 13.5px; font-weight: 400; }
+:is(.profile-links, .claims-more) a:hover { background: var(--inset); } :is(.profile-links, .claims-more) a > svg { flex: none; width: 16px; height: 16px; color: var(--muted); }
+
+/* Education, experience and languages: one card each, one row per record. */
+.profile-history-page { max-width: none; } .profile-languages-page { margin-top: 16px; }
+.history-columns { display: grid; gap: 16px; }
+.history-section, .history-form, .profile-languages { padding: 28px; border-radius: 28px; background: var(--plane); }
+.history-section > .section-heading, .profile-languages > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 8px; }
+.history-section h2, .history-form h2, .profile-languages h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
+.history-form h2 { text-transform: none; } .history-form { margin-bottom: 16px; scroll-margin-top: 90px; }
+.profile-languages > header p { max-width: 62ch; margin: 5px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.history-card, .language-list > li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; padding: 18px 0; overflow-wrap: anywhere; }
+.history-card + .history-card, .language-list > li + li { border-top: 1px solid var(--line); } :is(.history-card, .language-list > li):last-child { padding-bottom: 0; }
+.history-card > div:first-child { min-width: 0; } .history-card h3 { margin: 0; font-size: 16.5px; font-weight: 600; letter-spacing: -.015em; }
+.history-card p { margin: 3px 0 0; font-size: 15px; line-height: 1.5; } .history-card .muted-note { color: var(--muted); font-size: 14px; }
+.history-card .history-description { max-width: 72ch; margin-top: 10px; color: var(--muted); white-space: pre-wrap; }
+.history-card-actions, .language-actions { display: flex; flex: none; gap: 2px; margin: -6px -10px 0 0; }
+:is(.history-card-actions, .language-actions) .text-button { min-height: 40px; padding: 0 10px; border-radius: 99px; color: var(--muted); font-size: 14px; } :is(.history-card-actions, .language-actions) .text-button:hover { background: var(--inset); color: var(--ink); }
+.history-card-actions .history-delete:hover { color: var(--field-danger); }
+.history-empty p, .claims-empty { margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.history-form-hint { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; } .history-form fieldset { margin-top: 6px; }
+.history-field label, .language-form label { margin-bottom: 8px; font-size: 14px; font-weight: 500; } .history-form :is(input, textarea) { font-weight: 400; }
+.history-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; } .history-form .form-footer { margin-top: 22px; }
+.language-list { margin: 0; padding: 0; list-style: none; } .language-list > li { border-radius: 0; background: none; border: 0; }
+.language-list > li > div:nth-child(2) { flex: 1; min-width: 0; } .language-list strong { display: block; font-size: 16.5px; font-weight: 600; letter-spacing: -.015em; } .language-list span:not(.language-level) { color: var(--muted); font-size: 14px; }
+.language-level { display: grid; place-items: center; flex: none; min-width: 52px; height: 44px; padding: 0 10px; border-radius: 14px; background: var(--inset); font-size: 15px; font-weight: 600; }
+.language-form { display: grid; gap: 14px; margin-top: 10px; padding: 22px; border-radius: 20px; background: var(--inset); } .language-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 18px; }
+.profile-history-page > .notice { justify-content: space-between; }
+
+/* Verify: what counts, then every fact with one clear thing to do. */
+.claims-board { display: grid; gap: 16px; margin-bottom: 16px; }
+.claims-board > div[aria-live]:empty { display: none; }
+.claims-summary { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px 56px; align-items: center; }
+.claims-summary h2 { margin: 0; font-size: clamp(24px, 2.5vw, 32px); font-weight: 600; letter-spacing: -.03em; line-height: 1.12; }
+.claims-summary p { max-width: 46ch; margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; } .claims-summary .button { margin-top: 20px; }
+.claims-meter-bar { height: 10px; border-radius: 99px; background: var(--inset); overflow: hidden; } .claims-meter-bar span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .6s; }
+.claims-meter dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin: 18px 0 0; } .claims-meter dl div { display: flex; flex-direction: column-reverse; }
+.claims-meter dt { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13.5px; } .claims-meter dd { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.claims-legend { padding: 0 28px; font-size: 14px; } .claims-legend summary { min-height: 32px; color: var(--muted); cursor: pointer; } .claims-legend summary:hover { color: var(--ink); }
+.claims-legend ul { display: grid; gap: 10px; margin: 10px 0 4px; padding: 0; list-style: none; } .claims-legend li { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 12px; color: var(--muted); line-height: 1.5; }
+.claims-message { margin: 0; } .claims-rules { margin: 4px 28px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.claims-group > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 8px; }
+.claims-group h3 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.025em; } .claims-group header p { max-width: 62ch; margin: 4px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.claims-group header > a { color: var(--muted); font-size: 14px; } .claims-group header > a:hover { color: var(--ink); }
+.claims-list, .claims-more { margin: 0; padding: 0; list-style: none; }
+.claim-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px 18px; padding: 16px 0; border: 0; border-radius: 0; background: none; } .claim-row + .claim-row { border-top: 1px solid var(--line); } .claim-row:last-child { padding-bottom: 0; }
+.claim-main { min-width: 0; } .claim-main > * { display: block; overflow-wrap: anywhere; } .claim-main strong { font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
+.claim-main > span, .claim-main small { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.45; } .claim-main .claim-note { color: var(--field-danger); }
+.claim-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; } .claim-actions:has(.claim-link-form) { grid-column: 1 / -1; }
+.claim-actions .text-button { min-height: 40px; padding: 0 12px; border-radius: 99px; color: var(--muted); font-size: 14px; text-decoration: none; } .claim-actions .text-button:hover { background: var(--inset); color: var(--ink); } .claim-actions svg { width: 16px; height: 16px; }
+.claim-actions .claim-proof-button, .claim-check-button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: light-dark(#e4e4e2, #2b3028); box-shadow: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+:is(.claim-actions .claim-proof-button, .claim-check-button):hover { background: light-dark(#d8d8d5, #363c33); } 
+.claim-check-button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.claim-proof .form-error { margin: 6px 0 0; }
+.claims-more { margin: 4px -12px -10px; } .claims-more a > span:first-child { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--inset); } .claims-more a > span:first-child svg { width: 19px; height: 19px; } .claims-more a > span:nth-child(2) { flex: 1; min-width: 0; }
+.claims-more strong, .claims-more small { display: block; } .claims-more strong { font-size: 16px; font-weight: 600; letter-spacing: -.015em; } .claims-more small { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.trust-share { display: grid; gap: 14px; } .trust-share-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.trust-share-head h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.025em; } .trust-share-head p { max-width: 62ch; margin: 4px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.trust-switch { display: inline-flex; align-items: center; flex: none; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; } .trust-switch b { min-width: 24px; font-weight: 500; }
+.trust-switch > span[aria-hidden] { position: relative; width: 46px; height: 28px; border-radius: 99px; background: light-dark(#c9c9c5, #3a3f37); transition: background .2s; } .trust-switch > span[aria-hidden]::after { content: ""; position: absolute; inset: 3px auto auto 3px; width: 22px; height: 22px; border-radius: 50%; background: light-dark(#ffffff, #ffffff); transition: translate .2s; }
+.trust-switch[aria-checked="true"] > span[aria-hidden] { background: light-dark(#000000, #7fae45); } .trust-switch[aria-checked="true"] > span[aria-hidden]::after { translate: 18px 0; } .trust-switch:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 99px; }
+.trust-share-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .trust-share-link input { flex: 1 1 320px; min-width: 0; min-height: 46px; padding: 8px 16px; border: 1px solid var(--field-line); border-radius: 14px; background: var(--field-bg); color: var(--ink); font: inherit; font-size: 14.5px; }
+.trust-share-note { margin: 0; font-size: 14px; } .trust-share-preview summary { cursor: pointer; color: var(--muted); font-size: 14px; } .trust-share-preview[open] summary { margin-bottom: 14px; } .trust-share-preview .trust-facts { padding: 20px; border-radius: 20px; background: var(--inset); }
+
+@media (max-width: 1160px) { .profile-page .profile-layout { grid-template-columns: minmax(0, 1fr); } .claim-row { grid-template-columns: minmax(0, 1fr) auto; } .claim-actions { grid-column: 1 / -1; justify-content: flex-start; } .claim-actions > .text-button { margin-left: -4px; } }
+@media (max-width: 860px) { .claims-summary { grid-template-columns: minmax(0, 1fr); } .claims-legend li { grid-template-columns: minmax(0, 1fr); gap: 5px; } }
+@media (max-width: 600px) {
+  .profile-overview, .history-section, .history-form, .profile-languages { padding: 20px; border-radius: 24px; } .profile-form-head { padding: 22px 20px 0; } .profile-section { padding: 22px 20px; }
+  .overview-identity { grid-template-columns: minmax(0, 1fr) auto; gap: 14px; } .overview-avatar { display: none; } .overview-identity .strength-ring { width: 76px; height: 76px; } .overview-identity .strength-ring strong { font-size: 21px; }
+  .overview-next { margin-top: 18px; padding: 18px; } .overview-next .button { width: 100%; justify-content: center; } .overview-steps { gap: 0 2px; } .overview-steps [data-done] { display: none; }
+  .overview-steps a { min-height: 40px; } .profile-ai-compact > summary { padding: 14px 20px; } .profile-ai-compact > .profile-cv-start { padding: 4px 20px 20px; }
+  .profile-section-fields { grid-template-columns: minmax(0, 1fr); } .profile-form .profile-save-bar { padding: 12px 14px 14px 20px; }
+  .history-card { flex-direction: column; } .history-card-actions { margin: 0 0 0 -10px; } .language-list > li { flex-wrap: wrap; } .language-actions { width: 100%; margin: 0 0 0 -10px; } .language-form { padding: 16px; }
+  .claims-group > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .claims-group > header > a { align-self: start; min-height: 28px; }
+  .claims-legend, .claims-rules { margin-inline: 0; padding-inline: 20px; } :is(.history-card-actions, .language-actions, .claim-actions) :is(.text-button, .claim-proof-button, .claim-check-button) { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .trust-meter span, .claims-meter-bar span, .trust-switch > span[aria-hidden], .trust-switch > span[aria-hidden]::after { transition: none; } }
+
+.claim-actions:has(.claim-link-form) > :not(.claim-link-form) { display: none; }
+.claim-link-form { display: grid; gap: 8px; width: 100%; padding: 18px; border-radius: 18px; background: var(--inset); }
+.claim-link-form > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .claim-link-form input { flex: 1 1 260px; min-width: 0; } .claim-link-form .form-error { margin: 0; }
+.claim-link-form small { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+@media (max-width: 600px) { .profile-cv-start:not(.profile-ai-compact *) { padding: 20px; border-radius: 24px; } .profile-start-card.panel { padding: 18px; } }

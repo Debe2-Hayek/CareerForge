@@ -5,6 +5,7 @@ import { Client } from "pg";
 import { resolveAdminDatabaseUrl } from "./database-url.mjs";
 import { verifyTrackerRls } from "./verify-tracker-rls.mjs";
 import { verifyApplicationSending } from "./verify-application-sending.mjs";
+import { verifyAcademicPlanner } from "./verify-academic-planner.mjs";
 import { verifyApplicationInsights } from "./verify-application-insights.mjs";
 import { verifyJobSearch } from "./verify-job-search.mjs";
 import { verifyLiveJobsRls } from "./verify-live-jobs-rls.mjs";
@@ -100,6 +101,8 @@ try {
   await verifyApplicationSending(client, { a, b, asUser, denied });
   await client.query("reset role");
   await verifyApplicationInsights(client, { a, b, asUser, denied });
+  await client.query("reset role");
+  await verifyAcademicPlanner(client, { a, b, asUser, denied });
   await client.query("reset role");
   await verifyTrackerRls(client, asUser, denied, a, b);
   await verifyLiveJobsRls(client, asUser, denied);

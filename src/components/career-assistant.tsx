@@ -338,7 +338,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
               <span className="chat-chips-label" aria-hidden="true">Share</span>
               {(Object.keys(CONTEXT_LABELS) as (keyof ContextChoice)[]).map(key => <label key={key} className="chat-chip" title={CONTEXT_LABELS[key].detail}>
                 <input type="checkbox" checked={choice[key]} onChange={event => setChoice(current => ({ ...current, [key]: event.target.checked }))} disabled={busy} />
-                <span aria-hidden="true" className="chat-chip-tick">✓</span>{CONTEXT_LABELS[key].label}
+                <span aria-hidden="true" className="chat-chip-tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{CONTEXT_LABELS[key].label}
               </label>)}
             </div>
             {draft.length > MAX - 200 && <span className="chat-count" aria-live="polite">{MAX - draft.length}</span>}

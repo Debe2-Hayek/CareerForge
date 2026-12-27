@@ -27,10 +27,10 @@ const copy: Record<string, string> = {
 };
 
 const layout = [
+  { id: "start", title: "Start here", text: "Know where you stand", ids: ["overview", "profile", "career-analysis", "career-assistant"] },
   { id: "learn", title: "Learn", text: "Build the skills", ids: ["learning-roadmap", "workshops", "projects", "academic-planner", "graduation-simulator"] },
-  { id: "show", title: "Show it", text: "Turn skills into evidence", ids: ["skill-checks", "documents"] },
-  { id: "work", title: "Find work", text: "Match and apply", ids: ["jobs", "applications", "application-agent", "application-insights"] },
-  { id: "you", title: "Your space", text: "Everything about you", ids: ["overview", "profile"] }
+  { id: "show", title: "Show it", text: "Turn skills into evidence", ids: ["skill-checks", "documents", "cv-analysis"] },
+  { id: "work", title: "Find work", text: "Match and apply", ids: ["jobs", "applications", "application-agent", "application-insights"] }
 ] as const;
 
 const isReady = (feature: Feature) => feature.status === "Available" || feature.status === "Pilot";

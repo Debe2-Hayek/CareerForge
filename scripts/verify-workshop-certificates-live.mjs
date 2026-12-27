@@ -99,7 +99,7 @@ try {
     const card = s.page.locator(".learner-workshop", { hasText: TITLE });
     if (!showName) await card.getByLabel("Show my name when someone checks my certificate").uncheck();
     await card.getByRole("button", { name: "Enroll" }).click();
-    await expect(card.locator(".learner-enrolled")).toHaveText("✓ Enrolled", { timeout: 20000 });
+    await expect(card.locator(".learner-enrolled")).toHaveText("Enrolled", { timeout: 20000 });
     if (user === alice) { await s.page.waitForTimeout(600); await s.page.screenshot({ path: `${shots}/1-learner-enrolled-dark.png`, fullPage: true }); }
     await s.context.close();
   }

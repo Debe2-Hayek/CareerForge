@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AppIcon } from "./app-icons";
+import { EmptyStart } from "./empty-start";
 import { CERTIFICATE_LIMITS, formatDay, kindHelp, kindLabel, sessionText, type CertifiedWorkshop } from "@/lib/certified-workshops";
 
 type Enrollment = { workshopId: string; status: "enrolled" | "withdrawn"; showName: boolean; attended: boolean | null };
@@ -42,7 +44,7 @@ function WorkshopCard({ workshop, enrollment, now, onDone }: { workshop: Certifi
       {upcoming && <label className="learner-consent"><input type="checkbox" checked={showName} onChange={event => { setShowName(event.target.checked); if (enrolled) void send("enroll", event.target.checked); }} disabled={busy} />
         Show my name when someone checks my certificate</label>}
       {enrolled ? <>
-        <span className="learner-enrolled">✓ Enrolled</span>
+        <span className="learner-enrolled"><AppIcon name="check" />Enrolled</span>
         {upcoming && <button type="button" className="text-button" onClick={() => send("withdraw")} disabled={busy}>Leave</button>}
       </> : upcoming && workshop.status === "open" ? <button type="button" className="button primary" onClick={() => send("enroll")} disabled={busy}>{busy ? "Saving…" : "Enroll"}</button>
         : <span className="muted-note">Enrollment closed</span>}
@@ -58,13 +60,16 @@ export function LearnerWorkshops({ workshops, enrollments, certificates, origin,
   const titles = new Map(workshops.map(item => [item.id, item.title]));
   const listed = workshops.filter(item => item.status === "open" || mine.get(item.id)?.status === "enrolled");
 
+  if (!certificates.length && !listed.length && !message) return <EmptyStart icon="workshops" title="No workshop is open for enrollment" text="CareerForge workshops appear here as soon as a trainer opens one. Until then, free workshops from other organisers are open to everyone." href="/workshops" action="Browse free workshops"
+    steps={[["Enroll", "Choose a CareerForge workshop and whether your certificate shows your name."], ["Take part", "The trainer records attendance, and a score when the workshop is assessed."], ["Get your certificate", "Download it as a page to print. Anyone with its link can check that it is real."]]} />;
+
   return <div className="learner-workshops">
-    <div aria-live="polite">{message && <p className="notice" role="status">✓ {message}</p>}</div>
+    <div aria-live="polite">{message && <p className="notice" role="status"><AppIcon name="check" /> {message}</p>}</div>
     <section className="panel" aria-labelledby="my-certificates-title">
       <h2 id="my-certificates-title">Your certificates</h2>
       {!certificates.length ? <p className="claims-empty">No certificates yet. Complete a CareerForge workshop below to earn one.</p> : <ul className="certificate-list">
         {certificates.map(item => <li key={item.id} data-revoked={item.revokedAt ? "yes" : "no"}>
-          <span className="certificate-seal" aria-hidden="true">{item.revokedAt ? "!" : "✓"}</span>
+          <span className="certificate-seal" aria-hidden="true"><AppIcon name={item.revokedAt ? "close" : "check"} /></span>
           <div>
             <strong>{titles.get(item.workshopId) ?? "CareerForge workshop"}</strong>
             <span>{kindLabel[item.kind]} · {item.scope}</span>
@@ -72,7 +77,7 @@ export function LearnerWorkshops({ workshops, enrollments, certificates, origin,
           </div>
           <div className="certificate-actions">
             {!item.revokedAt && <Link className="button primary" href={`/account/certificates/${item.id}/print`}>Download</Link>}
-            <a className="text-button" href={`/certificates/${item.id}`} target="_blank" rel="noopener noreferrer">Public check ↗</a>
+            <a className="text-button" href={`/certificates/${item.id}`} target="_blank" rel="noopener noreferrer">Public check <AppIcon name="external" /></a>
           </div>
         </li>)}
       </ul>}
@@ -80,7 +85,7 @@ export function LearnerWorkshops({ workshops, enrollments, certificates, origin,
     </section>
     <section className="panel" aria-labelledby="open-workshops-title">
       <h2 id="open-workshops-title">CareerForge workshops</h2>
-      {!listed.length ? <p className="claims-empty">No CareerForge workshops are open right now. Check back soon, or browse free workshops from other organisers.</p>
+      {!listed.length ? <p className="claims-empty">No CareerForge workshops are open right now. <Link href="/workshops">Browse free workshops from other organisers</Link>.</p>
         : <ul className="learner-workshop-list">{listed.map(item => <WorkshopCard key={item.id} workshop={item} enrollment={mine.get(item.id)} now={now} onDone={setMessage} />)}</ul>}
     </section>
   </div>;

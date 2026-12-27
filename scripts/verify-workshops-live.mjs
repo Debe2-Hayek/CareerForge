@@ -35,11 +35,14 @@ export async function verifyWorkshopsLive(context) {
     const place = text => expect(ring.locator("p", { hasText: /^\d+ of \d+$/ })).toHaveText(text);
     const settled = () => page.waitForTimeout(900);
     await place("1 of 10");
+    // The ring turns on its own after a few seconds; a pointer resting on it holds it still, however slowly the photos load.
+    await front.hover();
     await expect(front.locator("img")).toHaveJSProperty("complete", true);
     assert.ok(await front.locator("img").evaluate(image => image.naturalWidth) > 0, "the photo at the front loads");
     await settled();
-    const sizes = await ring.locator("li").evaluateAll(list => list.map(item => item.getBoundingClientRect().width * item.getBoundingClientRect().height));
-    assert.ok(sizes.slice(1).every(size => size < sizes[0]), "the card at the front is the biggest");
+    const sizes = await ring.locator("li").evaluateAll(list => list.map(item => ({ front: item.hasAttribute("data-front"), size: item.getBoundingClientRect().width * item.getBoundingClientRect().height })));
+    const biggest = sizes.reduce((best, item) => item.size > best.size ? item : best);
+    assert.ok(sizes.length > 1 && biggest.front, "the card at the front is the biggest");
     const box = await front.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, 100);
@@ -111,11 +114,10 @@ export async function verifyWorkshopsLive(context) {
       return performance.now() > 4000 && Math.abs(x) > 8;
     }, null, { timeout: 12_000, polling: "raf" });
     await page.mouse.move(over.x + over.width / 2, over.y + over.height / 2);
-    await page.waitForTimeout(900);
-    const stopped = await ring.locator("p", { hasText: /^\d+ of 10$/ }).innerText();
     const front3d = () => ring.locator("li[data-front]").evaluate(item => item.style.transform);
+    await expect.poll(front3d, { message: "it rests on a whole workshop", timeout: 4000 }).toMatch(/rotateY\(-?0deg\)/);
     const still = await front3d();
-    assert.match(still, /rotateY\(-?0deg\)/, "it rests on a whole workshop");
+    const stopped = await ring.locator("p", { hasText: /^\d+ of 10$/ }).innerText();
     await page.waitForTimeout(6500);
     await place(stopped);
     assert.equal(await front3d(), still);
@@ -152,14 +154,12 @@ export async function verifyWorkshopsLive(context) {
     await expect(rail("Cybersecurity")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(card("Web Security Academy")).toBeVisible();
-    // Names beside the icons on a wide screen; a tooltip where there is no room for them.
+    // Every topic keeps its name, also where the strip has to scroll sideways.
     await expect(rail("Python").getByText("Python", { exact: true })).toBeVisible();
     assert.equal((await rail("Python").boundingBox()).y < (await page.getByLabel("Search workshops").boundingBox()).y, true, "the topics are above the list");
     await page.setViewportSize({ width: 820, height: 1000 });
-    await expect(rail("Python").getByText("Python", { exact: true })).toBeHidden();
-    await page.mouse.move(4, 4);
-    await rail("Python").hover();
-    await expect(page.locator("body > div", { hasText: /^Python$/ })).toBeVisible();
+    await expect(rail("Python").getByText("Python", { exact: true })).toBeVisible();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "the topics scroll inside their strip, not the page");
     await page.setViewportSize({ width: 1440, height: 1000 });
 
     step = "search and filters combine";
@@ -353,7 +353,7 @@ export async function verifyWorkshopsLive(context) {
     assert.equal((await put({ workshopId: "overthewire-bandit", saved: false })).status(), 200);
     await view.close();
     assert.deepEqual(errors, []);
-    console.log("PASS: workshops 3D ring (wheel, drag, keyboard, side cards, moving by itself, pause), photos, surprise, navigation, icon rail (mouse, keyboard, tooltip), search, combined filters, reset, account bookmarks with rollback, details, deep links and history, private submission, countdown to live to ended, calendar export, 320-1440px layouts, larger text, roadmap link and API.");
+    console.log("PASS: workshops 3D ring (wheel, drag, keyboard, side cards, moving by itself, pause), photos, surprise, navigation, icon rail (mouse, keyboard, names at every width), search, combined filters, reset, account bookmarks with rollback, details, deep links and history, private submission, countdown to live to ended, calendar export, 320-1440px layouts, larger text, roadmap link and API.");
   } catch (error) {
     await page.screenshot({ path: "test-results/workshops-failure.png", fullPage: true }).catch(() => {});
     error.message = `[workshops step: ${step}] ${error.message}`;

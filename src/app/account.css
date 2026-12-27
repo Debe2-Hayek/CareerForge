@@ -213,3 +213,37 @@
 .check-summary button { border-color: transparent; border-radius: 18px; background: var(--inset); } .check-summary-n { background: light-dark(#ececea, #2f352b); color: var(--ink); font-family: inherit; } .check-summary-q b { font-size: 15px; } .check-note { border-color: transparent; background: var(--inset); }
 .checks-page[data-open] .checks-heading { margin-bottom: 16px; } .checks-page[data-open] .checks-heading :is(p, .button) { display: none; } .checks-page[data-open] .checks-heading h1 { font-size: 24px; }
 .check-summary button:hover { border-color: transparent; background: light-dark(#fafaf9, #282c25); }
+
+/* Workshops and certificates */
+.learner-enrolled svg, .certificate-actions .text-button svg, .page-heading .text-button svg { width: 15px; height: 15px; }
+.certificate-seal svg { width: 18px; height: 18px; }
+.certificate-actions .text-button, .page-heading .text-button { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Sign in, create account and recovery */
+.account-header { border-bottom: 0; }
+.auth-layout { align-items: start; margin-top: clamp(28px, 6vh, 64px); }
+.auth-story h1 { margin: 0 0 24px; color: var(--ink); font-size: clamp(44px, 5vw, 66px); font-weight: 600; line-height: 1.02; letter-spacing: -.045em; }
+.auth-story > p:not(.eyebrow) { max-width: 380px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
+.auth-included { display: grid; gap: 14px; margin: 36px 0 0; padding: 0; list-style: none; }
+.auth-included li { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 500; line-height: 1.45; }
+.auth-included span { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--plane); }
+.auth-included svg { width: 20px; height: 20px; }
+.auth-panel h2 { margin: 10px 0 8px; font-weight: 600; letter-spacing: -.03em; }
+.auth-intro { margin-bottom: 22px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+.auth-panel .button.primary { min-height: 50px; }
+.auth-forgot, .auth-recovery-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; }
+.auth-forgot { justify-self: start; margin: -10px 0 -6px; }
+.auth-recovery-links { margin: 14px 0 8px; }
+.auth-panel .muted-note { margin-bottom: 0; padding-top: 18px; border-top-color: var(--line); font-size: 13.5px; }
+/* On a phone the form is what people came for, so the greeting becomes one short line above it. */
+@media (max-width: 760px) {
+  .auth-layout { gap: 18px; margin-top: 8px; }
+  .auth-story { padding: 0 8px; }
+  .auth-story h1 { margin: 0; font-size: 30px; line-height: 1.1; }
+  .auth-story > p:not(.eyebrow), .auth-included { display: none; }
+}
+/* Page not found */
+.recovery-card .brand { margin-bottom: 56px; }
+.recovery-card h1 { margin: 0 0 18px; font-weight: 600; letter-spacing: -.045em; }
+.recovery-description { font-size: 17px; line-height: 1.6; }
+.recovery-actions .button { min-height: 50px; padding-inline: 24px; }

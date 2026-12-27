@@ -11,7 +11,7 @@ export default function NotFound() {
         <p className="recovery-description">This page may have moved, or the address may be incorrect. Head back to CareerForge and choose your next step.</p>
         <nav className="recovery-actions" aria-label="Page recovery">
           <Link className="button primary" href="/">Back to homepage</Link>
-          <Link className="button" href="/jobs">Explore opportunities</Link>
+          <Link className="button soft" href="/jobs">Explore opportunities</Link>
         </nav>
       </div>
     </main>

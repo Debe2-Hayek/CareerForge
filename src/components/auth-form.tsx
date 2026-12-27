@@ -59,18 +59,18 @@ export function AuthForm({ mode, callbackMessage }: { mode: "login" | "register"
           <h3>Check your email</h3>
           <p>If registration can proceed, a confirmation link will be sent to your email. Open the newest link in this browser, then sign in. Already registered? Use your existing password to sign in.</p>
           <Link className="text-button" href="/confirm-email">Request a new confirmation</Link>
-          <Link className="button primary" href="/login" scroll={false}>Go to sign in <span aria-hidden="true">&#8599;</span></Link>
+          <Link className="button primary" href="/login" scroll={false}>Go to sign in</Link>
         </div> : <form className="form-grid" method="post" onSubmit={submit} onInput={() => { if (message) setMessage(""); }} aria-busy={pending}>
           <label className="full-field">Email address<input disabled={!ready || pending} type="email" name="email" autoComplete="email" inputMode="email" placeholder="you@example.com" required maxLength={254} /></label>
           <PasswordField name="password" label="Password" autoComplete={registering ? "new-password" : "current-password"} disabled={!ready || pending} minLength={registering ? 12 : 1}
             checklist={registering} value={password} onValue={setPassword} describedBy={registering ? "password-help" : undefined} />
-          {registering && <small id="password-help" className="full-field auth-help">Known breached passwords are refused, checked privately with a partial-hash lookup.</small>}
+          {!registering && <Link className="auth-forgot full-field" href="/forgot-password">Forgot your password?</Link>}
+          {registering && <small id="password-help" className="full-field auth-help">Passwords known from data leaks are refused. The check never sends your password.</small>}
           {registering && <PasswordField name="confirmPassword" label="Confirm password" autoComplete="new-password" disabled={!ready || pending} minLength={12} matches={password} value={repeat} onValue={setRepeat} />}
           {message && <p className="form-error full-field" role="alert">{message}</p>}
           <button className="button primary full-field" disabled={!ready || pending} type="submit">{pending ? registering ? "Creating account..." : "Signing in..." : registering ? "Create account" : "Sign in"}</button>
         </form>}
-        <p className="auth-switch">{registering ? "Already have an account? " : "New to CareerForge? "}<Link href={registering ? "/login" : "/register"} scroll={false}>{registering ? "Sign in" : "Create an account"}</Link></p>
-        {!registering && <div className="auth-recovery-links"><Link href="/forgot-password">Forgot your password?</Link><Link href="/confirm-email">Need a new confirmation?</Link></div>}
+        {!registering && <div className="auth-recovery-links"><Link href="/confirm-email">Need a new confirmation email?</Link></div>}
         <p className="muted-note">Your profile stays private. You choose what to publish or share.</p>
   </div>;
 }

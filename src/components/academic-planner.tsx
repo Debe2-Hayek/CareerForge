@@ -150,7 +150,8 @@ export function AcademicPlanner({ plan, courses, progress, career, careers, next
           <label className={styles.career}><span>For</span><Choice className="w-64 max-sm:w-full" aria-label="For this career" value={career.id} disabled={target.busy} onValueChange={value => target.send("PUT", "/api/v1/courses/plan", { revision, plan: { ...settings, targetCareer: value } })} options={careers.map(item => [item.id, item.title] as const)} /></label></div>
         {target.problem && <p className={styles.problem} role="alert">{target.problem}</p>}
         {!career.chosen && <p className={styles.note}>{career.title} is your closest career today. Choose another one if you have a different goal.</p>}
-        {top.length ? <ol className={styles.suggestions}>{top.map(({ course, covers, waitsFor, opens, repeat }) => <li key={course.id} data-waits={waitsFor.length > 0 || undefined}>
+        {top.length ? <ol className={styles.suggestions}>{top.map(({ course, covers, waitsFor, opens, repeat }, rank) => <li key={course.id} data-waits={waitsFor.length > 0 || undefined}>
+          <span className={styles.rank} aria-hidden="true">{rank + 1}</span>
           <h3>{course.name}</h3><small>{[course.code, credits(course.credits), course.kind === "elective" ? "Elective" : "Required", repeat && "Repeat"].filter(Boolean).join(" · ")}</small>
           {covers.length > 0 && <p>Closes {covers.length === 1 ? "a gap" : `${covers.length} gaps`}:</p>}
           {covers.length > 0 && <ul className={styles.chips}>{covers.slice(0, 5).map(item => <li key={item.title}>{item.title}{item.priority === "critical" && <em>Critical</em>}</li>)}</ul>}

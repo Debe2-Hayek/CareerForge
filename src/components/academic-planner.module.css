@@ -35,8 +35,9 @@
 .career { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
 .career select { max-width: 260px; }
 .page select, .page input, .page textarea { min-height: 44px; padding: 10px 14px; border: 1px solid var(--field-line); border-radius: 14px; background: var(--field-bg); color: var(--ink); color-scheme: inherit; font: inherit; font-size: 15px; }
-.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
+.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
 .suggestions > li { display: grid; align-content: start; gap: 8px; padding: 22px; border-radius: 20px; background: var(--inset); }
+.rank { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 6px; border-radius: 50%; background: var(--plane); font-size: 14px; font-weight: 600; }
 .suggestions h3, .uncovered h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
 .suggestions small, .suggestions p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 .suggestions .wait { color: var(--ink); font-weight: 500; }

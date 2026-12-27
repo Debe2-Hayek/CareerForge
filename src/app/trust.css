@@ -528,7 +528,7 @@ body:has(.trust-page) .motion-toggle { display: none; }
 .learner-workshop-actions { display: grid; gap: 8px; justify-items: end; align-content: start; max-width: 260px; }
 .learner-consent { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .learner-consent input { margin-top: 2px; accent-color: var(--green); }
-.learner-enrolled { padding: 4px 12px; border-radius: 999px; background: #1f2b18; color: #c6e49e; font: 600 12.5px/1.6 var(--mono); }
+.learner-enrolled { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: #1f2b18; color: #c6e49e; font: 600 12.5px/1.6 var(--mono); }
 .workshop-roster { display: grid; gap: 12px; }
 .workshop-roster > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 20px; }
 .workshop-roster h3 { margin: 4px 0 2px; font-size: 19px; font-weight: 500; overflow-wrap: anywhere; }

@@ -13,7 +13,7 @@ export async function verifyFeaturesLive(context) {
     await expect(nav.getByRole("button", { name: /Coming soon/ })).toHaveCount(0);
     // Working tools and plans are separate, searchable and link to their own pages.
     const directory = page.locator("#main-content");
-    await expect(directory.getByRole("heading", { level: 2 })).toHaveText(["Learn", "Show it", "Find work", "Your space", "More"]);
+    await expect(directory.getByRole("heading", { level: 2 })).toHaveText(["Start here", "Learn", "Show it", "Find work"]);
     await expect(directory.getByRole("link", { name: /^Workshops/ })).toHaveAttribute("href", "/workshops");
     await page.getByLabel("Find a feature").fill("cv");
     await expect(directory.getByRole("link", { name: /^CV & Portfolio/ })).toBeVisible();

@@ -242,7 +242,7 @@ try {
     await sp.goto("/account/certificates");
     const card = sp.locator(".learner-workshop", { hasText: title });
     await card.getByRole("button", { name: "Enroll" }).click();
-    await expect(card.locator(".learner-enrolled")).toHaveText("✓ Enrolled", { timeout: 20000 });
+    await expect(card.locator(".learner-enrolled")).toHaveText("Enrolled", { timeout: 20000 });
     // The session "takes place": its times move into the past so attendance can be recorded.
     await db.query("update public.certified_workshops set starts_at = now() - interval '3 hours', ends_at = now() - interval '1 hour' where id = $1", [workshopId]);
     const edit = rp.locator(".workshop-edit", { hasText: title });

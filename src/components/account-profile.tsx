@@ -54,7 +54,7 @@ function sectionStatus(profile: AccountProfile) {
 function DocumentsNudge() {
   return <section className="panel docs-nudge" aria-labelledby="docs-nudge-title">
     <div className="docs-nudge-copy">
-      <p className="eyebrow">YOUR NEXT BIG STEP</p>
+      <p className="eyebrow">Your next big step</p>
       <h2 id="docs-nudge-title">You don&apos;t have a CV or portfolio yet</h2>
       <p>Write a few rough notes about yourself. The AI turns them into a clean CV you can download and a one-page portfolio website at your own link. It takes about two minutes, and you can edit every word.</p>
       <Link href="/documents" className="button primary">Create my CV &amp; portfolio <span aria-hidden="true">→</span></Link>
@@ -69,7 +69,7 @@ function DocumentsNudge() {
 function DocumentsCard({ status }: { status: NonNullable<DocumentsStatus> }) {
   const live = status.isPublic && status.slug;
   return <section className="panel docs-card" aria-labelledby="docs-card-title">
-    <p className="eyebrow">CV &amp; PORTFOLIO</p>
+    <p className="eyebrow">CV &amp; portfolio</p>
     <h2 id="docs-card-title">{live ? "Your portfolio is live" : "Your draft is saved"}</h2>
     {live
       ? <a className="docs-card-link" href={`/u/${status.slug}`} target="_blank" rel="noopener noreferrer"><span className="docs-live-dot" aria-hidden="true" />/u/{status.slug}<span className="sr-only"> (opens in a new tab)</span></a>
@@ -134,7 +134,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
   return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount accountActions={<button className="button primary" onClick={logout} disabled={!ready || pending}>Sign out</button>}>
     <div className="account-content profile-page">
       <div className="page-heading profile-heading">
-        <div><p className="eyebrow">MY PROFILE</p><h1>Your story starts here<span>.</span></h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
+        <div><p className="eyebrow">My profile</p><h1>Your story starts here<span>.</span></h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
       </div>
       {message && <div className="notice" role="status"><span>{message}</span>{needsDocuments
         ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <span aria-hidden="true">→</span></Link>
@@ -195,7 +195,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
         <aside className="profile-aside">
           {documents?.hasDraft && <DocumentsCard status={documents} />}
           <section className="panel profile-trust" aria-labelledby="profile-trust-title">
-            <p className="eyebrow">TRUST LEVEL</p>
+            <p className="eyebrow">Trust level</p>
             <h2 id="profile-trust-title">{trust ? (trust.total ? `${trust.confirmed} of ${trust.total} facts confirmed` : "Add facts to verify") : "Verification"}</h2>
             {trust && trust.total > 0 && <div className="trust-meter" aria-hidden="true"><span style={{ width: `${percentConfirmed}%` }} /></div>}
             <p className="muted-note">{trust?.pending ? `${trust.pending} waiting for a reviewer. ` : ""}Proof turns what you say into what employers can trust.</p>

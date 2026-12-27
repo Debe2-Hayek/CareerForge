@@ -5,14 +5,14 @@
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; padding: 10px 0 30px; }
 .head h1 { margin: 0; font-size: clamp(32px, 4vw, 48px); font-weight: 600; line-height: 1.05; letter-spacing: -.04em; }
 .head p { margin: 8px 0 0; color: var(--soft); font-size: 16px; line-height: 1.5; }
-.search { flex: 0 1 320px; display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); transition: border-color .18s; }
+.search { flex: 0 1 320px; display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 48px; padding: 0 16px; border: 1px solid transparent; border-radius: 20px; background: var(--plane); color: var(--muted); transition: border-color .18s; }
 .search:focus-within { border-color: #c5ed85; }
 .search svg { flex: none; }
 .search input { flex: 1; width: 0; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
 .search input::placeholder { color: var(--muted); }
 
 .sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.section { padding: 22px 12px 12px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(170deg, #1b2418, #141a12 60%); }
+.section { padding: 22px 12px 12px; border: 1px solid transparent; border-radius: 22px; background: var(--plane); }
 /* Learning is the widest set, so it spans the row and its tools sit side by side. */
 .section:first-child { grid-column: 1 / -1; }
 .section:first-child ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -49,7 +49,7 @@
 
 .empty { display: grid; justify-items: center; gap: 8px; padding: 48px 20px; border: 1px dashed var(--line-strong); border-radius: 18px; color: var(--soft); text-align: center; }
 .empty p { margin: 0; overflow-wrap: anywhere; }
-.empty button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: 11px; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.empty button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: 99px; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 
 @media (max-width: 1240px) { .sections { grid-template-columns: repeat(2, minmax(0, 1fr)); } .section:first-child { grid-column: auto; } .section:first-child ul { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .sections { grid-template-columns: minmax(0, 1fr); } }

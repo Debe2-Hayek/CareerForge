@@ -116,7 +116,7 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
   return <div className="claims-board">
     <section className="panel claims-summary" aria-label="Verification summary">
       <div>
-        <p className="eyebrow">YOUR TRUST LEVEL</p>
+        <p className="eyebrow">Your trust level</p>
         <h2>{summary.total ? `${summary.confirmed} of ${summary.total} facts confirmed` : "Nothing to verify yet"}</h2>
         <p>Employers trust what is proven. Add proof to each fact; a CareerForge reviewer checks it, and confirmed facts get a badge on your CV.</p>
       </div>

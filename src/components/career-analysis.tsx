@@ -88,7 +88,7 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
       <div className="fit-score">
         <Ring score={detail.score} />
         <div>
-          <p className="eyebrow">TARGET CAREER</p>
+          <p className="eyebrow">Target career</p>
           <h2 id="career-detail-title">{detail.title}</h2>
           <p className="career-tagline">{detail.tagline}</p>
           <p className={`fit-label label-${detail.score >= 75 ? "strong" : detail.score >= 50 ? "good" : detail.score >= 25 ? "partial" : "early"}`}>{careerLabel(detail.score)}</p>

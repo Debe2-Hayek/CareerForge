@@ -67,7 +67,7 @@ export function ProfileLanguages({ initial }: { initial: ProfileLanguage[] }) {
   return <section id="languages" className="panel profile-languages" aria-labelledby="languages-title">
     <header>
       <div>
-        <p className="eyebrow">LANGUAGES</p>
+        <p className="eyebrow">Languages</p>
         <h2 id="languages-title">Languages you speak</h2>
         <p>State each language at its CEFR level. A test result (IELTS, TOEFL, DELF…) lets CareerForge check the level; send the score report on the <Link href="/account/verification">Verify page</Link>.</p>
       </div>

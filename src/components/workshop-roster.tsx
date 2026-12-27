@@ -47,7 +47,7 @@ export function WorkshopRoster({ workshop, roster, isAdmin, now }: { workshop: C
   return <section className="panel workshop-roster" aria-label={`Roster for ${workshop.title}`}>
     <header>
       <div>
-        <p className="eyebrow">{kindLabel[workshop.certificateKind].toUpperCase()}{workshop.passMark ? ` · PASS MARK ${workshop.passMark}` : ""}</p>
+        <p className="eyebrow">{kindLabel[workshop.certificateKind]}{workshop.passMark ? ` · Pass mark ${workshop.passMark}` : ""}</p>
         <h3>{workshop.title}</h3>
         <small>{sessionText(workshop.startsAt, workshop.endsAt)} · {active.length} of {workshop.capacity} enrolled</small>
       </div>

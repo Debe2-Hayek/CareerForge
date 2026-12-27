@@ -23,7 +23,7 @@ export default async function Page() {
   if (!access) notFound();
   return <AppShell pageTitle="Project interviews" privateAccount>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">ADMIN · PROJECT INTERVIEWS</p><h1>Review project interviews<span>.</span></h1><p>Run the AI review to re-read the repository at the recorded commit, confirm the ownership code and the quoted lines, and score each answer. Then decide.</p></div><span className="outline-label">{items.length} waiting</span></div>
+      <div className="page-heading"><div><p className="eyebrow">Admin · project interviews</p><h1>Review project interviews<span>.</span></h1><p>Run the AI review to re-read the repository at the recorded commit, confirm the ownership code and the quoted lines, and score each answer. Then decide.</p></div><span className="outline-label">{items.length} waiting</span></div>
       <AdminTabs current="interviews" />
       <InterviewReviewQueue items={items} />
     </div>

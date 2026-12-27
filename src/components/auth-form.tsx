@@ -51,7 +51,7 @@ export function AuthForm({ mode, callbackMessage }: { mode: "login" | "register"
     finally { setPending(false); }
   }
   return <div className="auth-form-content">
-        <p className="eyebrow auth-hello">{hello ? <><span className="auth-wave" aria-hidden="true">👋</span>{`${hello.toUpperCase()}${registering ? ", NICE TO MEET YOU" : ", WELCOME BACK"}`}</> : registering ? "NEW TO CAREERFORGE" : "ALREADY HAVE AN ACCOUNT"}</p>
+        <p className="eyebrow auth-hello">{hello ? <><span className="auth-wave" aria-hidden="true">👋</span>{`${hello}${registering ? ", nice to meet you" : ", welcome back"}`}</> : registering ? "New to CareerForge" : "Already have an account"}</p>
         <h2 id="auth-title">{registering ? "Create your account" : "Sign in to CareerForge"}</h2>
         <p className="auth-intro">{registering ? "Two minutes, then your private workspace is ready. You may need to confirm your email first." : "Pick up right where you left off."}</p>
         {callbackMessage && <p className="form-error" role="alert">{callbackMessage}</p>}

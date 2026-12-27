@@ -100,7 +100,7 @@ export function JobSearch({ initial, seeker: known, savedJobs, onSeeker, card }:
   const active = Object.entries(filters).some(([key, value]) => key !== "sort" && value) || savedOnly;
   const shown = savedOnly ? savedJobs : page.jobs, total = savedOnly ? savedJobs.length : page.total;
   return <>
-    <div className="page-heading"><div><p className="eyebrow">FIND YOUR DIRECTION</p><h1>Good things ahead<span>.</span></h1><p>Real openings in every field, from Lebanon and the region to remote roles and jobs abroad.</p></div><span className="outline-label">{page.live.toLocaleString("en")} live · {page.demo} demo</span></div>
+    <div className="page-heading"><div><p className="eyebrow">Find your direction</p><h1>Good things ahead<span>.</span></h1><p>Real openings in every field, from Lebanon and the region to remote roles and jobs abroad.</p></div><span className="outline-label">{page.live.toLocaleString("en")} live · {page.demo} demo</span></div>
     {!page.live && <div className="notice">No live listings are available right now. They appear after the next successful import from the job sources; only demo roles are shown meanwhile.</div>}
     {known ? <Preferences seeker={known} onSaved={preferences => { onSeeker({ ...known, preferences, known: known.known || preferences !== noPreferences }); change({ ...filters }); }} />
       : <div className={styles.guest}><p><strong>Everyone can browse.</strong> With a free account, jobs are sorted by how well they fit your profile, and you can save them.</p><div><Link className="button primary" href="/register">Create an account</Link><Link className="text-button" href="/login">Sign in</Link></div></div>}

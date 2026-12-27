@@ -32,7 +32,7 @@ export default async function Page() {
   });
   return <AppShell pageTitle="Workshops & certificates" privateAccount>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">LEARN · EARN · PROVE</p><h1>Workshops &amp; certificates<span>.</span></h1><p>Join CareerForge workshops run by approved trainers. Complete one and CareerForge issues a certificate anyone can check online.</p></div><Link href="/workshops" className="text-button">Free workshops from other organisers →</Link></div>
+      <div className="page-heading"><div><p className="eyebrow">Learn · earn · prove</p><h1>Workshops &amp; certificates<span>.</span></h1><p>Join CareerForge workshops run by approved trainers. Complete one and CareerForge issues a certificate anyone can check online.</p></div><Link href="/workshops" className="text-button">Free workshops from other organisers →</Link></div>
       <LearnerWorkshops workshops={view.workshops} enrollments={view.enrollments} certificates={view.certificates} origin={siteOrigin} now={now} />
       {taught.length > 0 && <section className="teaching" aria-labelledby="teaching-title">
         <h2 id="teaching-title">Workshops you teach</h2>

@@ -24,7 +24,7 @@
 .chat-search input { flex: 1; min-width: 0; padding: 8px 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; outline: none; box-shadow: none; }
 .chat-history-empty { margin: 8px 10px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
 .chat-group + .chat-group { margin-top: 14px; }
-.chat-group h2 { margin: 0 0 4px; padding: 0 10px; color: var(--muted); font: 500 10.5px/1.8 var(--mono); letter-spacing: .8px; text-transform: uppercase; }
+.chat-group h2 { margin: 0 0 4px; padding: 0 10px; color: var(--muted); font: 500 11px/1.8 var(--mono); letter-spacing: 0; text-transform: none; }
 .chat-group ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .chat-group li { position: relative; border-radius: 10px; transition: background .15s; }
 .chat-group li:hover, .chat-group li:focus-within { background: #182214; }
@@ -114,7 +114,7 @@
 .chat-answer li { padding-left: 4px; }
 .chat-answer li::marker { color: #9fd35d; font-weight: 600; }
 .chat-answer strong { color: var(--ink); font-weight: 600; }
-.assistant-test { display: inline-block; margin-bottom: 6px; padding: 1px 7px; border-radius: 999px; background: light-dark(#fff1f1, #2a1414); color: light-dark(#9b1c1c, #f1a5a5); font: 600 9px/1.6 var(--mono); font-style: normal; text-transform: uppercase; }
+.assistant-test { display: inline-block; margin-bottom: 6px; padding: 1px 7px; border-radius: 999px; background: light-dark(#fff1f1, #2a1414); color: light-dark(#9b1c1c, #f1a5a5); font: 600 11px/1.6 var(--mono); font-style: normal; text-transform: none; }
 .assistant-link { display: inline-flex; align-items: center; padding: 0 9px; margin: 0 1px; border-radius: 999px; background: #1f2b18; border: 1px solid #4a6531; color: #c6e49e; text-decoration: none; font-weight: 500; font-size: 13.5px; line-height: 1.65; vertical-align: 1px; }
 .assistant-link:hover { background: #2a3a1f; border-color: var(--green); }
 /* Sources: a number in the text, and the list of what the numbers are. */
@@ -155,7 +155,7 @@
 .chat-tools { display: flex; align-items: center; gap: 10px; }
 .chat-chips { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-left: -6px; padding: 2px; }
 .chat-chips::-webkit-scrollbar { display: none; }
-.chat-chips-label { flex-shrink: 0; padding: 0 4px 0 6px; color: var(--muted); font: 500 10.5px/1 var(--mono); letter-spacing: .8px; text-transform: uppercase; }
+.chat-chips-label { flex-shrink: 0; padding: 0 4px 0 6px; color: var(--muted); font: 500 11px/1 var(--mono); letter-spacing: 0; text-transform: none; }
 .chat-chip { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 8px; border-radius: 999px; border: 1px solid #33432a; background: transparent; color: var(--muted); font-size: 12.5px; white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
 .chat-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .chat-chip-tick { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #4a5b3c; color: transparent; font-size: 10px; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }

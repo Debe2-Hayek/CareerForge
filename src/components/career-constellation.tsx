@@ -21,7 +21,7 @@ export function CareerConstellation({ sky, action }: { sky: Sky; action: Journey
   const total = checked + pending + stated;
   return <section className="constellation" aria-labelledby="constellation-title">
     <div className="constellation-copy">
-      <p className="constellation-eyebrow"><span className="live-dot" /> YOUR CAREER CONSTELLATION</p>
+      <p className="constellation-eyebrow"><span className="live-dot" /> Your career constellation</p>
       <h2 id="constellation-title">Every proof<br />lights a <em>star.</em></h2>
       <p>{total ? `${checked} of ${total} facts in your profile ${checked === 1 ? "is" : "are"} checked${pending ? `, ${pending} waiting for a reviewer` : ""}. Prove the rest to light up your sky.` : "Add your education, work, skills and languages: each one becomes a star, and proof makes it shine."}</p>
       <div className="constellation-actions">

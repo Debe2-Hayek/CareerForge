@@ -183,7 +183,7 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
 
   return <div className="profile-history-page">
     <Link href="/account" className="text-button">← Back to profile</Link>
-    <div className="page-heading"><div><p className="eyebrow">YOUR PRIVATE PROFILE</p><h1>Education &amp; experience.</h1><p>Save the details behind your story, then include them in your saved-profile CV.</p></div>
+    <div className="page-heading"><div><p className="eyebrow">Your private profile</p><h1>Education &amp; experience.</h1><p>Save the details behind your story, then include them in your saved-profile CV.</p></div>
       <div className="history-page-actions"><button type="button" className="button dark" onClick={reload} disabled={!ready || pending}>Reload saved records</button><Link className="button primary" href="/cv/saved">Preview saved CV</Link></div>
     </div>
     <p className="history-evidence-note">These records are self-reported. Issuer and employer verification are not connected. Your existing profile summaries remain separate.</p>
@@ -211,7 +211,7 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
       <section className="history-section" aria-label="Saved education">
         <div className="section-heading"><div><h2>Education</h2><p>{history.education.length} of 20 records</p></div><button ref={educationAdd} type="button" className="button dark" onClick={() => openDraft("education")} disabled={!ready || pending || history.education.length >= 20}>Add education</button></div>
         {history.education.length ? newestFirst(history.education).map(record => <article className="panel history-card" key={record.id}>
-          <p className="eyebrow">SELF-REPORTED</p><h3>{record.institution}</h3><p className="history-record-title">{record.degree}</p>
+          <p className="eyebrow">Self-reported</p><h3>{record.institution}</h3><p className="history-record-title">{record.degree}</p>
           {formatHistoryPeriod(record) && <p className="muted-note">{formatHistoryPeriod(record)}</p>}
           {record.gpa !== null && <p>{formatHistoryGpa(record)}</p>}
           <div className="history-card-actions"><button type="button" className="text-button" onClick={() => openDraft("education", record)} disabled={!ready || pending} aria-label={"Edit education at " + record.institution}>Edit</button>
@@ -221,7 +221,7 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
       <section className="history-section" aria-label="Saved experience">
         <div className="section-heading"><div><h2>Experience</h2><p>{history.experience.length} of 50 records</p></div><button ref={experienceAdd} type="button" className="button dark" onClick={() => openDraft("experience")} disabled={!ready || pending || history.experience.length >= 50}>Add experience</button></div>
         {history.experience.length ? newestFirst(history.experience).map(record => <article className="panel history-card" key={record.id}>
-          <p className="eyebrow">SELF-REPORTED</p><h3>{record.role}</h3><p className="history-record-title">{record.company}</p>
+          <p className="eyebrow">Self-reported</p><h3>{record.role}</h3><p className="history-record-title">{record.company}</p>
           {formatHistoryPeriod(record) && <p className="muted-note">{formatHistoryPeriod(record)}</p>}
           {record.description && <p className="history-description">{record.description}</p>}
           <div className="history-card-actions"><button type="button" className="text-button" onClick={() => openDraft("experience", record)} disabled={!ready || pending} aria-label={"Edit experience at " + record.company}>Edit</button>

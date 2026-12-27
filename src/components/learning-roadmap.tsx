@@ -79,12 +79,12 @@ export function LearningRoadmap({ profile, jobs: catalog, targetId, trackId, evi
   return <div className={styles.page}>
     <header className={styles.hero}>
       <div>
-        <p className={styles.kicker}>YOUR NEXT SKILL, IN THE RIGHT ORDER</p>
+        <p className={styles.kicker}>Your next skill, in the right order</p>
         <h1>A learning roadmap built around where you want to go.</h1>
         <p className={styles.lede}>Choose a career path or a real role. CareerForge turns trusted roadmap.sh topics into an ordered plan with practical work and a clear definition of done.</p>
       </div>
       <aside className={styles.sourceCard} aria-label="Roadmap source and method">
-        <span>CURATED WITH</span>
+        <span>Curated with</span>
         <strong>roadmap.sh</strong>
         <p>CareerForge adds the role fit, practice brief and evidence criteria. The original topic map stays one click away.</p>
         <a href="https://roadmap.sh/" target="_blank" rel="noopener noreferrer">Visit roadmap.sh<span className="sr-only"> (opens in a new tab)</span></a>
@@ -93,7 +93,7 @@ export function LearningRoadmap({ profile, jobs: catalog, targetId, trackId, evi
 
     <section className={styles.trackSection} aria-labelledby="track-heading">
       <div className={styles.sectionHeading}>
-        <div><p className={styles.kicker}>01 / CHOOSE A DIRECTION</p><h2 id="track-heading">Six paths. One useful next step.</h2></div>
+        <div><p className={styles.kicker}>01 / Choose a direction</p><h2 id="track-heading">Six paths. One useful next step.</h2></div>
         <p>Each path moves from foundations to a portfolio-ready capstone. Pick one now, or use a role below to personalize it.</p>
       </div>
       <div className={styles.trackGrid}>
@@ -119,7 +119,7 @@ export function LearningRoadmap({ profile, jobs: catalog, targetId, trackId, evi
 
     <section className={styles.targetSection} aria-labelledby="target-heading">
       <div>
-        <p className={styles.kicker}>02 / MAKE IT YOURS</p>
+        <p className={styles.kicker}>02 / Make it yours</p>
         <h2 id="target-heading">Aim at a role you care about.</h2>
         <p>Selecting a role highlights its missing requirements without pretending that a profile keyword proves proficiency.</p>
       </div>
@@ -141,7 +141,7 @@ export function LearningRoadmap({ profile, jobs: catalog, targetId, trackId, evi
     {plan ? <section className={styles.plan} aria-labelledby="plan-heading">
       <header className={styles.planHeader}>
         <div>
-          <p className={styles.kicker}>03 / YOUR ROADMAP</p>
+          <p className={styles.kicker}>03 / Your roadmap</p>
           <p className={styles.planContext}>{target ? `Built for ${target.title} at ${target.company}` : "Curated career path"}</p>
           <h2 id="plan-heading">{plan.track.title}</h2>
           <p>{plan.track.outcome}</p>
@@ -170,7 +170,7 @@ export function LearningRoadmap({ profile, jobs: catalog, targetId, trackId, evi
       </div>
 
       <section className={styles.capstone} aria-labelledby="capstone-heading">
-        <div><span>FINAL PROOF PROJECT</span><strong>{String(totalSteps + 1).padStart(2, "0")}</strong></div>
+        <div><span>Final proof project</span><strong>{String(totalSteps + 1).padStart(2, "0")}</strong></div>
         <div><h3 id="capstone-heading">{plan.capstone.title}</h3><p>{plan.capstone.brief}</p></div>
         <div><h4>Evidence to produce</h4><p>{plan.capstone.proof}</p></div>
       </section>
@@ -180,7 +180,7 @@ export function LearningRoadmap({ profile, jobs: catalog, targetId, trackId, evi
         <p>Source reviewed {plan.source.reviewedAt}. No roadmap.sh content or progress is imported into your account.</p>
       </footer>
     </section> : <section className={styles.emptyPlan}>
-      <span>START WITH A DIRECTION</span>
+      <span>Start with a direction</span>
       <h2>Your roadmap should answer “what do I do next?”</h2>
       <p>Choose one of the six career paths or select a target role. You will get an ordered plan—not a wall of disconnected topics.</p>
     </section>}

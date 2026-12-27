@@ -114,7 +114,7 @@ try {
   await expect(card.locator(".job-company small")).toHaveText("Live listing · via Himalayas");
   await card.locator("button.job-title").click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator(".eyebrow")).toHaveText("LIVE LISTING · VIA HIMALAYAS");
+  await expect(dialog.locator(".eyebrow")).toHaveText("Live listing · via Himalayas");
   const apply = dialog.getByRole("link", { name: /^Apply on Himalayas/ });
   const title = await dialog.locator("h2").textContent();
   const row = (await db.query("select apply_url, source_url from public.job_postings where source='himalayas' and title=$1 limit 1", [title])).rows[0];

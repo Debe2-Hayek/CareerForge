@@ -22,7 +22,7 @@ export default async function Page() {
   if (!rows) return <AppShell pageTitle="Project interviews" privateAccount><div className="empty-state"><h1>Project interviews are temporarily unavailable.</h1><Link href="/account/projects" className="button primary">Try again</Link></div></AppShell>;
   return <AppShell pageTitle="Project interviews" privateAccount>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">PROVE WHAT YOU BUILT</p><h1>Project interviews<span>.</span></h1><p>Answer questions about your own code. A reviewed interview is strong evidence that the project is really yours.</p></div><Link href="/account/verification" className="text-button">← Verify your profile</Link></div>
+      <div className="page-heading"><div><p className="eyebrow">Prove what you built</p><h1>Project interviews<span>.</span></h1><p>Answer questions about your own code. A reviewed interview is strong evidence that the project is really yours.</p></div><Link href="/account/verification" className="text-button">← Verify your profile</Link></div>
       <ProjectInterviews rows={rows} serverNow={new Date().toISOString()} />
     </div>
   </AppShell>;

@@ -5,6 +5,9 @@
 // as written and new styles get a light version without extra work. Which one applies
 // follows `color-scheme` (see :root in visual-system.css).
 //
+// The dark theme is calmed in the same step: near-black surfaces, hairlines and grey text were written with a green
+// tint, and keep only a trace of it (see darkOf), so the one bright green stands out.
+//
 // To choose a light colour by hand, write light-dark(#light, #dark) in the stylesheet; it is
 // left alone, and so is any rule for one theme only (:root[data-theme="light"] ...). Things
 // that look the same in both themes (paper, published portfolios, print) are in `keep`.
@@ -87,6 +90,20 @@ function lightOf(hex, kind = "colour") {
   return write(inGamut(lightness, chroma, h), alpha);
 }
 
+/** The dark theme's own colour, with the green taken out of its neutrals and glows. Bright and other colours stay. */
+function darkOf(hex, kind = "colour") {
+  const { rgb, alpha } = parse(hex);
+  const [L, C, h] = toOklch(rgb);
+  const hue = ((h * 180) / Math.PI + 360) % 360;
+  if (alpha === 0 || hue < 95 || hue > 165 || L > 0.93) return hex;
+  if (kind === "shadow") return L > 0.45 ? write(rgb, alpha * 0.25) : hex;
+  // A see-through tint of the bright green is a glow or a soft fill.
+  if (C > 0.07 && L > 0.6) return alpha < 0.45 ? write(inGamut(L, C * 0.5, h), alpha * 0.7) : hex;
+  if (L > 0.6) return write(inGamut(L, C * 0.35, h), alpha);
+  // Surfaces and hairlines: closer together, so cards read as soft planes and not as outlined boxes.
+  return write(inGamut(L > 0.27 && L < 0.5 ? 0.27 + (L - 0.27) * 0.45 : L, C * (L > 0.5 ? 0.6 : 0.16), h), alpha);
+}
+
 // light-dark() and url() are matched first so that nothing inside them is touched.
 const colours = /light-dark\([^()]*\)|url\((?:"[^"]*"|'[^']*'|[^)]*)\)|#[0-9a-f]{8}\b|#[0-9a-f]{6}\b|#[0-9a-f]{3,4}\b/gi;
 const isShadow = declaration => /shadow/.test(declaration.prop) || (declaration.prop === "filter" && declaration.value.includes("drop-shadow"));
@@ -110,7 +127,8 @@ const plugin = () => ({
     const value = declaration.value.replace(colours, match => {
       if (!match.startsWith("#")) return match;
       const light = lightOf(match, kind);
-      return light.toLowerCase() === match.toLowerCase() ? match : `light-dark(${light}, ${match})`;
+      const dark = darkOf(match, kind);
+      return light.toLowerCase() === dark.toLowerCase() ? match : `light-dark(${light}, ${dark})`;
     });
     if (value !== declaration.value) declaration.value = value;
   }
@@ -119,3 +137,4 @@ plugin.postcss = true;
 
 module.exports = plugin;
 module.exports.lightOf = lightOf;
+module.exports.darkOf = darkOf;

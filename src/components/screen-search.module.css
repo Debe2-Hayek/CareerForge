@@ -1,0 +1,57 @@
+/* The homepage strip: a typed sentence over a drifting row of screens. */
+.root { --high: clamp(330px, 31vw, 440px); --gap: 16px; }
+.bar { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+.query { display: flex; align-items: center; min-height: 1.4em; font-size: clamp(24px, 2.9vw, 38px); font-weight: 600; letter-spacing: -.025em; line-height: 1.3; }
+.query b { width: 3px; height: 1.05em; margin-left: 4px; border-radius: 2px; background: var(--green); }
+.query b[data-blink] { animation: blink 1.1s steps(1) infinite; }
+.mark { position: relative; flex: none; display: grid; width: .95em; height: .95em; margin-right: .38em; }
+.mark svg { width: 100%; height: 100%; }
+/* A small star appears on the magnifier once the sentence is complete. */
+.mark i { position: absolute; top: -.1em; right: -.12em; width: .38em; height: .38em; background: var(--green); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); transform: scale(0) rotate(-90deg); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.mark[data-done] i { transform: none; }
+
+.window { margin-top: 30px; overflow-x: auto; scrollbar-width: none; }
+.window::-webkit-scrollbar { display: none; }
+.track { display: flex; width: max-content; }
+.track ul { display: flex; flex: none; gap: var(--gap); margin: 0; padding: 0 var(--gap) 0 0; list-style: none; }
+.track li { position: relative; flex: none; width: calc(var(--high) * 1.52); height: var(--high); overflow: hidden; border-radius: 28px; background: var(--raised); }
+.track li[data-phone] { width: calc(var(--high) * .8); }
+.face { position: absolute; inset: 0; display: grid; place-items: center; padding: 26px 40px; }
+.track li[data-phone] .face { padding: 34px 13% 0; place-items: stretch; }
+.badge { position: absolute; z-index: 5; top: 18px; left: 18px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: var(--green); color: var(--accent-ink); box-shadow: 0 8px 20px #0000002e; }
+.badge svg { width: 23px; height: 23px; }
+/* The demos are drawn for a taller stage; here they are pictures, so they shrink as a whole. */
+.face > :global(.r-scene) { width: 470px; zoom: 1.08; }
+.face > :global(.r-scene.r-wide) { width: 520px; zoom: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .window { overflow: hidden; }
+  .track { animation: drift 80s linear infinite; animation-play-state: paused; }
+  .window[data-moving] .track { animation-play-state: running; }
+  .window[data-moving]:hover .track { animation-play-state: paused; }
+  .face[data-leaving] { animation: leave .6s var(--turn) ease both; }
+  .face[data-entering] { animation: enter .7s calc(var(--turn) + 60ms) ease both; }
+}
+@media (prefers-reduced-motion: reduce) { .face[data-leaving] { display: none; } .query b { animation: none !important; } }
+@keyframes drift { to { transform: translateX(-50%); } }
+@keyframes leave { to { opacity: 0; filter: blur(14px); visibility: hidden; } }
+@keyframes enter { from { opacity: 0; filter: blur(14px); } }
+@keyframes blink { 50% { opacity: 0; } }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; max-width: 1280px; margin: 26px auto 0; padding: 0 32px; }
+.controls > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.controls button { min-height: 44px; padding: 0 18px; border-radius: 999px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; transition: background .2s, color .2s; }
+.controls button:hover { color: var(--ink); background: var(--raised); }
+.controls button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+.controls button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.controls .pause { display: grid; place-items: center; width: 46px; min-height: 46px; padding: 0; background: var(--raised); color: var(--ink); }
+.note { max-width: 1280px; margin: 14px auto 0; padding: 0 32px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 760px) {
+  .root { --high: 340px; --gap: 12px; }
+  .bar, .controls, .note { padding: 0 20px; }
+  .face > :global(.r-scene), .face > :global(.r-scene.r-wide) { zoom: .84; }
+  .controls > div:first-child { flex-wrap: nowrap; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; max-width: 100vw; }
+  .controls > div:first-child button { flex: none; }
+}
+.window:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }

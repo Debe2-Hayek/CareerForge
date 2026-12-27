@@ -25,7 +25,7 @@
 .check-card[data-state="passed"] { border-color: #4a6531; background: linear-gradient(160deg, #1d2a16, #151d11 70%); }
 .check-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .check-mono { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: #1f2b18; color: #c6e49e; font: 600 15px/1 var(--mono); text-transform: none; box-shadow: inset 0 0 0 1px #33452a; }
-.check-state { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid #35432b; color: var(--muted); font: 600 10.5px/1.3 var(--mono); letter-spacing: .4px; text-transform: uppercase; }
+.check-state { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid #35432b; color: var(--muted); font: 600 11px/1.3 var(--mono); letter-spacing: 0; text-transform: none; }
 .check-state i { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 9px; font-style: normal; }
 [data-state="passed"] .check-state { border-color: #6f9a40; color: #c6e49e; }
 [data-state="ready"] .check-state, [data-state="open"] .check-state { border-color: #4a6531; color: var(--ink); }

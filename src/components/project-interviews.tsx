@@ -49,7 +49,7 @@ function Interview({ row, offset, onChanged }: { row: InterviewRow; offset: numb
 
   return <article className="panel interview-card" data-status={row.status} aria-labelledby={`interview-${row.id}`}>
     <header className="interview-head">
-      <div><p className="eyebrow">{statusText[row.status].toUpperCase()}</p><h3 id={`interview-${row.id}`}><a href={`https://${repo}`} target="_blank" rel="noopener noreferrer">{repo}<span className="sr-only"> (opens in a new tab)</span> ↗</a></h3></div>
+      <div><p className="eyebrow">{statusText[row.status]}</p><h3 id={`interview-${row.id}`}><a href={`https://${repo}`} target="_blank" rel="noopener noreferrer">{repo}<span className="sr-only"> (opens in a new tab)</span> ↗</a></h3></div>
       {row.status === "in_progress" && row.deadline_at && <Clock deadline={row.deadline_at} offset={offset} onEnd={() => setEnded(true)} />}
     </header>
 
@@ -107,7 +107,7 @@ export function ProjectInterviews({ rows, serverNow }: { rows: InterviewRow[]; s
   return <div className="interviews">
     <section className="panel interview-new" aria-labelledby="interview-new-title">
       <div>
-        <p className="eyebrow">PROVE A PROJECT</p>
+        <p className="eyebrow">Prove a project</p>
         <h2 id="interview-new-title">Show you built it</h2>
         <p>Anyone can copy a repository. Explaining your own code is hard to fake: link a public GitHub project, prove it is yours, then answer four questions about specific lines in 20 minutes. A reviewer checks the answers against the code.</p>
       </div>

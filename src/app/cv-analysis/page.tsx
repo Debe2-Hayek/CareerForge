@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   if (!data) return <AppShell pageTitle="CV analysis" privateAccount><div className="empty-state"><h1>CV analysis is temporarily unavailable.</h1><p>We could not load your profile or saved jobs.</p><Link href="/cv-analysis" className="button primary">Try again</Link></div></AppShell>;
   return <AppShell pageTitle="CV analysis" privateAccount displayName={data.name}>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">CV VS JOB</p><h1>Will your CV land this job<span>?</span></h1><p>Pick a job and see how your saved profile matches it, what is missing and what to do next. Proven skills count more.</p></div></div>
+      <div className="page-heading"><div><p className="eyebrow">CV vs job</p><h1>Will your CV land this job<span>?</span></h1><p>Pick a job and see how your saved profile matches it, what is missing and what to do next. Proven skills count more.</p></div></div>
       <CvAnalysis candidate={data.candidate} jobs={data.jobs} initialJobId={requested} />
     </div>
   </AppShell>;

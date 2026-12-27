@@ -1,0 +1,168 @@
+/* ---------- The calm layer ----------
+   Loaded last. One font, soft planes instead of outlined boxes, round buttons, sentence-case labels and more space, for
+   the homepage and the app alike. Colours are calmed in postcss/light-theme.cjs; this file sets shape and type. */
+@font-face { font-family: "Instrument Sans Extended"; src: url("./fonts/instrument-sans-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F; }
+:root { --sans: var(--font-sans), "Instrument Sans Extended", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --round: 24px;
+  /* A plane is a card on the page; an inset is a part on a card. */
+  --plane: light-dark(#f3f3f2, #181a18); --inset: light-dark(#ffffff, #20231f); --tool: var(--green);
+  /* Labels, counts and dates use the same font as everything else; only real code is set in a code font. */
+  --mono: var(--sans); }
+code, pre, kbd, samp, [class*="code" i]:not(button) { --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+body { font-family: var(--sans); }
+
+/* Type: tight headings, quiet labels. */
+h1 { font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+h2, h3 { letter-spacing: -.02em; }
+.eyebrow { color: var(--muted); font: 500 13px/1.6 var(--sans); letter-spacing: -.005em; text-transform: none; }
+.lp .eyebrow { font-size: 15px; letter-spacing: -.01em; }
+.page-heading p:not(.eyebrow) { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+/* Buttons are pills everywhere. */
+.button { border-radius: 999px; font-size: 13.5px; padding-inline: 21px; gap: 12px; }
+.primary { box-shadow: none; }
+.primary:hover { box-shadow: none; }
+.button.primary::after { content: none; }
+
+/* Cards are soft planes: no outline, larger corners. */
+.panel, .job-card, .stat-card, .profile-setup, .portfolio-publication, .next-step, .pipeline > div, .notice, .workspace-data-note[open] { border-color: transparent; border-radius: var(--round); }
+.panel, .job-card, .stat-card, .pipeline > div { background: var(--surface); box-shadow: none; }
+.panel:hover, .profile-setup:hover, .stat-card:hover { border-color: transparent; box-shadow: none; }
+:root[data-theme="light"] :is(.panel, .job-card, .stat-card, .pipeline > div) { background: var(--raised); }
+.job-card { transition: background .2s, transform .25s; }
+.job-card.is-live { border-color: transparent; }
+.tag { border-color: transparent; border-radius: 99px; padding-inline: 10px; }
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { border-radius: 14px; }
+
+/* The moving background stays, further back, so text is always on calm ground. */
+.ambient canvas { opacity: .5; }
+:root[data-theme="light"] .ambient canvas { opacity: .2; }
+
+/* ---------- Homepage ---------- */
+.lp-hero { display: block; max-width: none; padding: clamp(140px, 17vh, 190px) 32px 0; text-align: center; }
+.lp-hero-copy::before { inset: -80px 0; }
+.lp-hero h1 { max-width: 15.5ch; margin: 0 auto; font-size: clamp(44px, 6.4vw, 94px); font-weight: 600; letter-spacing: -.04em; line-height: 1.02; }
+/* Three emblems take turns on a small tile inside the headline. */
+.lp-inline { position: relative; display: inline-block; width: .86em; height: .86em; margin: 0 .03em; border-radius: .22em; background: light-dark(#0a0a0a, #2b2f29); vertical-align: -.1em; overflow: hidden; }
+.lp-inline i { position: absolute; inset: 9%; background: var(--obj) center / contain no-repeat; opacity: 0; }
+.lp-inline i:first-child { opacity: 1; }
+.lp-lede { max-width: 480px; margin: 28px auto 0; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; text-wrap: balance; }
+.lp-actions { justify-content: center; gap: 10px; margin-top: 30px; }
+.lp-actions .button, .lp-more .button { min-height: 50px; padding: 12px 24px; font-size: 15px; }
+.button.lp-ghost, .button.lp-ghost:hover { border: 0; background: var(--raised); color: var(--ink); }
+.button.lp-ghost:hover { background: light-dark(#e9e9e7, #292c28); }
+.lp-stage { display: grid; grid-template-columns: 1fr minmax(0, 460px) 1fr; align-items: center; gap: 28px; max-width: 1280px; height: 560px; margin: clamp(48px, 7vh, 84px) auto 0; padding: 0 28px; overflow: hidden; border-radius: 36px; background: var(--raised); text-align: left; }
+.lp-stage .lp-mock { padding: 30px 0 40px; }
+.lp-stage .lp-mock-glow { display: none; }
+.lp-stage .lp-card { border-color: transparent; border-radius: 22px; background: var(--paper); box-shadow: 0 40px 80px -40px #0000008c; }
+.lp-side { display: grid; min-width: 0; }
+.lp-side .r-scene { width: 420px; zoom: .82; }
+.lp-side-a { justify-content: end; translate: 0 70px; }
+.lp-side-b { justify-content: start; translate: 0 56px; }
+.lp-marquee { margin-top: 44px; border: 0; background: none; }
+.lp-marquee li { gap: 44px; padding-right: 44px; color: var(--muted); font: 500 16px var(--sans); letter-spacing: -.02em; text-transform: none; }
+.lp-marquee li::after { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .4; }
+
+.lp-section { padding-top: clamp(100px, 12vw, 180px); }
+.lp-section-head h2, .lp-principles-head h2, .lp-say h2, .lp-cta-panel h2 { margin: 0; font-size: clamp(34px, 4.4vw, 62px); font-weight: 600; letter-spacing: -.035em; line-height: 1.07; text-wrap: balance; }
+.lp-cta-panel h2 { margin-inline: auto; }
+.lp-section-head > p:not(.eyebrow) { margin-top: 18px; font-size: 18px; line-height: 1.55; }
+.lp-section-head, .lp-center { max-width: 760px; margin-inline: auto; text-align: center; }
+.lp-section-head > p { margin-inline: auto; }
+
+.lp-wish { padding-top: clamp(100px, 12vw, 180px); scroll-margin-top: 60px; }
+.lp-say { max-width: 1280px; margin: 0 auto clamp(40px, 5vw, 72px); padding: 0 32px; }
+/* The second sentence continues the first one, only quieter. */
+.lp-say p { max-width: 21ch; max-width: min(25ch, 100%); margin-top: .35em; color: var(--muted); font-size: clamp(26px, 3.3vw, 46px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+.lp-notes { margin: 16px 0 0; padding: 14px; border-radius: 14px; background: var(--raised); font-size: 13px; line-height: 1.6; }
+
+.lp-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.lp-tools a { display: grid; justify-items: center; align-content: start; height: 100%; padding: 34px 28px 32px; border-radius: 28px; background: var(--raised); text-align: center; transition: background .25s; }
+.lp-tools a:hover { background: light-dark(#ececea, #242723); }
+.lp-tools a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.lp-tools h3 { margin-top: 20px; font-size: 24px; font-weight: 600; letter-spacing: -.035em; }
+.lp-tools p { max-width: 32ch; margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: balance; }
+.lp-tools small { margin-top: 14px; font-size: 13px; font-weight: 500; }
+.lp-object { position: relative; display: grid; width: 132px; height: 132px; }
+:root[data-theme="light"] .lp-object i { filter: brightness(.82) contrast(1.35); }
+.lp-object i { background: var(--obj) center / contain no-repeat; transition: transform .5s cubic-bezier(.2, 1.4, .4, 1); }
+.lp-tools a:hover .lp-object i { transform: translateY(-6px) scale(1.06) rotate(-3deg); }
+.lp-more { display: flex; justify-content: center; }
+
+.lp-steps::before { content: none; }
+.lp-step.spot-card { border-color: transparent; border-radius: 28px; background: var(--raised); box-shadow: none; }
+.lp-step-num { color: var(--muted); font: 500 15px var(--sans); letter-spacing: 0; }
+.lp-step-num::after { content: none; }
+.lp-step-icon { border: 0; border-radius: 15px; background: var(--green); color: var(--accent-ink); }
+.lp-step h3, .lp-principle h3 { font-weight: 600; }
+.lp-step p:not(.lp-step-num), .lp-principle p { line-height: 1.6; }
+.lp-principle > span { color: var(--muted); font: 500 15px var(--sans); letter-spacing: 0; }
+.lp-cta-panel { border-radius: 36px; background: var(--raised); }
+.lp-cta-panel::before { content: none; }
+.lp-cta-panel > p:not(.eyebrow):not(.lp-caption) { margin-top: 18px; color: var(--muted); line-height: 1.55; }
+.lp-gradient { background: none; -webkit-text-fill-color: currentColor; color: var(--muted); animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-inline i { animation: lp-turns 9s calc(var(--i) * 3s) cubic-bezier(.3, 1.3, .5, 1) infinite both; }
+  @keyframes lp-turns { 0% { opacity: 0; transform: translateY(70%) scale(.6); } 5%, 30% { opacity: 1; transform: none; } 35%, 100% { opacity: 0; transform: translateY(-70%) scale(.6); } }
+}
+@media (max-width: 1040px) { .lp-stage { grid-template-columns: minmax(0, 460px); justify-content: center; } .lp-side { display: none; } .lp-tools { grid-template-columns: 1fr 1fr; } .lp-steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) {
+  .lp-hero { padding: 118px 20px 0; }
+  .lp-stage { height: auto; padding: 6px 18px; border-radius: 28px; }
+  .lp-say { padding: 0 20px; }
+  .lp-tools, .lp-steps { grid-template-columns: 1fr; }
+  .lp-tools a { padding: 26px 22px; }
+  .lp-object { width: 104px; height: 104px; }
+}
+
+/* The homepage header: its button stays small, so the phone menu keeps its place. */
+.lp-island .button { padding-inline: 16px; gap: 8px; }
+@media (max-width: 430px) { .lp-island { gap: 4px; } .lp-island .button { padding-inline: 13px; font-size: 13px; } .lp-brand { font-size: 16px; } }
+
+/* The side menu: quieter headings, soft rounded items. */
+.app-nav-heading { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.app-nav-item { font-size: 14px; }
+.app-nav-item:hover { border-color: transparent; background: var(--plane); }
+.app-sidebar .app-nav-item.selected { border-color: transparent; background: var(--raised); box-shadow: none; color: var(--ink); }
+.app-nav-icon, .app-nav-item:hover .app-nav-icon { border-color: transparent; }
+.app-nav-item.selected .app-nav-icon { border-color: transparent; background: var(--green); color: var(--accent-ink); box-shadow: none; }
+.app-nav-item.selected::before { box-shadow: none; }
+.feature-directory-link, .app-sidebar-account { border-color: transparent; background: var(--plane); }
+.app-sidebar-account:hover, .feature-directory-link:hover { border-color: transparent; background: var(--raised); }
+.cmdk-trigger { border-color: transparent; border-radius: 99px; background: var(--plane); }
+
+/* Overview: the path, its next step and the constellation. */
+.journey, .constellation { border-color: transparent; border-radius: 32px; background: var(--plane); box-shadow: none; }
+.journey-count { border-color: transparent; background: var(--inset); }
+.journey-step { border: 1px solid transparent; border-radius: 20px; background: var(--inset); }
+.journey-step[data-state="done"] { border-color: transparent; background: var(--inset); }
+.journey-step[data-state="now"] { border-color: var(--green); background: var(--inset); box-shadow: none; }
+.journey-action { border-color: transparent; border-radius: 20px; background: var(--inset); }
+
+/* Lists inside cards: filled rows instead of outlined ones. */
+.claim-row, .review-files > li, .language-list > li, .language-review, .trust-fact, .certificate-list > li, .learner-workshop, .roster-list > li, .interview-question, .interview-summary, .draft-question, .proof-link, .fit-job, .fit-skill-list li, .fit-steps a, .career-topic, .toolkit-list li, .strength-steps a, .docs-card-link, .chat-starters button, .check-option { border-color: transparent; border-radius: 18px; background: var(--inset); }
+.fit-tabs, .admin-tabs, .learning-mode-nav { border-color: transparent; border-radius: 99px; background: var(--inset); }
+:is(.fit-tabs, .admin-tabs, .learning-mode-nav) :is(a, button) { border-radius: 99px; }
+.page-heading ~ :is(.fit-tabs, .admin-tabs, .learning-mode-nav) { background: var(--plane); }
+
+/* Sign-in and the admin dashboard. */
+.auth-mode-switch, .auth-mode-switch a, .auth-mode-indicator { border-radius: 99px; }
+.auth-mode-switch { border-color: transparent; }
+.admin-stat, .admin-stat:hover { border-color: transparent; border-radius: var(--round); background: var(--plane); }
+.admin-empty { border-color: transparent; border-radius: 18px; background: var(--inset); }
+.admin-list li:not([data-warn]) { border-color: transparent; border-radius: 18px; background: var(--inset); }
+
+/* The assistant. */
+.chat { border-color: transparent; border-radius: 32px; background: var(--plane); box-shadow: none; }
+.chat-side { border-right-color: transparent; background: light-dark(#ececea, #131513); }
+.chat-new { border-color: transparent; border-radius: 99px; background: var(--inset); color: var(--ink); }
+.chat-composer { border-color: transparent; background: var(--inset); box-shadow: 0 12px 40px -20px #00000059; }
+
+/* Finding jobs. */
+.filter-bar { border-color: transparent; border-radius: var(--round); background: var(--plane); }
+.outline-label { border-color: transparent; border-radius: 99px; background: var(--plane); }
+.strength-steps li.done a { border-color: transparent; background: var(--inset); }
+.nav-lens { border-radius: 14px; background: var(--raised); box-shadow: none; }
+.nav-lens::before { box-shadow: none; }
+.empty-state, .trust-empty, .muted-note.boxed { border-color: transparent; border-radius: var(--round); background: var(--plane); }
+.panel :is(.empty-state, .trust-empty) { background: var(--inset); }

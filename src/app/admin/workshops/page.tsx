@@ -31,7 +31,7 @@ export default async function Page() {
   const now = new Date().toISOString();
   return <AppShell pageTitle="Workshops (admin)" privateAccount>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">ADMIN · WORKSHOPS &amp; CERTIFICATES</p><h1>CareerForge workshops<span>.</span></h1><p>Create a workshop, assign its trainer and record the trainer agreement. The trainer (or you) records attendance; certificates are issued once, from that record, after the session ends.</p></div><span className="outline-label">{items.length} {items.length === 1 ? "workshop" : "workshops"}</span></div>
+      <div className="page-heading"><div><p className="eyebrow">Admin · workshops &amp; certificates</p><h1>CareerForge workshops<span>.</span></h1><p>Create a workshop, assign its trainer and record the trainer agreement. The trainer (or you) records attendance; certificates are issued once, from that record, after the session ends.</p></div><span className="outline-label">{items.length} {items.length === 1 ? "workshop" : "workshops"}</span></div>
       <AdminTabs current="workshops" />
       <details className="panel workshop-new"><summary>New workshop</summary><WorkshopEditor /></details>
       {items.map(({ workshop, roster }) => <article key={workshop.id} className="admin-workshop" data-status={workshop.status}>

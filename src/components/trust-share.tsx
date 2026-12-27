@@ -34,7 +34,7 @@ export function TrustShare({ initialSlug, origin, count, preview }: { initialSlu
   return <section className="panel trust-share" aria-labelledby="trust-share-title" data-enabled={slug ? "on" : "off"}>
     <div className="trust-share-head">
       <div>
-        <p className="eyebrow">SHARE WHAT IS CHECKED</p>
+        <p className="eyebrow">Share what is checked</p>
         <h2 id="trust-share-title">Checked-profile link</h2>
         <p>A private page employers can open from your CV: it lists only the {count === 1 ? "1 fact" : `${count} facts`} CareerForge checked, with how and when. Nothing self-declared, no files, no contact details. Off until you turn it on.</p>
       </div>

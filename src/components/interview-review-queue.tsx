@@ -43,7 +43,7 @@ function ReviewCard({ item, onDone }: { item: InterviewQueueItem; onDone: (text:
   return <article className="panel interview-review" aria-labelledby={`ir-${item.id}`}>
     <header className="interview-head">
       <div>
-        <p className="eyebrow">PROJECT INTERVIEW · {item.ownerName}</p>
+        <p className="eyebrow">Project interview · {item.ownerName}</p>
         <h3 id={`ir-${item.id}`}><a href={`https://github.com/${repo}${item.commitSha ? `/tree/${item.commitSha}` : ""}`} target="_blank" rel="noopener noreferrer">{repo} ↗</a></h3>
         <small>Commit {item.commitSha?.slice(0, 7) ?? "?"} · answered in {used ?? "?"} of 20 minutes · ownership code <code>{item.ownershipCode}</code></small>
       </div>

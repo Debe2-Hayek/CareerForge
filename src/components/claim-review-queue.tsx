@@ -224,7 +224,7 @@ function ReviewCard({ item, onDecided }: { item: QueueItem; onDecided: (text: st
   return <article className={`panel review-card${duplicates || badLink ? " has-duplicate" : ""}`} aria-labelledby={`review-${item.id}`}>
     <header>
       <div>
-        <p className="eyebrow">{kindLabel[item.kind].toUpperCase()} · {item.ownerName}</p>
+        <p className="eyebrow">{kindLabel[item.kind]} · {item.ownerName}</p>
         <h3 id={`review-${item.id}`}>{item.subject}</h3>
         <small>Sent {when.format(new Date(item.updatedAt))}</small>
         {item.language && <LanguageScore info={item.language} />}

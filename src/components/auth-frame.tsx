@@ -16,7 +16,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
     </header>
     <main className="auth-layout">
       <section className="auth-story" key={registering ? "register" : "login"}>
-        <p className="eyebrow">{registering ? "YOUR FIRST STEP" : "YOUR WORKSPACE AWAITS"}</p>
+        <p className="eyebrow">{registering ? "Your first step" : "Your workspace awaits"}</p>
         <h1>{registering ? <>Your next chapter<br />starts here.</> : <>Welcome back.<br />Keep moving forward.</>}</h1>
         <p>{registering ? "Build your private profile, create your CV and portfolio, and explore your next career step." : "Return to your profile, continue working on your CV, and pick up your saved opportunities."}</p>
         <div className="auth-story-note"><span aria-hidden="true">&#10035;</span><p>Your account profile is private.<br />Only you can view and edit it.</p></div>

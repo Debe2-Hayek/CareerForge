@@ -95,7 +95,7 @@ export function ProfileAutofillReview({ result, cached, remaining, profile, dirt
   return <section className="panel profile-ai-review" aria-labelledby="profile-ai-review-title">
     <header className="profile-ai-review-head">
       <div>
-        <p className="eyebrow">STEP 3 · REVIEW</p>
+        <p className="eyebrow">Step 3 · review</p>
         <h3 id="profile-ai-review-title" ref={heading} tabIndex={-1}>Check what the AI found</h3>
         <p>Tick only what is true. Ticked items are saved as <strong>self-declared</strong>; you can verify them later.</p>
       </div>

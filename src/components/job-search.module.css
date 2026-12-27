@@ -1,9 +1,9 @@
-.filters { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.filters { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid transparent; border-radius: 20px; background: var(--plane); }
 .filters > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .filters select, .order select { width: 100%; min-height: 44px; font-size: 13px; }
 .order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .order select { width: auto; }
-.preferences { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.preferences { margin-bottom: 14px; border: 1px solid transparent; border-radius: 20px; background: var(--plane); }
 .preferences > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; padding: 12px 16px; cursor: pointer; list-style: none; font-size: 14px; }
 .preferences > summary::-webkit-details-marker { display: none; }
 .preferences > summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
@@ -23,7 +23,7 @@
 .preferences label input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
 .save { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .save small { color: var(--muted); font-size: 13px; }
-.guest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.guest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 14px; padding: 16px 18px; border: 1px solid transparent; border-radius: 20px; background: var(--plane); }
 .guest p { flex: 1 1 300px; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .guest strong { color: var(--ink); font-weight: 500; }
 .guest > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

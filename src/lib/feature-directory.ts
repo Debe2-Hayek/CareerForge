@@ -21,7 +21,7 @@ const copy: Record<string, string> = {
   "academic-planner": "Connect your courses to your goal.",
   "cv-analysis": "See how your CV fits a specific job.",
   "application-agent": "Prepare applications that you approve.",
-  "application-insights": "Learn from your application results.",
+  "application-insights": "See who replies and what to do next.",
   "career-assistant": "Ask questions about your own profile.",
   "graduation-simulator": "See how a delay would change your plan."
 };
@@ -29,7 +29,7 @@ const copy: Record<string, string> = {
 const layout = [
   { id: "learn", title: "Learn", text: "Build the skills", ids: ["learning-roadmap", "workshops", "projects"] },
   { id: "show", title: "Show it", text: "Turn skills into evidence", ids: ["skill-checks", "documents"] },
-  { id: "work", title: "Find work", text: "Match and apply", ids: ["jobs", "applications"] },
+  { id: "work", title: "Find work", text: "Match and apply", ids: ["jobs", "applications", "application-agent", "application-insights"] },
   { id: "you", title: "Your space", text: "Everything about you", ids: ["overview", "profile"] }
 ] as const;
 

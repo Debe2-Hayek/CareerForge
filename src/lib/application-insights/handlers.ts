@@ -1,0 +1,39 @@
+import { privateWriteLimit } from "@/lib/account/attempt-limit";
+import { failure, isSameOrigin, json } from "@/lib/account/http";
+import { readBoundedJson } from "@/lib/account/request-body";
+import { datesSchema, leaveOutSchema } from "./model";
+
+export type InsightsAccess = {
+  userId: string;
+  /** False when the days are not in order, not in a sensible range, or not this person's. */
+  setDates(jobId: string, dates: { id: number; on: string }[]): Promise<boolean>;
+  leaveOut(jobId: string): Promise<boolean>;
+};
+
+/** /api/v1/application-insights: PUT corrects when things happened, DELETE leaves a removed application out. */
+export function insightsHandlers(authorize: () => Promise<InsightsAccess | null>) {
+  async function open(request: Request) {
+    if (!isSameOrigin(request)) return failure("FORBIDDEN", "This request must come from CareerForge.", 403);
+    let access: InsightsAccess | null;
+    try { access = await authorize(); } catch { return failure("AUTH_UNAVAILABLE", "Your session could not be verified. Please try again.", 503); }
+    if (!access) return failure("UNAUTHORIZED", "Sign in to change your applications.", 401);
+    return privateWriteLimit("tracker", access.userId) ? failure("RATE_LIMITED", "Too many requests. Wait a minute and try again.", 429) : access;
+  }
+  async function PUT(request: Request) {
+    const access = await open(request);
+    if (access instanceof Response) return access;
+    const input = datesSchema.safeParse(await readBoundedJson(request, 4096));
+    if (!input.success) return failure("INVALID_INPUT", "Choose a day for each step.", 400);
+    try { return await access.setDates(input.data.jobId, input.data.dates) ? json({ saved: true }) : failure("INVALID_DATES", "Each step must be on or after the one before it, and not in the future.", 409); }
+    catch { return failure("INSIGHTS_UNAVAILABLE", "The days could not be saved. Please try again.", 503); }
+  }
+  async function DELETE(request: Request) {
+    const access = await open(request);
+    if (access instanceof Response) return access;
+    const input = leaveOutSchema.safeParse(await readBoundedJson(request, 1024));
+    if (!input.success) return failure("INVALID_INPUT", "Choose an application.", 400);
+    try { return await access.leaveOut(input.data.jobId) ? json({ leftOut: true }) : failure("CONFLICT", "This job is in your tracker. Set it back to Saved there instead.", 409); }
+    catch { return failure("INSIGHTS_UNAVAILABLE", "This could not be changed. Please try again.", 503); }
+  }
+  return { PUT, DELETE };
+}

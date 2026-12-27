@@ -166,3 +166,19 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 .nav-lens::before { box-shadow: none; }
 .empty-state, .trust-empty, .muted-note.boxed { border-color: transparent; border-radius: var(--round); background: var(--plane); }
 .panel :is(.empty-state, .trust-empty) { background: var(--inset); }
+
+/* The quieter of two buttons. */
+.button.soft { background: var(--raised); color: var(--ink); }
+.button.soft:hover { background: light-dark(#e9e9e7, #292c28); }
+/* Two buttons beside a page title. */
+.heading-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* The CV and portfolio editor: the same soft panels and round buttons. The CV and website inside keep their own design. */
+.supplied-builder-page .pb .panel { border-color: transparent; border-radius: 28px; }
+.supplied-builder-page .pb .panel::before { content: none; }
+.supplied-builder-page .pb .panel :is(.btn, button.primary) { border-radius: 99px; }
+.document-workspace .supplied-builder-page .pb .toolbar { border-color: transparent; border-radius: 28px 28px 0 0; }
+.supplied-builder-page .pb .preview { border-color: transparent; border-radius: 0 0 28px 28px; }
+.document-workspace .supplied-builder-page .pb .toolbar :is(.btn, .seg, .seg button), .docbar-button, .builder-secondary { border-radius: 99px; }
+.document-workspace .supplied-builder-page .pb .toolbar .btn.sm.tb-main { border-radius: 99px; }
+.docbar-menu { border-radius: 20px; }

@@ -9,7 +9,7 @@ export async function verifyFeaturesLive(context) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("All features");
     const nav = page.locator(".app-sidebar nav");
     const plannedLinks = await nav.locator('a[title$="(planned)"], a[title$="(stretch)"]').evaluateAll(links => links.map(link => ({ href: link.getAttribute("href"), label: link.getAttribute("aria-label") })));
-    assert.equal(plannedLinks.length, 3, "planned and stretch tools in the sidebar (they fold under Coming soon)");
+    assert.equal(plannedLinks.length, 2, "planned and stretch tools in the sidebar (they fold under Coming soon)");
     // Working tools and plans are separate, searchable and link to their own pages.
     const directory = page.locator("#main-content");
     await expect(directory.getByRole("heading", { level: 2 })).toHaveText(["Learn", "Show it", "Find work", "Your space", "More", "Coming later"]);
@@ -37,7 +37,7 @@ export async function verifyFeaturesLive(context) {
       await expect(page.locator(".feature-readiness-note")).toContainText("does not run this feature");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
-    await page.goto("/application-insights");
+    await page.goto("/academic-planner");
     await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
     await expect(nav.getByRole("link", { name: "CV & Portfolio", exact: true })).toHaveAccessibleName("CV & Portfolio");
     await page.reload();
@@ -69,6 +69,6 @@ export async function verifyFeaturesLive(context) {
     await page.goto("/features");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: "test-results/features-390.png", fullPage: true, animations: "disabled" });
-    console.log("PASS: feature directory, search, three honest planned/stretch destinations, active links, no-store/noindex, sidebar persistence, narrow reflow and last mobile navigation item");
+    console.log("PASS: feature directory, search, two honest planned/stretch destinations, active links, no-store/noindex, sidebar persistence, narrow reflow and last mobile navigation item");
   } finally { await page.close(); }
 }

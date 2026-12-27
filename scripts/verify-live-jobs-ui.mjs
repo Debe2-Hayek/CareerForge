@@ -139,8 +139,14 @@ try {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator(".job-card").first()).toBeVisible({ timeout: 20000 });
     await expect(page.getByLabel("Experience level", { exact: true })).toBeVisible();
-    const wide = await page.evaluate(() => [...document.querySelectorAll("main *")].filter(el => el.getBoundingClientRect().right > innerWidth + 0.5).slice(0, 5).map(el => `${el.tagName}.${el.className} ${Math.round(el.getBoundingClientRect().right)}`));
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no horizontal overflow at ${width}px: ${wide.join(" | ")}`);
+    // The layout needs a moment after a resize; a real overflow is still there three seconds later.
+    const fits = await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, null, { timeout: 3000 }).then(() => true, () => false);
+    const wide = await page.evaluate(() => {
+      // Things inside a row that scrolls or clips by itself never widen the page.
+      const held = el => { for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) if (getComputedStyle(box).overflowX !== "visible") return true; return false; };
+      return [`page ${document.documentElement.scrollWidth}`, ...[...document.querySelectorAll("body *")].filter(el => el.getBoundingClientRect().right > innerWidth + 0.5 && !held(el)).slice(0, 5).map(el => `${el.tagName}.${el.className} ${Math.round(el.getBoundingClientRect().right)}`)];
+    });
+    assert.equal(fits, true, `no horizontal overflow at ${width}px: ${wide.join(" | ")}`);
     await page.screenshot({ path: `test-results/live-jobs-${width}.png`, fullPage: false, animations: "disabled", caret: "initial" });
   }
 

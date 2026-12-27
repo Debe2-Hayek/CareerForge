@@ -24,13 +24,9 @@ h2, h3 { letter-spacing: -.02em; }
 .button.primary::after { content: none; }
 
 /* Cards are soft planes: no outline, larger corners. */
-.panel, .job-card, .profile-setup, .portfolio-publication, .pipeline > div, .notice, .workspace-data-note[open] { border-color: transparent; border-radius: var(--round); }
-.panel, .job-card, .pipeline > div { background: var(--surface); box-shadow: none; }
+.panel, .profile-setup, .portfolio-publication, .pipeline > div, .notice, .workspace-data-note[open] { border-color: transparent; border-radius: var(--round); }
+.panel, .pipeline > div { background: var(--surface); box-shadow: none; }
 .panel:hover, .profile-setup:hover { border-color: transparent; box-shadow: none; }
-:root[data-theme="light"] :is(.panel, .job-card, .stat-card, .pipeline > div) { background: var(--raised); }
-.job-card { transition: background .2s, transform .25s; }
-.job-card.is-live { border-color: transparent; }
-.tag { border-color: transparent; border-radius: 99px; padding-inline: 10px; }
 input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { border-radius: 14px; }
 
 /* The moving background stays, further back, so text is always on calm ground. */

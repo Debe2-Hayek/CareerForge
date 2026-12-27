@@ -126,8 +126,6 @@
 .claim-check-button small { color: #c6e49e; font-size: 12px; font-weight: 500; }
 
 /* Links from jobs and career analysis. */
-.role-prove { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px dashed #4a6531; color: var(--muted); font-size: 13px; }
-.role-prove a { color: var(--ink); font-weight: 600; }
 .career-prove { color: #c6e49e !important; }
 
 @media (max-width: 720px) {

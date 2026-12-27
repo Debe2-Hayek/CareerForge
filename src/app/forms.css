@@ -127,4 +127,3 @@ form[aria-busy="true"] button[type="submit"]::after { content: ""; position: abs
 .toolkit-list li > span:first-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
 
 /* Role dialog: the full description fades in after the short excerpt. */
-.role-description { transition: opacity .25s; }

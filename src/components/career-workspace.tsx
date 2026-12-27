@@ -6,12 +6,12 @@ import { EmptyStart } from "./empty-start";
 import { MotionList, MotionRow } from "./ui/motion";
 import { useAccountTracker } from "./use-account-tracker";
 import type { CatalogJob, TrackerData } from "@/lib/tracker/schemas";
-import { checkHref, findCheck } from "@/lib/skill-checks";
-import { isCurrentListing, regionLabels, relativeDays, sourceLabels } from "@/lib/jobs/display";
+import { isCurrentListing, regionLabels, relativeDays } from "@/lib/jobs/display";
 import { fieldLabels } from "@/lib/jobs/fields";
 import { fitOf, type JobPage, type Seeker } from "@/lib/jobs/search";
 import { emptyProfile } from "@/lib/account/schemas";
 import { JobSearch } from "./job-search";
+import { isLive, JobDetails, JobRow, type AnyJob } from "./job-view";
 import type { AccountProfile } from "@/lib/account/schemas";
 import { AppShell } from "./app-shell";
 import { ProfileIdentity } from "./career-visuals";
@@ -33,10 +33,6 @@ function subscribe(callback: () => void) {
 }
 function snapshot(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
 function serverSnapshot() { return null; }
-type AnyJob = Job & Partial<CatalogJob>;
-const isLive = (job: AnyJob) => !!job.source && job.source !== "fictional";
-/** Sites that list other employers' jobs; the rest are the employer's own job board. */
-const jobSites = new Set(["himalayas", "jobicy", "remotive", "arbeitnow", "jooble"]);
 const isCurrentFor = (job: AnyJob) => !isLive(job) || isCurrentListing({ isActive: job.isActive ?? false, isFictional: false, expiresAt: job.expiresAt, fetchedAt: job.fetchedAt });
 function postedLabel(job: AnyJob) {
   const posted = relativeDays(job.publishedAt);
@@ -123,25 +119,12 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
     const status = workspace.applications[job.id];
     return <button className={`icon-button ${status ? "is-saved" : ""}`} aria-label={`${status ? "Remove" : "Save"} ${job.title}`} aria-pressed={!!status} disabled={busy(job.id)} aria-busy={remote.pending.includes(job.id)} onClick={() => toggleSaved(job)}><Bookmark /></button>;
   }
+  const details = (job: AnyJob) => ({ job, tags: jobTags(job), posted: isLive(job) ? postedLabel(job) : "", fit: "isActive" in job ? fitOf(job as CatalogJob, seeker) : null });
   function jobCard(job: AnyJob) {
-    const have = owned(job).length, score = job.skills.length ? Math.round(have / job.skills.length * 100) : 0;
-    const fit = "isActive" in job ? fitOf(job as CatalogJob, seeker) : null;
-    const status = workspace.applications[job.id];
-    const live = isLive(job);
-    const posted = live ? postedLabel(job) : "";
-    return <article className={`job-card ${live ? "is-live" : ""}`} key={job.id}>
-      <div className="job-top"><span className={`company-mark ${job.color}`}>{job.initials}</span><span className="job-company">{job.company}<small>{live ? `Live listing · via ${sourceLabels[job.source!] ?? job.source}` : "Fictional company"}</small></span>{guest ? <Link className="icon-button" href="/login" aria-label={`Sign in to save ${job.title}`}><Bookmark /></Link> : saveButton(job)}</div>
-      <button className="job-title" onClick={e => openRole(job, e.currentTarget)}>{job.title}</button>
-      <p className="job-description">{job.description}</p>
-      <p className="job-location">⌖ {job.location}{posted && <small className="job-posted"> · {posted}</small>}</p>
-      <div className="tag-row">{jobTags(job).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
-      {job.skills.length ? <>
-        <div className="job-skill-list">{job.skills.slice(0, 3).map(skill => <span key={skill}>{skill}</span>)}{job.skills.length > 3 && <span>+{job.skills.length - 3}</span>}</div>
-        {!guest && !fit && <div className="skill-match-track" aria-hidden="true"><span style={{ width: `${score}%` }} /></div>}
-      </> : <p className="job-no-skills">No listed skills were detected in this posting.</p>}
-      {fit && <p className="job-fit" data-fit={fit.label.split(" ")[0].toLowerCase()}><strong>{fit.label}</strong>{fit.reasons.length > 0 && <span>{fit.reasons.join(" · ")}</span>}</p>}
-      <div className="job-bottom">{!guest && !fit && <span className={`match ${score >= 70 ? "strong" : ""}`}><span className="match-dot" />{job.skills.length ? `${score}% skill match · ${have}/${job.skills.length}` : "No skills to compare"}</span>}<button className="text-button" onClick={e => openRole(job, e.currentTarget)}>View role <span aria-hidden="true">↗</span></button></div>
-    </article>;
+    const have = owned(job).length;
+    const note = !job.skills.length ? "No listed skills were detected in this posting." : guest ? `Asks for ${job.skills.slice(0, 4).join(", ")}${job.skills.length > 4 ? ` and ${job.skills.length - 4} more` : ""}` : `You have ${have} of the ${job.skills.length} skills it asks for`;
+    return <JobRow key={job.id} {...details(job)} note={note} onOpen={trigger => openRole(job, trigger)}
+      save={guest ? <Link className="icon-button" href="/login" aria-label={`Sign in to save ${job.title}`}><Bookmark /></Link> : saveButton(job)} />;
   }
 
   return <AppShell pageTitle={{ overview: "Overview", profile: "My profile", jobs: "Find opportunities", applications: "Applications" }[view]} displayName={profile.name} applicationCount={entries.length} privateAccount={!!account}>
@@ -170,12 +153,7 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
         </>}
         {account && view !== "jobs" && (view !== "overview" || account.journey) && <details className="workspace-data-note"><summary>About your data</summary><p>Matches use your saved account profile. Live listings come from public job sites and employers’ own job boards; demo roles are fictional and labeled. Your tracker syncs across devices; CareerForge never submits applications to real employers.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></details>}
         <footer className="page-footer"><span>CareerForge <span className="footer-dot">✳</span> A little closer to what’s next.</span>{!account && !guest && <button onClick={() => { if (window.confirm("Reset your demo profile and tracker? This only clears CareerForge demo data in this browser.")) save(initialWorkspace, "Demo workspace reset."); }}>Reset demo</button>}</footer>
-    <dialog ref={dialogRef} className="role-dialog" aria-labelledby="role-title" onClose={restoreRoleFocus} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeRole(); } }}>{selected && <><button className="modal-close" onClick={closeRole} aria-label="Close role details">×</button><span className={`company-mark ${selected.color}`}>{selected.initials}</span><p className="eyebrow">{isLive(selected) ? `Live listing · via ${(sourceLabels[selected.source!] ?? selected.source!)}` : "Fictional demo opportunity"}</p><h2 id="role-title">{selected.title}</h2><p>{selected.company} · {selected.location}</p><div className="tag-row">{jobTags(selected).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
-      {isLive(selected) && <p className="muted-note role-provenance">{[postedLabel(selected), selected.salaryText && `Salary listed: ${selected.salaryText}`, selected.expiresAt && `Listed until ${new Date(selected.expiresAt).toLocaleDateString()}`].filter(Boolean).join(" · ")}{!isCurrentFor(selected) && " · This listing is no longer active."}</p>}
-      <h3>About the role</h3><p className="role-description">{selected.description}</p>{isLive(selected) && <p className="muted-note">Excerpt from the listing. Read the full description on the original posting.</p>}
-      <h3>Your skill connection</h3>{selected.skills.length ? <><p>{guest ? "Skills this role asks for. Sign in to compare them with your profile." : `${Math.round(owned(selected).length / selected.skills.length * 100)}% of ${isLive(selected) ? "skills detected in this posting" : "listed skills"} match your self-reported profile.`}</p><div className="tag-row">{selected.skills.map(skill => <span key={skill} className={`tag ${guest ? "" : owned(selected).includes(skill) ? "skill-have" : "skill-missing"}`}>{guest ? "" : owned(selected).includes(skill) ? "✓ " : "+ "}{skill}</span>)}</div>{(() => { const provable = selected.skills.map(skill => findCheck(account?.checks ?? [], skill)).filter((skill): skill is string => Boolean(skill)); return provable.length ? <p className="role-prove">Prove {provable.length === 1 ? "it" : "them"} with a skill check: {provable.map((skill, i) => <span key={skill}>{i ? " · " : ""}<Link href={checkHref(skill)} onClick={closeRole}>{skill} ✓</Link></span>)}</p> : null; })()}<p className="muted-note">{!guest && "Green skills are in your profile. Other skills are gaps to explore."}{isLive(selected) ? " Skills are detected by keyword and may be incomplete." : " No live vacancy or application submission is available."}</p></> : <p className="muted-note">No skills were detected in this posting’s text, so no match score is shown. Check the original posting for its requirements.</p>}
-      {isLive(selected) && isCurrentFor(selected) && selected.applyUrl && selected.sourceUrl && <div className="role-source"><a className="button primary" href={selected.applyUrl} target="_blank" rel="noopener noreferrer">Apply on {jobSites.has(selected.source!) ? sourceLabels[selected.source!] : `${selected.company}'s page`} <span className="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a><p className="muted-note">Listing from <a href={selected.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceLabels[selected.source!] ?? selected.source}<span className="sr-only"> (opens in a new tab)</span></a>. Applying opens the original site; CareerForge does not submit applications or share your profile.{selected.source === "himalayas" && " Himalayas lists this remote role as open to applicants in Lebanon, and its text names no other country restriction CareerForge could detect. Check the location and work-permit requirements on the posting before applying."}{selected.region === "abroad" && " This job is in another country: you need the right to work there, so ask the employer whether they help with a visa before you apply."}</p></div>}
-      {account && selected.isActive !== false && isCurrentFor(selected) && selected.skills.length > 0 && <Link className="text-button role-learning-link" href={`/learning-roadmap/careers?target=${encodeURIComponent(selected.id)}`} onClick={closeRole}>Build a learning plan for this role ↗</Link>}{account && selected.isActive !== false && isCurrentFor(selected) && <Link className="text-button role-learning-link" href={`/cv-analysis?job=${encodeURIComponent(selected.id)}`} onClick={closeRole}>Analyse my CV for this job ↗</Link>}{account && selected.isActive !== false && isCurrentFor(selected) && <Link className="text-button role-learning-link" href={`/application-agent?job=${encodeURIComponent(selected.id)}`} onClick={closeRole}>Prepare my application ↗</Link>}{guest ? <Link className="button primary" href="/login">Sign in to save</Link> : <button className="button primary" disabled={busy(selected.id)} onClick={() => toggleSaved(selected)}>{workspace.applications[selected.id] ? "Remove from tracker" : "Save opportunity"}</button>}</>}</dialog>
+    <dialog ref={dialogRef} className="role-dialog" aria-labelledby="role-title" onClose={restoreRoleFocus} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeRole(); } }}>{selected && <JobDetails {...details(selected)} owned={owned(selected)} current={isCurrentFor(selected)} guest={!!guest} account={!!account} saved={!!workspace.applications[selected.id]} busy={busy(selected.id)} checks={account?.checks ?? []} onToggle={() => toggleSaved(selected)} onClose={closeRole} />}</dialog>
   </AppShell>;
 }
 

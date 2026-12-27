@@ -158,3 +158,31 @@
 .claim-link-form > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .claim-link-form input { flex: 1 1 260px; min-width: 0; } .claim-link-form .form-error { margin: 0; }
 .claim-link-form small { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 @media (max-width: 600px) { .profile-cv-start:not(.profile-ai-compact *) { padding: 20px; border-radius: 24px; } .profile-start-card.panel { padding: 18px; } }
+
+/* The simple CV and the profile portfolio. */
+.cv-tools { margin-bottom: 20px; } .cv-note ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 20px; line-height: 1.55; } .cv-sheet { border-radius: 14px; box-shadow: 0 0 0 1px light-dark(#e4e4e0, #00000000), 0 24px 60px -40px #00000066; }
+.portfolio-visibility, .portfolio-publication { border-color: transparent; border-radius: 28px; background: var(--plane); }
+.portfolio-template-options label { border-color: transparent; border-radius: 18px; background: var(--inset); } .portfolio-template-options label:has(input:checked) { border-color: transparent; box-shadow: inset 0 0 0 2px var(--green); }
+.portfolio-publication h2 { font-size: 21px; font-weight: 600; letter-spacing: -.025em; } .portfolio-editor-layout { gap: 16px; margin: 16px 0; }
+.portfolio-controls .muted-note { margin: 0 0 8px; line-height: 1.55; } .portfolio-section-choice { align-items: center; } .portfolio-section-choice input { margin-top: 0 !important; } .portfolio-save-state { margin: 12px 0 0; } .portfolio-visibility { padding-block: 20px; } .portfolio-visibility p { margin: 6px 0 0; line-height: 1.55; }
+@media (min-width: 1251px) { .portfolio-preview-region { position: sticky; top: 90px; } }
+
+/* CV analysis (Career analysis shares the skill lists). */
+.fit-page { gap: 16px; } .fit-picker-head h2 { font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
+.fit-tabs button { font-size: 14px; } .fit-tabs button[aria-selected="true"] { background: light-dark(#e4e4e2, #343a30); color: var(--ink); }
+.fit-job { padding: 14px 16px; } .fit-job strong { font-size: 15px; font-weight: 600; } .fit-job small { font-size: 13px; }
+.fit-job.selected { border-color: transparent; background: var(--inset); box-shadow: inset 0 0 0 2px var(--green); } .fit-more { min-height: 44px; margin-top: 6px; }
+.fit-pasted { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 20px; background: var(--inset); }
+.fit-pasted p { display: grid; gap: 2px; min-width: 0; margin: 0; } .fit-pasted strong { font-weight: 600; overflow-wrap: anywhere; } .fit-pasted small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.fit-paste-foot small { font: inherit; font-size: 13px; }
+.fit-result { scroll-margin-top: 84px; border-color: transparent; background: var(--plane); } .fit-result:focus { outline: none; }
+.fit-score h2 { font-weight: 600; letter-spacing: -.03em; } .fit-score h2 small { display: block; margin-top: 4px; letter-spacing: 0; }
+.fit-label { font: inherit; font-size: 13px; font-weight: 600; } .fit-label:is(.label-strong, .label-good) { background: light-dark(#e4e4e2, #2f3a26); color: var(--ink); }
+.fit-factors { gap: 16px; } .fit-factor-head { font-size: 14px; } .fit-factor-head strong { font-weight: 600; } .fit-factor-head small { font: inherit; font-size: 13px; } .fit-bar { background: light-dark(#e0e0dd, #2b3028); }
+.fit-grid { gap: 16px; } .fit-grid h3, .fit-ai h3 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.fit-skill-list li { min-height: 44px; padding: 6px 12px 6px 14px; font-size: 14px; } .fit-skill-list li > span:first-child { display: inline-flex; align-items: center; gap: 9px; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.fit-skill-list li > span:first-child svg { flex: none; width: 15px; height: 15px; } .fit-skill-list li:is(.have, .missing) > span:first-child { color: var(--ink); } .fit-skill-list li.have > span:first-child svg { color: light-dark(#1d7a34, #a9e07a); } .fit-skill-list li.missing > span:first-child svg { color: light-dark(#9b1c1c, #f1a5a5); }
+.fit-steps a { font-size: 14px; line-height: 1.45; } .fit-steps a > span { flex: 1; min-width: 0; } .fit-steps a > svg { flex: none; width: 15px; height: 15px; color: var(--muted); transform: rotate(180deg); transition: transform .2s; } .fit-steps a:hover > svg { transform: translateX(3px) rotate(180deg); }
+.fit-steps a::before { background: light-dark(#ececea, #2f352b); color: var(--ink); font-family: inherit; }
+.fit-ai-head h3 > svg { width: 17px; height: 17px; color: var(--green); } .fit-ai-columns h4 { color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; } .fit-ai-columns ul { font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .fit-steps a > svg { transition: none; } }

@@ -15,7 +15,7 @@ export async function verifyPortfolioLive(context) {
     assert.equal(response.status(), 200);
     assert.ok(response.headers()["cache-control"].includes("no-store"));
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Make your work visible.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Profile portfolio");
     await expect(page.getByRole("button", { name: "Publish reviewed portfolio", exact: true })).toBeDisabled();
     const preview = page.getByRole("article", { name: "Portfolio preview" });
     await expect(preview).toContainText(fixture.bio);

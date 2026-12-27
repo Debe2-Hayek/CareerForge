@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AppIcon } from "./app-icons";
 import { EmptyStart } from "./empty-start";
 import { useRef, useState, type FormEvent } from "react";
 import { agentEventSchema, agentRunSchema, editWarningSchema, MAX_REVISIONS, NODES, nodeInfo, type AgentNode, type AgentRun, type EditWarning, type RunStatus } from "@/lib/application-agent/model";
@@ -23,7 +24,7 @@ function Flow({ log, active }: { log: Log; active: AgentNode | null }) {
     <ol aria-label="Steps of the agent">{NODES.map(node => {
       const count = visits(node), state = active === node ? "active" : count ? "done" : "waiting";
       return <li key={node} data-state={state} data-node={node} aria-current={active === node ? "step" : undefined}>
-        <span className={styles.dot} aria-hidden="true">{state === "done" ? "✓" : NODES.indexOf(node) + 1}</span>
+        <span className={styles.dot} aria-hidden="true">{state === "done" ? <AppIcon name="check" /> : NODES.indexOf(node) + 1}</span>
         <strong>{nodeInfo[node].label}</strong>
         <small>{nodeInfo[node].does}</small>
         <span className={styles.by} data-ai={nodeInfo[node].by === "AI agent"}>{nodeInfo[node].by}{count > 1 ? ` · ran ${count} times` : finished && !count ? " · skipped" : ""}</span>
@@ -163,7 +164,7 @@ export function ApplicationAgent({ jobs: initial, name, rules: savedRules, histo
     if (window.confirm("Delete this prepared application?")) void change("DELETE", {});
   }
 
-  const extras = <><RulesPanel rules={rules} onRules={next => { setRules(next); router.refresh(); }} /><HistoryPanel events={history} /></>;
+  const extras = <div className={styles.extras}><RulesPanel rules={rules} onRules={next => { setRules(next); router.refresh(); }} /><HistoryPanel events={history} /></div>;
   if (!jobs.length) return <div className={styles.page}><EmptyStart icon="jobs" title="Save a job first" text="The agent works on one real job at a time. Save a role you like, then come back here." href="/jobs" action="Find a job" steps={[["It reads the job", "And compares it with your saved profile."], ["It writes, then checks", "Every sentence must match something in your profile, or it is taken out."], ["You decide", "Edit it, copy it, and send it yourself."]]} />{extras}</div>;
 
   const log = live?.log ?? run?.state.log ?? [];

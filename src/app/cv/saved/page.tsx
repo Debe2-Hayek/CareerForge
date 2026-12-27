@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AppIcon } from "@/components/app-icons";
 import { redirect } from "next/navigation";
 import { authorizeProfile } from "@/lib/account/server";
 import { ProfileCV } from "@/components/profile-cv";
@@ -49,5 +50,16 @@ export default async function CVPage() {
   }
   if (!access) redirect("/login");
   if (!profile?.name.trim()) return <AppShell pageTitle="My CV" privateAccount><div className="empty-state"><h1>Start with your profile.</h1><p>Save your name and the details you want included before creating a CV preview.</p><Link className="button primary" href="/account">Edit your profile</Link></div></AppShell>;
-  return <AppShell pageTitle="My CV" privateAccount displayName={profile.name}><div className="cv-page"><div className="cv-tools"><Link className="text-button" href="/documents">Open CV &amp; portfolio builder</Link><Link className="text-button" href="/account">← Back to profile</Link><div className="page-heading"><div><h1>Your profile CV.</h1><p>Review your details, then use your browser’s print dialog to save a PDF.</p></div><PrintCV /></div><p className="cv-note">This preview uses your saved profile and education/work history. Save edits before refreshing it. Only selected skills with a stored passing basics check appear on this CV. Entries whose proof CareerForge reviewed are marked ✓; the rest remain self-reported. Turn on your checked-profile link on the Verify page to print it on the CV. Review before sharing.</p><Link className="text-button" href="/account/history">Edit education and work history</Link><Link className="text-button" href="/skill-checks">Check your skills ({passedSkills.length}/{profile.skills.length} eligible)</Link></div><ProfileCV profile={profile} passedSkills={passedSkills} history={history} claims={claims} trustUrl={trustUrl} /></div></AppShell>;
+  return <AppShell pageTitle="My CV" privateAccount displayName={profile.name}><div className="cv-page"><div className="cv-tools">
+      <Link className="back-link" href="/account"><AppIcon name="arrow" />My profile</Link>
+      <div className="page-heading"><div><h1>Your simple CV</h1><p>Made from your saved profile. Print it, or choose “Save as PDF” in the print window.</p></div>
+        <div className="heading-actions"><Link className="button soft" href="/documents">Design a CV instead</Link><PrintCV /></div></div>
+      <details className="workspace-data-note cv-note"><summary>What appears here, and how to change it</summary>
+        <ul>
+          <li>Your story, project and education come from <Link href="/account">My profile</Link>. Jobs and degrees come from <Link href="/account/history">Education &amp; experience</Link>.</li>
+          <li>Only skills you proved are printed: {passedSkills.length} of {profile.skills.length} now. <Link href="/skill-checks">Take a skill check</Link> to add more.</li>
+          <li>A ✓ means CareerForge reviewed the proof. Turn on sharing on the <Link href="/account/verification">Verify page</Link> to print a link where employers can confirm it.</li>
+        </ul></details>
+    </div>
+    <ProfileCV profile={profile} passedSkills={passedSkills} history={history} claims={claims} trustUrl={trustUrl} /></div></AppShell>;
 }

@@ -249,7 +249,7 @@ export default function PortfolioBuilder({ initialState, onStateChange, notesCol
             {view === "cv" && cvStyle === "modern" && <label className="chk"><input type="checkbox" checked={cvPhoto} disabled={!photo} onChange={(e) => setCvPhoto(e.target.checked)} /> Photo on CV</label>}
             {view === "cv" && <button className="btn sm tb-main" onClick={() => window.print()}>Download PDF</button>}
           </div>
-          <p className="hint no-print">{view === "cv" ? <><b>{CV_NOTES[cvStyle]}</b> Click any text to edit it; the PDF is saved from the print dialog.</> : "Click any text in the preview to edit it."}</p>
+          <p className="hint no-print">{data.email === DEMO_CONTACT.email && <><b>This is an example person.</b> Write your own notes and generate, or click any text to change it. </>}{view === "cv" ? <><b>{CV_NOTES[cvStyle]}</b> Click any text to edit it; the PDF is saved from the print dialog.</> : data.email !== DEMO_CONTACT.email && "Click any text in the preview to edit it."}</p>
 
           <div className={"preview" + (busy ? " busy" : "")}>
             {view === "portfolio" ? <Portfolio d={data} photo={photo} setPhoto={setPhoto} onCV={() => { setView("cv"); setTimeout(() => window.print(), 450); }} /> : <CV d={data} photo={cvPhoto ? photo : null} variant={cvStyle} />}
@@ -807,7 +807,7 @@ const CSS = `
 .pb .port h3{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em;margin:0 0 28px}
 .pb .tl{list-style:none;margin:0;padding:0;display:grid;gap:22px;position:relative}
 .pb .tl::before{content:"";position:absolute;left:160px;top:6px;bottom:6px;width:1px;background:var(--line)}
-.pb .tl li{display:grid;grid-template-columns:150px 1fr;gap:20px}
+.pb .tl>li{display:grid;grid-template-columns:150px 1fr;gap:20px}
 .pb .when{text-align:right;padding-top:24px;color:var(--a);font-weight:600;font-size:14px;position:relative}
 .pb .when::after{content:"";position:absolute;right:-14px;top:30px;width:9px;height:9px;border-radius:50%;background:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 25%,transparent)}
 .pb .card{padding:24px;border-radius:18px;transition:border-color .25s,transform .25s}
@@ -867,8 +867,8 @@ const CSS = `
 
 /* Timeline dot pulses with its card */
 .pb .when,.pb .when::after{transition:transform .3s,box-shadow .3s}
-.pb .tl li:hover .when{transform:translateX(-4px)}
-.pb .tl li:hover .when::after{transform:scale(1.6);box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 25%,transparent),0 0 20px var(--a)}
+.pb .tl>li:hover .when{transform:translateX(-4px)}
+.pb .tl>li:hover .when::after{transform:scale(1.6);box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 25%,transparent),0 0 20px var(--a)}
 
 /* CV rows highlight */
 .pb .cv-job{margin:0 -10px 4px;padding:6px 10px;border-radius:8px;transition:background .25s,box-shadow .25s}
@@ -1103,7 +1103,7 @@ const CSS = `
   .pb .panel{border:0}
   .pb .dl{margin-left:0}
   .pb .tl::before,.pb .when::after{display:none}
-  .pb .tl li{grid-template-columns:1fr;gap:6px}
+  .pb .tl>li{grid-template-columns:1fr;gap:6px}
   .pb .when{text-align:left;padding-top:0}
   .pb .cv{padding:28px 22px}
   .pb .cv-row{flex-direction:column;gap:0}

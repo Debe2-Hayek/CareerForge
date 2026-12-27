@@ -206,7 +206,7 @@ try {
   stage = "the job dialog links here";
   await s.page.goto("/applications");
   await s.page.getByRole("button", { name: job.title }).first().click();
-  await expect(s.page.getByRole("link", { name: /Prepare my application/ })).toHaveAttribute("href", `/application-agent?job=${job.id}`);
+  await expect(s.page.getByRole("dialog").getByRole("link", { name: /Prepare my application/ })).toHaveAttribute("href", `/application-agent?job=${job.id}`);
 
   stage = "signed-out access is refused";
   const anonymous = await browser.newContext({ baseURL });

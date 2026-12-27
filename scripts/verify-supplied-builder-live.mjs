@@ -135,7 +135,7 @@ export async function verifySuppliedBuilderLive(context) {
     await expect(builder.locator('.socials a[aria-label="Email"]')).toHaveAttribute("href", "mailto:sara.khoury@email.com");
     // The saved-profile tools sit in the bar's "More" menu.
     await page.getByLabel("More document tools").click();
-    await expect(page.getByRole("link", { name: "Saved-profile CV", exact: true })).toHaveAttribute("href", "/cv/saved");
+    await expect(page.getByRole("link", { name: "Simple CV", exact: true })).toHaveAttribute("href", "/cv/saved");
     await expect(page.getByRole("link", { name: "Profile portfolio", exact: true })).toHaveAttribute("href", "/portfolio/publication");
     await page.getByLabel("More document tools").click();
 

@@ -20,8 +20,8 @@ button:disabled { cursor: wait; opacity: .55; }
 .cv-page { max-width: 1000px; margin: auto; padding: 32px 24px 64px; }
 .cv-tools .page-heading { flex-wrap: wrap; gap: 20px; }
 .cv-note { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 0 0 28px; }
-.cv-sheet { background: #fff; color: #172017; padding: clamp(24px, 6vw, 64px); border-radius: 8px; line-height: 1.65; overflow-wrap: anywhere; }
-.cv-sheet header { border-bottom: 2px solid #243f27; padding-bottom: 24px; }
+.cv-sheet { background: light-dark(#fff, #fff); color: light-dark(#172017, #172017); padding: clamp(24px, 6vw, 64px); border-radius: 8px; line-height: 1.65; overflow-wrap: anywhere; }
+.cv-sheet header { border-bottom: 2px solid light-dark(#243f27, #243f27); padding-bottom: 24px; }
 .cv-sheet h2 { font-size: clamp(28px, 5vw, 40px); letter-spacing: -.03em; line-height: 1.2; }
 .cv-headline { font-size: 18px; margin-top: 12px; }
 .cv-location { color: #4c5350; margin-top: 8px; }

@@ -45,7 +45,7 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 .lp-inline { position: relative; display: inline-block; width: .86em; height: .86em; margin: 0 .03em; border-radius: .22em; background: light-dark(#0a0a0a, #2b2f29); vertical-align: -.1em; overflow: hidden; }
 .lp-inline i { position: absolute; inset: 9%; background: var(--obj) center / contain no-repeat; opacity: 0; }
 .lp-inline i:first-child { opacity: 1; }
-.lp-lede { max-width: 480px; margin: 28px auto 0; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; text-wrap: balance; }
+.lp-lede { max-width: 660px; margin: 28px auto 0; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; text-wrap: balance; }
 .lp-actions { justify-content: center; gap: 10px; margin-top: 30px; }
 .lp-actions .button, .lp-more .button { min-height: 50px; padding: 12px 24px; font-size: 15px; }
 .button.lp-ghost, .button.lp-ghost:hover { border: 0; background: var(--raised); color: var(--ink); }
@@ -117,6 +117,8 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 
 /* The homepage header: its button stays small, so the phone menu keeps its place. */
 .lp-island .button { padding-inline: 16px; gap: 8px; }
+.lp-nl { white-space: nowrap; }
+@media (max-width: 980px) { .lp-nl { padding-inline: 10px; } }
 @media (max-width: 430px) { .lp-island { gap: 4px; } .lp-island .button { padding-inline: 13px; font-size: 13px; } .lp-brand { font-size: 16px; } }
 
 /* The side menu: quieter headings, soft rounded items. */

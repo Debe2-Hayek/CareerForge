@@ -24,8 +24,8 @@ import { themeColor, themeScript } from "@/lib/theme";
 // Instrument Sans (SIL Open Font License, src/app/fonts). Served from our own site: no request to a font service.
 const sans = localFont({ src: "./fonts/instrument-sans-latin-wght-normal.woff2", variable: "--font-sans", weight: "400 700", display: "swap" });
 
-const title = "CareerForge — Build a career you can stand behind";
-const description = "Build a private, evidence-first career profile, complete supported skill checks, create your CV and track your next opportunities with CareerForge.";
+const title = "CareerForge: prove your skills, find the job that fits";
+const description = "The free career workspace for students and new graduates. Check your skills, make a CV, follow a roadmap and see which real jobs fit you, and why.";
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   description,
   applicationName: "CareerForge",
   openGraph: { title, description, type: "website", siteName: "CareerForge", url: siteOrigin, locale: "en_US" },
-  twitter: { card: "summary", title, description },
+  twitter: { card: "summary_large_image", title, description },
   verification: googleVerification && googleVerification !== "[GOOGLE_VERIFICATION_CODE]"
     ? { google: googleVerification }
     : undefined

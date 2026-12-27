@@ -18,7 +18,7 @@ test("contrast sampler detects weak text and placeholders and skips uncertain ba
 test("sampled public text contrast stays above its threshold", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [path, action, role] of [
-    ["/", "Start your journey", "link"],
+    ["/", "Create a free account", "link"],
     ["/login?confirmation=failed", "Sign in", "button"],
     ["/register", "Create account", "button"],
     ["/forgot-password", "Send reset link", "button"],

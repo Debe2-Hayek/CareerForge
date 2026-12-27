@@ -10,7 +10,7 @@ test("guest direct navigation cannot open private features even with stored demo
     await expect(page.getByText("Unauthorized local user")).toHaveCount(0);
   }
   await page.goto("/");
-  await page.getByRole("link", { name: "Start your journey" }).click();
+  await page.getByRole("link", { name: "Create a free account" }).click();
   await expect(page).toHaveURL(/\/register$/);
 });
 

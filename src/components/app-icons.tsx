@@ -1,7 +1,7 @@
 import type { FeatureIcon } from "@/lib/features";
 import { cloverLeaf } from "./ai-clover";
 
-export type IconName = FeatureIcon | "account" | "menu" | "close" | "panel" | "arrow" | "chevron" | "search" | "spark" | "return" | "features" | "grid" | "brain" | "code" | "python" | "shield" | "cloud" | "cpu" | "bookmark" | "filter" | "share" | "calendar" | "external" | "clock";
+export type IconName = FeatureIcon | "account" | "pause" | "play" | "menu" | "close" | "panel" | "arrow" | "chevron" | "search" | "spark" | "return" | "features" | "grid" | "brain" | "code" | "python" | "shield" | "cloud" | "cpu" | "bookmark" | "filter" | "share" | "calendar" | "external" | "clock";
 
 /**
  * Duotone icon set. Every glyph is a crisp 1.7px line drawing on a 24px grid, plus an optional
@@ -43,6 +43,8 @@ const glyphs: Record<IconName, { line: string; soft?: string }> = {
   applications: { line: "M7 7V4.5h13V17h-3 M4 7h13v13H4z M7.5 12h6 M7.5 15.5h4", soft: "M4 7h13v13H4z" },
   account: { line: "M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3 M12 15v2", soft: "M6 11h12v9H6z" },
   panel: { line: "M4 5h16v14H4z M9.5 5v14", soft: "M4 5h5.5v14H4z" },
+  pause: { line: "M8.5 5.5v13 M15.5 5.5v13" },
+  play: { line: "M8 5l11 7-11 7z", soft: "M8 5l11 7-11 7z" },
   menu: { line: "M4 7h16 M4 12h16 M4 17h10" },
   close: { line: "M6 6l12 12 M18 6L6 18" },
   arrow: { line: "M5 12h14 M13 6l6 6-6 6" },

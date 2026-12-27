@@ -1,44 +1,46 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { LandingNav } from "./landing-nav";
-import { Spotlight } from "./spotlight";
 import { ForgeShowcase } from "./forge-showcase";
 import type { IconName } from "./app-icons";
 import { PhoneScreen } from "./phone-screen";
+import { BrandMark } from "./career-visuals";
 import { ScreenSearch, type Wish } from "./screen-search";
+import { GraduationDemo } from "./home/graduation-demo";
+import { LiveJobs } from "./home/live-jobs";
+import styles from "./home/home.module.css";
 import { DemoAssistant, DemoChecks, DemoCv, DemoJobs, DemoLearning, DemoPortfolio, DemoProfile, DemoTracker, DemoWorkshops } from "./feature-demos";
 import { roadmaps, roleRoadmaps, skillRoadmaps, topicCount } from "@/lib/roadmaps/catalog";
 import { curatedWorkshops } from "@/data/workshops/curated";
-import { statuses } from "@/lib/demo-workspace";
 import { fieldKeys } from "@/lib/jobs/fields";
-
-const glyphs = {
-  profile: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-3a8 6 0 0 1 16 0v3",
-  checks: "M12 3l8 4v5c0 5-8 9-8 9s-8-4-8-9V7z M8 12l3 3 5-6",
-  jobs: "M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3",
-  compass: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z"
-} as const;
-
-function Glyph({ name }: { name: keyof typeof glyphs }) {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={glyphs[name]} /></svg>;
-}
+import { careerDemo, graduationDemo } from "@/lib/home-demos";
 
 const vars = (values: Record<string, string>) => values as unknown as CSSProperties;
 
-const marqueeItems = ["Verified profile", "Skill checks", "Document check", "CV vs job match", "Career paths", "Workshop certificates", "AI career assistant", "Live jobs", "Learning roadmaps"];
+const jobFields = fieldKeys.length - 1;
 
-const steps = [
-  { n: "01", icon: "profile", title: "Build your profile", text: "Education, work, skills and languages in one private account. A CV can fill it in for you." },
-  { n: "02", icon: "checks", title: "Prove it", text: "Send proof, pass skill checks and earn workshop certificates. Each fact gets a badge." },
-  { n: "03", icon: "compass", title: "Choose a direction", text: "See which careers fit you, what you already have and the free path to the rest." },
-  { n: "04", icon: "jobs", title: "Apply with proof", text: "Match live jobs, fix the gaps, and share a checked-profile link employers can trust." }
-] as const;
-
-const principles = [
-  { n: "01", title: "Private by default", text: "Your profile lives in an owner-only account. Nothing is shared unless you choose to share it." },
-  { n: "02", title: "Evidence before claims", text: "A skill reaches your CV after you complete a supported check, and learning steps say plainly what they cannot prove." },
-  { n: "03", title: "Honest about every badge", text: "Each badge says how it was checked. AI only suggests and never decides; demo roles are labelled; CareerForge never applies for you." }
+const promises = [
+  { title: "You press send", text: "The application agent writes a draft from your own facts. You read it, approve it and send it yourself." },
+  { title: "Private until you share", text: "Only you see your profile and applications. A document you send for checking is also seen by the reviewer. A public link exists only after you make one, and you can switch it off." },
+  { title: "Every badge explains itself", text: "It says how a skill was checked: a test, a reviewed document or a certificate. What you only typed in says so too." },
+  { title: "AI suggests, people decide", text: "AI drafts text and helps to read a document. It never gives a badge and never sends anything." }
 ];
+
+export const questions = [
+  { q: "Is it really free?", a: "Yes. Every tool is free and there is no card to enter." },
+  { q: "Do I need an account to look for jobs?", a: "No. Search and read every opening without one. An account adds how well a job fits you, saved jobs and help with applying." },
+  { q: "Is it only for computer science students?", a: `No. The jobs, CV, portfolio, course planner and application tools work for any subject, and the jobs cover ${jobFields} fields. Career roadmaps, workshops and skill checks are about technology today.` },
+  { q: "Where do the jobs come from?", a: "From employers' own public job boards and from job sites that allow it. Each opening names its source and links to the original, where you apply. We do not vet employers, so read an advert with the usual care." },
+  { q: "What does “Verified” mean?", a: "That something was checked: you passed a skill check here, or a reviewer looked at the document you sent. The badge says which. It is not an official certification." },
+  { q: "Can an employer see my profile?", a: "Only if you create a share link and give it to them. The link shows the parts you chose." }
+];
+
+const footer = [
+  { title: "Find work", links: [["Search jobs", "/jobs"], ["Applications", "/applications"], ["Application agent", "/application-agent"], ["CV and portfolio", "/documents"], ["CV analysis", "/cv-analysis"]] },
+  { title: "Learn", links: [["Roadmaps", "/learning-roadmap"], ["Workshops", "/workshops"], ["Project ideas", "/learning-roadmap/projects"], ["Skill checks", "/skill-checks"]] },
+  { title: "Plan", links: [["Career analysis", "/career-analysis"], ["Academic planner", "/academic-planner"], ["Graduation simulator", "/graduation-simulator"], ["AI assistant", "/career-assistant"]] },
+  { title: "CareerForge", links: [["Create account", "/register"], ["Sign in", "/login"], ["All features", "/features"]] }
+] as const;
 
 function SkillRow({ label, state, width, delay, pending = false }: { label: string; state: string; width: string; delay: string; pending?: boolean }) {
   return <div className={`lp-skill ${pending ? "is-pending" : "is-done"}`}>
@@ -48,10 +50,10 @@ function SkillRow({ label, state, width, delay, pending = false }: { label: stri
 }
 
 function HeroMock() {
-  return <div className="lp-mock" role="img" aria-label="Illustration of a sample CareerForge profile: three of four skill checks complete, a CV preview and an interview status on a demo role.">
+  return <div className="lp-mock" role="img" aria-label="Illustration of a sample CareerForge profile: three of four skills proven, a CV preview and an application that reached the interview.">
     <div className="lp-mock-glow" aria-hidden="true" />
     <div className="lp-card lp-card-main" aria-hidden="true">
-      <div className="lp-card-bar"><span className="lp-dots"><i /><i /><i /></span><span>sample profile / illustration</span></div>
+      <div className="lp-card-bar"><span className="lp-dots"><i /><i /><i /></span><span>Example profile</span></div>
       <div className="lp-card-body">
         <div className="lp-identity">
           <span className="lp-avatar">KN</span>
@@ -62,15 +64,15 @@ function HeroMock() {
           </div>
         </div>
         <div className="lp-skills">
-          <SkillRow label="HTML &amp; CSS" state="Checked" width="100%" delay=".5s" />
-          <SkillRow label="JavaScript" state="Checked" width="100%" delay=".7s" />
-          <SkillRow label="Git basics" state="Checked" width="100%" delay=".9s" />
-          <SkillRow label="SQL basics" state="Up next" width="38%" delay="1.1s" pending />
+          <SkillRow label="React" state="Skill check passed" width="100%" delay=".5s" />
+          <SkillRow label="SQL" state="Skill check passed" width="100%" delay=".7s" />
+          <SkillRow label="BS Computer Science" state="Diploma reviewed" width="100%" delay=".9s" />
+          <SkillRow label="Docker" state="Learn next" width="38%" delay="1.1s" pending />
         </div>
       </div>
     </div>
     <div className="lp-float lp-float-cv" aria-hidden="true"><b>Karim Nassar</b><i /><i /><i className="short" /><i /><i className="short" /></div>
-    <div className="lp-float lp-float-status" aria-hidden="true"><span className="status-dot status-interview" /><div><strong>Interview</strong><small>Demo role · Junior Web Developer</small></div></div>
+    <div className="lp-float lp-float-status" aria-hidden="true"><span className="status-dot status-interview" /><div><strong>Interview</strong><small>Example · Junior Web Developer</small></div></div>
   </div>;
 }
 
@@ -81,16 +83,16 @@ function Tile({ names }: { names: string[] }) {
 
 // True numbers, read from the app's own data when the page is built.
 const topics = roadmaps.reduce((sum, roadmap) => sum + topicCount(roadmap), 0).toLocaleString("en");
-const tools: { id: string; name: string; href: string; text: string; fact: string }[] = [
-  { id: "profile", name: "Profile", href: "/account", text: "Everything about you in one private place, with proof a reviewer checks.", fact: "Degrees, jobs, skills and languages" },
-  { id: "jobs", name: "Jobs", href: "/jobs", text: "Live openings sorted by how well they fit you, with the reasons.", fact: `${fieldKeys.length - 1} fields, open to everyone` },
-  { id: "learning", name: "Roadmaps", href: "/learning-roadmap", text: `${roleRoadmaps.length} careers and ${skillRoadmaps.length} skills, step by step, with free courses.`, fact: `${topics} topics` },
-  { id: "cv", name: "CV", href: "/documents", text: "Rough notes become a clean CV you can edit word by word and print.", fact: "3 styles, one for online forms" },
-  { id: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions, no time limit. Pass, and the skill is Verified everywhere.", fact: "Try again after 24 hours" },
-  { id: "portfolio", name: "Portfolio", href: "/documents", text: "The same notes become a one-page website at your own link.", fact: "Public only when you publish" },
-  { id: "workshops", name: "Workshops", href: "/workshops", text: "Free hands-on sessions. Certificates carry a code anyone can check.", fact: `${curatedWorkshops.length} workshops` },
-  { id: "tracker", name: "Applications", href: "/applications", text: "Follow every application, with notes and dates, so nothing slips.", fact: `${statuses.length} stages in one view` },
-  { id: "assistant", name: "AI assistant", href: "/career-assistant", text: "Ask about careers, skills or your CV. It names its sources.", fact: "You choose what it can see" }
+const tools = [
+  { id: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions on React or SQL, with no clock. Pass and the skill is Verified." },
+  { id: "cv", name: "CV", href: "/documents", text: "Rough notes become a clean CV you can edit word by word." },
+  { id: "jobs", name: "Application agent", href: "/application-agent", text: "A letter for one job, checked against your own facts." },
+  { id: "learning", name: "Roadmaps", href: "/learning-roadmap", text: `${roleRoadmaps.length} careers and ${skillRoadmaps.length} skills in ${topics} topics, with free courses.` },
+  { id: "workshops", name: "Workshops", href: "/workshops", text: `${curatedWorkshops.length} free hands-on sessions to build something real.` },
+  { id: "portfolio", name: "Portfolio", href: "/documents", text: "A one-page website at your own link, once you publish it." },
+  { id: "tracker", name: "Applications", href: "/applications", text: "Every role you applied for, and who tends to reply." },
+  { id: "profile", name: "Profile", href: "/account", text: "Degrees, jobs, skills and languages, with proof attached." },
+  { id: "assistant", name: "AI assistant", href: "/career-assistant", text: "Ask about careers or your CV. It names its sources." }
 ];
 
 const wide = (name: string, icon: IconName, view: ReactNode) => ({ name, icon, view });
@@ -127,7 +129,8 @@ const wishes: Wish[] = [
     phone("Careers", "compass", <PhoneScreen title="Careers that fit you" rows={[{ title: "Frontend Developer", note: "Closest to your skills", mark: "yes" }, { title: "QA Engineer", note: "A short step away", mark: "off" }, { title: "Data Analyst", note: "Builds on SQL", mark: "off" }]} />)] }
 ];
 
-export function PublicHome() {
+export function PublicHome({ open }: { /** Real openings right now; null when the number is not known. */ open: number | null }) {
+  const graduation = graduationDemo(new Date()), career = careerDemo();
   return <div className="public-home lp">
     <a className="skip-link" href="#main-content">Skip to content</a>
     <LandingNav />
@@ -135,11 +138,11 @@ export function PublicHome() {
     <main id="main-content" tabIndex={-1}>
       <section className="lp-hero" aria-labelledby="hero-title">
         <div className="lp-hero-copy">
-          <h1 id="hero-title">Build a <Tile names={["jobs", "learning", "cv"]} /> career you can <Tile names={["checks", "profile", "workshops"]} /> stand behind.</h1>
-          <p className="lp-lede">Your profile, skill checks, CV and opportunities. One calm place for your next chapter.</p>
+          <h1 id="hero-title">Prove your <Tile names={["checks", "profile", "workshops"]} /> skills. Find the <Tile names={["jobs", "learning", "cv"]} /> job that fits.</h1>
+          <p className="lp-lede">The free career workspace for students and new graduates. Check what you know, turn it into a CV and see which real jobs fit you, and why.</p>
           <div className="lp-actions">
-            <Link href="/register" className="button primary">Start your journey</Link>
-            <Link href="/dashboard" className="button lp-ghost">Sign in</Link>
+            <Link href="/register" className="button primary">Create a free account</Link>
+            <Link href="/jobs" className="button lp-ghost">Browse jobs first</Link>
           </div>
         </div>
         <div className="lp-stage" aria-label="Example documents" role="group">
@@ -147,14 +150,20 @@ export function PublicHome() {
         </div>
       </section>
 
-      <div className="lp-marquee" aria-label="What is inside CareerForge">
-        <div className="lp-marquee-track">
-          <ul>{marqueeItems.map(item => <li key={item}>{item}</li>)}</ul>
-          <ul aria-hidden="true">{marqueeItems.map(item => <li key={item}>{item}</li>)}</ul>
-        </div>
-      </div>
+      <LiveJobs open={open} fields={jobFields} />
 
-      <ForgeShowcase />
+      <section className={styles.section} aria-labelledby="proof-title">
+        <h2 id="proof-title" className={styles.title}><b>Claims are easy.</b> Evidence is better.</h2>
+        <p className={styles.lead}>Every CV in the pile says the same words. Yours can show which of them are true.</p>
+        <div className={`${styles.compare} lp-reveal`}>
+          <article className={styles.plain}><h3>A usual CV</h3><ul><li>React</li><li>SQL</li><li>BS Computer Science</li></ul><p>An employer has to take your word for it.</p></article>
+          <article className={styles.proven}><h3>The same person on CareerForge</h3><ul>
+            {[["React", "Passed a skill check"], ["SQL", "Passed a skill check"], ["BS Computer Science", "Diploma reviewed"]].map(([name, how]) => <li key={name}>{name}<span>{how}<i aria-hidden="true">✓</i></span></li>)}
+          </ul><p>One link shows an employer what was checked, and how.</p></article>
+        </div>
+      </section>
+
+      <div id="how" className={styles.how}><ForgeShowcase /></div>
 
       <section className="lp-wish" id="features" aria-labelledby="features-title">
         <div className="lp-say lp-reveal">
@@ -164,51 +173,68 @@ export function PublicHome() {
         <ScreenSearch wishes={wishes} />
       </section>
 
-      <section className="lp-section" aria-labelledby="tools-title">
-        <div className="lp-section-head lp-center lp-reveal"><h2 id="tools-title">One workspace.<br />Every next step.</h2></div>
-        <ul className="lp-tools">{tools.map(tool => <li key={tool.id} className="lp-reveal"><Link href={tool.href}>
+      <section className={styles.section} aria-labelledby="answers-title">
+        <h2 id="answers-title" className={styles.title}><b>Three hard questions, worked out for you.</b></h2>
+        <div className={styles.answers}>
+          <article className={`${styles.answer} ${styles.try}`}>
+            <div><h3>What if I fail this course?</h3><p>The graduation simulator follows every course that depends on it and names the term you would finish. Try it on this example plan.</p><Link className={styles.link} href="/graduation-simulator">Try it with your own courses</Link></div>
+            <GraduationDemo demo={graduation} />
+          </article>
+          <article className={styles.answer}>
+            <h3>Which career am I closest to?</h3><p>Your skills are compared with {roleRoadmaps.length} careers, topic by topic.</p>
+            <ul className={styles.rows}>
+              {career.have.map(topic => <li key={topic.title}><i aria-hidden="true">✓</i>{topic.title}<small>{topic.proven ? "Proven" : "On your profile"}</small></li>)}
+              {career.missing.slice(0, 2).map(topic => <li key={topic} data-missing><i aria-hidden="true" />{topic}<small>Learn next</small></li>)}
+            </ul>
+            <p className={styles.sample}>Example student, {career.title}: {career.done} of {career.total} key topics.</p>
+            <Link className={styles.link} href="/career-analysis">See your careers</Link>
+          </article>
+          <article className={styles.answer}>
+            <h3>Why does this job fit me?</h3><p>Each match comes with its reasons, and with what is still missing.</p>
+            <div className={styles.match}><b>Junior React Developer</b><span>Good match</span>
+              <ul>{["You proved React", "You know Git", "Entry level", "Close to home"].map(reason => <li key={reason}><i aria-hidden="true">✓</i>{reason}</li>)}</ul>
+              <p>Still missing</p>
+              <ul>{["Docker", "Testing"].map(gap => <li key={gap} data-missing>{gap}</li>)}</ul>
+            </div>
+            <p className={styles.sample}>Example student and job. Each missing skill leads to a free lesson.</p>
+            <Link className={styles.link} href="/jobs">Find your matches</Link>
+          </article>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="tools-title">
+        <div className={styles.toolsHead}><h2 id="tools-title" className={styles.title}><b>One workspace.</b> Every next step.</h2><Link className={styles.link} href="/features">See every feature</Link></div>
+        <ul className={styles.tools}>{tools.map(tool => <li key={tool.id}><Link href={tool.href} prefetch={false}>
           <span className="lp-object" aria-hidden="true" style={vars({ "--obj": `url(/media/results/${tool.id}.webp)` })}><i /></span>
-          <h3>{tool.name}</h3><p>{tool.text}</p><small>{tool.fact}</small>
+          <div><h3>{tool.name}</h3><p>{tool.text}</p></div>
         </Link></li>)}</ul>
-        <p className="lp-more"><Link href="/features" className="button lp-ghost">See every feature</Link></p>
       </section>
 
-      <section className="lp-section" id="platform" aria-labelledby="platform-title">
-        <div className="lp-section-head lp-reveal">
-                    <h2 id="platform-title">Your story, organized.</h2>
-          <p>Four steps from a blank page to a profile employers can check.</p>
-        </div>
-        <Spotlight className="lp-steps">
-          {steps.map(step => <article key={step.n} className="lp-step spot-card lp-reveal">
-            <p className="lp-step-num">{step.n}</p>
-            <span className="lp-step-icon"><Glyph name={step.icon} /></span>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-          </article>)}
-        </Spotlight>
+      <section className={`${styles.section} ${styles.split}`} aria-labelledby="promises-title">
+        <h2 id="promises-title" className={styles.title}><b>You stay in charge.</b></h2>
+        <dl className={styles.promises}>{promises.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.text}</dd></div>)}</dl>
       </section>
 
-      <section className="lp-section" id="principles" aria-labelledby="principles-title">
-        <div className="lp-principles">
-          <div className="lp-principles-head lp-reveal">
-                        <h2 id="principles-title">Claims are easy.<br /><span className="lp-gradient">Evidence is better.</span></h2>
-          </div>
-          <div className="lp-principles-list">
-            {principles.map(item => <div key={item.n} className="lp-principle lp-reveal"><span>{item.n}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></div>)}
-          </div>
-        </div>
+      <section className={`${styles.section} ${styles.split}`} id="questions" aria-labelledby="questions-title">
+        <h2 id="questions-title" className={styles.title}><b>Good questions.</b></h2>
+        <div className={styles.faq}>{questions.map(item => <details key={item.q} name="questions"><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
       </section>
 
-      <section className="lp-cta" aria-labelledby="cta-title">
-        <div className="lp-cta-panel lp-reveal">
-                    <h2 id="cta-title">Ready to make it yours?</h2>
-          <p>Create a private account and start with your profile. It takes a few minutes.</p>
-          <div className="lp-actions"><Link className="button primary" href="/register">Create your account</Link><Link className="button lp-ghost" href="/login">Sign in</Link></div>
-          <p className="lp-caption">Free for students. Demo roles are labelled, AI answers are suggestions, and CareerForge never applies for you.</p>
+      <section className={styles.section} aria-labelledby="cta-title">
+        <div className={styles.cta}>
+          <h2 id="cta-title">Show them what you can do.</h2>
+          <p>Start with your CV. It fills in your profile, and you approve every line.</p>
+          <div className={styles.ctaActions}><Link href="/register">Create your free account</Link><Link href="/jobs">Look at jobs</Link></div>
         </div>
       </section>
     </main>
 
-    <footer className="lp-footer"><span>CareerForge · Built for your next chapter.</span><span className="lp-footer-links"><Link href="/features">All features</Link><Link href="/login">Sign in</Link></span></footer>
+    <footer className={styles.footer}>
+      <div className={styles.footerTop}>
+        <div><Link href="/" className="brand lp-brand" aria-label="CareerForge home"><BrandMark /><span>CareerForge<i>.</i></span></Link><p>Prove your skills. Find the job that fits.</p></div>
+        {footer.map(column => <nav key={column.title} aria-label={column.title}><h2>{column.title}</h2><ul>{column.links.map(([label, href]) => <li key={label}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul></nav>)}
+      </div>
+      <p className={styles.footerEnd}>People, companies and documents in the examples are invented. Job openings are real and belong to the employers and sites named on each one.</p>
+    </footer>
   </div>;
 }

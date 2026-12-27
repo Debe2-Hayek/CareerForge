@@ -14,12 +14,23 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## New homepage
+- **What:** the first line now says what CareerForge does and for whom. New: a real job search with the real number of
+  openings, an example you can play with ("What if I fail this course?"), common questions, and a full footer.
+- **Kept:** the turning emblems, the profile picture area, the Forge walkthrough, the typed strip and both themes.
+- **Where:** the homepage. Links shared in chats now show a picture.
+- **How to try:** search "React" without signing in, then press "I fail it" on Data Structures.
+- **Good to know:** the number of openings is renewed every hour. If the database is away, the number is left out. The
+  graduation and career examples use an invented student and the same code as the real tools.
+- **Details:** [HOMEPAGE.md](HOMEPAGE.md)
+- **Status:** Ready. No database step.
+
 ## Instructor questions, and a fairer career score
 - **What:** 22 likely questions with short answers for skill checks, trust badges and career scoring, each tied to the code.
 - **Where:** [INSTRUCTOR_QUESTIONS.md](INSTRUCTOR_QUESTIONS.md). It also links to the questions of the other tools.
 - **Fixed on the way:** the career score depended on the order you typed your skills. Now your best proof always counts.
 - **Remember:** the weakest points are written down honestly: five fixed questions per check, and "Ready to apply" without proof.
-- **Status:** Ready. No database step.
+- **Status:** Live (PR #70, 27 December 2026).
 
 ## Graduation simulator
 - **What:** shows the term you graduate in, and what changes if you fail a course or take it later.

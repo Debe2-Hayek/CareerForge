@@ -1,0 +1,43 @@
+/* Applications: a stage to look at, then every job with its next step. */
+.stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; padding: 8px; border-radius: 28px; background: var(--plane); }
+.stages button { display: flex; flex-direction: column-reverse; gap: 2px; min-height: 76px; padding: 12px 16px; border: 0; border-radius: 20px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+.stages strong { color: var(--ink); font-size: 27px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stages button[data-empty] strong { color: var(--muted); }
+.stages button:hover { background: var(--inset); }
+.stages button[aria-pressed="true"] { background: light-dark(#ffffff, #2b3028); color: var(--ink); }
+.stages button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+
+.list:focus { outline: none; }
+.list { position: relative; padding: 8px; border-radius: 28px; background: var(--plane); }
+.list h2 { margin: 0; padding: 18px 16px 8px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.list h2:first-child { padding-top: 14px; }
+.row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 44px; gap: 4px 18px; align-items: center; padding: 16px; border-radius: 22px; transition: background .15s; }
+.row:hover { background: var(--inset); }
+.row + .row::before { content: ""; position: absolute; inset: 0 16px auto 82px; height: 1px; background: var(--line); }
+.row :global(.company-mark) { width: 48px; height: 48px; border-radius: 14px; font-size: 17px; }
+.role { min-width: 0; }
+.role h3 { margin: 0; font-size: inherit; line-height: 1.35; }
+.role p { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.role .place { display: flex; } .place span:first-child { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; } .place span + span { flex: none; white-space: pre; }
+.role .next { margin-top: 6px; color: var(--ink); }
+.next[data-now] { font-weight: 600; }
+.next[data-now]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
+.controls { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
+.controls :global(.button) { min-height: 40px; padding: 0 16px; white-space: nowrap; }
+.status { width: 132px; }
+.remove { position: relative; z-index: 1; } .remove svg { width: 17px; height: 17px; }
+.none { display: grid; justify-items: center; gap: 16px; padding: 56px 20px; color: var(--muted); font-size: 15px; text-align: center; } .none p { margin: 0; }
+
+@media (max-width: 1080px) {
+  .row { grid-template-columns: 48px minmax(0, 1fr) 44px; align-items: start; }
+  .controls { grid-column: 2; grid-row: 2; margin-top: 8px; } .remove { grid-column: 3; grid-row: 1; margin: -6px -6px 0 0; }
+}
+@media (max-width: 760px) {
+  .stages { display: flex; overflow-x: auto; margin-bottom: 10px; padding: 6px; border-radius: 24px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .stages button { flex: 1 0 auto; min-width: 82px; min-height: 66px; padding: 10px 14px; border-radius: 18px; scroll-snap-align: start; } .stages strong { font-size: 23px; }
+  .list { padding: 4px; border-radius: 24px; }
+  .row { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px 14px; padding: 16px 12px; } .row :global(.company-mark) { width: 44px; height: 44px; font-size: 16px; }
+  .controls { grid-column: 2 / -1; flex-wrap: wrap; margin-top: 10px; } .controls :global(.button) { width: auto; min-height: 44px; padding: 0 14px; } .status { width: 116px; }
+  .row + .row::before { inset-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .row, .stages button { transition: none; } }

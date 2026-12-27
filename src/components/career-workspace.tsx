@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { toast } from "sonner";
-import { EmptyStart } from "./empty-start";
-import { MotionList, MotionRow } from "./ui/motion";
+import { Applications, type StepDates } from "./applications";
 import { useAccountTracker } from "./use-account-tracker";
 import type { CatalogJob, TrackerData } from "@/lib/tracker/schemas";
 import { isCurrentListing, regionLabels, relativeDays } from "@/lib/jobs/display";
@@ -14,25 +12,15 @@ import { JobSearch } from "./job-search";
 import { isLive, JobDetails, JobRow, type AnyJob } from "./job-view";
 import type { AccountProfile } from "@/lib/account/schemas";
 import { AppShell } from "./app-shell";
-import { ProfileIdentity } from "./career-visuals";
 import { JobsForYou, NextStep, RecentApplications } from "./overview";
 import overview from "./overview.module.css";
 import { CareerConstellation } from "./career-constellation";
 import { sky as skyOf, type Sky } from "@/lib/constellation";
 import type { Journey } from "@/lib/journey";
-import { useEffect, useState, useSyncExternalStore, useRef, type FormEvent } from "react";
-import { initialWorkspace, jobs, matchSkills, readWorkspace, statuses, type Job, type Workspace } from "@/lib/demo-workspace";
-import { Choice } from "@/components/ui/select";
+import { useEffect, useState, useRef } from "react";
+import { matchSkills } from "@/lib/demo-workspace";
 
-type View = "overview" | "profile" | "jobs" | "applications";
-const storageKey = "careerforge-demo-v1";
-function subscribe(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener("careerforge-update", callback);
-  return () => { window.removeEventListener("storage", callback); window.removeEventListener("careerforge-update", callback); };
-}
-function snapshot(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
-function serverSnapshot() { return null; }
+type View = "overview" | "jobs" | "applications";
 const isCurrentFor = (job: AnyJob) => !isLive(job) || isCurrentListing({ isActive: job.isActive ?? false, isFictional: false, expiresAt: job.expiresAt, fetchedAt: job.fetchedAt });
 function postedLabel(job: AnyJob) {
   const posted = relativeDays(job.publishedAt);
@@ -40,16 +28,13 @@ function postedLabel(job: AnyJob) {
   return [posted && `Posted ${posted}`, refreshed && `checked ${refreshed}`].filter(Boolean).join(" · ");
 }
 
-export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; search?: JobPage; seeker?: Seeker } }) {
+export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; dates?: StepDates; search?: JobPage; seeker?: Seeker } }) {
   const [seeker, setSeeker] = useState(account?.seeker ?? null);
   const remote = useAccountTracker(account?.tracker);
-  const catalog = remote.data?.jobs ?? jobs;
-  const allJobs = [...new Map([...catalog, ...(remote.data?.applications.map(entry => entry.job) ?? [])].map(job => [job.id, job])).values()];
-  const raw = useSyncExternalStore(subscribe, () => account ? null : snapshot(storageKey), serverSnapshot);
-  const [temporary, setTemporary] = useState<Workspace | null>(null);
-  const workspace = account
-    ? { profile: account.profile, applications: Object.fromEntries((remote.data?.applications ?? []).map(entry => [entry.jobId, entry.status])) }
-    : guest ? { profile: emptyProfile, applications: {} as Workspace["applications"] } : temporary ?? readWorkspace(raw);
+  const catalog = remote.data?.jobs ?? [];
+  const tracked = remote.data?.applications ?? [];
+  const profile = account?.profile ?? emptyProfile;
+  const applications = Object.fromEntries(tracked.map(entry => [entry.jobId, entry.status]));
   const [selected, setSelected] = useState<AnyJob | null>(null);
   const [roleOpen, setRoleOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -62,40 +47,9 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
     if (!dialog.open) dialog.showModal();
     dialog.querySelector<HTMLButtonElement>(".modal-close")?.focus();
   }, [roleOpen, selected]);
-  const profile = workspace.profile;
-  const entries = Object.entries(workspace.applications);
   const completion = Math.round([profile.name, profile.headline, profile.location, profile.bio, profile.education, profile.project, profile.skills.length].filter(Boolean).length / 7 * 100);
-  const initials = profile.name.split(" ").filter(Boolean).map(n => n[0]).slice(0, 2).join("") || "You";
-
-  function save(next: Workspace, message: string) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      setTemporary(null);
-      window.dispatchEvent(new Event("careerforge-update"));
-      toast(message);
-    } catch {
-      setTemporary(next);
-      toast.error("Browser storage is unavailable. Changes will last until you leave this page.");
-    }
-  }
-  function toggleSaved(job: AnyJob) {
-    if (account) { void remote.mutate(job.id); return; }
-    const applications = { ...workspace.applications };
-    if (applications[job.id]) delete applications[job.id];
-    else applications[job.id] = "Saved";
-    save({ ...workspace, applications }, applications[job.id] ? "Opportunity saved to your tracker." : "Opportunity removed from your tracker.");
-  }
-  function submitProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const text = (name: string) => String(fields.get(name) ?? "").trim();
-    save({ ...workspace, profile: { name: text("name"), headline: text("headline"), location: text("location"), bio: text("bio"), education: text("education"), project: text("project"), skills: [...new Set(text("skills").split(",").map(s => s.trim()).filter(Boolean))] } }, "Profile saved in this browser. Your skill matches are up to date.");
-  }
-  function changeStatus(job: Job, status: (typeof statuses)[number]) {
-    if (account) { void remote.mutate(job.id, status); return; }
-    save({ ...workspace, applications: { ...workspace.applications, [job.id]: status } }, "Application status updated in this browser.");
-  }
-  function busy(id: string) { return !!account && (!!remote.error || remote.pending.includes(id)); }
+  // Not while a change is being saved: a disabled control drops the keyboard focus, and a second change is ignored anyway.
+  const busy = !!remote.error;
   function openRole(job: AnyJob, trigger: HTMLButtonElement) {
     triggerRef.current = trigger;
     setSelected(job);
@@ -116,8 +70,8 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
   /** The skills of a job this person has; the search also counts skills that a listed one shows (Next.js shows React). */
   const owned = (job: AnyJob) => job.matched ?? job.skills.filter(skill => matchSkills(profile.skills, [skill]).score);
   function saveButton(job: AnyJob) {
-    const status = workspace.applications[job.id];
-    return <button className={`icon-button ${status ? "is-saved" : ""}`} aria-label={`${status ? "Remove" : "Save"} ${job.title}`} aria-pressed={!!status} disabled={busy(job.id)} aria-busy={remote.pending.includes(job.id)} onClick={() => toggleSaved(job)}><Bookmark /></button>;
+    const status = applications[job.id];
+    return <button className={`icon-button ${status ? "is-saved" : ""}`} aria-label={`${status ? "Remove" : "Save"} ${job.title}`} aria-pressed={!!status} disabled={busy} aria-busy={remote.pending.includes(job.id)} onClick={() => void remote.mutate(job.id)}><Bookmark /></button>;
   }
   const details = (job: AnyJob) => ({ job, tags: jobTags(job), posted: isLive(job) ? postedLabel(job) : "", fit: "isActive" in job ? fitOf(job as CatalogJob, seeker) : null });
   function jobCard(job: AnyJob) {
@@ -127,33 +81,26 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
       save={guest ? <Link className="icon-button" href="/login" aria-label={`Sign in to save ${job.title}`}><Bookmark /></Link> : saveButton(job)} />;
   }
 
-  return <AppShell pageTitle={{ overview: "Overview", profile: "My profile", jobs: "Find opportunities", applications: "Applications" }[view]} displayName={profile.name} applicationCount={entries.length} privateAccount={!!account}>
+  return <AppShell pageTitle={{ overview: "Overview", jobs: "Find opportunities", applications: "Applications" }[view]} displayName={profile.name} applicationCount={tracked.length} privateAccount={!!account}>
         {/* On the guided Overview these notes move to the bottom, so the page opens on "Your path". */}
-        {!account && !guest && <><div className={`demo-info ${account ? "account-workspace-info" : ""}`}>{account ? "Matches use your saved account profile. Live listings come from Himalayas and public employer job boards; demo roles are fictional and labeled. Your tracker syncs to your account; CareerForge never submits applications for you." : "Fictional jobs. Sample profile. Edits stay in this browser; no applications are submitted."}</div>
-        {account && <div className="tracker-sync-info"><p>Your online tracker syncs across devices. Earlier browser-only saves remain on this device and were not imported.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></div>}</>}
         {remote.error && <div className="account-error" role="alert">{remote.error} <Link href="/login">Sign in</Link></div>}
         {view === "overview" && <>
           {account?.journey ? <NextStep journey={account.journey} firstName={profile.name.trim().split(/\s+/)[0] ?? ""} />
             : <div className="page-heading"><div><h1>Welcome back</h1><p>Your jobs, applications and proof in one place.</p></div></div>}
           <div className={overview.pair}>
-            <JobsForYou jobs={(catalog as CatalogJob[]).slice(0, 4)} match={job => fitOf(job, seeker)?.label ?? null} onOpen={openRole} save={saveButton} />
-            <RecentApplications entries={remote.data?.applications ?? []} />
+            <JobsForYou jobs={catalog.slice(0, 4)} match={job => fitOf(job, seeker)?.label ?? null} onOpen={openRole} save={saveButton} />
+            <RecentApplications entries={tracked} />
           </div>
           <CareerConstellation sky={account?.sky ?? skyOf([...(profile.education ? [{ kind: "degree" as const, title: profile.education, status: "self_declared" as const }] : []), ...profile.skills.map(skill => ({ kind: "skill" as const, title: skill, status: "self_declared" as const }))], completion)} />
         </>}
-        {view === "jobs" && (guest ?? account?.search) && <JobSearch initial={(guest ?? account?.search)!} seeker={account ? seeker : null} onSeeker={setSeeker} savedJobs={remote.data?.applications.map(entry => entry.job) ?? []} card={jobCard} />}
-        {view === "profile" && <>
-          <div className="page-heading"><div><h1>Your profile</h1><p>Your experience and skills in one place.</p></div><span className="outline-label">{completion}% complete</span></div>
-          <ProfileIdentity name={profile.name} headline={profile.headline} location={profile.location} skillCount={profile.skills.length} /><div className="profile-layout"><form className="panel profile-form" onSubmit={submitProfile} key={JSON.stringify(profile)}><div className="section-heading"><div><h2>The essentials</h2><p>Edit this sample profile to make the demo your own.</p></div><span className="avatar profile-avatar">{initials}</span></div><div className="form-grid"><label>Full name<input name="name" required maxLength={100} defaultValue={profile.name} autoComplete="name" /></label><label>Location<input name="location" maxLength={120} defaultValue={profile.location} autoComplete="address-level2" /></label><label className="full-field">Your headline<input name="headline" maxLength={160} defaultValue={profile.headline} placeholder="What are you working toward?" /></label><label className="full-field">A little about you<textarea name="bio" rows={3} maxLength={1000} defaultValue={profile.bio} /></label><label className="full-field">Education<input name="education" maxLength={240} defaultValue={profile.education} placeholder="Degree, university, expected graduation" /></label><label className="full-field">Featured project<textarea name="project" rows={3} maxLength={1000} defaultValue={profile.project} placeholder="What did you build, and what tools did you use?" /></label><label className="full-field">Your skills<input name="skills" aria-label="Your skills" aria-describedby="skills-help" maxLength={500} defaultValue={profile.skills.join(", ")} /><small id="skills-help">Separate skills with commas. Skills are self-reported.</small></label></div><div className="form-footer"><span>Saved on this browser only</span><button className="button primary" type="submit">Save profile ✓</button></div></form><aside className="profile-aside"><section className="panel"><span className="eyebrow">Your skill toolkit</span><h2>Every skill is a starting point.</h2><div className="tag-row skill-tags">{profile.skills.length ? profile.skills.map(skill => <span className="tag" key={skill}>{skill}</span>) : <p>Add your first skill to see relevant matches.</p>}</div><p className="muted-note">Self-reported · No assessments or verification performed.</p><Link href="/jobs" className="text-button">See your matches ↗</Link></section><section className="profile-tip"><span>✧</span><h3>Keep it real. Keep it you.</h3><p>Include tools you’ve actually used and projects you can talk about. You don’t need to know everything to take your first step.</p></section></aside></div>
-        </>}
+        {view === "jobs" && (guest ?? account?.search) && <JobSearch initial={(guest ?? account?.search)!} seeker={account ? seeker : null} onSeeker={setSeeker} savedJobs={tracked.map(entry => entry.job)} card={jobCard} />}
         {view === "applications" && <>
-          <div className="page-heading"><div><h1>Your applications</h1><p>Every role you saved or applied for, and what happens next.</p></div>{entries.length > 0 && <div className="heading-actions">{account && <Link href="/application-insights" className="button soft">See what works</Link>}<Link href="/jobs" className="button primary">Find a job</Link></div>}</div>
-          {!entries.length ? <EmptyStart icon="jobs" title="Track every job in one place" text="Save a role you like and it appears here. You always know what you sent, and what comes next." href="/jobs" action="Find a job" steps={[["Save", "Press the bookmark on any job."], ["Apply", "Send it on the employer’s own site, then mark it Applied."], ["Follow up", "Move it to Interview or Offer. Insights shows what works for you."]]} /> : <><div className="pipeline">{statuses.map(status => <div key={status}><span className={`status-dot status-${status.toLowerCase()}`} /><span>{status}</span><strong>{entries.filter(([, s]) => s === status).length}</strong></div>)}</div><section className="panel tracker"><div className="section-heading"><div><h2>Your opportunities</h2><p>Change the status when something happens.</p></div></div><MotionList>{allJobs.filter(j => workspace.applications[j.id]).map(job => <MotionRow className="tracker-row" key={job.id}><span className={`company-mark ${job.color}`}>{job.initials}</span><div className="tracker-role"><button className="job-title" onClick={e => openRole(job, e.currentTarget)}>{job.title}</button><p>{job.company} · {job.location}{("isActive" in job && !job.isActive) || !isCurrentFor(job) ? " · No longer active" : ""}</p></div><label className="status-select"><span className="sr-only">Status for {job.title}</span><Choice value={workspace.applications[job.id]} disabled={busy(job.id)} onValueChange={value => changeStatus(job, value as (typeof statuses)[number])} options={statuses.map(status => [status, status] as const)} /></label><button className="remove-button" disabled={busy(job.id)} onClick={() => toggleSaved(job)} aria-label={`Remove ${job.title} from tracker`}>×</button></MotionRow>)}</MotionList></section></>}
+          <Applications entries={tracked} dates={account?.dates ?? {}} name={profile.name} busy={busy} pending={remote.pending} onOpen={openRole} onStatus={(id, status) => void remote.mutate(id, status)} onRemove={id => void remote.mutate(id)} />
           <p className="muted-note">Only you see this tracker. Changing a status here never contacts an employer.</p>
         </>}
         {account && view !== "jobs" && (view !== "overview" || account.journey) && <details className="workspace-data-note"><summary>About your data</summary><p>Matches use your saved account profile. Live listings come from public job sites and employers’ own job boards; demo roles are fictional and labeled. Your tracker syncs across devices; CareerForge never submits applications to real employers.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></details>}
-        <footer className="page-footer"><span>CareerForge <span className="footer-dot">✳</span> A little closer to what’s next.</span>{!account && !guest && <button onClick={() => { if (window.confirm("Reset your demo profile and tracker? This only clears CareerForge demo data in this browser.")) save(initialWorkspace, "Demo workspace reset."); }}>Reset demo</button>}</footer>
-    <dialog ref={dialogRef} className="role-dialog" aria-labelledby="role-title" onClose={restoreRoleFocus} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeRole(); } }}>{selected && <JobDetails {...details(selected)} owned={owned(selected)} current={isCurrentFor(selected)} guest={!!guest} account={!!account} saved={!!workspace.applications[selected.id]} busy={busy(selected.id)} checks={account?.checks ?? []} onToggle={() => toggleSaved(selected)} onClose={closeRole} />}</dialog>
+        <footer className="page-footer"><span>CareerForge <span className="footer-dot">✳</span> A little closer to what’s next.</span></footer>
+    <dialog ref={dialogRef} className="role-dialog" aria-labelledby="role-title" onClose={restoreRoleFocus} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeRole(); } }}>{selected && <JobDetails {...details(selected)} owned={owned(selected)} current={isCurrentFor(selected)} guest={!!guest} account={!!account} saved={!!applications[selected.id]} busy={busy} checks={account?.checks ?? []} onToggle={() => void remote.mutate(selected.id)} onClose={closeRole} />}</dialog>
   </AppShell>;
 }
 

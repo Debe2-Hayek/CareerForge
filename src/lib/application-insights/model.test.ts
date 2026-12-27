@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { ApplicationStatus } from "@/lib/demo-workspace";
 import { insightsHandlers, type InsightsAccess } from "./handlers";
-import { applyStatus, buildApplications, chance, eventRowSchema, followUpMessage, likelyRange, summarise, type InsightJob, type StatusEvent, type Step, type TrackedJob } from "./model";
+import { applyStatus, buildApplications, chance, eventRowSchema, followUpMessage, likelyRange, stepsBeforeRemoval, summarise, type InsightJob, type StatusEvent, type Step, type TrackedJob } from "./model";
 
 const today = "2027-02-01";
 const job = (over: Partial<InsightJob> = {}): InsightJob => ({ title: "Backend Developer", company: "Cedar", practice: false, mode: "Remote", region: "lebanon", skills: ["Python", "Docker"], open: true, expiresAt: null, ...over });
@@ -95,7 +95,7 @@ test("history rows from before and after the change are both read; unknown ones 
 
 test("the API needs a signed-in owner, CareerForge's own page and valid days", async () => {
   const calls: unknown[] = [];
-  const access = (over: Partial<InsightsAccess> = {}): InsightsAccess => ({ userId: crypto.randomUUID(), async setDates(...args) { calls.push(args); return true; }, async leaveOut() { return true; }, ...over });
+  const access = (over: Partial<InsightsAccess> = {}): InsightsAccess => ({ userId: crypto.randomUUID(), async setDates(...args) { calls.push(args); return true; }, async leaveOut() { return true; }, async putBack() { return true; }, ...over });
   const request = (method: string, body: unknown, origin = "http://localhost") => new Request("http://localhost/api/v1/application-insights", { method, headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const good = { jobId: "a", dates: [{ id: 1, on: "2027-01-01" }] };
   assert.equal((await insightsHandlers(async () => null).PUT(request("PUT", good))).status, 401);
@@ -105,6 +105,20 @@ test("the API needs a signed-in owner, CareerForge's own page and valid days", a
   assert.equal((await api.PUT(request("PUT", good))).status, 200);
   assert.deepEqual(calls, [["a", good.dates]]);
   assert.equal((await insightsHandlers(async () => access({ setDates: async () => false })).PUT(request("PUT", good))).status, 409);
+  const back = { jobId: "a", status: "Applied", on: "2026-12-07" };
+  assert.equal((await api.POST(request("POST", back))).status, 200);
+  assert.equal((await api.POST(request("POST", back, "https://evil.example"))).status, 403);
+  for (const bad of [{ ...back, status: "Saved" }, { ...back, on: "soon" }, { ...back, extra: 1 }]) assert.equal((await api.POST(request("POST", bad))).status, 400);
+  assert.equal((await insightsHandlers(async () => access({ putBack: async () => false })).POST(request("POST", back))).status, 409);
   assert.equal((await insightsHandlers(async () => access({ leaveOut: async () => false })).DELETE(request("DELETE", { jobId: "a" }))).status, 409);
   assert.equal((await insightsHandlers(async () => access({ leaveOut: async () => { throw new Error("x"); } })).DELETE(request("DELETE", { jobId: "a" }))).status, 503);
+});
+
+test("undoing a removal finds the steps and days from before it", () => {
+  const event = (id: number, to: "Saved" | "Applied" | "Interview", createdAt: string, happenedOn: string | null = null) =>
+    ({ id, jobId: "7", to, title: "Job", company: "Acme", practice: false, mode: null, region: null, happenedOn, createdAt: `${createdAt}T09:00:00Z` });
+  const before = [event(1, "Saved", "2026-12-01"), event(2, "Applied", "2026-12-20", "2026-12-07"), event(3, "Interview", "2026-12-22")];
+  assert.deepEqual(stepsBeforeRemoval([...before, event(4, "Saved", "2026-12-27")]).map(step => [step.stage, step.on]), [["Applied", "2026-12-07"], ["Interview", "2026-12-22"]]);
+  assert.deepEqual(stepsBeforeRemoval([event(1, "Saved", "2026-12-01"), event(2, "Saved", "2026-12-27")]), []);
+  assert.deepEqual(stepsBeforeRemoval([]), []);
 });

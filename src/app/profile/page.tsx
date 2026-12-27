@@ -1,3 +1,4 @@
-import { WorkspacePage } from "@/components/workspace-page";
+import { redirect } from "next/navigation";
 
-export default function ProfilePage() { return <WorkspacePage view="profile" />; }
+/** The old address of My profile. */
+export default function ProfilePage() { redirect("/account"); }

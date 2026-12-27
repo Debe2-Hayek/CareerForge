@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { TrackerData, TrackerEntry } from "@/lib/tracker/schemas";
 
@@ -14,6 +15,7 @@ export function useAccountTracker(initial: TrackerData | undefined) {
   const locks = useRef(new Set<string>());
   const generation = useRef(0);
   const enabled = !!initial;
+  const router = useRouter();
   const refresh = useCallback(async () => {
     if (!enabled) return;
     const request = ++generation.current;
@@ -60,17 +62,15 @@ export function useAccountTracker(initial: TrackerData | undefined) {
     } catch { problem("Connection interrupted. Review the refreshed tracker before trying again; the change may have reached the server."); }
     finally { await refresh(); locks.current.delete(id); setPending([...locks.current]); }
   }
-  /** Puts a removed opportunity back, with the status it had. */
+  /** Puts a removed opportunity back, with the status and the days it had. */
   async function restore(entry: TrackerEntry) {
-    const send = (method: string, path: string, body: object) => fetch(`/api/v1/applications${path}`, { method, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000), body: JSON.stringify(body) });
+    const send = (path: string, body: object) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000), body: JSON.stringify(body) });
     try {
-      const saved = await send("POST", "", { jobId: entry.jobId });
-      if (!saved.ok) throw new Error();
-      const { application } = await saved.json() as { application: TrackerEntry };
-      if (entry.status !== application.status && !(await send("PATCH", `/${encodeURIComponent(entry.jobId)}`, { revision: application.revision, status: entry.status })).ok) throw new Error();
+      if (!(await send("/api/v1/applications", { jobId: entry.jobId })).ok) throw new Error();
+      if (entry.status !== "Saved" && !(await send("/api/v1/application-insights", { jobId: entry.jobId, status: entry.status, on: entry.updatedAt.slice(0, 10) })).ok) throw new Error();
       toast("Back in your tracker.");
     } catch { toast.error("It could not be put back completely. Check your tracker."); }
-    finally { await refresh(); }
+    finally { await refresh(); router.refresh(); }
   }
   return { data, error, pending, mutate, refresh };
 }

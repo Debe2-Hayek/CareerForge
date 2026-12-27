@@ -80,7 +80,7 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
       </div>
       <dl>
         <div><dt>Got an interview</dt><dd>{data.interviewed}<small> of {data.ready}</small></dd></div>
-        <div><dt>Usual time to a reply</dt><dd>{data.medianReplyDays === null ? "–" : <>{data.medianReplyDays}<small> {data.medianReplyDays === 1 ? "day" : "days"}</small></>}</dd></div>
+        <div><dt>Usual time to a reply</dt><dd>{data.medianReplyDays === null ? "–" : data.medianReplyDays === 0 ? <small>Same day</small> : <>{data.medianReplyDays}<small> {data.medianReplyDays === 1 ? "day" : "days"}</small></>}</dd></div>
         <div><dt>Waiting now</dt><dd>{data.waiting.length}</dd></div>
       </dl>
     </section>}
@@ -109,7 +109,7 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
 
     {total > 0 && <section className={styles.card} aria-labelledby="works-title">
       <h2 id="works-title" className={styles.title}>What gets you interviews</h2>
-      {data.comparisons.length ? <div className={styles.compare}>{data.comparisons.map(item => <div key={item.id}>
+      {data.comparisons.length ? <div className={styles.compare}>{data.comparisons.map(item => <div key={item.id} data-early={item.clear === null || undefined}>
         <h3>{item.title}</h3>
         <ul>{item.groups.map(side => <li key={side.label}><span>{side.label}</span><span className={styles.barTrack} aria-hidden="true" title={`${side.label}: ${side.hits} of ${side.total}`}><i style={{ width: `${side.total ? side.hits / side.total * 100 : 0}%` }} /></span><strong>{side.hits} of {side.total}</strong></li>)}</ul>
         <p>{item.clear === null ? `Needs ${GROUP_MIN} on each side before it means anything.` : item.clear ? "A clear difference: unlikely to be chance." : "Too close to call: this could be chance."}</p>

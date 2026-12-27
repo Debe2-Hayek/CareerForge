@@ -40,7 +40,7 @@ export function readCourseList(text: string, plan: Pick<DegreePlan, "scale" | "p
     const grade = second && !status && gradeValue(second.toUpperCase(), plan.scale) !== null ? second.toUpperCase() : null;
     const input = courseSchema.safeParse({
       code: codeMatch ? cleanCode(codeMatch[1]) : "", name, credits: credits ?? NaN, grade,
-      status: status ?? (grade === null ? "planned" : resultOf({ status: "passed", grade }, plan)), term: found?.term ?? heading, kind: "required", teaches: suggestTeaches(name), requires: []
+      status: status ?? (grade === null ? "planned" : resultOf({ status: "passed", grade }, plan)), term: found?.term ?? heading, kind: "required", teaches: suggestTeaches(name), requires: [], offered: []
     });
     if (input.success && /\p{L}{2}/u.test(name) && (!second || status || grade)) courses.push(input.data); else unread.push(raw.trim().slice(0, 160));
   }

@@ -20,6 +20,12 @@ export async function verifyAcademicPlanner(client, { a, b, asUser, denied }) {
   await denied(course, values({ user: b }), "42501");
   await denied("update public.plan_courses set user_id = $1", [b], "42501");
 
+  // Graduation simulator: terms a course runs in, and credits per term.
+  for (const bad of [["Winter"], ["Fall", "Fall", "Spring", "Summer"], [null]]) await denied("update public.plan_courses set offered = $2 where id = $1", [saved.id, bad], "23514");
+  assert.equal((await client.query("update public.plan_courses set offered = '{Fall}' where id = $1", [saved.id])).rowCount, 1);
+  for (const bad of ["term_credits = 0", "term_credits = 61", "summer_credits = -1"]) await denied(`update public.degree_plans set ${bad}`, [], "23514");
+  await client.query("update public.degree_plans set term_credits = 18, summer_credits = 6");
+
   // Another student can neither see, change nor remove it.
   await asUser(b);
   for (const table of ["degree_plans", "plan_courses"]) assert.equal((await client.query(`select 1 from public.${table}`)).rowCount, 0);

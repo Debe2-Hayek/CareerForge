@@ -14,6 +14,18 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Graduation simulator
+- **What:** shows the term you graduate in, and what changes if you fail a course or take it later.
+- **Where:** Graduation simulator in the menu, under Learning, or the link in the Academic planner.
+- **How to try:** add a few courses in the planner and fill "Needs first" (CS320 needs CS201). Open the simulator and press
+  "I fail it" on CS201. The date, the courses that carry the delay and both paths appear.
+- **New in the planner:** "Offered in", for courses that run only in Fall, Spring or Summer.
+- **Good to know:** trying things never changes your plan. Summer is off until you turn it on.
+- **Remember:** it counts up to 15 credits a term until you change it under "How you study".
+- **Also:** this was the last unfinished tool, so "Coming soon" is gone from the menu.
+- **Details and instructor questions:** [GRADUATION_SIMULATOR.md](GRADUATION_SIMULATOR.md).
+- **Status:** Ready. Needs its database step (`202612270006_graduation_simulator.sql`) on the live database before merging.
+
 ## Academic planner
 - **What:** your courses, credits and grades in one place: how many credits are done, your average, and which course to take
   first for the career you want.
@@ -24,7 +36,7 @@ called "CareerForge Preview" there: do not delete it.
   behind the one you must pass before it.
 - **Remember:** it starts from your own courses. There is no university catalogue inside, because we have no real one.
 - **Details and instructor questions:** [ACADEMIC_PLANNER.md](ACADEMIC_PLANNER.md).
-- **Status:** Ready. Needs its database step (`202612270005_academic_planner.sql`) on the live database before merging.
+- **Status:** Live (PR #68, 27 December 2026).
 
 ## Application insights
 - **What:** a page that counts your own applications: how many employers replied, how long they took, where applications stop,

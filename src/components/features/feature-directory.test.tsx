@@ -28,8 +28,9 @@ test("every feature appears exactly once, and planned work is never mixed with w
 
 test("the directory shows sections, real facts and no internal codes", async () => {
   const { FeatureDirectory } = await import("./feature-directory");
-  const html = renderToStaticMarkup(<FeatureDirectory sections={readySections()} planned={plannedItems()} facts={{ workshops: "3 live sessions coming up" }} />);
-  for (const text of ["All features", "Learn", "Find work", "Coming later", "/workshops", "3 live sessions coming up", "not built yet"]) assert.ok(html.includes(text), text);
+  const html = renderToStaticMarkup(<FeatureDirectory sections={readySections()} planned={[{ ...readySections()[0].items[0], id: "future", label: "A future tool" }]} facts={{ workshops: "3 live sessions coming up" }} />);
+  for (const text of ["All features", "Learn", "Find work", "Coming later", "/workshops", "3 live sessions coming up", "not built yet", "A future tool"]) assert.ok(html.includes(text), text);
+  assert.ok(!renderToStaticMarkup(<FeatureDirectory sections={readySections()} planned={plannedItems()} facts={{}} />).includes("Coming later"), "no empty section when everything is built");
   const visible = html.replace(/<[^>]+>/g, " ");
   for (const feature of features) assert.equal(visible.includes(feature.module) && /^M[0-9]/.test(feature.module), false, "module codes stay internal");
 });

@@ -70,7 +70,7 @@ read the same registry. Shared UI is not duplicated between modules.
 | Application agent | `/application-agent` | M7 / FR-7.1–7.5, 7.9–7.10, 7.12–7.14 | Pilot: a state graph checks the job, writes and reviews a CV text and letter, checks every sentence in code, and waits for approval. Approved applications for fictional jobs can be sent to a practice employer (Mock ATS) under the student's rules, once, with a history. Real employers get nothing. See [APPLICATION_AGENT.md](APPLICATION_AGENT.md). |
 | Applications | `/applications` | M7 / FR-7.6–7.7 | Private manual tracker works; exact document/channel references, status changes are kept as dated history; integrations remain. |
 | Application insights | `/application-insights` | M7 / FR-7.8, 7.11 | Available: reply and interview counts, correctable days, chance-tested comparisons and next steps ([APPLICATION_INSIGHTS.md](APPLICATION_INSIGHTS.md)). |
-| Graduation simulator | `/graduation-simulator` | M8 / FR-8.1 | Stretch: prerequisite graph and validated scenario propagation. |
+| Graduation simulator | `/graduation-simulator` | M8 / FR-8.1 | Available: prerequisite graph, failed or delayed courses and the effect on graduation. See [GRADUATION_SIMULATOR.md](GRADUATION_SIMULATOR.md). |
 | AI assistant | `/career-assistant` | M9 / FR-9.1 | Stretch: owner-scoped context, grounded conversations and service limits. |
 | Admin dashboard | Reserved `/admin` | Admin / FR-A.1–A.5 | Not implemented: role-restricted job CRUD, skill/career/course taxonomy, source tiers, real platform statistics and audited actions. |
 | Feature directory | `/features` | Navigation, owner design request | Available: grouped tools, truthful status and direct destinations. |

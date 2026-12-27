@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 
-export async function verifyCVLive(context) {
+export async function verifyCVLive(context, db) {
   const response = await context.request.get("/api/v1/profile");
   assert.equal(response.status(), 200);
   const { profile } = await response.json();
@@ -16,7 +16,9 @@ export async function verifyCVLive(context) {
     // Skill checks are part of verification: no clock, one question at a time, a new order per attempt.
     const card = page.locator(".check-card").filter({ has: page.getByRole("heading", { name: "React", exact: true }) });
     await expect(card.locator(".check-state")).toHaveText("On your profile");
-    const right = { r1: "setCount(previous => previous + 1)", r2: "A stable unique record ID", r3: "Return a cleanup function from the effect", r4: "Create a new array with the changed record", r5: "Derive it from the props without duplicate state" };
+    // The right answers come from the development database: this repository is public, so they are never written here.
+    const bank = (await db.query("select questions from careerforge_internal.skill_check_banks where skill = 'React' order by version desc limit 1")).rows[0].questions;
+    const right = Object.fromEntries(bank.map(item => [item.id, item.options[item.answer]]));
     const firstStart = page.waitForResponse(response => response.url().endsWith("/api/v1/skill-checks/sessions") && response.request().method() === "POST");
     await card.getByRole("button", { name: "Start check", exact: true }).click();
     const firstStartResponse = await firstStart;
@@ -26,12 +28,13 @@ export async function verifyCVLive(context) {
     assert.equal(firstSession.timingMode, "untimed");
     assert.equal(Date.parse(firstSession.deadlineAt) - Date.parse(firstSession.startedAt), 86400000, "an open attempt lapses after 24 hours, with no visible clock");
     assert.equal(firstSession.questions.length, 5);
+    const sameAnswer = option => Object.fromEntries(firstSession.questions.map(question => [question.id, option]));
     assert.equal(JSON.stringify(firstSession).includes('"answer"'), false, "no answer key reaches the browser");
     await expect(page.getByRole("timer")).toHaveCount(0);
     const answer = async () => {
       const prompt = await page.locator(".check-question legend h2").innerText();
       const question = firstSession.questions.find(item => item.prompt === prompt);
-      await page.locator(".check-option", { hasText: right[question.id] }).click();
+      await page.locator(".check-option").nth(question.options.indexOf(right[question.id])).click();
     };
     await expect(page.locator(".check-step")).toContainText("Question 1 of 5");
     await answer();
@@ -65,7 +68,7 @@ export async function verifyCVLive(context) {
     await expect(page.getByRole("heading", { name: "React is now Verified" })).toBeVisible();
     await expect(page.locator(".check-score")).toContainText("5 of 5");
     await expect(page.getByRole("link", { name: /See it on your CV/ })).toHaveAttribute("href", "/cv/saved");
-    const repeated = await context.request.post("/api/v1/skill-checks", { data: { sessionId: firstSession.id, answers: { r1: 0, r2: 0, r3: 0, r4: 0, r5: 0 } } });
+    const repeated = await context.request.post("/api/v1/skill-checks", { data: { sessionId: firstSession.id, answers: sameAnswer(0) } });
     assert.equal(repeated.status(), 200);
     assert.equal((await repeated.json()).result.score, 5, "a repeated submit returns the recorded result, never a second grade");
     const limited = await context.request.post("/api/v1/skill-checks/sessions", { data: { action: "start", skill: "SQL" } });
@@ -74,7 +77,7 @@ export async function verifyCVLive(context) {
     for (const old of [{ action: "start", skill: "SQL", version: 1 }, { action: "start", skill: "SQL", timingMode: "extended" }]) {
       assert.equal((await context.request.post("/api/v1/skill-checks/sessions", { data: old })).status(), 400, "no clock or version can be chosen");
     }
-    const forged = await context.request.post("/api/v1/skill-checks", { data: { sessionId: firstSession.id, answers: { r1: 1, r2: 2, r3: 1, r4: 2, r5: 0 }, passed: true } });
+    const forged = await context.request.post("/api/v1/skill-checks", { data: { sessionId: firstSession.id, answers: sameAnswer(1), passed: true } });
     assert.equal(forged.status(), 400);
     assert.equal((await context.request.post("/api/v1/skill-checks", { headers: { Origin: "https://untrusted.example" }, data: {} })).status(), 403);
     await page.getByRole("button", { name: "Done", exact: true }).click();

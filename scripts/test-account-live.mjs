@@ -112,7 +112,7 @@ try {
   } else if (assessmentOnly || portfolioOnly || builderOnly) {
     if (!builderOnly) {
       stage = "focused timed-assessment and CV verification";
-      await verifyCVLive(a.context);
+      await verifyCVLive(a.context, db);
     }
     if (portfolioOnly) {
       stage = "focused portfolio browser verification";
@@ -128,7 +128,7 @@ try {
   stage = "maximum-length private profile layouts";
   await verifyProfileLayout(a.context);
   stage = "saved-profile CV preview and PDF";
-  await verifyCVLive(a.context);
+  await verifyCVLive(a.context, db);
   stage = "portfolio drafts and selected-field publication";
   await verifyPortfolioLive(a.context);
   stage = "integrated CV & Portfolio builder";

@@ -17,8 +17,9 @@ and shows one career in detail (`?career=<id>`).
   appears as whole words in the topic title ("Docker" covers "Containers with Docker";
   "SQL" does not cover "PostgreSQL"), or when a reviewed list says it shows it (Next.js shows React). When several
   skills cover a topic, the best proven one counts.
-- Score = weighted evidence / weighted total. Labels: Ready to apply (75+), Well on your way
-  (50+), Building foundations (25+), Just starting.
+- Score = weighted evidence / weighted total. Labels: Ready to apply (75+ and at least three
+  proven skills on Critical or Important topics), Strong on paper (75+ with fewer), Well on your way (50+), Building
+  foundations (25+), Just starting. Missing proof changes the label, never the score.
 
 Market demand from job postings is not used yet: development has 1 to 4 current postings per
 career, too few to rank skills honestly. It can be added as a supplementary column once a career

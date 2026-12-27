@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { eligibleCVSkills, checkSubmission, bankSchema, submissionResultSchema, checkSessionSchema, sessionActionSchema, checkStandings, checkHref, findCheck, type CheckResult } from "./skill-checks";
+import { eligibleCVSkills, checkSubmission, catalogSchema, submissionResultSchema, checkSessionSchema, sessionActionSchema, checkStandings, checkHref, findCheck, type CheckResult } from "./skill-checks";
 const result: CheckResult = { skill: "React", version: 1, score: 4, passed: true, taken_at: "2026-10-23" };
 test("CV requires selected skills and a passing check for that skill", () => {
   assert.deepEqual(eligibleCVSkills(["react", "SQL", "TypeScript"], [result]), ["react"]);
@@ -14,9 +14,9 @@ test("submissions cannot supply a pass or score and require a complete answer se
   assert.equal(checkSubmission.safeParse(input).success, true);
   for (const candidate of [{ ...input, score: 5 }, { ...input, passed: true }, { ...input, user_id: "other" }, { ...input, version: 2 }, { ...input, answers: {} }]) assert.equal(checkSubmission.safeParse(candidate).success, false);
 });
-test("client bank schema rejects answer keys", () => {
+test("the catalog names the skills and drops any question an older database still sends", () => {
   const questions = Array.from({ length: 5 }, (_, i) => ({ id: `r${i}`, prompt: "Question", options: ["A", "B", "C"], answer: 1 }));
-  assert.equal(bankSchema.safeParse([{ skill: "React", version: 1, questions }]).success, false);
+  assert.deepEqual(catalogSchema.parse([{ skill: "React", version: 1, questions }, { skill: "SQL", version: 2 }]), [{ skill: "React", version: 1 }, { skill: "SQL", version: 2 }]);
 });
 
 test("a saved result must have consistent bounded grading and provenance", () => {

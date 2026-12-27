@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyseCareer, rankCareers, skillCoversTopic, topicPriority } from "./score";
+import { analyseCareer, rankCareers, skillCoversTopic, topicPriority, careerLabel, proofMissing } from "./score";
 import { careerFacts, guardCareer, aiCareerSchema, careerPrompt } from "./explain";
 import { careerExplainHandlers, type CareerExplainAccess } from "./handlers";
 import { roleRoadmaps } from "../roadmaps/catalog";
@@ -51,6 +51,22 @@ test("the best proof for a topic counts, whatever the order of the skills", () =
   for (const list of [skills, [...skills].reverse()]) assert.equal(analyseCareer(roadmap, list, {}).topics.find(topic => topic.id === "react")!.evidence, "proven");
   const everything = roadmap.sections.flatMap(section => section.topics.map(topic => ({ name: topic.title, status: "self_declared" as const })));
   assert.equal(analyseCareer(roadmap, everything, {}).score, 80, "without proof the score stops at 80");
+});
+
+test("ready to apply needs three proven key skills; the score itself does not change", () => {
+  const titles = roadmap.sections.flatMap(section => section.topics.filter(topic => topic.kind === "core").map(topic => topic.title));
+  const withProof = (count: number) => analyseCareer(roadmap, titles.map((name, i) => ({ name, status: i < count ? "verified" as const : "self_declared" as const })), {});
+  assert.equal(careerLabel(withProof(0)), "Strong on paper");
+  assert.equal(proofMissing(withProof(0)), 3);
+  assert.equal(withProof(0).score, 80, "missing proof changes the label, not the score");
+  assert.equal(careerLabel(withProof(2)), "Strong on paper");
+  assert.equal(proofMissing(withProof(2)), 1);
+  assert.equal(careerLabel(withProof(3)), "Ready to apply");
+  assert.equal(withProof(2).proven.length + withProof(2).unproven.length, titles.length);
+  assert.equal(careerLabel({ score: 74, proven: [] }), "Well on your way", "lower scores keep their label");
+  assert.equal(proofMissing({ score: 74, proven: [] }), 0);
+  const twice = analyseCareer(roadmap, [{ name: "React", status: "verified" }, { name: "react", status: "self_declared" }], {});
+  assert.deepEqual([twice.proven.length, twice.unproven.length], [1, 0], "one skill counts once, with its best proof");
 });
 
 test("ranking is deterministic and every real career can be scored", () => {

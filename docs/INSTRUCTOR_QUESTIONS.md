@@ -23,9 +23,14 @@ A check has 5 questions with 3 options. 4 correct answers pass and make the skil
    4.5% per attempt: with 3 options, 4 or 5 right out of 5 is 11 chances in 243. Someone who guesses every day for a month would
    pass about 3 times in 4. The daily wait slows guessing but does not stop it. *This is the weakest point; see question 6.*
 6. **What is the biggest weakness, and how would you fix it?**
-   Each version has the same five questions for everyone, and nobody watches the student. So answers can be shared or looked up.
-   The next step is a larger pool with five picked at random each time. "Verified" means "passed our check", not "is an expert".
-7. **What happens if the connection drops while sending?**
+   Nobody watches the student, so answers can still be looked up during a check. Sharing them is harder now: React and SQL each have
+   20 questions, every attempt gets one from each of five topics, and new attempts prefer questions the student has not seen. Ending an attempt
+   early gives the same five again. "Verified" means "passed our check", not "is an expert".
+   *Proof: `pick_skill_questions` in migration `202612270007`.*
+7. **This repository is public. Can a student read the answers in it?**
+   Not of the current questions. The first ten questions were written in a migration, so we replaced them. The new ones are loaded into the database
+   from a private file. *Proof: `scripts/load-skill-pool.mjs` refuses to write its output outside the private folder.*
+8. **What happens if the connection drops while sending?**
    Sending again returns the same result. An attempt is never graded twice.
 
 ## Trust badges
@@ -84,8 +89,8 @@ The test "evidence strength" checks exactly this case.
    2 to 1 or 4 to 1, and counting a typed skill as 50% or 100%, kept the same first career in 93% to 100% of cases. It was still in the top
    three in at least 99%.
 4. **Can a student cheat by typing every skill?**
-   Partly. A profile that lists every topic without proof stops at 80%, and each topic is shown as self-declared. But 75% already says
-   "Ready to apply", so that label can be reached without proof.
+   Partly. A profile that lists every topic without proof stops at 80%, and each topic is shown as self-declared. The label "Ready to apply"
+   needs three proven skills. Without them a high score says "Strong on paper". *Proof: `careerLabel` in `score.ts`.*
 5. **Why does a typed skill count more than a topic marked as learned?**
    A profile skill also goes on the CV, so the student claims it in front of employers. Both are the student's own word, so the difference is small.
 6. **How does it know that Next.js includes React?**

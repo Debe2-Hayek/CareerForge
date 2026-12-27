@@ -210,12 +210,18 @@ try {
     await sp.goto("/skill-checks");
     const card = sp.locator(".check-card", { hasText: "React" }).first();
     await card.getByRole("button", { name: "Start check" }).click();
-    await expect(sp.getByRole("heading", { name: /React basics/ })).toBeVisible({ timeout: 20000 });
+    await expect(sp.locator(".check-step")).toContainText("Question 1 of 5", { timeout: 20000 });
     const quiz = await shot(sp, "07a-skill-check");
-    for (const question of bank.questions) await sp.locator(`input[name="${question.id}"]`).nth(question.answer).check();
-    await sp.getByRole("button", { name: "Submit answers" }).click();
-    await expect(sp.getByText(/React: \d+\/\d+\. Basics check passed/)).toBeVisible({ timeout: 20000 });
-    return { actual: `Passed React v${bank.version} (${bank.questions.length}/${bank.questions.length})`, shots: [quiz, await shot(sp, "07b-skill-passed")] };
+    for (let n = 1; n <= 5; n++) {
+      await expect(sp.locator(".check-step")).toContainText(`Question ${n} of 5`);
+      const prompt = await sp.locator(".check-question legend h2").innerText();
+      const question = bank.questions.find(item => item.prompt === prompt);
+      await sp.locator(".check-option").getByText(question.options[question.answer], { exact: true }).click();
+      await sp.getByRole("button", { name: n < 5 ? "Next" : "Review answers", exact: true }).click();
+    }
+    await sp.getByRole("button", { name: "Send answers", exact: true }).click();
+    await expect(sp.getByRole("heading", { name: "React is now Verified" })).toBeVisible({ timeout: 20000 });
+    return { actual: `Passed React v${bank.version} (5/5)`, shots: [quiz, await shot(sp, "07b-skill-passed")] };
   });
 
   const t = await signIn(trainer);

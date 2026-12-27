@@ -47,6 +47,7 @@ try {
 
   await asUser(a);
   assert.equal(JSON.stringify(await rpc("public.skill_check_catalog()")).includes('"answer"'), false, "the catalog never contains answers");
+  assert.equal(JSON.stringify(await rpc("public.skill_check_catalog()")).includes("prompt"), false, "nor the questions");
   await rejected("select * from careerforge_internal.skill_check_banks");
   await rejected("insert into public.skill_check_attempts(user_id,skill,version,score,passed) values($1,'React',1,5,true)", [a]);
   await rejected("select public.start_skill_check('React',1,'standard')");
@@ -61,7 +62,7 @@ try {
   await asOwner();
   assert.ok((await db.query("select 'React' = any(self_reported_skills) v from public.profiles where id = $1", [a])).rows[0].v, "consent adds the skill to the profile");
   const order = (await db.query("select question_order, option_orders from public.skill_check_sessions where id = $1", [first.id])).rows[0];
-  assert.deepEqual([...order.question_order].sort(), [0, 1, 2, 3, 4], "every question appears once");
+  assert.equal(new Set(order.question_order).size, 5, "five different questions");
   assert.ok(order.option_orders.every(item => [...item].sort().join() === "0,1,2"), "every option appears once");
   await asUser(a);
   assert.equal((await rpc("public.start_untimed_skill_check('React', false)")).session.id, first.id, "starting again resumes the open attempt");
@@ -98,12 +99,51 @@ try {
   assert.ok((await rpc("public.start_untimed_skill_check('SQL', false)")).session, "after 24 hours it can be taken again");
   assert.equal((await rpc("public.cancel_skill_check($1)", [second.id])).cancelled, true);
 
+  // A pool of 20: one question per topic, none twice until all were seen, and ending early shows nothing new.
+  await asOwner();
+  const pool = Array.from({ length: 20 }, (_, i) => ({ id: `p${i}`, topic: `t${i % 5}`, prompt: `Pool question number ${i}`, options: ["right", "wrong", "other"], answer: 0 }));
+  await db.query("insert into careerforge_internal.skill_check_banks (skill, version, questions, source) values ('Pooltest', 1, $1, 'original')", [JSON.stringify(pool)]);
+  await db.query("update public.profiles set self_reported_skills = array['Pooltest'] where id = $1", [b]);
+  const start = async () => { await age(b, "2 minutes"); await asUser(b); return (await rpc("public.start_untimed_skill_check('Pooltest', false)")).session; };
+  const ids = session => session.questions.map(question => question.id).sort().join();
+  const ended = await start();
+  assert.equal(JSON.stringify(ended).includes("topic"), false, "the topic is not shown");
+  await rpc("public.cancel_skill_check($1)", [ended.id]);
+  const seen = new Set();
+  for (let round = 0; round < 4; round++) {
+    const session = await start();
+    if (!round) assert.equal(ids(session), ids(ended), "ending an attempt early gives the same questions again");
+    assert.equal(new Set(session.questions.map(question => pool.find(item => item.id === question.id).topic)).size, 5, "one question from each topic");
+    session.questions.forEach(question => seen.add(question.id));
+    await age(b, "2 minutes"); await asUser(b);
+    if (!round) {
+      const other = pool.find(item => !session.questions.some(question => question.id === item.id)).id;
+      const { [session.questions[0].id]: _left, ...rest } = answersFor(session, pool, true);
+      await rejected("select public.submit_untimed_skill_check($1, $2::jsonb)", [session.id, JSON.stringify({ ...rest, [other]: 0 })]);
+    }
+    assert.equal((await rpc("public.submit_untimed_skill_check($1, $2::jsonb)", [session.id, JSON.stringify(answersFor(session, pool, true))])).score, 5);
+  }
+  assert.equal(seen.size, 20, "four attempts show all twenty questions, none twice");
+  // Publishing a draft adds to a pool instead of replacing it.
+  await asOwner();
+  await db.query("update public.profiles set role = 'admin' where id = $1", [b]);
+  const extra = Array.from({ length: 5 }, (_, i) => ({ prompt: `Added question number ${i}`, options: ["one", "two", "three"], answer: 1, explanation: "Because." }));
+  await asUser(b);
+  const draft = await rpc("public.save_skill_check_draft(null, 'Pooltest', '', $1::jsonb, null)", [JSON.stringify(extra)]);
+  const next = await rpc("public.publish_skill_check_draft($1)", [typeof draft === "string" ? draft : draft.id]);
+  await asOwner();
+  const grown = (await db.query("select questions from careerforge_internal.skill_check_banks where skill = 'Pooltest' and version = $1", [next.version])).rows[0].questions;
+  assert.equal(grown.length, 25);
+  assert.equal(new Set(grown.map(item => item.id)).size, 25, "every question keeps its own id");
+  await asUser(b);
+  await rejected("select careerforge_internal.pick_skill_questions($1, null)", [b]);
+
   await asOwner();
   await db.query("select set_config('request.jwt.claims', '', true)");
   await db.query("set local role anon");
   await rejected("select public.start_untimed_skill_check('SQL', false)");
   await rejected("select public.submit_untimed_skill_check($1, '{}'::jsonb)", [first.id]);
-  console.log("PASS: untimed attempts with a 24-hour lifetime, consent to add the skill, per-attempt question and option shuffling mapped back for grading, resume, one open attempt, owner-only submit, idempotent results, one-minute pacing, 24-hour wait after a fail (per skill), retired timed functions, anonymous denial");
+  console.log("PASS: untimed attempts with a 24-hour lifetime, consent to add the skill, question pools (one per topic, unseen first, same questions after ending early, drafts added), per-attempt question and option shuffling mapped back for grading, resume, one open attempt, owner-only submit, idempotent results, one-minute pacing, 24-hour wait after a fail (per skill), retired timed functions, anonymous denial");
 } catch (error) {
   console.error("Skill-check DB verification failed:", error.code ?? "", error.message);
   process.exitCode = 1;

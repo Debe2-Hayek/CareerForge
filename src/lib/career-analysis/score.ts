@@ -11,7 +11,8 @@ export type Priority = "critical" | "important" | "optional";
 export type EvidenceLevel = "proven" | "profile" | "learned" | "learning" | "none";
 export type CareerTopic = { id: string; title: string; section: string; priority: Priority; evidence: EvidenceLevel; detail: string; href: string };
 export type CareerSummary = { id: string; title: string; area: string; tagline: string; score: number; critical: { done: number; total: number }; important: { done: number; total: number } };
-export type CareerDetail = CareerSummary & { topics: CareerTopic[] };
+/** `proven` and `unproven`: the skills on the profile that cover a Critical or Important topic, with and without proof. */
+export type CareerDetail = CareerSummary & { topics: CareerTopic[]; proven: string[]; unproven: string[] };
 export type SkillWithStatus = { name: string; status: ClaimStatus };
 
 type RoadmapLike = { id: string; title: string; area: string; tagline: string; sections: readonly { id: string; title: string; topics: readonly { id: string; title: string; kind: string }[] }[] };
@@ -42,6 +43,7 @@ export function topicPriority(kind: string, sectionIndex: number, sectionCount: 
 }
 
 export function analyseCareer(roadmap: RoadmapLike, skills: SkillWithStatus[], marks: TopicMarks): CareerDetail {
+  const proven = new Map<string, string>(), unproven = new Map<string, string>();
   const topics: CareerTopic[] = roadmap.sections.flatMap((section, index) => section.topics.map(topic => {
     const priority = topicPriority(topic.kind, index, roadmap.sections.length);
     const covering = skills.filter(item => coveringName(item.name, topic.title) !== null);
@@ -49,6 +51,8 @@ export function analyseCareer(roadmap: RoadmapLike, skills: SkillWithStatus[], m
     const skill = covering.find(item => item.status === "verified" || item.status === "reviewed") ?? covering[0];
     const via = skill ? coveringName(skill.name, topic.title) : null;
     const name = skill && via && canonicalSkill(via) !== canonicalSkill(skill.name) ? `${skill.name} (shows ${via})` : skill?.name;
+    // A skill counts once, however many topics it covers.
+    if (priority !== "optional") for (const item of covering) (item.status === "verified" || item.status === "reviewed" ? proven : unproven).set(canonicalSkill(item.name).toLowerCase(), item.name);
     const mark = marks[topic.id];
     let evidence: EvidenceLevel = "none";
     let detail = "Not on your profile or roadmap yet";
@@ -62,11 +66,15 @@ export function analyseCareer(roadmap: RoadmapLike, skills: SkillWithStatus[], m
   const possible = counted.reduce((sum, topic) => sum + PRIORITY_WEIGHT[topic.priority], 0);
   const earned = counted.reduce((sum, topic) => sum + PRIORITY_WEIGHT[topic.priority] * EVIDENCE_VALUE[topic.evidence], 0);
   const tally = (priority: Priority) => ({ done: topics.filter(topic => topic.priority === priority && topic.evidence !== "none" && topic.evidence !== "learning").length, total: topics.filter(topic => topic.priority === priority).length });
-  return { id: roadmap.id, title: roadmap.title, area: roadmap.area, tagline: roadmap.tagline, score: possible ? Math.round(earned / possible * 100) : 0, critical: tally("critical"), important: tally("important"), topics };
+  return { id: roadmap.id, title: roadmap.title, area: roadmap.area, tagline: roadmap.tagline, score: possible ? Math.round(earned / possible * 100) : 0, critical: tally("critical"), important: tally("important"), topics, proven: [...proven.values()], unproven: [...unproven].flatMap(([key, name]) => proven.has(key) ? [] : [name]) };
 }
 
 export function rankCareers(details: CareerDetail[]): CareerSummary[] {
-  return details.map(({ topics: _topics, ...summary }) => summary).sort((a, b) => b.score - a.score || b.critical.done - a.critical.done || a.title.localeCompare(b.title));
+  return details.map(({ topics: _topics, proven: _proven, unproven: _unproven, ...summary }) => summary).sort((a, b) => b.score - a.score || b.critical.done - a.critical.done || a.title.localeCompare(b.title));
 }
 
-export const careerLabel = (score: number) => score >= 75 ? "Ready to apply" : score >= 50 ? "Well on your way" : score >= 25 ? "Building foundations" : "Just starting";
+/** "Ready to apply" is a promise about evidence, so a high score alone is not enough. */
+export const PROOF_NEEDED = 3;
+export const proofMissing = (detail: Pick<CareerDetail, "score" | "proven">) => detail.score >= 75 ? Math.max(0, PROOF_NEEDED - detail.proven.length) : 0;
+export const careerLabel = (detail: Pick<CareerDetail, "score" | "proven">) => labelFor(detail.score, proofMissing(detail) > 0);
+const labelFor = (score: number, paperOnly: boolean) => score >= 75 ? paperOnly ? "Strong on paper" : "Ready to apply" : score >= 50 ? "Well on your way" : score >= 25 ? "Building foundations" : "Just starting";

@@ -303,3 +303,5 @@
 .admin-tabs a { min-height: 44px; padding: 0 17px; font-size: 14.5px; }
 @media (max-width: 760px) { .admin-tabs { border-radius: 26px; } }
 @media (max-width: 520px) { .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-stat { padding: 18px; } .admin-stat strong { font-size: 36px; } }
+.career-proof { max-width: 52ch; margin: 12px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; } .career-proof a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.career-proof a { white-space: nowrap; }

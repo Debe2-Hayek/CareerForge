@@ -14,6 +14,16 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Fairer skill checks and an honest "Ready to apply"
+- **What:** React and SQL now have 20 questions each instead of 5. Every attempt picks five, one per topic, and first those you
+  have not seen. "Ready to apply" now needs three proven skills; without them a high score says "Strong on paper".
+- **Why the old questions were replaced:** their answers could be read in our public GitHub repository. The new ones are kept private.
+- **Where:** Skill checks, and the label at the top of Career analysis.
+- **How to try:** start the React check, end it, and start again: the same five questions return. After a full attempt, new ones appear.
+- **Remember:** old passes stay valid. Nobody watches the student, so answers can still be looked up during a check.
+- **Details:** [SKILL_CHECKS.md](SKILL_CHECKS.md), [CAREER_ANALYSIS.md](CAREER_ANALYSIS.md)
+- **Status:** Ready. Waiting for your approval of the questions and one live database step.
+
 ## One design for the whole app
 - **What:** every page was redesigned, one at a time, with the same cards, buttons, icons and spacing in both themes.
 - **Biggest changes:**
@@ -27,7 +37,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Renamed:** "Saved-profile CV" is now "Simple CV".
 - **How to try:** open All features and visit each page, once in dark and once in light, also on your phone.
 - **Details:** [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)
-- **Status:** Ready. No database step.
+- **Status:** Live (PR #72, 27 December 2026).
 
 ## New homepage
 - **What:** the first line now says what CareerForge does and for whom. New: a real job search with the real number of

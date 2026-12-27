@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { TrackerData, TrackerEntry } from "@/lib/tracker/schemas";
 
+/** A change that did not go through stays on screen long enough to read. */
+const problem = (text: string) => toast.error(text, { duration: 12000 });
+
 export function useAccountTracker(initial: TrackerData | undefined) {
   const [data, setData] = useState(initial);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [pending, setPending] = useState<string[]>([]);
   const locks = useRef(new Set<string>());
   const generation = useRef(0);
@@ -38,7 +40,7 @@ export function useAccountTracker(initial: TrackerData | undefined) {
 
   async function mutate(id: string, status?: TrackerEntry["status"]) {
     if (!data || error || locks.current.has(id)) return;
-    locks.current.add(id); setPending([...locks.current]); setMessage("");
+    locks.current.add(id); setPending([...locks.current]);
     const entry = data.applications.find(item => item.jobId === id);
     const method = status ? "PATCH" : entry ? "DELETE" : "POST";
     try {
@@ -47,15 +49,15 @@ export function useAccountTracker(initial: TrackerData | undefined) {
         body: JSON.stringify(method === "POST" ? { jobId: id } : { revision: entry?.revision, ...(status ? { status } : {}) })
       });
       if (!response.ok) {
-        if (response.status === 409) setMessage("This opportunity changed elsewhere. The latest status has been loaded; choose again.");
-        else if (response.status === 401) setMessage("Your session expired. Sign in again to continue.");
-        else setMessage("The change could not be confirmed. Review the refreshed tracker and try again.");
+        if (response.status === 409) problem("This opportunity changed elsewhere. The latest status has been loaded; choose again.");
+        else if (response.status === 401) problem("Your session expired. Sign in again to continue.");
+        else problem("The change could not be confirmed. Review the refreshed tracker and try again.");
       } else {
         if (status) toast("Application status saved to your account.");
         else if (entry) toast("Opportunity removed from your account tracker.", { duration: 8000, action: { label: "Undo", onClick: () => void restore(entry) } });
         else toast("Opportunity saved to your account tracker.");
       }
-    } catch { setMessage("Connection interrupted. Review the refreshed tracker before trying again; the change may have reached the server."); }
+    } catch { problem("Connection interrupted. Review the refreshed tracker before trying again; the change may have reached the server."); }
     finally { await refresh(); locks.current.delete(id); setPending([...locks.current]); }
   }
   /** Puts a removed opportunity back, with the status it had. */
@@ -70,5 +72,5 @@ export function useAccountTracker(initial: TrackerData | undefined) {
     } catch { toast.error("It could not be put back completely. Check your tracker."); }
     finally { await refresh(); }
   }
-  return { data, error, message, pending, mutate, refresh };
+  return { data, error, pending, mutate, refresh };
 }

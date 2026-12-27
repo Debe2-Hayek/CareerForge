@@ -1,4 +1,4 @@
-import { choose } from "./choose.mjs";
+import { choose, signOut } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { verifyTrackerLive } from "./verify-tracker-live.mjs";
 import { verifyCVLive } from "./verify-cv-live.mjs";
@@ -148,7 +148,7 @@ try {
   // The Overview constellation counts every saved fact (checked, in review or stated): the two skills.
   await expect.poll(() => a.page.locator(".constellation-legend b").evaluateAll(numbers => numbers.reduce((sum, number) => sum + Number(number.textContent), 0))).toBe(2);
   await a.page.goto("/jobs");
-  await expect(a.page.locator(".outline-label")).toContainText(/[\d,]+ live · 6 demo/);
+  await expect(a.page.locator(".page-heading p")).toContainText(/[\d,]+ real openings today/);
   await choose(a.page.getByLabel("Listing type"), "demo");
   await expect(a.page.locator(".job-card")).toHaveCount(6);
   const frontend = a.page.locator(".job-card").filter({ has: a.page.getByRole("button", { name: "Junior Frontend Developer", exact: true }) });
@@ -219,7 +219,7 @@ try {
   await a.page.goto("/account");
 
   stage = "logout and anonymous denial";
-  await a.page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await signOut(a.page);
   await expect(a.page).toHaveURL(`${baseURL}/login`);
   assert.equal((await a.context.request.get("/api/v1/profile")).status(), 401);
   assert.equal((await a.context.request.get("/api/v1/applications")).status(), 401);
@@ -232,7 +232,7 @@ try {
   assert.equal((await a.context.request.get("/api/v1/profile")).status(), 200);
   await a.context.request.post("/api/v1/auth/logout");
   console.log("PASS: verified password update, mismatch validation, old-password rejection and new-password login; no recovery mail sent");
-  await b.page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await signOut(b.page);
   await expect(b.page).toHaveURL(`${baseURL}/login`);
   assert.deepEqual(errors, []);
   console.log("PASS: real login, HttpOnly sessions, Supabase persistence, two-user isolation, phone layout, save-error recovery, logout, anonymous denial");

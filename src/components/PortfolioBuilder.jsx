@@ -420,7 +420,7 @@ function Portfolio({ d, photo, setPhoto, onCV }) {
         <div className="cpills">
           {FIELDS.filter(([k]) => !readOnly || d[k]).map(([k, ic, label, ph]) => (
             <div key={k} className={"cpill glass" + (d[k] ? "" : " empty")}>
-              <a className="cico" href={linkFor(k, d[k])} target={k === "email" || k === "phone" ? undefined : "_blank"} rel="noreferrer" aria-label={label} tabIndex={linkFor(k, d[k]) ? 0 : -1}><Icon n={ic} /></a>
+              <a className="cico" href={linkFor(k, d[k])} role={linkFor(k, d[k]) ? undefined : "img"} target={k === "email" || k === "phone" ? undefined : "_blank"} rel="noreferrer" aria-label={label} tabIndex={linkFor(k, d[k]) ? 0 : -1}><Icon n={ic} /></a>
               <Ed v={d[k]} p={[k]} ph={ph} />
             </div>
           ))}

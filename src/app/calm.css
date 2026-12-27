@@ -63,11 +63,8 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 .lp-marquee li::after { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .4; }
 
 .lp-section { padding-top: clamp(100px, 12vw, 180px); }
-.lp-section-head h2, .lp-principles-head h2, .lp-say h2, .lp-cta-panel h2 { margin: 0; font-size: clamp(34px, 4.4vw, 62px); font-weight: 600; letter-spacing: -.035em; line-height: 1.07; text-wrap: balance; }
-.lp-cta-panel h2 { margin-inline: auto; }
-.lp-section-head > p:not(.eyebrow) { margin-top: 18px; font-size: 18px; line-height: 1.55; }
-.lp-section-head, .lp-center { max-width: 760px; margin-inline: auto; text-align: center; }
-.lp-section-head > p { margin-inline: auto; }
+.lp-say h2 { margin: 0; font-size: clamp(34px, 4.4vw, 62px); font-weight: 600; letter-spacing: -.035em; line-height: 1.07; text-wrap: balance; }
+.lp-center { max-width: 760px; margin-inline: auto; text-align: center; }
 
 .lp-wish { padding-top: clamp(100px, 12vw, 180px); scroll-margin-top: 60px; }
 .lp-say { max-width: 1280px; margin: 0 auto clamp(40px, 5vw, 72px); padding: 0 32px; }
@@ -90,15 +87,9 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 
 .lp-steps::before { content: none; }
 .lp-step.spot-card { border-color: transparent; border-radius: 28px; background: var(--raised); box-shadow: none; }
-.lp-step-num { color: var(--muted); font: 500 15px var(--sans); letter-spacing: 0; }
-.lp-step-num::after { content: none; }
-.lp-step-icon { border: 0; border-radius: 15px; background: var(--green); color: var(--accent-ink); }
 .lp-step h3, .lp-principle h3 { font-weight: 600; }
 .lp-step p:not(.lp-step-num), .lp-principle p { line-height: 1.6; }
 .lp-principle > span { color: var(--muted); font: 500 15px var(--sans); letter-spacing: 0; }
-.lp-cta-panel { border-radius: 36px; background: var(--raised); }
-.lp-cta-panel::before { content: none; }
-.lp-cta-panel > p:not(.eyebrow):not(.lp-caption) { margin-top: 18px; color: var(--muted); line-height: 1.55; }
 .lp-gradient { background: none; -webkit-text-fill-color: currentColor; color: var(--muted); animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -143,7 +134,7 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 
 /* Lists inside cards: filled rows instead of outlined ones. */
 .claim-row, .review-files > li, .language-list > li, .language-review, .trust-fact, .certificate-list > li, .learner-workshop, .roster-list > li, .interview-question, .interview-summary, .draft-question, .proof-link, .fit-job, .fit-skill-list li, .fit-steps a, .career-topic, .toolkit-list li, .strength-steps a, .docs-card-link, .chat-starters button, .check-option { border-color: transparent; border-radius: 18px; background: var(--inset); }
-.fit-tabs, .admin-tabs, .learning-mode-nav { border-color: transparent; border-radius: 99px; background: var(--inset); }
+.fit-tabs, .admin-tabs { border-color: transparent; border-radius: 99px; background: var(--inset); }
 :is(.fit-tabs, .admin-tabs, .learning-mode-nav) :is(a, button) { border-radius: 99px; }
 .page-heading ~ :is(.fit-tabs, .admin-tabs, .learning-mode-nav) { background: var(--plane); }
 
@@ -161,7 +152,6 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 .chat-composer { border-color: transparent; background: var(--inset); box-shadow: 0 12px 40px -20px #00000059; }
 
 /* Finding jobs. */
-.filter-bar { border-color: transparent; border-radius: var(--round); background: var(--plane); }
 .outline-label { border-color: transparent; border-radius: 99px; background: var(--plane); }
 .strength-steps li.done a { border-color: transparent; background: var(--inset); }
 .nav-lens { border-radius: 14px; background: var(--raised); box-shadow: none; }

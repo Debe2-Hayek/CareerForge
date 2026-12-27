@@ -45,10 +45,6 @@
 .r-verified > small { color: var(--muted); font-size: 13px; }
 .r-dots { display: flex; gap: 6px; width: 70%; margin-top: 10px; }
 .r-dots i { flex: 1; height: 5px; border-radius: 5px; background: var(--tool); }
-.r-quiz-ghost { left: -26px; top: -24px; display: grid; gap: 6px; width: 70%; padding: 14px; border: 1px solid #253020; border-radius: 14px; background: #0f150d; opacity: .55; transform: rotate(-5deg) translateZ(-40px); }
-.r-quiz-ghost p { margin: 0 0 4px; color: var(--muted); font-size: 11.5px; }
-.r-quiz-ghost span { padding: 6px 9px; border: 1px solid #253020; border-radius: 8px; color: var(--muted); font: 500 10.5px/1 var(--mono); }
-.r-quiz-ghost span:first-of-type { border-color: var(--tool); color: var(--ink); }
 
 /* 3. A roadmap in progress. */
 .r-meter { height: 6px; margin-bottom: 16px; border-radius: 6px; background: #26311f; overflow: hidden; }
@@ -70,18 +66,7 @@
 /* 4. A certificate. */
 .r-cert { padding: 26px 26px 20px; text-align: center; background: light-dark(#f7f2e4, #f7f2e4); color: light-dark(#2a2417, #2a2417); box-shadow: 0 50px 90px -40px #000000e6, inset 0 0 0 6px light-dark(#f7f2e4, #f7f2e4), inset 0 0 0 7px light-dark(#d8c79a, #d8c79a); }
 .r-cert p { margin: 0; }
-.r-cert-kind { color: light-dark(#7a6630, #7a6630); font: 600 10px/1 var(--mono); letter-spacing: 1.4px; text-transform: uppercase; }
-.r-cert-name { margin-top: 12px !important; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-style: italic; }
-.r-cert-for { margin-top: 6px !important; color: light-dark(#5b5240, #5b5240); font-size: 13px; line-height: 1.5; }
-.r-cert-foot { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid light-dark(#e2d6b5, #e2d6b5); text-align: left; }
-.r-cert-foot svg { width: 50px; height: 50px; flex: none; }
-.r-cert-foot path { fill: light-dark(#2a2417, #2a2417); }
-.r-cert-foot span { display: grid; gap: 2px; }
-.r-cert-foot small { color: light-dark(#6d6450, #6d6450); font-size: 11.5px; }
 .r-phone { right: -30px !important; top: auto !important; bottom: -26px; display: grid; place-items: center; width: 108px; height: 180px; border: 6px solid light-dark(#0f140d, #0f140d); border-radius: 22px; background: light-dark(#121a10, #121a10); box-shadow: 0 30px 60px -20px #000; overflow: hidden; }
-.r-phone-box { position: absolute; left: 14%; right: 14%; top: 22%; height: 40%; border: 2px dashed #9fd35d99; border-radius: 10px; }
-.r-phone-box::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #c6e49e; box-shadow: 0 0 12px #c6e49e; }
-.r-phone-ok { position: absolute; left: 50%; bottom: 12%; padding: 6px 10px; border-radius: 999px; background: #7ddc6a; color: #0c1409; font: 700 11px/1 var(--mono); white-space: nowrap; transform: translateX(-50%); }
 
 /* 5. An A4 CV. */
 .r-cv { display: grid; gap: 6px; padding: 24px 26px; font-size: 12px; transform: rotate(-1.5deg); }
@@ -114,7 +99,6 @@
 .r-col p span { color: var(--tool-ink); }
 .r-task { padding: 9px 8px; border: 1px solid #2a3524; border-radius: 9px; background: #1b2417; font-size: 11.5px; font-weight: 500; line-height: 1.3; }
 .r-col:nth-child(3) .r-task { border-color: var(--tool); }
-.r-task-empty { border-style: dashed; background: transparent; color: var(--muted); }
 .r-toast { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid color-mix(in srgb, var(--tool) 50%, #2f3b29); border-radius: 14px; background: #151d12f2; box-shadow: 0 24px 40px -18px #000000e6; }
 .r-toast i { color: var(--tool); font-size: 12px; font-style: normal; }
 .r-toast span { display: grid; gap: 1px; }
@@ -124,11 +108,6 @@
 
 /* 8. A saved AI answer. */
 .r-chat { display: grid; gap: 14px; }
-.r-msg-user { justify-self: end; max-width: 80%; margin: 0; padding: 10px 15px; border-radius: 16px 16px 4px 16px; background: #22311a; border: 1px solid #33472a; font-size: 13px; }
-.r-msg-ai { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.55; }
-.r-msg-ai p { margin: 0 0 6px; }
-.r-msg-ai ol { margin: 0; padding-left: 18px; list-style: decimal; }
-.r-msg-ai li::marker { color: var(--tool-ink); font-weight: 700; }
 .r-globe { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle, light-dark(#ffffff, #1b2615), light-dark(#f1f1ef, #0c120a) 72%); box-shadow: inset 0 0 0 1px light-dark(#e1e1dc, #2c3a25); }
 
 /* 9. The published portfolio (the builder's dark indigo design, the same in both themes). */
@@ -152,13 +131,6 @@
 .r-site-photo { display: grid; place-items: center; width: 118px; height: 146px; border: 2px solid #a99bff; border-radius: 20px; background: #1a1838; color: #8f7cff; font-size: 44px; font-weight: 800; letter-spacing: -.06em; box-shadow: 0 0 44px #8f7cff40; }
 .r-site-skills { display: flex; flex-wrap: wrap; gap: 6px; }
 .r-site-skills span { padding: 5px 11px; border: 1px solid #8f7cff66; border-radius: 999px; background: #ffffff0a; font-size: 11px; font-weight: 500; }
-.r-site-phone { color-scheme: dark; display: grid; align-content: start; gap: 4px; width: 128px; height: 220px; padding: 26px 12px 12px; border: 6px solid #0b0a18; border-radius: 26px; background: linear-gradient(170deg, #22204a, #0f0e22); color: #f3f1ff; box-shadow: 0 40px 70px -24px #000000f2; overflow: hidden; }
-.r-site-phone p { margin: 0; }
-.r-site-phone .r-site-kicker { font-size: 9px; }
-.r-site-phone .r-site-kicker::before { width: 12px; margin-right: 5px; }
-.r-site-phone-notch { position: absolute; left: 50%; top: 6px; width: 34px; height: 6px; border-radius: 6px; background: #0b0a18; transform: translateX(-50%); }
-.r-site-phone-btn { justify-self: start; margin-top: 10px; padding: 5px 9px; border-radius: 7px; background: linear-gradient(90deg, #8f7cff, #c38cff); color: #15122e; font-size: 9px; font-weight: 700; }
-.r-site-phone.r-sat-b { left: auto; right: -30px; bottom: -46px; }
 .r-wide .r-sat-a { left: -14px; right: auto; top: -18px; }
 
 @media (max-width: 900px) {
@@ -168,7 +140,6 @@
   .r-sat-a { right: -4px; top: -16px; }
   .r-wide .r-sat-a { left: -4px; top: -16px; }
   .r-sat-b { left: -6px; }
-  .r-site-phone, .r-quiz-ghost { display: none; }
   .r-site-name { font-size: 34px; }
   .r-site-photo { display: none; }
   .r-site-hero { grid-template-columns: minmax(0, 1fr); }
@@ -188,7 +159,6 @@
 /* ---------- The 3D emblem above each slide's title ----------
    CC0 clay renders from 3dicons.co (public/media/results). A filter makes them graphite; an overlay masked by
    the same image lights them from below in the slide's colour, matching the light under the results. */
-.r-quiz-ghost { display: none; }
 
 /* ---------- One beam of light (26 Nov, second pass) ----------
    A thin bright light source at the bottom of the stage and a single soft cone above it. When a slide opens the

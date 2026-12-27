@@ -126,7 +126,7 @@ try {
   await expect(send.getByRole("button", { name: "Send application" })).toBeDisabled();
   await expect(send.getByLabel("Full name")).toHaveValue("Rana Haddad");
   await expect(send.getByLabel("Email")).toHaveValue(user.email);
-  await expect(send.getByLabel(/allowed to work/)).toHaveValue("");
+  await expect(send.getByLabel(/allowed to work/)).toHaveText("Choose an answer");
   await rules.getByLabel(/Allow sending to practice employers/).check();
   await rules.getByRole("button", { name: "Save rules" }).click();
   await expect(rules.getByText("Saved.")).toBeVisible({ timeout: 15000 });

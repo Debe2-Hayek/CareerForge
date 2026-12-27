@@ -33,44 +33,6 @@ export function DemoProfile() {
   </Scene>;
 }
 
-export function DemoChecks() {
-  return <Scene>
-    <div className="r-back r-quiz-ghost"><p>Which join keeps every row from the left table?</p><span>LEFT JOIN</span><span>INNER JOIN</span><span>CROSS JOIN</span></div>
-    <div className="r-main r-card r-verified">
-      <svg className="r-medal" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
-      <b>SQL is now Verified</b>
-      <small>5 of 5 correct · no time limit</small>
-      <div className="r-dots">{[0, 1, 2, 3, 4].map(i => <i key={i} style={at(0.5 + i * 0.1)} />)}</div>
-    </div>
-    <span className="r-sat r-chip r-sat-a" style={at(0.9)}><i>✓</i>SQL</span>
-    <span className="r-sat r-pill r-sat-b" style={at(1.1)}>Shows on your CV and portfolio</span>
-  </Scene>;
-}
-
-export function DemoLearning() {
-  const steps: [string, "done" | "now" | "next"][] = [["HTML & CSS", "done"], ["JavaScript", "done"], ["React", "now"], ["Testing", "next"], ["Deploy", "next"]];
-  return <Scene>
-    <div className="r-main r-card r-road">
-      <p className="r-kicker">Roadmap · Frontend Developer</p>
-      <div className="r-meter"><span style={{ width: "48%" }} /></div>
-      <ol>{steps.map(([name, state], i) => <li key={name} data-state={state} style={at(0.2 + i * 0.1)}><i>{state === "done" ? "✓" : ""}</i><b>{name}</b>{state === "now" && <em>In progress</em>}</li>)}</ol>
-    </div>
-    <div className="r-sat r-note r-sat-a" style={at(0.9)}><small>Up next</small><b>React · free course, 6 h</b><span>Then build: a job board</span></div>
-  </Scene>;
-}
-
-export function DemoWorkshops() {
-  return <Scene>
-    <div className="r-main r-paper r-cert">
-      <p className="r-cert-kind">Certificate of completion</p>
-      <p className="r-cert-name">Karim Nassar</p>
-      <p className="r-cert-for">completed <b>Containers in practice</b> with a score of <b>88 / 100</b></p>
-      <div className="r-cert-foot"><svg viewBox="0 0 21 21" shapeRendering="crispEdges"><path d={QR} /></svg><span><b>Anyone can check it</b><small>Scan the code or open the link</small></span></div>
-    </div>
-    <div className="r-sat r-phone r-sat-a" style={at(0.8)}><span className="r-phone-box" /><span className="r-phone-ok">✓ Valid</span></div>
-  </Scene>;
-}
-
 export function DemoCv() {
   return <Scene>
     <div className="r-main r-paper r-cv">
@@ -99,30 +61,6 @@ export function DemoJobs() {
   </Scene>;
 }
 
-export function DemoTracker() {
-  const columns: [string, string[]][] = [["Saved", ["Frontend Engineer"]], ["Applied", ["Junior React Dev", "UI Developer"]], ["Interview", ["Full-Stack Intern"]], ["Offer", []]];
-  return <Scene>
-    <div className="r-main r-card r-board">{columns.map(([name, cards], i) => <div key={name} className="r-col" style={at(0.15 + i * 0.1)}>
-      <p>{name}<span>{cards.length}</span></p>
-      {cards.map(card => <span key={card} className="r-task">{card}</span>)}
-      {!cards.length && <span className="r-task r-task-empty">Next one</span>}
-    </div>)}</div>
-    <div className="r-sat r-toast r-sat-a" style={at(0.9)}><i>●</i><span><b>Interview booked</b><small>Full-Stack Intern · Thu 10:00</small></span></div>
-  </Scene>;
-}
-
-export function DemoAssistant() {
-  return <Scene>
-    <div className="r-main r-card r-chat">
-      <p className="r-msg-user" style={at(0.2)}>What should I learn next?</p>
-      <div className="r-msg-ai" style={at(0.55)}><span className="r-globe"><AiClover size={20} live /></span>
-        <div><p>Docker. It is missing in <b>3 of your saved jobs</b>.</p><ol><li>Take the free Docker course</li><li>Containerise Souk Finder</li><li>Prove it with a skill check</li></ol></div>
-      </div>
-    </div>
-    <span className="r-sat r-pill r-sat-a" style={at(1)}>Saved to your account</span>
-  </Scene>;
-}
-
 /** A published portfolio website in the builder's own design (dark indigo, the same in both themes). */
 export function PortfolioSite({ first, last, initials, kicker, lede, skills, slug, className = "" }: { first: string; last: string; initials: string; kicker: string; lede: string; skills: string[]; slug: string; className?: string }) {
   return <div className={`r-site ${className}`}>
@@ -143,14 +81,3 @@ export function PortfolioSite({ first, last, initials, kicker, lede, skills, slu
   </div>;
 }
 
-export function DemoPortfolio() {
-  return <Scene wide>
-    <PortfolioSite className="r-main" first="Karim" last="Nassar" initials="KN" kicker="CS Graduate" slug="karim-nassar"
-      lede="I build web apps with React and Node.js, and I like clean APIs and fast pages." skills={["React", "Node", "TypeScript", "Postgres"]} />
-    <div className="r-sat r-site-phone r-sat-b" style={at(0.7)}>
-      <span className="r-site-phone-notch" />
-      <p className="r-site-kicker">CS Graduate</p><p className="r-site-name small">Karim<br />Nassar</p><span className="r-site-phone-btn">Get in touch</span>
-    </div>
-    <span className="r-sat r-pill r-sat-a" style={at(1)}><i className="r-live" />Live at /u/karim-nassar</span>
-  </Scene>;
-}

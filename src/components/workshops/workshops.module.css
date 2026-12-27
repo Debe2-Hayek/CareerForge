@@ -87,7 +87,7 @@
 .ringShade { position: absolute; z-index: 3; inset: 0; background: #070a06; pointer-events: none; }
 .ringText { width: 100%; padding: clamp(16px, 4cqw, 28px); }
 .ringLabel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; margin: 0; font-size: 13.5px; font-weight: 500; }
-.ringLabel > span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
+.ringLabel > span:first-child { display: inline-flex; align-items: center; gap: 8px; color: light-dark(#ffffff, #ffffff); }
 .ringLabel > span:last-child { padding: 3px 12px; border-radius: 99px; background: #0a0e09d9; color: #dfe8d7; font-size: 13px; }
 .ringLabel .liveSoon { color: #ffd0cb; }
 .ringLabel svg { width: 17px; height: 17px; }
@@ -191,7 +191,7 @@
 .cover .bookmark { position: absolute; z-index: 1; top: 10px; right: 10px; margin: 0; border-radius: 50%; background: #0a0e09c9; color: #f2f6ec; transition: background .18s, transform .18s; }
 .cover .bookmark:hover { background: #0a0e09; transform: scale(1.08); }
 .cover .bookmark[data-saved] { color: var(--accent); }
-.topic { display: flex; align-items: center; gap: 8px; margin: 13px 0 0; color: light-dark(#ffffff, #ffffff); font-size: 13.5px; font-weight: 500; }
+.topic { display: flex; align-items: center; gap: 8px; margin: 13px 0 0; color: var(--accent); font-size: 13.5px; font-weight: 500; }
 .topic svg { width: 17px; height: 17px; }
 .card h3 { margin: 6px 0 7px; font-size: 18px; font-weight: 600; line-height: 1.26; letter-spacing: -.016em; text-wrap: balance; }
 .card h3 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }

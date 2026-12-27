@@ -108,8 +108,8 @@
 .empty { margin-top: 24px; padding: 34px 20px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--soft); text-align: center; }
 
 /* ---------- Buttons ---------- */
-.ghostButton, .dangerButton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 16px; border: 1px solid var(--line-strong); border-radius: 9px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
-.ghostButton:hover { border-color: var(--accent); }
+.ghostButton, .dangerButton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 16px; border: 0; border-radius: 99px; background: var(--raised); color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.ghostButton:hover { background: var(--line-strong); }
 .dangerButton { border-color: #a4574f; color: #ffb9b3; }
 .linkButton { padding: 8px 0; border: 0; background: none; color: var(--muted); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .linkButton:hover { color: var(--ink); }

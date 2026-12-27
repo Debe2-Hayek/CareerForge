@@ -128,4 +128,3 @@ form[aria-busy="true"] button[type="submit"]::after { content: ""; position: abs
 
 /* Role dialog: the full description fades in after the short excerpt. */
 .role-description { transition: opacity .25s; }
-.role-description.is-loading { opacity: .7; }

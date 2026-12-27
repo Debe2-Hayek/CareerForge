@@ -15,3 +15,11 @@ export async function choose(field, wanted) {
   await option.click();
   await list.waitFor({ state: "detached" });
 }
+
+/** Signs out through the account menu at the bottom of the sidebar (in the drawer on a phone). */
+export async function signOut(page) {
+  const open = page.getByRole("button", { name: "Open navigation" });
+  if (await open.isVisible()) await open.click();
+  await page.getByRole("button", { name: /^Account menu/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+}

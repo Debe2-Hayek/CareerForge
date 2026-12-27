@@ -144,7 +144,6 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
         {!account && !guest && <><div className={`demo-info ${account ? "account-workspace-info" : ""}`}>{account ? "Matches use your saved account profile. Live listings come from Himalayas and public employer job boards; demo roles are fictional and labeled. Your tracker syncs to your account; CareerForge never submits applications for you." : "Fictional jobs. Sample profile. Edits stay in this browser; no applications are submitted."}</div>
         {account && <div className="tracker-sync-info"><p>Your online tracker syncs across devices. Earlier browser-only saves remain on this device and were not imported.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></div>}</>}
         {remote.error && <div className="account-error" role="alert">{remote.error} <Link href="/login">Sign in</Link></div>}
-        {remote.message && <div className="notice" role="status">{remote.message}</div>}
         {view === "overview" && <>
           {account?.journey ? <JourneyPath journey={account.journey} firstName={profile.name.trim().split(/\s+/)[0] ?? ""} />
             : <div className="page-heading"><div><h1>Make your next <em>move.</em></h1><p>Build the skills. Find your direction. Ship your next chapter.</p></div><Link className="button primary" href="/jobs">Explore opportunities <span>↗</span></Link></div>}

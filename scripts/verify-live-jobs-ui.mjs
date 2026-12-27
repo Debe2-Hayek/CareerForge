@@ -51,7 +51,7 @@ try {
 
   stage = "catalog counts and paging";
   await page.goto("/jobs");
-  await expect(page.locator(".outline-label")).toHaveText(`${comma(live)} live · 6 demo`);
+  await expect(page.locator(".page-heading p")).toContainText(`${comma(live)} real openings today`);
   await expect(page.locator(".job-card")).toHaveCount(24);
   await total(live + 6);
   await page.getByRole("button", { name: "Show more" }).click();

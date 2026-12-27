@@ -57,7 +57,7 @@
   /* No room for all names at once: the strip scrolls sideways and every topic keeps its name. */
   .rail button { padding: 0 14px 0 11px; }
 }
-.railCount { position: absolute; top: 5px; right: 4px; min-width: 18px; padding: 0 4px; border-radius: 99px; background: #c5ed85; color: #12190c; font-size: 12.5px; font-weight: 700; line-height: 18px; text-align: center; }
+.railCount { position: absolute; top: 5px; right: 4px; min-width: 18px; padding: 0 4px; border-radius: 99px; background: #c5ed85; color: #12190c; font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; }
 @keyframes appear { from { opacity: 0; } }
 
 /* ---------- Photos ---------- */
@@ -117,7 +117,7 @@
 .ringArrow:focus-visible { opacity: 1; pointer-events: auto; }
 .liveNow { margin: 0; color: var(--accent); font-size: 13.5px; font-weight: 600; }
 .countdown { display: grid; grid-auto-flow: column; grid-auto-columns: 62px; gap: 7px; }
-.countdown span { display: grid; justify-items: center; padding: 7px 4px 6px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 13%, #ffffff0a); color: #c3cfba; font-size: 12.5px; }
+.countdown span { display: grid; justify-items: center; padding: 7px 4px 6px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 13%, #ffffff0a); color: #c3cfba; font-size: 13px; }
 .countdown strong { color: #f2f6ec; font-size: 24px; font-weight: 650; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .page .primary, .modal .primary { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; border-radius: 99px; font-size: 15px; font-weight: 600; text-decoration: none; }
 .page .primary svg { width: 17px; height: 17px; }

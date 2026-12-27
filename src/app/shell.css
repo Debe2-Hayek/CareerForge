@@ -14,7 +14,7 @@ body:has(.app-shell) .ambient canvas { opacity: .26; }
 /* The menu: plain icons, and only the current page is marked. */
 .app-sidebar { border-right-color: transparent; background: light-dark(#f7f7f6, #141614); }
 .app-sidebar::after { content: none; }
-.app-nav-heading { margin: 0 10px 4px; color: var(--muted); font-size: 12px; }
+.app-nav-heading { margin: 0 10px 4px; color: var(--muted); font-size: 13px; }
 .app-nav-heading::after { content: none; }
 .app-nav-item { color: light-dark(#454543, #bcc0b8); font-weight: 500; }
 .app-nav-item:hover { color: var(--ink); transform: none; }
@@ -30,7 +30,7 @@ body:has(.app-shell) .ambient canvas { opacity: .26; }
 .app-sidebar-account .avatar { width: 34px; height: 34px; background: var(--ink); box-shadow: none; color: var(--paper); font-size: 12px; }
 .app-sidebar-account .avatar::after { content: none; }
 .app-sidebar-account .avatar svg { width: 17px; }
-.app-account-label strong { font-size: 13.5px; font-weight: 600; } .app-account-label small { margin-top: 1px; color: var(--muted); font-size: 12px; }
+.app-account-label strong { font-size: 13.5px; font-weight: 600; } .app-account-label small { margin-top: 1px; color: var(--muted); font-size: 13px; }
 .app-sidebar-account:is(button) > svg { rotate: 90deg; }
 .app-sidebar-account:hover > svg { transform: none; color: inherit; }
 

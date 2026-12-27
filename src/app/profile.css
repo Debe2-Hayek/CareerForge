@@ -31,7 +31,7 @@
 .profile-page .profile-layout { align-items: start; }
 .profile-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
 .tag-field-wrap > small { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
-.tag-proof-inline { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 12px; font-weight: 700; vertical-align: 1px; }
+.tag-proof-inline { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 13px; font-weight: 700; vertical-align: 1px; }
 
 /* Skills as tags. */
 .tag-field-wrap { display: grid; gap: 8px; min-width: 0; }
@@ -50,7 +50,7 @@
 .skill-tags button svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .skill-tags button:hover { background: #2a1616; color: #f1a5a5; }
 .skill-tags button:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
-.tag-proof { display: grid; place-items: center; flex-shrink: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+.tag-proof { display: grid; place-items: center; flex-shrink: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 13px; font-weight: 700; }
 .tag-warning { flex-basis: 100%; margin: 2px 4px 0; color: light-dark(#8a5a00, #f0d48a); font-size: 13px; }
 .tag-field[data-full] input[type="text"] { display: none; }
 @keyframes tag-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
@@ -63,7 +63,7 @@
 .profile-save-actions .button { min-height: 44px; }
 
 /* Side panel */
-.docs-card-link { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 12px; border: 1px solid #4a6531; border-radius: 999px; background: #1a2414; color: #c6e49e; font: 500 12.5px/1.4 var(--mono); text-decoration: none; overflow-wrap: anywhere; }
+.docs-card-link { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 12px; border: 1px solid #4a6531; border-radius: 999px; background: #1a2414; color: #c6e49e; font: 500 13px/1.4 var(--mono); text-decoration: none; overflow-wrap: anywhere; }
 .docs-card-link:hover { border-color: var(--green); }
 .docs-live-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: light-dark(#1d9a3a, #7ddc6a); box-shadow: 0 0 0 3px light-dark(#1d9a3a33, #7ddc6a33); }
 @media (max-width: 720px) {

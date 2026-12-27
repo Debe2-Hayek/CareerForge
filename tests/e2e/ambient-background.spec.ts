@@ -58,7 +58,7 @@ test("reduced motion shows a still background and follows changed system prefere
   await expect(page.getByRole("button", { name: /background animation/ })).toHaveCount(0);
   expect(await canvasChanges(canvas)).toBe(false);
   expect(await page.locator(".ambient-aurora-a").evaluate(node => getComputedStyle(node).animationName)).toBe("none");
-  await expect(page.getByRole("link", { name: "Start your journey", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create a free account", exact: true })).toBeVisible();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.getByRole("button", { name: "Pause background animation", exact: true })).toBeVisible();
   await expect.poll(() => canvasChanges(canvas)).toBe(true);
@@ -73,7 +73,7 @@ test("unavailable canvas rendering leaves registration and background controls u
   });
   const errors = watchRuntimeErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Build a career");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Find the job that fits");
   const aurora = page.locator(".ambient-aurora-a");
   expect(await aurora.evaluate(node => getComputedStyle(node).animationPlayState)).toBe("running");
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
@@ -85,7 +85,7 @@ test("unavailable canvas rendering leaves registration and background controls u
   expect(await aurora.evaluate(node => getComputedStyle(node).animationPlayState)).toBe("running");
   await page.getByRole("button", { name: "Pause background animation", exact: true }).click();
   await expect(page.getByRole("button", { name: "Resume background animation", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Start your journey", exact: true }).click();
+  await page.getByRole("link", { name: "Create a free account", exact: true }).click();
   await expect(page).toHaveURL(/\/register$/);
   await expect(page.getByLabel("Email address", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
@@ -124,6 +124,6 @@ test("high-DPI screens keep background pixels within its rendering budget", asyn
     await expect.poll(() => canvas.evaluate(node => (node as HTMLCanvasElement).width)).toBeGreaterThan(0);
     const pixels = await canvas.evaluate(node => (node as HTMLCanvasElement).width * (node as HTMLCanvasElement).height);
     expect(pixels).toBeLessThanOrEqual(1_310_000);
-    await expect(page.getByRole("link", { name: "Start your journey", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create a free account", exact: true })).toBeVisible();
   } finally { await context.close(); }
 });

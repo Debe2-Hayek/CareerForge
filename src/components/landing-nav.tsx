@@ -18,9 +18,9 @@ import { ThemeToggle } from "./theme-toggle";
  */
 
 const sections = [
-  { id: "platform", label: "Platform" },
+  { id: "how", label: "How it works" },
   { id: "features", label: "Features" },
-  { id: "principles", label: "Principles" }
+  { id: "questions", label: "Questions" }
 ] as const;
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -163,6 +163,7 @@ export function LandingNav() {
         <nav className="lp-links" aria-label="Public navigation" ref={links}>
           <span className="lp-lens" aria-hidden="true" />
           {sections.map(section => <Link key={section.id} href={`#${section.id}`} className="lp-nl" aria-current={active === section.id ? "location" : undefined} {...hoverProps(section.id)}>{section.label}</Link>)}
+          <Link href="/jobs" className="lp-nl" {...hoverProps("jobs")}>Jobs</Link>
           <Link href="/dashboard" className="lp-nl" {...hoverProps("login")}>Sign in</Link>
         </nav>
         <ThemeToggle />
@@ -181,12 +182,13 @@ export function LandingNav() {
         </button>
       </div>
       <nav className="lp-sheet-links" aria-label="Menu">
-        {sections.map((section, index) => <Link key={section.id} href={`#${section.id}`} onClick={closeSheet} style={{ "--i": index } as unknown as CSSProperties}><small>0{index + 1}</small>{section.label}</Link>)}
-        <Link href="/dashboard" onClick={closeSheet} style={{ "--i": sections.length } as unknown as CSSProperties}><small>04</small>Sign in</Link>
+        {sections.map((section, index) => <Link key={section.id} href={`#${section.id}`} onClick={closeSheet} style={{ "--i": index } as unknown as CSSProperties}>{section.label}</Link>)}
+        <Link href="/jobs" onClick={closeSheet} style={{ "--i": sections.length } as unknown as CSSProperties}>Jobs</Link>
+        <Link href="/dashboard" onClick={closeSheet} style={{ "--i": sections.length + 1 } as unknown as CSSProperties}>Sign in</Link>
       </nav>
       <div className="lp-sheet-foot">
         <Link href="/register" className="button primary" onClick={closeSheet}>Create your account <span aria-hidden="true">&#8599;</span></Link>
-        <p>Private by default. Demo roles, clearly labelled.</p>
+        <p>Free for students. Private by default.</p>
       </div>
     </dialog>
   </>;

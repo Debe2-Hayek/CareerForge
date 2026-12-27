@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("the reference navbar stays on the homepage with session cookies and unavailable Auth", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "sb-navbar-regression-auth-token", value: "session-cookie-fixture", url: baseURL! }]);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Build a career");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Find the job that fits");
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toHaveCount(0);
   const island = page.locator(".lp-island");
   await expect(island).toBeVisible();
@@ -22,7 +22,7 @@ test("guests have a public homepage and sign-in entry without workspace navigati
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Build a career");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Find the job that fits");
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -48,7 +48,7 @@ test("landing navigation reaches sections and sign-in with a keyboard-accessible
     const menu = page.getByRole("dialog", { name: "Menu", exact: true });
     await expect(menu).toBeVisible();
     await expect(menuButton).toHaveAttribute("aria-expanded", "true");
-    await menu.getByRole("link", { name: "02 Features", exact: true }).click();
+    await menu.getByRole("link", { name: "Features", exact: true }).click();
     await expect(page).toHaveURL(/\/#features$/);
     await expect(menu).toBeHidden();
     await expect(menuButton).toHaveAttribute("aria-expanded", "false");
@@ -58,12 +58,12 @@ test("landing navigation reaches sections and sign-in with a keyboard-accessible
     await expect(menu).toBeHidden();
     await expect(menuButton).toBeFocused();
     await menuButton.click();
-    await menu.getByRole("link", { name: "04 Sign in", exact: true }).click();
+    await menu.getByRole("link", { name: "Sign in", exact: true }).click();
   } else {
     const navigation = page.getByRole("navigation", { name: "Public navigation" });
-    await navigation.getByRole("link", { name: "Platform", exact: true }).click();
-    await expect(page).toHaveURL(/\/#platform$/);
-    await expect(page.locator("#platform")).toBeInViewport();
+    await navigation.getByRole("link", { name: "How it works", exact: true }).click();
+    await expect(page).toHaveURL(/\/#how$/);
+    await expect(page.locator("#how")).toBeInViewport();
     await navigation.getByRole("link", { name: "Features", exact: true }).click();
     await expect(page).toHaveURL(/\/#features$/);
     await expect(page.locator("#features")).toBeInViewport();

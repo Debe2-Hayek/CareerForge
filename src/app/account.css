@@ -186,3 +186,17 @@
 .fit-steps a::before { background: light-dark(#ececea, #2f352b); color: var(--ink); font-family: inherit; }
 .fit-ai-head h3 > svg { width: 17px; height: 17px; color: var(--green); } .fit-ai-columns h4 { color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; } .fit-ai-columns ul { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .fit-steps a > svg { transition: none; } }
+
+/* Career analysis. */
+.career-page { gap: 16px; }
+.career-page :is(.career-open, .text-button) > svg { width: 15px; height: 15px; } .career-page .text-button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+.career-top-head h2 { font-size: 21px; font-weight: 600; letter-spacing: -.025em; } .career-select { color: var(--muted); font-size: 14px; }
+.career-card { border-color: transparent; transition: background .2s; } .career-card:hover { background: light-dark(#ececea, #20231f); } .career-card.selected { border-color: transparent; background: var(--plane); box-shadow: inset 0 0 0 2px var(--green); }
+.career-card strong { font-size: 16px; font-weight: 600; } .career-card small { font-size: 13px; }
+.career-detail { border-color: transparent; background: var(--plane); transition: opacity .2s; } .career-detail[aria-busy="true"] { opacity: .5; }
+.career-tagline { font-size: 15px; } .career-hint { padding: 14px 16px; border: 0; border-radius: 18px; background: var(--inset); font-size: 14px; }
+.career-page .fit-label { background: light-dark(#e4e4e2, #2f3a26); color: var(--ink); }
+.career-group ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .career-topic { padding: 10px 8px 10px 16px; } .career-topic strong { font-size: 15px; font-weight: 600; } .career-topic small { font-size: 13px; }
+.career-topic .text-button { padding: 0 10px; } .career-page .priority-chip { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; }
+@media (max-width: 1000px) { .career-group ul { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .fit-tabs button { padding: 0 8px; white-space: nowrap; } }

@@ -1,3 +1,4 @@
+import { InlineIcon } from "@/components/app-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -39,7 +40,7 @@ export default async function PrintCertificate({ params }: { params: Promise<{ i
 
   return <main className="certificate-print-page">
     <div className="certificate-print-tools">
-      <Link href="/account/certificates" className="text-button">← Workshops &amp; certificates</Link>
+      <Link href="/account/certificates" className="text-button"><InlineIcon name="back" /> Workshops &amp; certificates</Link>
       {revoked ? <p className="form-error" role="alert">This certificate was revoked on {formatDay(certificate.revokedAt!)} and can no longer be printed.</p>
         : <><p>Choose “Save as PDF” in the print window to download it. Landscape, A4.</p><PrintCV /></>}
     </div>

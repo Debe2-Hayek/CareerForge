@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineIcon } from "@/components/app-icons";
 import Link from "next/link";
 import type { KeyboardEvent } from "react";
 import type { ResourceType, TopicState } from "@/lib/learning/schema";
@@ -84,7 +85,7 @@ export function TopicPanel({ topic, sectionTitle, roadmapTitle, area, mark, read
           <span className="sr-only"> (opens in a new tab)</span>
         </a></li>
       </ul>
-      {topic.deepDive && <Link className={styles.deepDive} href={`/learning-roadmap/${topic.deepDive.id}`}>Go deeper: {topic.deepDive.title} roadmap <span aria-hidden="true">→</span></Link>}
+      {topic.deepDive && <Link className={styles.deepDive} href={`/learning-roadmap/${topic.deepDive.id}`}>Go deeper: {topic.deepDive.title} roadmap <InlineIcon name="arrow" /></Link>}
     </section>
 
     {topic.guide && <>

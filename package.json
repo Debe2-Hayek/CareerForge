@@ -19,6 +19,7 @@
     "test:signals:db": "node scripts/test-product-signals-db.mjs --development-rollback",
     "test:rls": "node scripts/test-rls.mjs",
     "test:account:live": "node scripts/test-account-live.mjs",
+    "test:live:all": "node scripts/test-live-all.mjs",
     "prisma:generate": "prisma generate",
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "audit:performance": "node scripts/audit-performance.mjs",
@@ -77,7 +78,8 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "effect": "3.22.2"
+    "effect": "3.22.2",
+    "mysql2": "^3.27.0"
   },
   "engines": {
     "node": "22.x"

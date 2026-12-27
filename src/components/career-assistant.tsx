@@ -64,22 +64,11 @@ function CopyButton({ text }: { text: string }) {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* clipboard unavailable: nothing to do */ }
   }
   return <button type="button" className="chat-copy" onClick={copy} aria-label={copied ? "Copied" : "Copy answer"}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">{copied ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}</svg>
+    <AppIcon name={copied ? "check" : "copy"} />
     {copied ? "Copied" : "Copy"}
   </button>;
 }
 
-const Icon = {
-  plus: <path d="M12 5v14M5 12h14" />,
-  close: <path d="M6 6l12 12M18 6L6 18" />,
-  trash: <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />,
-  pen: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
-  search: <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" /></>,
-  menu: <path d="M4 7h16M4 12h16M4 17h10" />,
-  compose: <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />,
-  lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>
-};
-const Svg = ({ name }: { name: keyof typeof Icon }) => <svg viewBox="0 0 24 24" aria-hidden="true">{Icon[name]}</svg>;
 
 type Props = { service: string | null; firstName?: string; initialChats: ChatSummary[]; initialChat: ChatDetail | null; historyAvailable: boolean };
 
@@ -249,11 +238,11 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
   return <section className="chat" aria-labelledby="chat-title" data-empty={empty ? "yes" : "no"} data-drawer={drawer ? "open" : "closed"}>
     <aside className="chat-side" aria-label="Your chats">
       <div className="chat-side-top">
-        <button type="button" className="chat-new" onClick={startNew}><Svg name="plus" />New chat</button>
-        <button type="button" className="chat-side-close" onClick={() => setDrawer(false)} aria-label="Close chats"><Svg name="close" /></button>
+        <button type="button" className="chat-new" onClick={startNew}><AppIcon name="plus" />New chat</button>
+        <button type="button" className="chat-side-close" onClick={() => setDrawer(false)} aria-label="Close chats"><AppIcon name="close" /></button>
       </div>
       {chats.length > 3 && <label className="chat-search">
-        <Svg name="search" />
+        <AppIcon name="search" />
         <span className="sr-only">Search your chats</span>
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search chats" />
       </label>}
@@ -273,15 +262,15 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
                   <span>{chat.title}</span>
                 </button>
                 <span className="chat-history-tools">
-                  <button type="button" onClick={() => setRenaming({ id: chat.id, title: chat.title })} aria-label={`Rename chat: ${chat.title}`} title="Rename"><Svg name="pen" /></button>
-                  <button type="button" className="is-danger" onClick={() => void remove(chat)} aria-label={`Delete chat: ${chat.title}`} title="Delete" disabled={busyId === chat.id}><Svg name="trash" /></button>
+                  <button type="button" onClick={() => setRenaming({ id: chat.id, title: chat.title })} aria-label={`Rename chat: ${chat.title}`} title="Rename"><AppIcon name="pen" /></button>
+                  <button type="button" className="is-danger" onClick={() => void remove(chat)} aria-label={`Delete chat: ${chat.title}`} title="Delete" disabled={busyId === chat.id}><AppIcon name="trash" /></button>
                 </span>
               </>}
           </li>)}</ul>
         </div>)}
       </nav>
       <div className="chat-side-foot">
-        <p><Svg name="lock" />{historyAvailable ? "Saved to your account. Only you can see your chats." : "This chat lasts until you leave the page."}</p>
+        <p><AppIcon name="account" />{historyAvailable ? "Saved to your account. Only you can see your chats." : "This chat lasts until you leave the page."}</p>
         {chats.length > 0 && <button type="button" className="chat-clear" onClick={() => void removeAll()} disabled={busy}>Delete all chats</button>}
       </div>
     </aside>
@@ -289,7 +278,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
 
     <div className="chat-main">
       <header className="chat-bar">
-        <button type="button" className="chat-menu" onClick={() => setDrawer(true)} aria-label="Show your chats" aria-expanded={drawer}><Svg name="menu" /></button>
+        <button type="button" className="chat-menu" onClick={() => setDrawer(true)} aria-label="Show your chats" aria-expanded={drawer}><AppIcon name="menu" /></button>
         <div className="chat-identity">
           <Orb thinking={busy} live />
           <div>
@@ -301,7 +290,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
         <div className="chat-bar-actions">
           {remaining !== null && <span className="chat-pill" title="Messages left today">{remaining} left<span className="chat-pill-more"> today</span></span>}
           {reused && <span className="chat-pill">Answer reused · not counted</span>}
-          {!empty && <button type="button" className="chat-new-mini" onClick={startNew} aria-label="New chat" title="New chat"><Svg name="compose" /></button>}
+          {!empty && <button type="button" className="chat-new-mini" onClick={startNew} aria-label="New chat" title="New chat"><AppIcon name="compose" /></button>}
         </div>
       </header>
 
@@ -338,12 +327,12 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
               <span className="chat-chips-label" aria-hidden="true">Share</span>
               {(Object.keys(CONTEXT_LABELS) as (keyof ContextChoice)[]).map(key => <label key={key} className="chat-chip" title={CONTEXT_LABELS[key].detail}>
                 <input type="checkbox" checked={choice[key]} onChange={event => setChoice(current => ({ ...current, [key]: event.target.checked }))} disabled={busy} />
-                <span aria-hidden="true" className="chat-chip-tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{CONTEXT_LABELS[key].label}
+                <span aria-hidden="true" className="chat-chip-tick"><AppIcon name="check" /></span>{CONTEXT_LABELS[key].label}
               </label>)}
             </div>
             {draft.length > MAX - 200 && <span className="chat-count" aria-live="polite">{MAX - draft.length}</span>}
             <button type="submit" className="chat-send" disabled={busy || !draft.trim() || !service || loadingHere} aria-label="Send">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+              <AppIcon name="up" />
             </button>
           </div>
         </form>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { PASS_MARK, QUESTION_COUNT, RETRY_HOURS, sessionReplySchema, submissionResultSchema, type CheckOutcome, type CheckSession } from "@/lib/skill-checks";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, Tick } from "@/components/app-icons";
 
 type Phase = "intro" | "answering" | "review" | "result";
 const LETTERS = ["A", "B", "C"];
@@ -120,10 +120,10 @@ export function SkillCheckRunner({ skill, onProfile, initialSession = null, with
       <span className="check-mono" aria-hidden="true">{skill.slice(0, 2)}</span>
       <h2 ref={heading} tabIndex={-1}>The {skill} check</h2>
       <ul className="check-rules">
-        <li><span><b>{QUESTION_COUNT} questions</b> on the fundamentals, one at a time</span></li>
-        <li><span><b>{PASS_MARK} right to pass</b>, and {skill} becomes Verified ✓ on your profile, CV and portfolio</span></li>
-        <li><span><b>No time limit.</b> You can leave and come back; your answers wait on this device</span></li>
-        <li><span>If you don&apos;t pass, you can try again <b>{RETRY_HOURS} hours later</b></span></li>
+        <li><i><Tick /></i><span><b>{QUESTION_COUNT} questions</b> on the fundamentals, one at a time</span></li>
+        <li><i><Tick /></i><span><b>{PASS_MARK} right to pass</b>, and {skill} becomes Verified on your profile, CV and portfolio</span></li>
+        <li><i><Tick /></i><span><b>No time limit.</b> You can leave and come back; your answers wait on this device</span></li>
+        <li><i><Tick /></i><span>If you don&apos;t pass, you can try again <b>{RETRY_HOURS} hours later</b></span></li>
       </ul>
       {!onProfile && <p className="check-note">{skill} isn&apos;t on your profile yet. Starting adds it, so the result can show there.</p>}
       {error && <p className="form-error" role="alert">{error}{retryAt && <> Next try: <b>{when(retryAt)}</b>.</>}</p>}
@@ -184,7 +184,7 @@ export function SkillCheckRunner({ skill, onProfile, initialSession = null, with
       <h2 ref={heading} tabIndex={-1}>{outcome.passed ? `${outcome.skill} is now Verified` : "Not quite this time"}</h2>
       <p className="check-score"><b>{outcome.score} of {outcome.total}</b> correct{outcome.passed ? "" : ` · ${PASS_MARK} needed to pass`}</p>
       <p className="check-sub">{outcome.passed
-        ? `The ✓ now shows next to ${outcome.skill} on your profile, CV and portfolio, and counts as a confirmed fact.`
+        ? `The Verified mark now shows next to ${outcome.skill} on your profile, CV and portfolio, and counts as a confirmed fact.`
         : <>Go over the fundamentals, then try again {outcome.retryAt ? <b>{when(outcome.retryAt)}</b> : `in ${RETRY_HOURS} hours`}.</>}</p>
       <div className="check-buttons">
         {outcome.passed ? <>

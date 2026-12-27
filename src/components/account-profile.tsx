@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AppIcon } from "./app-icons";
+import { AppIcon, Tick } from "./app-icons";
 import { AppShell } from "./app-shell";
 import { ProfileCVStart } from "./profile-cv-start";
 import { ProfileOverview } from "./profile-overview";
@@ -136,12 +136,12 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
             <Section id="education" title="Education" intro={<>A one-line summary for your CV. Add each degree with dates in <Link href="/account/history">Education &amp; experience</Link>.</>}>
               <label className="full-field">Education summary<input name="education" maxLength={240} defaultValue={profile.education} placeholder="e.g. BS Computer Science, 2025" /></label>
             </Section>
-            <Section id="skills" title="Skills" intro={<>Tools you have really used. A <span className="tag-proof-inline" aria-hidden="true">✓</span> means it is proven; <Link href="/skill-checks">take a skill check</Link> to earn one.</>}>
+            <Section id="skills" title="Skills" intro={<>Tools you have really used. A <span className="tag-proof-inline" aria-hidden="true"><Tick /></span> means it is proven; <Link href="/skill-checks">take a skill check</Link> to earn one.</>}>
               <div className="full-field tag-field-wrap">
                 <span className="field-label-row"><label htmlFor="account-skills">Your skills</label><small className="field-counter">{profile.skills.length} saved · up to 40</small></span>
                 <SkillTags id="account-skills" name="skills" initial={profile.skills} statusOf={trust?.skillStatus} suggestions={JOB_SKILLS} describedBy="account-skills-help" />
                 <small id="account-skills-help">Press Enter after each skill, or paste a list.</small>
-                {trust?.provable?.length ? <p className="tag-prove"><span className="tag-proof" aria-hidden="true">✓</span>Prove {trust.provable.length === 1 ? "it" : "them"} with a short check, no time limit: {trust.provable.map((skill, i) => <span key={skill}>{i ? " · " : ""}<Link href={checkHref(skill)}>{skill} check</Link></span>)}</p> : null}
+                {trust?.provable?.length ? <p className="tag-prove"><span className="tag-proof" aria-hidden="true"><Tick /></span>Prove {trust.provable.length === 1 ? "it" : "them"} with a short check, no time limit: {trust.provable.map((skill, i) => <span key={skill}>{i ? " · " : ""}<Link href={checkHref(skill)}>{skill} check</Link></span>)}</p> : null}
               </div>
             </Section>
           </fieldset>

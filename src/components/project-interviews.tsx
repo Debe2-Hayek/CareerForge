@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { InterviewRow } from "@/lib/project-interview/server";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 
 const statusText: Record<InterviewRow["status"], string> = {
   draft: "Step 1 · Prove it is your repository", ready: "Step 2 · Ready to start", in_progress: "Step 3 · Interview in progress",
@@ -27,7 +27,7 @@ function Clock({ deadline, offset, onEnd }: { deadline: string; offset: number; 
   const minutes = Math.floor(left / 60000);
   const seconds = Math.floor(left / 1000) % 60;
   return <p className={`interview-clock${left < 120000 ? " low" : ""}`} role="timer" aria-live="off" aria-label={`${minutes} minutes ${seconds} seconds left`}>
-    <span aria-hidden="true">⏱</span> {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")} left
+    <InlineIcon name="timer" /> {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")} left
   </p>;
 }
 
@@ -80,7 +80,7 @@ function Interview({ row, offset, onChanged }: { row: InterviewRow; offset: numb
     </form>}
 
     {row.status === "submitted" && <p className="muted-note">Sent {row.submitted_at ? new Date(row.submitted_at).toLocaleString("en") : ""}. A CareerForge reviewer compares your answers with the code.</p>}
-    {row.status === "approved" && <p className="interview-result ok">✓ A reviewer confirmed you understand this project&apos;s code.</p>}
+    {row.status === "approved" && <p className="interview-result ok"><InlineIcon name="check" /> A reviewer confirmed you understand this project&apos;s code.</p>}
     {row.status === "rejected" && <p className="interview-result no">Not accepted{row.decision_note ? `: ${row.decision_note}` : "."} You can start a new interview.</p>}
     {row.status === "expired" && <p className="muted-note">The 20 minutes ended before answers were sent. You can start a new interview.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}

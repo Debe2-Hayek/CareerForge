@@ -1,5 +1,6 @@
 "use client";
 
+import { AppIcon } from "@/components/app-icons";
 import { Select as Radix } from "radix-ui";
 import { useRef, useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function SelectTrigger({ className, children, ...props }: ComponentProps<typeof Radix.Trigger>) {
   return <Radix.Trigger data-slot="select-trigger" className={cn("group flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-[14px] border border-field-line bg-field px-3.5 text-left text-sm font-medium text-foreground transition-[border-color,background-color] duration-150 hover:border-muted-foreground data-[placeholder]:text-muted-foreground data-[state=open]:border-ring focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed aria-invalid:border-destructive", className)} {...props}>
     <span className="truncate">{children}</span>
-    <Radix.Icon asChild><svg viewBox="0 0 24 24" className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></Radix.Icon>
+    <Radix.Icon asChild><span className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"><AppIcon name="caretDown" size={16} /></span></Radix.Icon>
   </Radix.Trigger>;
 }
 
@@ -22,7 +23,7 @@ export function SelectContent({ className, children, container, ...props }: Comp
 export function SelectItem({ className, children, ...props }: ComponentProps<typeof Radix.Item>) {
   return <Radix.Item data-slot="select-item" data-value={props.value} className={cn("relative flex min-h-10 cursor-pointer items-center rounded-xl py-2 pr-9 pl-3 text-sm leading-snug outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[state=checked]:font-semibold pointer-coarse:min-h-11", className)} {...props}>
     <Radix.ItemText>{children}</Radix.ItemText>
-    <Radix.ItemIndicator className="absolute right-3"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></Radix.ItemIndicator>
+    <Radix.ItemIndicator className="absolute right-3"><AppIcon name="check" size={16} /></Radix.ItemIndicator>
   </Radix.Item>;
 }
 

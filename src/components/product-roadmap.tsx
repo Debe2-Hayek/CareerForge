@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import type { ProductRoadmapNode, ProductRoadmapView, RoadmapHorizon, RoadmapStatus } from "@/lib/product-roadmap";
 import styles from "./product-roadmap.module.css";
 import { Choice } from "@/components/ui/select";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 
 type FeedbackCounts = Record<string, { upvotes: number; frictionReports: number }>;
 type View = "graph" | "board";
@@ -127,10 +127,10 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
 
     <div className={styles.toolbar}>
       <div className={styles.switcher} aria-label="Roadmap layout">
-        <button type="button" aria-pressed={view === "graph"} aria-keyshortcuts="G" onClick={() => setView("graph")}><span aria-hidden="true">⌘</span> Node map <kbd>G</kbd></button>
-        <button type="button" aria-pressed={view === "board"} aria-keyshortcuts="B" onClick={() => setView("board")}><span aria-hidden="true">▥</span> Now / Next / Later <kbd>B</kbd></button>
+        <button type="button" aria-pressed={view === "graph"} aria-keyshortcuts="G" onClick={() => setView("graph")}><InlineIcon name="graph" /> Node map <kbd>G</kbd></button>
+        <button type="button" aria-pressed={view === "board"} aria-keyshortcuts="B" onClick={() => setView("board")}><InlineIcon name="applications" /> Now / Next / Later <kbd>B</kbd></button>
       </div>
-      <label className={styles.search}><span className="sr-only">Search roadmap</span><span aria-hidden="true">⌕</span><input ref={search} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && query.trim() && filtered.length === 0) window.dispatchEvent(new Event("careerforge:empty-search")); }} placeholder="Find a capability…" aria-keyshortcuts="/" /><kbd>/</kbd></label>
+      <label className={styles.search}><span className="sr-only">Search roadmap</span><AppIcon name="search" size={18} /><input ref={search} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && query.trim() && filtered.length === 0) window.dispatchEvent(new Event("careerforge:empty-search")); }} placeholder="Find a capability…" aria-keyshortcuts="/" /><kbd>/</kbd></label>
       <label className={styles.track}><span className="sr-only">Filter by discipline</span><Choice className="w-48 max-sm:w-full" value={track} onValueChange={setTrack} options={[["all", "All disciplines"], ...roadmap.tracks.map(item => [item.id, item.title] as const)]} /></label>
     </div>
 
@@ -166,10 +166,10 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
         <div className={styles.drawerBody}>
           <p className="eyebrow">Live codebase proof</p><h2 id="roadmap-node-title">{selected.title}</h2><p className={styles.hook}>{selected.creativeHook}</p><p>{selected.summary}</p>
           <section><h3>Evidence in this repository</h3>{selected.linkedFiles.length ? <ul className={styles.fileList}>{selected.linkedFiles.map(file => <li key={file}><code>{file}</code></li>)}</ul> : <p className={styles.muted}>No CareerForge file is linked yet. This is an upstream discovery, not implementation evidence.</p>}
-          {selected.proof.metrics.length > 0 && <ul className={styles.metrics}>{selected.proof.metrics.map(metric => <li key={metric}>{metric}</li>)}</ul>}
+          {selected.proof.metrics.length > 0 && <ul className={styles.metrics}>{selected.proof.metrics.map(metric => <li key={metric}><i><InlineIcon name="check" /></i>{metric}</li>)}</ul>}
           {selected.proof.revision && <a href={`https://github.com/Debe2-Hayek/CareerForge/commit/${selected.proof.revision}`} target="_blank" rel="noopener noreferrer">Inspect commit {selected.proof.revision.slice(0, 7)} <AppIcon name="external" /></a>}</section>
           {selected.acceptsFeedback === true ? <section className={styles.feedback}><div><h3>Shape this node</h3><p>Vote for priority or report where this workflow creates friction. Reports stay private to your account; only totals enter the public signal.</p></div>
-            <button type="button" className={styles.vote} onClick={() => void sendFeedback("upvote")} disabled={feedbackState === "sending"}>↑ Upvote <span>{counts[selected.id]?.upvotes ?? 0}</span></button>
+            <button type="button" className={styles.vote} onClick={() => void sendFeedback("upvote")} disabled={feedbackState === "sending"}><InlineIcon name="up" /> Upvote <span>{counts[selected.id]?.upvotes ?? 0}</span></button>
             <label><span>Report friction <small>(8–500 characters)</small></span><textarea value={friction} onChange={event => { setFriction(event.target.value.slice(0, 500)); setFeedbackState("idle"); }} placeholder="What slowed you down? Do not include private career details." rows={4} /></label>
             <button type="button" className="button primary" onClick={() => void sendFeedback("friction")} disabled={feedbackState === "sending" || friction.trim().length < 8}>Send private report</button>
             <span className={styles.feedbackMessage} role="status">{feedbackState === "sent" ? "Signal recorded. Thank you." : feedbackState === "error" ? "That signal could not be saved. Please retry." : ""}</span>

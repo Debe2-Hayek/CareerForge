@@ -14,6 +14,14 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Professional icons, a portfolio fix and the project audit
+- **Icons:** one professional family (Phosphor) in the whole app. The grey 3D pictures and typed ticks, plus signs and arrows on the homepage are gone.
+- **Fixed:** a pass on the new React or SQL questions did not show on the profile portfolio. Earlier passes were not affected.
+- **Also:** a proper page when something crashes, security updates for build tools, and one command that runs every signed-in test.
+- **Audit:** what is strong, what is weak and what to do next, in order: [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
+- **How to try:** open the homepage in dark and light. For the portfolio, pass a check and open Profile portfolio.
+- **Status:** Ready. The portfolio fix needs one live database step.
+
 ## Fairer skill checks and an honest "Ready to apply"
 - **What:** React and SQL now have 20 questions each instead of 5. Every attempt picks five, one per topic, and first those you
   have not seen. "Ready to apply" now needs three proven skills; without them a high score says "Strong on paper".
@@ -22,7 +30,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How to try:** start the React check, end it, and start again: the same five questions return. After a full attempt, new ones appear.
 - **Remember:** old passes stay valid. Nobody watches the student, so answers can still be looked up during a check.
 - **Details:** [SKILL_CHECKS.md](SKILL_CHECKS.md), [CAREER_ANALYSIS.md](CAREER_ANALYSIS.md)
-- **Status:** Ready. Waiting for your approval of the questions and one live database step.
+- **Status:** Live (PR #73, 27 December 2026), questions approved.
 
 ## One design for the whole app
 - **What:** every page was redesigned, one at a time, with the same cards, buttons, icons and spacing in both themes.
@@ -54,7 +62,6 @@ called "CareerForge Preview" there: do not delete it.
 - **What:** 22 likely questions with short answers for skill checks, trust badges and career scoring, each tied to the code.
 - **Where:** [INSTRUCTOR_QUESTIONS.md](INSTRUCTOR_QUESTIONS.md). It also links to the questions of the other tools.
 - **Fixed on the way:** the career score depended on the order you typed your skills. Now your best proof always counts.
-- **Remember:** the weakest points are written down honestly: five fixed questions per check, and "Ready to apply" without proof.
 - **Status:** Live (PR #70, 27 December 2026).
 
 ## Graduation simulator

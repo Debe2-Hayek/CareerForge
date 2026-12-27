@@ -167,7 +167,7 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
           <AppIcon name="panel" /><span aria-hidden="true">Notes</span>
         </button>
         <details className="docbar-more">
-          <summary className="docbar-button" aria-label="More document tools" title="More document tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg></summary>
+          <summary className="docbar-button" aria-label="More document tools" title="More document tools"><AppIcon name="more" /></summary>
           <nav className="docbar-menu" aria-label="Saved document tools">
             <p>Built from your saved profile</p>
             <Link href="/cv/saved"><AppIcon name="cv" /><span>Simple CV</span></Link>

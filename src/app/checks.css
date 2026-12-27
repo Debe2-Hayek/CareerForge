@@ -51,7 +51,7 @@
 .check-intro .check-mono { width: 54px; height: 54px; font-size: 18px; border-radius: 16px; }
 .check-rules { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 .check-rules li { display: flex; gap: 10px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
-.check-rules li::before { content: "✓"; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: #c5ed8524; color: #c6e49e; font-size: 13px; font-weight: 700; }
+.check-rules li i { display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: #c5ed8524; color: #c6e49e; font-size: 13px; font-weight: 700; }
 .check-rules b { color: var(--ink); font-weight: 600; }
 .check-note { margin: 4px 0 0; padding: 10px 14px; border-radius: 12px; border: 1px dashed #4a6531; color: var(--muted); font-size: 13px; }
 

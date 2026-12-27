@@ -1,5 +1,6 @@
 "use client";
 
+import { AppIcon, Tick } from "@/components/app-icons";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { claimStatusInfo, type ClaimStatus } from "@/lib/claims/model";
 
@@ -106,11 +107,11 @@ export function SkillTags({ id, name, initial, statusOf = {}, suggestions = [], 
         const status = statusOf[skill.toLowerCase()];
         const info = status ? claimStatusInfo[status] : null;
         return <li key={skill.toLowerCase()} data-status={status ?? "new"} data-flash={flash === skill.toLowerCase() || undefined} title={info?.help}>
-          {info && (status === "verified" || status === "reviewed") && <span className="tag-proof" aria-hidden="true">✓</span>}
+          {info && (status === "verified" || status === "reviewed") && <span className="tag-proof" aria-hidden="true"><Tick /></span>}
           <span>{skill}</span>
           {info && status !== "self_declared" && <span className="sr-only">, {info.label}</span>}
           <button type="button" onClick={() => remove(skill)} aria-label={`Remove ${skill}`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+            <AppIcon name="close" />
           </button>
         </li>;
       })}

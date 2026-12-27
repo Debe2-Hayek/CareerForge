@@ -50,7 +50,7 @@ export function journey(input: JourneyInput): Journey {
   } else if (!flags.prove) {
     action = input.proofSent > 0
       ? { eyebrow: "While a reviewer checks your proof", title: "Prove a skill in a few minutes", text: "A passed skill check gives a skill a Verified badge straight away. No time limit.", href: "/skill-checks", label: "Take a skill check" }
-      : { eyebrow: "Next step · about 2 minutes", title: "Send your first proof", text: "A photo of a diploma or certificate is enough. A reviewer checks it and the fact gets a ✓ employers can trust.", href: "/account/verification", label: "Add proof" };
+      : { eyebrow: "Next step · about 2 minutes", title: "Send your first proof", text: "A photo of a diploma or certificate is enough. A reviewer checks it and the fact is marked as checked, so employers can trust it.", href: "/account/verification", label: "Add proof" };
   } else if (!flags.direction) {
     action = { eyebrow: "Next step", title: "See which careers fit you", text: "Compare your profile with every career path, then start the free roadmap for the one you choose.", href: "/career-analysis", label: "Find my direction" };
   } else if (!flags.apply) {

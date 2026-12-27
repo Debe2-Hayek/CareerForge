@@ -1,5 +1,6 @@
 // The screens of the homepage strip: what CareerForge gives you, drawn large. Each one shows something the product really
 // does, for one invented person. Decorative: the strip is hidden from screen readers and its buttons say the same.
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 import type { CSSProperties, ReactNode } from "react";
 import { PhoneScreen } from "../phone-screen";
 import type { Wish } from "../screen-search";
@@ -7,7 +8,7 @@ import type { IconName } from "../app-icons";
 import s from "./result-screens.module.css";
 
 const ring = (value: number, small = false) => <span className={s.ring} data-small={small || undefined} style={{ "--p": value } as CSSProperties}><b>{value}</b></span>;
-const Tick = () => <i className={s.tick}>✓</i>;
+const Tick = () => <i className={s.tick}><AppIcon name="check" size="1em" /></i>;
 
 /** A wide app window that rises from the bottom of its tile. */
 function Window({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
@@ -49,7 +50,7 @@ function Interview() {
 }
 function NotesToCv() {
   return <div className={s.notes}><div><small>Your notes</small><p>frontend intern at cedar apps for a year, built react screens, some node + postgres. finished cs in 2025. want a junior job in beirut</p></div>
-    <article><b>Karim Nassar</b><small>Junior Full-Stack Developer · Beirut</small><h4>Experience</h4><strong>Frontend Intern, Cedar Apps</strong><p>Built React screens and Node.js APIs with PostgreSQL.</p><h4>Education</h4><strong>BS Computer Science, 2025</strong><h4>Skills</h4><p>React ✓ · SQL ✓ · Node.js · Git</p></article></div>;
+    <article><b>Karim Nassar</b><small>Junior Full-Stack Developer · Beirut</small><h4>Experience</h4><strong>Frontend Intern, Cedar Apps</strong><p>Built React screens and Node.js APIs with PostgreSQL.</p><h4>Education</h4><strong>BS Computer Science, 2025</strong><h4>Skills</h4><p>React <InlineIcon name="check" /> · SQL <InlineIcon name="check" /> · Node.js · Git</p></article></div>;
 }
 function Fit() {
   return <Window title="Your CV and this job" aside="Junior React Developer"><div className={s.fit}>{ring(72)}<div>{([["Skills", 80], ["Experience", 60], ["Education", 100]] as const).map(([name, value]) => <p key={name}><span>{name}</span><i style={{ "--w": `${value}%` } as CSSProperties} /></p>)}</div></div>
@@ -59,14 +60,14 @@ function Website() {
   return <div className={s.site}><nav><b>KN</b><span>About</span><span>Work</span><span>Skills</span><span>Contact</span></nav><h4>I build web apps that feel quick.</h4><p>Karim Nassar, full-stack developer in Beirut</p><div><span>Souk Finder<small>React, PostgreSQL</small></span><span>Bus Times<small>TypeScript, maps</small></span></div></div>;
 }
 function Road() {
-  return <Window title="Frontend Developer" aside="19 of 38 topics"><ol className={s.road}>{([["HTML and CSS", "done"], ["JavaScript", "done"], ["React", "done"], ["Testing", "now"], ["Accessibility", ""], ["Performance", ""], ["Deployment", ""]] as const).map(([name, state]) => <li key={name} data-state={state || undefined}><i>{state === "done" ? "✓" : ""}</i>{name}{state === "now" && <small>Free course, 6 h</small>}</li>)}</ol></Window>;
+  return <Window title="Frontend Developer" aside="19 of 38 topics"><ol className={s.road}>{([["HTML and CSS", "done"], ["JavaScript", "done"], ["React", "done"], ["Testing", "now"], ["Accessibility", ""], ["Performance", ""], ["Deployment", ""]] as const).map(([name, state]) => <li key={name} data-state={state || undefined}><i>{state === "done" && <AppIcon name="check" size="1em" />}</i>{name}{state === "now" && <small>Free course, 6 h</small>}</li>)}</ol></Window>;
 }
 function Terms() {
   return <Window title="When will you graduate?" aside="If you fail CS201"><div className={s.terms}><p><strong>Spring 2028</strong><small>1 term later than planned</small></p>
     <ol>{([["Spring", ["CS201", "CS330"]], ["Fall", ["CS201 again"]], ["Spring", ["CS320"]], ["Fall", ["CS499"]]] as const).map(([term, courses], index) => <li key={index}><small>{term}</small>{courses.map(course => <span key={course} data-again={course.endsWith("again") || undefined}>{course}</span>)}</li>)}</ol></div></Window>;
 }
 function Project() {
-  return <Window title="Recipe finder" aside={<mark>Covers 4 of your gaps</mark>}><ul className={s.tasks}>{([["Search recipes from a public API", "Fetching data", true], ["Filter by what is in your fridge", "State", true], ["Write five tests", "Testing", false], ["Put it online", "Deployment", false]] as const).map(([task, teaches, done]) => <li key={task} data-done={done || undefined}><i>{done ? "✓" : ""}</i><b>{task}</b><small>{teaches}</small></li>)}</ul></Window>;
+  return <Window title="Recipe finder" aside={<mark>Covers 4 of your gaps</mark>}><ul className={s.tasks}>{([["Search recipes from a public API", "Fetching data", true], ["Filter by what is in your fridge", "State", true], ["Write five tests", "Testing", false], ["Put it online", "Deployment", false]] as const).map(([task, teaches, done]) => <li key={task} data-done={done || undefined}><i>{done && <AppIcon name="check" size="1em" />}</i><b>{task}</b><small>{teaches}</small></li>)}</ul></Window>;
 }
 
 const wide = (name: string, icon: IconName, view: ReactNode) => ({ name, icon, view });
@@ -89,7 +90,7 @@ export const wishes: Wish[] = [
     phone("Send proof", "shield", <PhoneScreen title="Send your first proof" note="A photo of a diploma is enough" rows={[{ title: "diploma.jpg", note: "Private until reviewed", mark: "yes" }, { title: "A person decides", note: "AI only helps to read it", mark: "yes" }]} action="Send for review" />)] },
   { id: "cv", text: "Turn my notes into a CV", href: "/documents", cta: "Make my CV", screens: [
     wide("CV", "cv", <NotesToCv />),
-    phone("Styles", "portfolio", <PhoneScreen title="Pick a style" chips={[{ text: "Modern", on: true }, { text: "Classic" }, { text: "Online forms" }]} rows={[{ title: "Proven skills keep their ✓", mark: "yes" }, { title: "Edit every word", mark: "yes" }, { title: "Nothing is invented", mark: "yes" }]} action="Download PDF" />),
+    phone("Styles", "portfolio", <PhoneScreen title="Pick a style" chips={[{ text: "Modern", on: true }, { text: "Classic" }, { text: "Online forms" }]} rows={[{ title: "Proven skills stay marked", mark: "yes" }, { title: "Edit every word", mark: "yes" }, { title: "Nothing is invented", mark: "yes" }]} action="Download PDF" />),
     wide("Portfolio", "portfolio", <Website />),
     phone("Publish", "share", <PhoneScreen title="Your website is live" note="careerforge.app/u/karim-nassar" rows={[{ title: "Anyone with the link", note: "Can open it", mark: "yes" }, { title: "Switch it off", note: "Whenever you like", mark: "off" }]} action="Copy the link" />),
     wide("CV analysis", "analysis", <Fit />),

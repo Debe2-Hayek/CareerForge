@@ -1,5 +1,6 @@
 "use client";
 
+import { AppIcon } from "@/components/app-icons";
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import type { RoadmapArea } from "@/lib/roadmaps/schema";
 import styles from "./roadmaps.module.css";
@@ -31,7 +32,7 @@ export function SidePanel({ label, titleId, contentKey, area, onClose, onKey, ch
       <div className={styles.panelTop}>
         <span>{label}</span>
         <button type="button" className={styles.closeButton} onClick={() => ref.current?.close()} aria-label="Close details">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <AppIcon name="close" size={18} />
         </button>
       </div>
       {children}

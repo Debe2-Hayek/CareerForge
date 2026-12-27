@@ -1,3 +1,4 @@
+import { InlineIcon } from "@/components/app-icons";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -24,7 +25,7 @@ export default async function Page() {
   if (!rows) return <AppShell pageTitle="Project interviews" privateAccount><div className="empty-state"><h1>Project interviews are temporarily unavailable.</h1><Link href="/account/projects" className="button primary">Try again</Link></div></AppShell>;
   return <AppShell pageTitle="Project interviews" privateAccount displayName={await name}>
     <div className="account-content">
-      <div className="page-heading"><div><h1>Project interviews</h1><p>Answer questions about your own code. A reviewed interview is strong evidence that the project is really yours.</p></div><Link href="/account/verification" className="text-button">← Verify your profile</Link></div>
+      <div className="page-heading"><div><h1>Project interviews</h1><p>Answer questions about your own code. A reviewed interview is strong evidence that the project is really yours.</p></div><Link href="/account/verification" className="text-button"><InlineIcon name="back" /> Verify your profile</Link></div>
       <ProjectInterviews rows={rows} serverNow={new Date().toISOString()} />
     </div>
   </AppShell>;

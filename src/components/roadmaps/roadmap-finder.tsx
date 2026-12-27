@@ -47,7 +47,7 @@ export function RoadmapFinder({ items }: { items: FinderItem[] }) {
 
   return <section className={styles.block} aria-label="All roadmaps">
     <div className={styles.searchBar}>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" /></svg>
+      <AppIcon name="search" size={18} />
       <label htmlFor="roadmap-search" className="sr-only">Search roadmaps</label>
       <input id="roadmap-search" type="search" value={query} onChange={event => setQuery(event.target.value.slice(0, 60))} placeholder="Search a role or skill" autoComplete="off" />
     </div>

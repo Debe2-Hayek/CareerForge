@@ -35,7 +35,7 @@ The accent is lime in the dark theme and black in the light theme. A plain hex c
 2. Cards have no outline. A part on a card uses `--inset`, never another outline.
 3. Buttons are pills. Cards have a radius of 24 to 32 px, parts on a card 14 to 20 px.
 4. Main controls are 44 px high or more. Text is 13 px or more, except inside illustrations, tick marks and the printed CV.
-5. Icons come from `AppIcon`. Typed arrows and ticks are only used inside illustrations and the printed CV.
+5. Icons come from `AppIcon`: one family, Phosphor (MIT). Two tones for things, one strong line for small actions. Never type an arrow, tick or emoji as an icon; only the printed CV keeps a typed tick, so it survives copying. To add an icon, add a line in `scripts/build-icons.mjs` and run it.
 6. An empty page uses `EmptyStart`: what the page does, three steps, one button.
 7. State is never shown by colour alone.
 8. The motion switch in the app controls the background only. "Reduce motion" in the operating system stops the rest.

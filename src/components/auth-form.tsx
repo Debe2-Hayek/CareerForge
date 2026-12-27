@@ -72,6 +72,6 @@ export function AuthForm({ mode, callbackMessage }: { mode: "login" | "register"
           <button className="button primary full-field" disabled={!ready || pending} type="submit">{pending ? registering ? "Creating account..." : "Signing in..." : registering ? "Create account" : "Sign in"}</button>
         </form>}
         {!registering && <div className="auth-recovery-links"><Link href="/confirm-email">Need a new confirmation email?</Link></div>}
-        <p className="muted-note">Your profile stays private. You choose what to publish or share.</p>
+        <p className="muted-note">Your profile stays private. You choose what to publish or share. <Link href="/privacy">How we use your data</Link></p>
   </div>;
 }

@@ -21,6 +21,6 @@ test("robots permits pages to expose noindex while excluding service endpoints",
   assert.equal(policy.sitemap, `${DEFAULT_SITE_ORIGIN}/sitemap.xml`);
 });
 
-test("sitemap contains only the canonical indexable public route", () => {
-  assert.deepEqual(sitemap().map(entry => entry.url), [DEFAULT_SITE_ORIGIN]);
+test("sitemap contains only the canonical indexable public routes", () => {
+  assert.deepEqual(sitemap().map(entry => entry.url), [DEFAULT_SITE_ORIGIN, `${DEFAULT_SITE_ORIGIN}/privacy`]);
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { AppIcon } from "./app-icons";
 import Link from "next/link";
 import { Applications, type StepDates } from "./applications";
 import { useAccountTracker } from "./use-account-tracker";
@@ -104,6 +105,4 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
   </AppShell>;
 }
 
-function Bookmark() {
-  return <svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>;
-}
+const Bookmark = () => <AppIcon name="bookmark" />;

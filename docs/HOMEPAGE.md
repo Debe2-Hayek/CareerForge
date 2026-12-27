@@ -24,7 +24,7 @@ One page for visitors who have never heard of CareerForge. Code: `src/components
 - **No invented trust:** no user counts, reviews, logos or certifications. The promises describe what the product does.
 - **Structured data** comes from the same list as the visible questions, so the two cannot differ.
 - `/jobs` is marked "do not index" in `next.config.ts`, so it is not in the sitemap.
-- Share picture: `src/app/opengraph-image.png`, drawn from our own headline, font and CC0 emblems (the page itself uses the Phosphor icons).
+- Share picture: `src/app/opengraph-image.png`, drawn from our own headline, font and the Phosphor icons.
 
 ## Measured (production build on a laptop, 27 December 2026)
 

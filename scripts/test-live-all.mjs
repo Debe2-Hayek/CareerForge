@@ -13,12 +13,13 @@ const folder = new URL("./", import.meta.url);
 /** Files without a browser of their own are parts of test-account-live.mjs. The real-AI test costs money and is run by hand. */
 const own = readdirSync(folder).filter(name => /^verify-.*-live\.mjs$/.test(name) && name !== "verify-ai-live.mjs" && readFileSync(new URL(name, folder), "utf8").includes("chromium.launch"));
 const failed = [];
-for (const name of ["test-account-live.mjs", ...own]) {
+const all = ["test-account-live.mjs", "verify-live-jobs-ui.mjs", ...own];
+for (const name of all) {
   const started = Date.now();
   const run = spawnSync(process.execPath, ["--env-file=.env", `scripts/${name}`], { encoding: "utf8", timeout: 420_000 });
   const ok = run.status === 0;
   console.log(`${ok ? "PASS" : "FAIL"} ${name} (${Math.round((Date.now() - started) / 1000)}s)`);
   if (!ok) { failed.push(name); console.log(`${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-15).join("\n")); }
 }
-console.log(failed.length ? `${failed.length} failed: ${failed.join(", ")}` : `All ${own.length + 1} signed-in tests passed.`);
+console.log(failed.length ? `${failed.length} failed: ${failed.join(", ")}` : `All ${all.length} signed-in tests passed.`);
 process.exitCode = failed.length ? 1 : 0;

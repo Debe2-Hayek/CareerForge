@@ -20,7 +20,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Also:** a proper page when something crashes, security updates for build tools, and one command that runs every signed-in test.
 - **Audit:** what is strong, what is weak and what to do next, in order: [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
 - **How to try:** open the homepage in dark and light. For the portfolio, pass a check and open Profile portfolio.
-- **Status:** Ready. The portfolio fix needs one live database step.
+- **Status:** Icons, error page and updates are ready. The portfolio fix is live (27 December 2026).
 
 ## Fairer skill checks and an honest "Ready to apply"
 - **What:** React and SQL now have 20 questions each instead of 5. Every attempt picks five, one per topic, and first those you

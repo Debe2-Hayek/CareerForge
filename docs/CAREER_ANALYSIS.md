@@ -15,7 +15,8 @@ and shows one career in detail (`?career=<id>`).
   proof (1.0), a self-declared profile skill (0.8), a topic marked known or completed on any
   roadmap (0.7), in progress (0.3), nothing (0). A profile skill covers a topic when it
   appears as whole words in the topic title ("Docker" covers "Containers with Docker";
-  "SQL" does not cover "PostgreSQL").
+  "SQL" does not cover "PostgreSQL"), or when a reviewed list says it shows it (Next.js shows React). When several
+  skills cover a topic, the best proven one counts.
 - Score = weighted evidence / weighted total. Labels: Ready to apply (75+), Well on your way
   (50+), Building foundations (25+), Just starting.
 

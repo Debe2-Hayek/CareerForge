@@ -66,7 +66,7 @@ try {
   stage = "gaps and covered topics";
   await expect(s.page.locator(".career-group").first()).toBeVisible();
   await s.page.getByRole("tab", { name: /Covered/ }).click();
-  await expect(s.page.locator(".career-topic", { hasText: "React" }).locator(".evidence-chip")).toHaveText("Proven");
+  await expect(s.page.locator(".career-topic", { hasText: "React" }).locator(".evidence-chip").first()).toHaveText("Proven");
   await expect(s.page.locator(".career-topic", { hasText: "CSS" }).first().locator(".evidence-chip")).toHaveText("On your profile");
   await s.page.getByRole("tab", { name: /Gaps/ }).click();
 

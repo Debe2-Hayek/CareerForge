@@ -1,0 +1,60 @@
+/* Overview: one next step first, then jobs and applications, then the proof. */
+.next { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; margin-bottom: 16px; padding: clamp(24px, 3.4vw, 44px); border-radius: var(--round); background: var(--plane); }
+.next > div > p:first-child { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.next h2 { margin: 0 0 10px; font-size: clamp(25px, 2.7vw, 36px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+.next h2 + p { max-width: 46ch; margin: 0 0 26px; color: var(--muted); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+.next :global(.button) svg { width: 16px; height: 16px; }
+.next ol { margin: 0; padding: 0; list-style: none; }
+.next li { position: relative; }
+/* The line between two steps, filled once the first is done. */
+.next li:not(:last-child)::after { content: ""; position: absolute; left: 27px; top: 46px; bottom: -10px; width: 2px; border-radius: 2px; background: var(--line); }
+.next li[data-state="done"]:not(:last-child)::after { background: var(--green); }
+.next li a { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 60px; padding: 8px 12px; border-radius: 16px; color: inherit; text-decoration: none; transition: background .15s; }
+.next li a:hover { background: var(--inset); }
+.next li a > span:first-child { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--inset); color: var(--muted); font-size: 14px; font-weight: 600; }
+.next li svg { width: 16px; height: 16px; }
+.next li[data-state="done"] a > span:first-child { background: var(--green); color: var(--accent-ink); }
+.next li[data-state="now"] a > span:first-child { background: var(--plane); color: var(--ink); box-shadow: inset 0 0 0 2px var(--green); }
+.next li strong, .next li small { display: block; }
+.next li strong { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.next li small { margin-top: 2px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.next li[data-state="next"] strong { color: var(--muted); font-weight: 500; }
+
+.pair { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.card { min-width: 0; padding: 24px; border-radius: 26px; background: var(--plane); }
+.card header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.card h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.card header a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; }
+.card header a:hover { color: var(--ink); }
+.jobs, .recent { margin: 0; padding: 0; list-style: none; }
+.jobs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: center; margin: 0 -10px; padding: 11px 10px; border-radius: 16px; transition: background .15s; }
+.jobs li:hover { background: var(--inset); }
+.jobs li > div { min-width: 0; }
+.jobs li > div > button { display: block; max-width: 100%; overflow: hidden; padding: 2px 0; border: 0; background: none; color: var(--ink); font-size: 15px; font-weight: 600; letter-spacing: -.01em; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.jobs li > div > button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.jobs p { overflow: hidden; margin: 1px 0 0; color: var(--muted); font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+.fit { color: var(--muted); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.fit[data-fit="strong"] { color: light-dark(#000000, #c5ed85); }
+.jobs li > button:global(.is-saved) { color: light-dark(#000000, #c5ed85); }
+.jobs li > button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; box-shadow: none; }
+.jobs li > button:hover { background: var(--raised); }
+.counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+.counts > div { display: flex; flex-direction: column-reverse; }
+.counts dt { color: var(--muted); font-size: 13px; }
+.counts dd { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.recent li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+.recent li > div { min-width: 0; }
+.recent strong, .recent small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent strong { font-size: 14.5px; font-weight: 600; } .recent small { color: var(--muted); font-size: 13px; }
+.recent li > span { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+.none, .none p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.none :global(.button) { margin-top: 18px; }
+@media (max-width: 1080px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .next { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .next { padding: 22px; gap: 24px; } .next :global(.button) { width: 100%; justify-content: center; } .next ol { margin: 0 -10px; }
+  .card { padding: 20px; }
+  .jobs li { grid-template-columns: auto minmax(0, 1fr) auto; } .jobs .fit { grid-column: 2; grid-row: 2; margin-top: -10px; }
+  .jobs li > div > button { white-space: normal; } .jobs li > button { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .next li a, .jobs li { transition: none; } }

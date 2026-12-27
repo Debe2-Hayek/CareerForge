@@ -24,9 +24,9 @@ h2, h3 { letter-spacing: -.02em; }
 .button.primary::after { content: none; }
 
 /* Cards are soft planes: no outline, larger corners. */
-.panel, .job-card, .stat-card, .profile-setup, .portfolio-publication, .next-step, .pipeline > div, .notice, .workspace-data-note[open] { border-color: transparent; border-radius: var(--round); }
-.panel, .job-card, .stat-card, .pipeline > div { background: var(--surface); box-shadow: none; }
-.panel:hover, .profile-setup:hover, .stat-card:hover { border-color: transparent; box-shadow: none; }
+.panel, .job-card, .profile-setup, .portfolio-publication, .pipeline > div, .notice, .workspace-data-note[open] { border-color: transparent; border-radius: var(--round); }
+.panel, .job-card, .pipeline > div { background: var(--surface); box-shadow: none; }
+.panel:hover, .profile-setup:hover { border-color: transparent; box-shadow: none; }
 :root[data-theme="light"] :is(.panel, .job-card, .stat-card, .pipeline > div) { background: var(--raised); }
 .job-card { transition: background .2s, transform .25s; }
 .job-card.is-live { border-color: transparent; }
@@ -126,11 +126,6 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 
 /* Overview: the path, its next step and the constellation. */
 .journey, .constellation { border-color: transparent; border-radius: 32px; background: var(--plane); box-shadow: none; }
-.journey-count { border-color: transparent; background: var(--inset); }
-.journey-step { border: 1px solid transparent; border-radius: 20px; background: var(--inset); }
-.journey-step[data-state="done"] { border-color: transparent; background: var(--inset); }
-.journey-step[data-state="now"] { border-color: var(--green); background: var(--inset); box-shadow: none; }
-.journey-action { border-color: transparent; border-radius: 20px; background: var(--inset); }
 
 /* Lists inside cards: filled rows instead of outlined ones. */
 .claim-row, .review-files > li, .language-list > li, .language-review, .trust-fact, .certificate-list > li, .learner-workshop, .roster-list > li, .interview-question, .interview-summary, .draft-question, .proof-link, .fit-job, .fit-skill-list li, .fit-steps a, .career-topic, .toolkit-list li, .strength-steps a, .docs-card-link, .chat-starters button, .check-option { border-color: transparent; border-radius: 18px; background: var(--inset); }

@@ -15,7 +15,8 @@ import { JobSearch } from "./job-search";
 import type { AccountProfile } from "@/lib/account/schemas";
 import { AppShell } from "./app-shell";
 import { ProfileIdentity } from "./career-visuals";
-import { JourneyPath } from "./journey-path";
+import { JobsForYou, NextStep, RecentApplications } from "./overview";
+import overview from "./overview.module.css";
 import { CareerConstellation } from "./career-constellation";
 import { sky as skyOf, type Sky } from "@/lib/constellation";
 import type { Journey } from "@/lib/journey";
@@ -118,6 +119,10 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
   }
   /** The skills of a job this person has; the search also counts skills that a listed one shows (Next.js shows React). */
   const owned = (job: AnyJob) => job.matched ?? job.skills.filter(skill => matchSkills(profile.skills, [skill]).score);
+  function saveButton(job: AnyJob) {
+    const status = workspace.applications[job.id];
+    return <button className={`icon-button ${status ? "is-saved" : ""}`} aria-label={`${status ? "Remove" : "Save"} ${job.title}`} aria-pressed={!!status} disabled={busy(job.id)} aria-busy={remote.pending.includes(job.id)} onClick={() => toggleSaved(job)}><Bookmark /></button>;
+  }
   function jobCard(job: AnyJob) {
     const have = owned(job).length, score = job.skills.length ? Math.round(have / job.skills.length * 100) : 0;
     const fit = "isActive" in job ? fitOf(job as CatalogJob, seeker) : null;
@@ -125,7 +130,7 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
     const live = isLive(job);
     const posted = live ? postedLabel(job) : "";
     return <article className={`job-card ${live ? "is-live" : ""}`} key={job.id}>
-      <div className="job-top"><span className={`company-mark ${job.color}`}>{job.initials}</span><span className="job-company">{job.company}<small>{live ? `Live listing · via ${sourceLabels[job.source!] ?? job.source}` : "Fictional company"}</small></span>{guest ? <Link className="icon-button" href="/login" aria-label={`Sign in to save ${job.title}`}><Bookmark /></Link> : <button className={`icon-button ${status ? "is-saved" : ""}`} aria-label={`${status ? "Remove" : "Save"} ${job.title}`} aria-pressed={!!status} disabled={busy(job.id)} aria-busy={remote.pending.includes(job.id)} onClick={() => toggleSaved(job)}><Bookmark /></button>}</div>
+      <div className="job-top"><span className={`company-mark ${job.color}`}>{job.initials}</span><span className="job-company">{job.company}<small>{live ? `Live listing · via ${sourceLabels[job.source!] ?? job.source}` : "Fictional company"}</small></span>{guest ? <Link className="icon-button" href="/login" aria-label={`Sign in to save ${job.title}`}><Bookmark /></Link> : saveButton(job)}</div>
       <button className="job-title" onClick={e => openRole(job, e.currentTarget)}>{job.title}</button>
       <p className="job-description">{job.description}</p>
       <p className="job-location">⌖ {job.location}{posted && <small className="job-posted"> · {posted}</small>}</p>
@@ -145,13 +150,13 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
         {account && <div className="tracker-sync-info"><p>Your online tracker syncs across devices. Earlier browser-only saves remain on this device and were not imported.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></div>}</>}
         {remote.error && <div className="account-error" role="alert">{remote.error} <Link href="/login">Sign in</Link></div>}
         {view === "overview" && <>
-          {account?.journey ? <JourneyPath journey={account.journey} firstName={profile.name.trim().split(/\s+/)[0] ?? ""} />
-            : <div className="page-heading"><div><h1>Make your next <em>move.</em></h1><p>Build the skills. Find your direction. Ship your next chapter.</p></div><Link className="button primary" href="/jobs">Explore opportunities <span>↗</span></Link></div>}
-          {account?.sky && account.journey ? <CareerConstellation sky={account.sky} action={account.journey.action} />
-            : <CareerConstellation sky={skyOf([...(profile.education ? [{ kind: "degree" as const, title: profile.education, status: "self_declared" as const }] : []), ...profile.skills.map(skill => ({ kind: "skill" as const, title: skill, status: "self_declared" as const }))], completion)}
-              action={{ eyebrow: "", title: "", text: "", href: account ? "/account" : "/profile", label: completion ? "Continue your profile" : "Build your profile" }} />}
-          <section className="stats-grid" aria-label="Workspace summary">{[{ label: "Profile completeness", value: `${completion}%`, hint: "Give your story a strong foundation", icon: "◎" }, { label: "Your skill toolkit", value: profile.skills.length, hint: "Self-reported skills to build on", icon: "✧" }, { label: "Tracked opportunities", value: entries.length, hint: "Possibilities worth coming back to", icon: "▣" }, { label: "Applications in motion", value: entries.filter(([, s]) => s !== "Saved" && s !== "Rejected").length, hint: "Every step forward counts", icon: "↗" }].map(stat => <article className="stat-card" key={stat.label}><div className="stat-label">{stat.label}<span aria-hidden="true">{stat.icon}</span></div><strong>{stat.value}</strong><p>{stat.hint}</p></article>)}</section>
-          <div className="dashboard-columns"><section><div className="section-heading"><div><h2>Possibilities to explore</h2><p>Roles connected to your skills.</p></div><Link className="text-button" href="/jobs">View all ↗</Link></div><div className="job-grid compact">{(catalog as AnyJob[]).slice(0, 2).map(jobCard)}</div><div className="matching-note"><span>✧</span><p>Clarity, not guesswork. Matches compare your self-reported skills with each role’s listed skills.</p></div></section><section className="next-step"><span className="eyebrow">Your next small step</span><h2>Let your work<br />tell your story.</h2><p>A project is more than a line on your profile. It shows how you think, build, and solve problems.</p><div className="step-check"><span>01</span><div><strong>Add a project you’re proud of</strong><small>What did you build? What did you learn?</small></div></div><Link className="text-button" href={account ? "/account" : "/profile"}>Update your profile ↗</Link></section></div>
+          {account?.journey ? <NextStep journey={account.journey} firstName={profile.name.trim().split(/\s+/)[0] ?? ""} />
+            : <div className="page-heading"><div><h1>Welcome back</h1><p>Your jobs, applications and proof in one place.</p></div></div>}
+          <div className={overview.pair}>
+            <JobsForYou jobs={(catalog as CatalogJob[]).slice(0, 4)} match={job => fitOf(job, seeker)?.label ?? null} onOpen={openRole} save={saveButton} />
+            <RecentApplications entries={remote.data?.applications ?? []} />
+          </div>
+          <CareerConstellation sky={account?.sky ?? skyOf([...(profile.education ? [{ kind: "degree" as const, title: profile.education, status: "self_declared" as const }] : []), ...profile.skills.map(skill => ({ kind: "skill" as const, title: skill, status: "self_declared" as const }))], completion)} />
         </>}
         {view === "jobs" && (guest ?? account?.search) && <JobSearch initial={(guest ?? account?.search)!} seeker={account ? seeker : null} onSeeker={setSeeker} savedJobs={remote.data?.applications.map(entry => entry.job) ?? []} card={jobCard} />}
         {view === "profile" && <>

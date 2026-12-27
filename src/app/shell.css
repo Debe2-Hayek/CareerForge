@@ -72,3 +72,13 @@ span.app-sidebar-account { min-height: 54px; background: transparent; }
 @media (min-width: 761px) and (max-height: 820px) { .chat-welcome .ai-orb-large { zoom: .5; } .chat-starter-text small { display: none; } .chat-starters button { align-items: center; } }
 @media (min-width: 761px) and (max-height: 700px) { .chat-welcome .ai-orb-large { display: none; } .chat-starters button:nth-child(n + 3) { display: none; } }
 .remove-button { border-radius: 50%; }
+
+/* Overview: the proof section is a calm third part of the page, not a second headline. */
+.constellation-copy h2 { margin: 0 0 10px; font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -.025em; line-height: 1.15; }
+.constellation-copy > p { color: var(--muted); }
+
+/* The quieter button must still look like a button on a card, not only on the page. */
+.button.soft { background: light-dark(#e4e4e2, #2a2e28); } .button.soft:hover:not(:disabled) { background: light-dark(#d8d8d5, #343932); }
+/* A note is as wide as its words, in the middle of the screen, on a phone too. */
+[data-sonner-toaster][data-x-position="center"] { left: 50% !important; right: auto !important; width: min(92vw, 460px) !important; transform: translateX(-50%) !important; }
+[data-sonner-toaster] [data-sonner-toast] { inset-inline: 0; width: max-content; max-width: 100%; margin-inline: auto; }

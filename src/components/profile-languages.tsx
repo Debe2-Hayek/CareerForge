@@ -7,7 +7,7 @@ import {
   type LanguageLevel, type LanguageTest, type ProfileLanguage
 } from "@/lib/languages";
 import { Choice } from "@/components/ui/select";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 
 const COMMON = ["Arabic", "English", "French", "German", "Spanish", "Italian", "Turkish", "Armenian", "Chinese", "Portuguese", "Russian", "Japanese"];
 type Form = { id: string | null; language: string; level: LanguageLevel | ""; test: LanguageTest | ""; score: string; testDate: string };
@@ -23,7 +23,7 @@ function ScoreHint({ level, test, score, testDate }: { level: LanguageLevel | ""
   return <p className="language-hint" data-verdict={verdict}>
     {reading.level === null ? reading.text
       : reading.level === "below" ? `${reading.text} is below B1.`
-      : <>{reading.text} supports <strong>{reading.level}</strong>{level && verdict === "below" ? ` — lower than the ${levelLabel(level)} you claim. Reviewers will see this.` : level ? ". ✓" : "."}</>}
+      : <>{reading.text} supports <strong>{reading.level}</strong>{level && verdict === "below" ? ` — lower than the ${levelLabel(level)} you claim. Reviewers will see this.` : level ? <>. <InlineIcon name="check" /></> : "."}</>}
     {age?.expired && <> {age.text}</>}
   </p>;
 }

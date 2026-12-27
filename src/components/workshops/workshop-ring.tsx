@@ -248,7 +248,7 @@ export function WorkshopRing({ workshops, now, saved, held, onOpen, onToggle }: 
     <h2 id="ring-title" className="sr-only">Featured workshops</h2>
     {count > 1 && <div className={styles.ringControls}>
       {canPlay && <button type="button" className={styles.ringPause} aria-label={mode === "playing" ? "Pause the moving workshops" : "Let the workshops move"} title={mode === "playing" ? "Pause" : "Play"} onClick={() => setRingPlaying(mode !== "playing")}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={mode === "playing" ? "M6.5 5h3.6v14H6.5z M13.9 5h3.6v14h-3.6z" : "M8 5l11 7-11 7z"} /></svg>
+        <AppIcon name={mode === "playing" ? "pause" : "play"} size={16} />
       </button>}
       {canPlay && <span className={styles.ringTrack} aria-hidden="true"><i key={`${active}-${running}`} data-running={running || undefined} /></span>}
       <p>{active + 1} of {count}</p>

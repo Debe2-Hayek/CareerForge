@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineIcon } from "@/components/app-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -143,7 +144,7 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
   const openedProject = open?.kind === "project" ? roadmap.projects.find(project => project.id === open.id) ?? null : null;
 
   return <div className={styles.page} data-area={roadmap.area}>
-    <nav aria-label="Breadcrumb"><Link className={styles.back} href="/learning-roadmap"><span aria-hidden="true">←</span> All roadmaps</Link></nav>
+    <nav aria-label="Breadcrumb"><Link className={styles.back} href="/learning-roadmap"><InlineIcon name="back" /> All roadmaps</Link></nav>
     <header className={styles.roadmapHead}>
       <h1>{roadmap.title}</h1>
       <p>{roadmap.tagline}</p>

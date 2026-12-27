@@ -1,5 +1,6 @@
 "use client";
 
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { BrandMark } from "./career-visuals";
@@ -167,9 +168,9 @@ export function LandingNav() {
           <Link href="/dashboard" className="lp-nl" {...hoverProps("login")}>Sign in</Link>
         </nav>
         <ThemeToggle />
-        <span className="lp-cta-wrap" ref={ctaWrap}><Link href="/register" className="button primary lp-island-cta">Create account <span aria-hidden="true">&#8599;</span></Link></span>
+        <span className="lp-cta-wrap" ref={ctaWrap}><Link href="/register" className="button primary lp-island-cta">Create account <InlineIcon name="upRight" /></Link></span>
         <button type="button" ref={menuButton} className="lp-menu-btn" aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => { sheet.current?.showModal(); closeButton.current?.focus(); setMenuOpen(true); }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16 M4 16h10" /></svg>
+          <AppIcon name="menu" />
         </button>
       </div>
     </header>
@@ -178,7 +179,7 @@ export function LandingNav() {
       <div className="lp-sheet-top">
         <Link href="/" className="brand lp-brand" aria-label="CareerForge home" onClick={closeSheet}><BrandMark /><span>CareerForge<i>.</i></span></Link>
         <button type="button" ref={closeButton} className="lp-menu-btn lp-sheet-close" aria-label="Close menu" onClick={closeSheet}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
+          <AppIcon name="close" />
         </button>
       </div>
       <nav className="lp-sheet-links" aria-label="Menu">
@@ -187,7 +188,7 @@ export function LandingNav() {
         <Link href="/dashboard" onClick={closeSheet} style={{ "--i": sections.length + 1 } as unknown as CSSProperties}>Sign in</Link>
       </nav>
       <div className="lp-sheet-foot">
-        <Link href="/register" className="button primary" onClick={closeSheet}>Create your account <span aria-hidden="true">&#8599;</span></Link>
+        <Link href="/register" className="button primary" onClick={closeSheet}>Create your account <InlineIcon name="upRight" /></Link>
         <p>Free for students. Private by default.</p>
       </div>
     </dialog>

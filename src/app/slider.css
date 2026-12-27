@@ -156,10 +156,6 @@
 
 /* Numbered tabs, so the order of the tools reads at a glance. */
 
-/* ---------- The 3D emblem above each slide's title ----------
-   CC0 clay renders from 3dicons.co (public/media/results). A filter makes them graphite; an overlay masked by
-   the same image lights them from below in the slide's colour, matching the light under the results. */
-
 /* ---------- One beam of light (26 Nov, second pass) ----------
    A thin bright light source at the bottom of the stage and a single soft cone above it. When a slide opens the
    beam opens upwards, then the result emerges from it (rising, sharpening, scaling to full size), and the small

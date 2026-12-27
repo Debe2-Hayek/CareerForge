@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { draftRowSchema, reviewDraft, type BankOverview, type DraftQuestion, type DraftRow } from "@/lib/skill-check-drafts";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 
 const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 const letters = ["A", "B", "C"];
@@ -128,7 +128,7 @@ export function SkillDraftStudio({ drafts, live }: { drafts: DraftRow[]; live: B
         <label>Skill<input value={skill} onChange={event => setSkill(event.target.value)} maxLength={60} placeholder="Python, Docker, Excel, Figma…" required /></label>
         <label>Focus <small>(optional)</small><input value={focus} onChange={event => setFocus(event.target.value)} maxLength={200} placeholder="For example: lists, loops and functions" /></label>
         <div className="studio-buttons">
-          <button type="submit" className="button primary" disabled={!!busy || !skill.trim()}>{busy === "generate" ? "Drafting…" : "✦ Draft with AI"}</button>
+          <button type="submit" className="button primary" disabled={!!busy || !skill.trim()}>{busy === "generate" ? "Drafting…" : <><InlineIcon name="spark" /> Draft with AI</>}</button>
           <button type="button" className="text-button" disabled={!!busy || !skill.trim()} onClick={event => start(event as unknown as FormEvent<HTMLFormElement>, "create")}>{busy === "create" ? "Starting…" : "Write them myself"}</button>
         </div>
       </form>

@@ -92,7 +92,7 @@
 .fileList li { min-width: 0; padding: 10px 12px; border: 1px solid #33452b; border-radius: 7px; background: #10170e; }
 .fileList code { color: #bcd69e; font: 13px/1.6 var(--mono); overflow-wrap: anywhere; }
 .metrics li { position: relative; padding-left: 18px; color: #9fb391; font-size: 13px; line-height: 1.65; }
-.metrics li::before { content: "✓"; position: absolute; left: 0; color: #bce984; }
+.metrics li i { font-style: normal; position: absolute; left: 0; color: #bce984; }
 .drawerBody section > a, .upstream { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; color: #c7e3a7; font-size: 13px; }
 .muted { margin-top: 14px; color: #8da080; font-size: 13px; line-height: 1.75; }
 .feedback { display: grid; gap: 15px; }

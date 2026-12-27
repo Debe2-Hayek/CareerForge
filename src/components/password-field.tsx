@@ -2,7 +2,7 @@
 
 import { useId, useState, type KeyboardEvent } from "react";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_SYMBOLS } from "@/lib/account/password-policy";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 
 /** What a new password still needs, in the order people usually type. */
 export function passwordChecks(password: string) {
@@ -41,17 +41,14 @@ export function PasswordField({ name, label, autoComplete, disabled, minLength, 
         disabled={disabled} value={value} onChange={event => onValue(event.target.value)} onKeyUp={capsCheck} onKeyDown={capsCheck} onBlur={() => setCaps(false)} aria-describedby={help} spellCheck={false} />
       <button type="button" className="password-toggle" onClick={() => setVisible(shown => !shown)} aria-pressed={visible} disabled={disabled} title={visible ? "Hide password" : "Show password"}>
         <span className="sr-only">{visible ? "Hide password" : "Show password"}</span>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" />
-          {visible && <path d="M4 4l16 16" />}
-        </svg>
+        <AppIcon name={visible ? "eyeOff" : "eye"} />
       </button>
     </div>
-    {caps && <small id={`${id}-caps`} className="password-caps" role="status">Caps Lock is on</small>}
+    {caps && <small id={`${id}-caps`} className="password-caps" role="status"><AppIcon name="up" size="1em" />Caps Lock is on</small>}
     {checklist && <div className="password-meter" aria-hidden="true"><span style={{ width: `${(met / checks.length) * 100}%` }} data-level={met <= 2 ? "low" : met < checks.length ? "mid" : "high"} /></div>}
     {checklist && <ul id={`${id}-checks`} className="password-checks" aria-label="Password needs">
       {checks.map(check => <li key={check.id} data-met={check.met || undefined}>{check.met && <AppIcon name="check" />}{check.label}<span className="sr-only">{check.met ? " (done)" : " (still needed)"}</span></li>)}
     </ul>}
-    {matches !== undefined && value && <small id={`${id}-match`} className={`password-match${value === matches ? " is-match" : ""}`} role="status">{value === matches ? "✓ Passwords match" : "Passwords don't match yet"}</small>}
+    {matches !== undefined && value && <small id={`${id}-match`} className={`password-match${value === matches ? " is-match" : ""}`} role="status">{value === matches ? <><InlineIcon name="check" /> Passwords match</> : "Passwords don't match yet"}</small>}
   </div>;
 }

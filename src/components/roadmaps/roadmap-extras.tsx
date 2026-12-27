@@ -7,7 +7,7 @@ import { AreaIcon } from "./area-icon";
 import { checkHref } from "@/lib/skill-checks";
 import { LearnFooter } from "./learn-header";
 import styles from "./roadmaps.module.css";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, Tick } from "@/components/app-icons";
 
 /** Below the map: a few full courses, related roadmaps and attribution. */
 export function RoadmapExtras({ roadmap, check = null }: { roadmap: Roadmap; check?: string | null }) {
@@ -17,7 +17,7 @@ export function RoadmapExtras({ roadmap, check = null }: { roadmap: Roadmap; che
   const related = roadmap.related.flatMap(id => getRoadmap(id) ?? []);
   return <>
     {check && <section className={`${styles.block} ${styles.proveBlock}`} aria-labelledby="prove-heading">
-      <span className={styles.proveMark} aria-hidden="true">✓</span>
+      <span className={styles.proveMark} aria-hidden="true"><Tick /></span>
       <div>
         <h2 id="prove-heading" className={styles.blockTitle}>Prove {check} when you are ready</h2>
         <p>Five questions on the fundamentals, no time limit. Get four right and {check} is Verified on your profile, CV and portfolio.</p>

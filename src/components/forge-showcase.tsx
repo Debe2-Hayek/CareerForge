@@ -1,5 +1,6 @@
 "use client";
 
+import { Tick, InlineIcon } from "@/components/app-icons";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { setRingPlaying, useRingMode } from "./workshops/hooks";
 import { PortfolioSite } from "./feature-demos";
@@ -15,7 +16,7 @@ import { PortfolioSite } from "./feature-demos";
 const STEPS = [
   { title: "Your CV fills your profile", text: "Upload it; the AI suggests each line and you approve it.", badge: "Profile built from CV", says: "A CV is read and its details are added to the sample profile." },
   { title: "Diplomas get reviewed", text: "Checked by a reviewer and the AI; copies from other accounts are caught.", badge: "Degree reviewed", says: "A diploma is checked against the profile and stamped reviewed." },
-  { title: "Skills get verified", text: "Pass a short skill check and the skill earns a ✓.", badge: "SQL verified", says: "An SQL skill check is passed with 5 out of 5." },
+  { title: "Skills get verified", text: "Pass a short skill check and the skill is marked Verified.", badge: "SQL verified", says: "An SQL skill check is passed with 5 out of 5." },
   { title: "Workshops end with certificates", text: "Each one has a QR code anyone can scan to check it.", badge: "Certificate issued", says: "A workshop certificate is scanned and shows as valid." },
   { title: "Your portfolio goes live", text: "Everything checked becomes a one-page website at your own link.", badge: "Portfolio published", says: "The checked profile is published as a portfolio website." }
 ] as const;
@@ -33,7 +34,7 @@ function SceneCV() {
     </div>
     <div className="fw-found">
       <p>Found in the CV · you approve each one</p>
-      {["Rana Haddad", "B.E. Computer Engineering", "SQL", "Docker"].map((item, i) => <span key={item} className="fw-chip" style={delay(0.9 + i * 0.35)}><i>✓</i>{item}</span>)}
+      {["Rana Haddad", "B.E. Computer Engineering", "SQL", "Docker"].map((item, i) => <span key={item} className="fw-chip" style={delay(0.9 + i * 0.35)}><i><Tick /></i>{item}</span>)}
     </div>
   </div>;
 }
@@ -46,7 +47,7 @@ function SceneDegree() {
       <span className="fw-stamp" style={delay(1.9)}>Reviewed</span>
     </div>
     <ul className="fw-checks">
-      {["Name matches the profile", "University and degree found", "Not copied from another account"].map((item, i) => <li key={item} style={delay(0.4 + i * 0.45)}><i>✓</i>{item}</li>)}
+      {["Name matches the profile", "University and degree found", "Not copied from another account"].map((item, i) => <li key={item} style={delay(0.4 + i * 0.45)}><i><Tick /></i>{item}</li>)}
     </ul>
   </div>;
 }
@@ -55,12 +56,12 @@ function SceneSkill() {
     <div className="fw-quiz">
       <p className="fw-quiz-top"><span>Skill check · SQL</span><span>No time limit</span></p>
       <p className="fw-quiz-q">Which join keeps every row from the left table?</p>
-      <span className="fw-opt picked" style={delay(0.7)}><b>A</b>LEFT JOIN<i>✓</i></span>
+      <span className="fw-opt picked" style={delay(0.7)}><b>A</b>LEFT JOIN<i><Tick /></i></span>
       <span className="fw-opt"><b>B</b>INNER JOIN</span>
       <span className="fw-opt"><b>C</b>CROSS JOIN</span>
       <div className="fw-dots">{[0, 1, 2, 3, 4].map(i => <i key={i} style={delay(0.9 + i * 0.22)} />)}</div>
     </div>
-    <div className="fw-score" style={delay(2)}><b className="fw-count" /><span>/ 5 · Verified ✓</span></div>
+    <div className="fw-score" style={delay(2)}><b className="fw-count" /><span>/ 5 · Verified <InlineIcon name="check" /></span></div>
   </div>;
 }
 function SceneCert() {
@@ -71,13 +72,13 @@ function SceneCert() {
       <p className="fw-cert-for">Docker in a Day · 88 / 100</p>
       <svg viewBox="0 0 21 21" shapeRendering="crispEdges" className="fw-qr"><path d={QR} /></svg>
     </div>
-    <div className="fw-phone" style={delay(0.5)}><span className="fw-phone-scan" /><span className="fw-phone-ok" style={delay(1.7)}>✓ Valid</span></div>
+    <div className="fw-phone" style={delay(0.5)}><span className="fw-phone-scan" /><span className="fw-phone-ok" style={delay(1.7)}><InlineIcon name="check" /> Valid</span></div>
   </div>;
 }
 function SceneSite() {
   return <div className="fw-scene fw-site">
     <PortfolioSite className="fw-site-window" first="Rana" last="Haddad" initials="RH" kicker="Computer Engineer" slug="rana-haddad"
-      lede="I design and build reliable back-end systems, from databases to deployment." skills={["SQL ✓", "Docker", "Java", "Linux"]} />
+      lede="I design and build reliable back-end systems, from databases to deployment." skills={["SQL", "Docker", "Java", "Linux"]} />
     <span className="fw-live" style={delay(0.9)}><i />Live · shared only by your choice</span>
   </div>;
 }
@@ -125,7 +126,7 @@ export function ForgeShowcase() {
         <div className="fw-steps" role="tablist" aria-label="How a profile becomes proof">
           {STEPS.map((item, index) => <button key={item.title} type="button" role="tab" id={`forge-tab-${index}`} aria-selected={index === step} aria-controls="forge-bench"
             className="fw-step" data-done={index < step || undefined} onClick={() => choose(index)}>
-            <span className="fw-step-n" aria-hidden="true">{index < step ? "✓" : index + 1}</span>
+            <span className="fw-step-n" aria-hidden="true">{index < step ? <Tick /> : index + 1}</span>
             <span className="fw-step-copy"><strong>{item.title}</strong><small>{item.text}</small></span>
             {index === step && mode !== "still" && <i key={`${step}-${playing}`} className="fw-step-bar" data-running={playing || undefined} style={{ animationDuration: `${DWELL}ms` }} />}
           </button>)}
@@ -144,7 +145,7 @@ export function ForgeShowcase() {
               <span><b>Rana Haddad</b><small>Computer engineer · Beirut</small></span>
             </div>
             <div className="fw-meter"><span style={{ width: `${strength}%` }} /><small>{strength}% checked</small></div>
-            <ul className="fw-badges">{STEPS.map((item, index) => <li key={item.badge} data-on={index <= step || undefined} data-new={index === step || undefined}><i>✓</i>{item.badge}</li>)}</ul>
+            <ul className="fw-badges">{STEPS.map((item, index) => <li key={item.badge} data-on={index <= step || undefined} data-new={index === step || undefined}><i><Tick /></i>{item.badge}</li>)}</ul>
           </div>
         </div>
       </div>

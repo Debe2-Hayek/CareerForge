@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { autofillResponseSchema, type ProfileAutofill } from "@/lib/ai/profile-autofill";
 import type { AccountProfile } from "@/lib/account/schemas";
-import { AppIcon } from "./app-icons";
+import { AppIcon, Tick, InlineIcon } from "./app-icons";
 import { ProfileAutofillReview } from "./profile-autofill-review";
 
 type Reply = { result: ProfileAutofill; cached: boolean; remaining: number | null };
@@ -89,7 +89,7 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
 
     <ol className="profile-ai-steps" aria-label="How it works">
       {["Agree", "Add your CV or notes", "Review and save"].map((label, i) => <li key={label} className={i + 1 < step ? "done" : i + 1 === step ? "current" : undefined} aria-current={i + 1 === step ? "step" : undefined}>
-        <span aria-hidden="true">{i + 1 < step ? "✓" : i + 1}</span>{label}
+        <span aria-hidden="true">{i + 1 < step ? <Tick /> : i + 1}</span>{label}
       </li>)}
     </ol>
 
@@ -117,7 +117,7 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
         </div>
         <div className="profile-start-actions">
           <button type="button" className="button primary" onClick={() => ask("cv")} disabled={locked || !file}>{busy === "cv" ? <><span className="profile-ai-spinner" aria-hidden="true" />Reading…</> : <><AppIcon name="spark" />Read my CV with AI</>}</button>
-          <Link href="#account-name" className="text-button">Enter details by hand <span aria-hidden="true">↓</span></Link>
+          <Link href="#account-name" className="text-button">Enter details by hand <InlineIcon name="down" /></Link>
         </div>
       </section>
 

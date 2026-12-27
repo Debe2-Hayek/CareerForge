@@ -5,7 +5,7 @@ import { BrandMark } from "./career-visuals";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { features, featureGroups, type FeatureIcon } from "@/lib/features";
-import { AppIcon, type IconName } from "./app-icons";
+import { AppIcon, InlineIcon, type IconName } from "./app-icons";
 import { CommandPalette, type PaletteItem } from "./command-palette";
 import { canLeavePage } from "./unsaved-profile-guard";
 import { ThemeToggle } from "./theme-toggle";
@@ -169,7 +169,7 @@ function SidebarNav({ mobile, pathname, items, privateAccount, applicationCount,
     <div className="app-sidebar-brand"><Link href="/" className="brand" aria-label="CareerForge home" onClick={onNavigate}><BrandMark /><span className="app-brand-name">CareerForge<span>.</span></span></Link>{mobile && <button className="shell-icon-button" aria-label="Close navigation" onClick={onNavigate}><AppIcon name="close" /></button>}</div>
     <nav aria-label="Main navigation" id={mobile ? "mobile-navigation" : "desktop-navigation"} ref={nav}>
       <span className="nav-lens" aria-hidden="true" />
-      {!admin && <Link href="/features" aria-label="All features" title={nativeTitle("All features")} aria-current={pathname === "/features" ? "page" : undefined} className={`app-nav-item feature-directory-link ${pathname === "/features" ? "selected" : ""}`} onClick={onNavigate} {...tipProps("All features")}><NavIcon name="features" /><span className="app-nav-label">All features</span><span className="app-nav-label feature-directory-arrow" aria-hidden="true">&#8599;</span></Link>}
+      {!admin && <Link href="/features" aria-label="All features" title={nativeTitle("All features")} aria-current={pathname === "/features" ? "page" : undefined} className={`app-nav-item feature-directory-link ${pathname === "/features" ? "selected" : ""}`} onClick={onNavigate} {...tipProps("All features")}><NavIcon name="features" /><span className="app-nav-label">All features</span><span className="app-nav-label feature-directory-arrow" aria-hidden="true"><InlineIcon name="upRight" /></span></Link>}
       {!admin && featureGroups.map(group => {
         // Unfinished tools live in the "Coming soon" fold below, so every group shows only what works today.
         const ready = items.filter(item => item.group === group && !isPlanned(item));

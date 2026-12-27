@@ -7,7 +7,7 @@ import { ProjectPicks } from "./project-picks";
 import { LearnFooter, LearnHeader, projectIdeaCount } from "./learn-header";
 import styles from "./roadmaps.module.css";
 import { Choice } from "@/components/ui/select";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 
 // Projects and Free courses: server-rendered lists filtered through the URL, so
 // they work without JavaScript, can be bookmarked and never ship the full
@@ -32,7 +32,7 @@ function Chips({ label, base, query, name, options }: { label: string; base: str
 
 function SearchForm({ base, query, label, placeholder, subjects }: { base: string; query: Query; label: string; placeholder: string; subjects?: { id: string; label: string }[] }) {
   return <form className={styles.searchBar} action={base} method="get" role="search">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" /></svg>
+    <AppIcon name="search" size={18} />
     <label htmlFor="library-search" className="sr-only">{label}</label>
     <input id="library-search" key={query.q ?? ""} type="search" name="q" defaultValue={query.q ?? ""} maxLength={60} placeholder={placeholder} autoComplete="off" />
     {Object.entries(query).map(([key, value]) => value && key !== "q" && key !== "page" && !(subjects && (key === "area" || key === "topic")) ? <input key={key} type="hidden" name={key} value={value} /> : null)}
@@ -46,7 +46,7 @@ function Pager({ base, query, page, total }: { base: string; query: Query; page:
   const pages = Math.ceil(total / pageSize);
   if (pages < 2) return null;
   return <nav className={styles.pager} aria-label="Pages">
-    {page > 1 ? <Link href={href(base, { ...query, page: page > 2 ? String(page - 1) : undefined })}>← Previous</Link> : <span />}
+    {page > 1 ? <Link href={href(base, { ...query, page: page > 2 ? String(page - 1) : undefined })}><InlineIcon name="back" /> Previous</Link> : <span />}
     <span>Page {page} of {pages}</span>
     {page < pages ? <Link href={href(base, { ...query, page: String(page + 1) })}>Next <AppIcon name="arrow" /></Link> : <span />}
   </nav>;

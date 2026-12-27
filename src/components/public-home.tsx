@@ -1,3 +1,4 @@
+import { AppIcon, Tick, type IconName } from "@/components/app-icons";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { LandingNav } from "./landing-nav";
@@ -75,23 +76,23 @@ function HeroMock() {
   </div>;
 }
 
-/** Where a tool's 3D emblem (CC0 3dicons) sits on a small tile inside the headline. */
-function Tile({ names }: { names: string[] }) {
-  return <span className="lp-inline" aria-hidden="true">{names.map((name, i) => <i key={name} style={vars({ "--obj": `url(/media/results/${name}.webp)`, "--i": String(i) })} />)}</span>;
+/** Three tool icons take turns on a small tile inside the headline. */
+function Tile({ names }: { names: IconName[] }) {
+  return <span className="lp-inline" aria-hidden="true">{names.map((name, i) => <i key={name} style={vars({ "--i": String(i) })}><AppIcon name={name} size="100%" /></i>)}</span>;
 }
 
 // True numbers, read from the app's own data when the page is built.
 const topics = roadmaps.reduce((sum, roadmap) => sum + topicCount(roadmap), 0).toLocaleString("en");
-const tools = [
-  { id: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions on React or SQL, with no clock. Pass and the skill is Verified." },
-  { id: "cv", name: "CV", href: "/documents", text: "Rough notes become a clean CV you can edit word by word." },
-  { id: "jobs", name: "Application agent", href: "/application-agent", text: "A letter for one job, checked against your own facts." },
-  { id: "learning", name: "Roadmaps", href: "/learning-roadmap", text: `${roleRoadmaps.length} careers and ${skillRoadmaps.length} skills in ${topics} topics, with free courses.` },
-  { id: "workshops", name: "Workshops", href: "/workshops", text: `${curatedWorkshops.length} free hands-on sessions to build something real.` },
-  { id: "portfolio", name: "Portfolio", href: "/documents", text: "A one-page website at your own link, once you publish it." },
-  { id: "tracker", name: "Applications", href: "/applications", text: "Every role you applied for, and who tends to reply." },
-  { id: "profile", name: "Profile", href: "/account", text: "Degrees, jobs, skills and languages, with proof attached." },
-  { id: "assistant", name: "AI assistant", href: "/career-assistant", text: "Ask about careers or your CV. It names its sources." }
+const tools: { icon: IconName; name: string; href: string; text: string }[] = [
+  { icon: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions on React or SQL, with no clock. Pass and the skill is Verified." },
+  { icon: "cv", name: "CV", href: "/documents", text: "Rough notes become a clean CV you can edit word by word." },
+  { icon: "agent", name: "Application agent", href: "/application-agent", text: "A letter for one job, checked against your own facts." },
+  { icon: "roadmap", name: "Roadmaps", href: "/learning-roadmap", text: `${roleRoadmaps.length} careers and ${skillRoadmaps.length} skills in ${topics} topics, with free courses.` },
+  { icon: "workshops", name: "Workshops", href: "/workshops", text: `${curatedWorkshops.length} free hands-on sessions to build something real.` },
+  { icon: "portfolio", name: "Portfolio", href: "/documents", text: "A one-page website at your own link, once you publish it." },
+  { icon: "applications", name: "Applications", href: "/applications", text: "Every role you applied for, and who tends to reply." },
+  { icon: "profile", name: "Profile", href: "/account", text: "Degrees, jobs, skills and languages, with proof attached." },
+  { icon: "assistant", name: "AI assistant", href: "/career-assistant", text: "Ask about careers or your CV. It names its sources." }
 ];
 
 export function PublicHome({ open }: { /** Real openings right now; null when the number is not known. */ open: number | null }) {
@@ -103,7 +104,7 @@ export function PublicHome({ open }: { /** Real openings right now; null when th
     <main id="main-content" tabIndex={-1}>
       <section className="lp-hero" aria-labelledby="hero-title">
         <div className="lp-hero-copy">
-          <h1 id="hero-title">Prove your <Tile names={["checks", "profile", "workshops"]} /> skills. Find the <Tile names={["jobs", "learning", "cv"]} /> job that fits.</h1>
+          <h1 id="hero-title">Prove your <Tile names={["checks", "shield", "simulator"]} /> skills. Find the <Tile names={["jobs", "cv", "roadmap"]} /> job that fits.</h1>
           <p className="lp-lede">The free career workspace for students and new graduates. Check what you know, turn it into a CV and see which real jobs fit you, and why.</p>
           <div className="lp-actions">
             <Link href="/register" className="button primary">Create a free account</Link>
@@ -123,7 +124,7 @@ export function PublicHome({ open }: { /** Real openings right now; null when th
         <div className={`${styles.compare} lp-reveal`}>
           <article className={styles.plain}><h3>A usual CV</h3><ul><li>React</li><li>SQL</li><li>BS Computer Science</li></ul><p>An employer has to take your word for it.</p></article>
           <article className={styles.proven}><h3>The same person on CareerForge</h3><ul>
-            {[["React", "Passed a skill check"], ["SQL", "Passed a skill check"], ["BS Computer Science", "Diploma reviewed"]].map(([name, how]) => <li key={name}>{name}<span>{how}<i aria-hidden="true">✓</i></span></li>)}
+            {[["React", "Passed a skill check"], ["SQL", "Passed a skill check"], ["BS Computer Science", "Diploma reviewed"]].map(([name, how]) => <li key={name}>{name}<span>{how}<i><Tick /></i></span></li>)}
           </ul><p>One link shows an employer what was checked, and how.</p></article>
         </div>
       </section>
@@ -148,7 +149,7 @@ export function PublicHome({ open }: { /** Real openings right now; null when th
           <article className={styles.answer}>
             <h3>Which career am I closest to?</h3><p>Your skills are compared with {roleRoadmaps.length} careers, topic by topic.</p>
             <ul className={styles.rows}>
-              {career.have.map(topic => <li key={topic.title}><i aria-hidden="true">✓</i>{topic.title}<small>{topic.proven ? "Proven" : "On your profile"}</small></li>)}
+              {career.have.map(topic => <li key={topic.title}><i><Tick /></i>{topic.title}<small>{topic.proven ? "Proven" : "On your profile"}</small></li>)}
               {career.missing.slice(0, 2).map(topic => <li key={topic} data-missing><i aria-hidden="true" />{topic}<small>Learn next</small></li>)}
             </ul>
             <p className={styles.sample}>Example student, {career.title}: {career.done} of {career.total} key topics.</p>
@@ -157,7 +158,7 @@ export function PublicHome({ open }: { /** Real openings right now; null when th
           <article className={styles.answer}>
             <h3>Why does this job fit me?</h3><p>Each match comes with its reasons, and with what is still missing.</p>
             <div className={styles.match}><b>Junior React Developer</b><span>Good match</span>
-              <ul>{["You proved React", "You know Git", "Entry level", "Close to home"].map(reason => <li key={reason}><i aria-hidden="true">✓</i>{reason}</li>)}</ul>
+              <ul>{["You proved React", "You know Git", "Entry level", "Close to home"].map(reason => <li key={reason}><i><Tick /></i>{reason}</li>)}</ul>
               <p>Still missing</p>
               <ul>{["Docker", "Testing"].map(gap => <li key={gap} data-missing>{gap}</li>)}</ul>
             </div>
@@ -169,8 +170,8 @@ export function PublicHome({ open }: { /** Real openings right now; null when th
 
       <section className={styles.section} aria-labelledby="tools-title">
         <div className={styles.toolsHead}><h2 id="tools-title" className={styles.title}><b>One workspace.</b> Every next step.</h2><Link className={styles.link} href="/features">See every feature</Link></div>
-        <ul className={styles.tools}>{tools.map(tool => <li key={tool.id}><Link href={tool.href} prefetch={false}>
-          <span className="lp-object" aria-hidden="true" style={vars({ "--obj": `url(/media/results/${tool.id}.webp)` })}><i /></span>
+        <ul className={styles.tools}>{tools.map(tool => <li key={tool.name}><Link href={tool.href} prefetch={false}>
+          <span className={styles.toolIcon}><AppIcon name={tool.icon} size={28} /></span>
           <div><h3>{tool.name}</h3><p>{tool.text}</p></div>
         </Link></li>)}</ul>
       </section>
@@ -182,7 +183,7 @@ export function PublicHome({ open }: { /** Real openings right now; null when th
 
       <section className={`${styles.section} ${styles.split}`} id="questions" aria-labelledby="questions-title">
         <h2 id="questions-title" className={styles.title}><b>Good questions.</b></h2>
-        <div className={styles.faq}>{questions.map(item => <details key={item.q} name="questions"><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+        <div className={styles.faq}>{questions.map(item => <details key={item.q} name="questions"><summary>{item.q}<AppIcon name="plus" /></summary><p>{item.a}</p></details>)}</div>
       </section>
 
       <section className={styles.section} aria-labelledby="cta-title">

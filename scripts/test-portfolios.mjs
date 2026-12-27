@@ -27,7 +27,7 @@ try {
   await db.query("insert into auth.users(id,email) values($1,$2),($3,$4)", [a, `${a}@careerforge.invalid`, b, `${b}@careerforge.invalid`]);
   await db.query("update public.profiles set full_name='Portfolio Owner A', headline='Student', bio='Approved biography', education_summary='Private degree', project_summary='Private project', location='Private location', self_reported_skills=array['React','SQL','TypeScript'] where id=$1", [a]);
   await db.query("update public.profiles set full_name='Portfolio Owner B' where id=$1", [b]);
-  await db.query("insert into public.skill_check_attempts(user_id,skill,version,score,passed) values($1,'React',1,5,true)", [a]);
+  await db.query("insert into public.skill_check_attempts(user_id,skill,version,score,passed) values($1,'React',2,5,true)", [a]);
   await asUser(a);
   const initial = await get();
   assert.equal(initial.settings.revision, null);

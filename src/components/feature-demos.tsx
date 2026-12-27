@@ -3,6 +3,7 @@
 // board, a saved AI answer, and a published portfolio website (in the builder's own design). Each scene
 // is one main document and a few small pieces floating around it. One fictional person (Karim Nassar),
 // labelled "Example". Decorative: hidden from screen readers, since each slide's text says what it is.
+import { Tick, InlineIcon } from "@/components/app-icons";
 import type { CSSProperties, ReactNode } from "react";
 import { AiClover } from "./ai-clover";
 
@@ -25,7 +26,7 @@ export function DemoProfile() {
         <p className="r-kicker">Facts CareerForge checked</p>
         <ul className="r-facts">
           {[["BS Computer Science", "Diploma reviewed · Jun 2025"], ["English · C1", "IELTS 7.5 report checked"], ["React", "Passed a skill check"], ["Containers in practice", "Certificate · 88 / 100"]].map(([what, how], i) =>
-            <li key={what} style={at(0.25 + i * 0.12)}><i>✓</i><span><b>{what}</b><small>{how}</small></span></li>)}
+            <li key={what} style={at(0.25 + i * 0.12)}><i><Tick /></i><span><b>{what}</b><small>{how}</small></span></li>)}
         </ul>
       </div>
     </div>
@@ -43,9 +44,9 @@ export function DemoCv() {
       <p className="r-cv-h">Education</p>
       <div className="r-cv-row"><b>BS Computer Science</b><small>2025</small></div>
       <p className="r-cv-h">Skills</p>
-      <p className="r-cv-skills">React ✓ · SQL ✓ · TypeScript · Node.js · Git · Docker</p>
+      <p className="r-cv-skills">React <InlineIcon name="check" /> · SQL <InlineIcon name="check" /> · TypeScript · Node.js · Git · Docker</p>
     </div>
-    <span className="r-sat r-pill r-sat-a" style={at(0.8)}>⤓ PDF ready</span>
+    <span className="r-sat r-pill r-sat-a" style={at(0.8)}><InlineIcon name="download" /> PDF ready</span>
     <span className="r-sat r-chip r-sat-b" style={at(1)}>ATS-safe style</span>
   </Scene>;
 }

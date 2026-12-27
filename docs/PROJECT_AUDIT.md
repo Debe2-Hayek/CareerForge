@@ -1,0 +1,60 @@
+# Project audit and backlog
+
+27 December 2026. Written after reading the code, running the tests and opening every page. Update it when an item is done.
+
+## In one paragraph
+
+CareerForge is complete: every tool in the menu works with real data, and the access rules live in the database, not only in the pages.
+The weakest areas are now around the product, not inside it: no privacy page, no way for students to delete their own account, no tests with real
+students, and styles that have grown in too many files.
+
+## Strengths to keep
+
+- **Rules in the database.** Students can only read and change their own rows, and grading, badges and reviews cannot be written from the browser (`supabase/migrations`, `scripts/test-rls.mjs`).
+- **AI is checked by code.** It drafts and explains. Code removes invented facts, and people decide (`src/lib/career-analysis/explain.ts`, `src/lib/application-agent/check.ts`).
+- **Every score can be explained** and gives the same answer for the same profile (`src/lib/career-analysis/score.ts`).
+- **Tests at four levels:** units, database rules, public pages in CI, and signed-in journeys.
+- **One design** in dark and light, with keyboard, contrast and reduced-motion support (`docs/DESIGN_SYSTEM.md`).
+
+## Done with this audit
+
+| Priority | Problem | Fix |
+|---|---|---|
+| P0 | A pass on the new skill checks did not show on the profile portfolio | Migration `202612270008_portfolio_any_check.sql` |
+| P0 | Known security problems in build tools (one critical) | Packages updated; `npm audit` reports none |
+| P1 | A crashed page showed a bare browser message | `src/app/error.tsx`, `src/app/global-error.tsx` |
+| P1 | Homepage icons were grey 3D pictures and typed characters | One icon family everywhere, `src/components/app-icons.tsx` |
+| P1 | Signed-in tests could be skipped before a release | `npm run test:live:all` runs all of them |
+
+## Backlog
+
+P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
+
+| | Improvement | Why it matters | How |
+|---|---|---|---|
+| P1 | Privacy page and contact address | Students upload CVs and diplomas; they should read who sees them and for how long. `/privacy` and `/contact` do not exist | A plain page written from what the code does, linked in the footer and at sign-up. The owner decides the contact address |
+| P1 | Delete my account, download my data | There is no button for either. It is a basic right in many countries and an easy question for an examiner | Owner-only route with a typed confirmation; the tables already delete with the account, uploaded files need their own step |
+| P1 | Test with five to eight real students | Everything so far was tested by its makers | Four tasks, a short form, results in the report |
+| P1 | Checks for more skills | Only React and SQL have one; "Ready to apply" asks for three proven skills | Same private pool file, starting with JavaScript, Python and HTML/CSS |
+| P2 | Stricter script policy in the browser | The current policy blocks framing and plugins but does not limit scripts | Allow only our own scripts, first in report-only mode |
+| P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
+| P2 | Prisma is used only for one health check | It adds packages and a build step for a single `SELECT 1` | Replace it with the Supabase client and remove Prisma |
+| P2 | `PortfolioBuilder.jsx` is 1,131 lines without types | The largest hand-written component and the only one the type checker cannot see | Split it by step and convert it to TypeScript |
+| P2 | Jobs page has one attempt at loading | Under heavy load it showed "temporarily unavailable" once | One quick retry before showing the message |
+| P2 | Safari and iPhone | Only tested in Chromium browsers | Add WebKit to the CI browser suite, then try a real phone |
+| P2 | Backups | Not confirmed that the live database has automatic backups | Check the plan; otherwise a scheduled export to private storage |
+| P3 | Add a job from outside to Applications | Insights only see jobs found inside CareerForge | A short form: title, company, link |
+| P3 | Real questions from Greenhouse job forms | The agent could prepare answers to the actual form | Read the public form; the student still sends it |
+| P3 | Arabic interface | Useful for the audience in Lebanon | Text files per language and right-to-left layout; large |
+
+## Suggested order
+
+1. Privacy page, account deletion and data download, because they protect real students.
+2. Three more skill checks, because they make "Ready to apply" reachable.
+3. Tests with students, then fix what they stumble on.
+4. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.
+
+## Libraries
+
+No new interface library is recommended. shadcn/ui, Radix, Tailwind and Motion are already here and cover the need; Aceternity, Magic UI, React Bits
+and GSAP would add weight and a second visual style. The icons are Phosphor (MIT), copied as shapes so only the ones in use are shipped.

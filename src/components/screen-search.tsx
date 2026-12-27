@@ -86,7 +86,7 @@ export function ScreenSearch({ wishes }: { wishes: readonly Wish[] }) {
       <div role="group" aria-label="What do you need?">{wishes.map((item, index) => <button key={item.id} type="button" aria-pressed={index === target} onClick={() => choose(index)}>{item.text}</button>)}</div>
       <div>
         {mode !== "still" && <button type="button" className={styles.pause} aria-label={mode === "playing" ? "Stop the screens moving" : "Let the screens move"} onClick={() => setRingPlaying(mode !== "playing")}>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={mode === "playing" ? "M6.5 5h3.6v14H6.5z M13.9 5h3.6v14h-3.6z" : "M8 5l11 7-11 7z"} /></svg></button>}
+          <AppIcon name={mode === "playing" ? "pause" : "play"} size={14} /></button>}
         <Link href={wish.href} className="button primary">{wish.cta}</Link>
       </div>
     </div>

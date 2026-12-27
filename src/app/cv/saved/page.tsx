@@ -58,7 +58,7 @@ export default async function CVPage() {
         <ul>
           <li>Your story, project and education come from <Link href="/account">My profile</Link>. Jobs and degrees come from <Link href="/account/history">Education &amp; experience</Link>.</li>
           <li>Only skills you proved are printed: {passedSkills.length} of {profile.skills.length} now. <Link href="/skill-checks">Take a skill check</Link> to add more.</li>
-          <li>A ✓ means CareerForge reviewed the proof. Turn on sharing on the <Link href="/account/verification">Verify page</Link> to print a link where employers can confirm it.</li>
+          <li>A tick means CareerForge reviewed the proof. Turn on sharing on the <Link href="/account/verification">Verify page</Link> to print a link where employers can confirm it.</li>
         </ul></details>
     </div>
     <ProfileCV profile={profile} passedSkills={passedSkills} history={history} claims={claims} trustUrl={trustUrl} /></div></AppShell>;

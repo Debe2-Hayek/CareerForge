@@ -1,5 +1,6 @@
 "use client";
 
+import { AppIcon } from "./app-icons";
 import Link from "next/link";
 import { Applications, type StepDates } from "./applications";
 import { useAccountTracker } from "./use-account-tracker";
@@ -99,11 +100,9 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
           <p className="muted-note">Only you see this tracker. Changing a status here never contacts an employer.</p>
         </>}
         {account && view !== "jobs" && (view !== "overview" || account.journey) && <details className="workspace-data-note"><summary>About your data</summary><p>Matches use your saved account profile. Live listings come from public job sites and employers’ own job boards; demo roles are fictional and labeled. Your tracker syncs across devices; CareerForge never submits applications to real employers.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></details>}
-        <footer className="page-footer"><span>CareerForge <span className="footer-dot">✳</span> A little closer to what’s next.</span></footer>
+        <footer className="page-footer"><span>CareerForge · A little closer to what’s next.</span></footer>
     <dialog ref={dialogRef} className="role-dialog" aria-labelledby="role-title" onClose={restoreRoleFocus} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeRole(); } }}>{selected && <JobDetails {...details(selected)} owned={owned(selected)} current={isCurrentFor(selected)} guest={!!guest} account={!!account} saved={!!applications[selected.id]} busy={busy} checks={account?.checks ?? []} onToggle={() => void remote.mutate(selected.id)} onClose={closeRole} />}</dialog>
   </AppShell>;
 }
 
-function Bookmark() {
-  return <svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>;
-}
+const Bookmark = () => <AppIcon name="bookmark" />;

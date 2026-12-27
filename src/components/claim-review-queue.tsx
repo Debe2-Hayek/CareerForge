@@ -6,7 +6,7 @@ import type { ProofMatch, QueueItem, StoredLinkCheck } from "@/lib/claims/server
 import { issuerForLink } from "@/lib/claims/issuers";
 import { compareLevel, levelFromScore, levelInfo, levelLabel, resultAge, testResultText } from "@/lib/languages";
 import { checkResultSchema, type CheckResult } from "@/lib/claims/evidence-check";
-import { AppIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 
 const resultText = { match: "Matches", mismatch: "Does not match", missing: "Not found on the document", check: "Compare yourself" } as const;
 const statusText = { consistent: "Consistent with the claim", attention: "Needs your attention", unreadable: "Could not be read" } as const;
@@ -40,7 +40,7 @@ function TextCheckPanel({ evidenceId, initial, disabled }: { evidenceId: string;
     {!read && !error && <p className="ai-check-hint">CareerForge reads the file on its own server (the PDF&apos;s text, or OCR for scans and photos, in English, French and Arabic) and looks for the name, institution, title and year. Nothing is sent to an AI service. A photo usually takes a few seconds.</p>}
     {read && read.findings.length > 0 && <ul className="text-check-findings">
       {read.findings.map(finding => <li key={finding.field} data-result={finding.result}>
-        <span aria-hidden="true">{finding.result === "match" ? "✓" : finding.result === "missing" ? "✗" : "?"}</span>
+        <span aria-hidden="true"><AppIcon name={finding.result === "match" ? "check" : finding.result === "missing" ? "close" : "question"} size="1em" /></span>
         <strong>{finding.label}</strong><span>{finding.claim || "—"}</span><em>{textResult[finding.result]}</em>
       </li>)}
     </ul>}
@@ -74,7 +74,7 @@ function AiCheck({ evidenceId, initial, disabled }: { evidenceId: string; initia
   const test = check?.model === "careerforge-test-ai";
   return <div className={`ai-check${check ? ` status-${check.status}` : ""}`}>
     <div className="ai-check-head">
-      <span className="ai-check-title"><span aria-hidden="true">✦</span> AI pre-check{test && <em>test AI, not real</em>}</span>
+      <span className="ai-check-title"><InlineIcon name="spark" /> AI pre-check{test && <em>test AI, not real</em>}</span>
       {check && <span className={`ai-check-status status-${check.status}`}>{statusText[check.status]}</span>}
       <button type="button" className="text-button" onClick={run} disabled={busy || disabled}>{busy ? "Reading the file…" : check ? "Check again" : "Run AI check"}</button>
     </div>
@@ -84,7 +84,7 @@ function AiCheck({ evidenceId, initial, disabled }: { evidenceId: string; initia
       <thead><tr><th scope="col">Field</th><th scope="col">Claim</th><th scope="col">Document says</th><th scope="col">Result</th></tr></thead>
       <tbody>{check.findings.map(finding => <tr key={finding.field} className={`result-${finding.result}`}>
         <th scope="row">{finding.label}</th><td>{finding.claim || "—"}</td><td>{finding.document || "—"}</td>
-        <td><span className="ai-result"><span aria-hidden="true">{finding.result === "match" ? "✓" : finding.result === "mismatch" ? "✗" : "?"}</span>{resultText[finding.result]}</span></td>
+        <td><span className="ai-result"><span aria-hidden="true"><AppIcon name={finding.result === "match" ? "check" : finding.result === "mismatch" ? "close" : "question"} size="1em" /></span>{resultText[finding.result]}</span></td>
       </tr>)}</tbody>
     </table>}
     {check && (check.extracted.certificateId || check.extracted.verificationUrl || check.extracted.notes.length > 0) && <ul className="ai-check-extra">
@@ -170,7 +170,7 @@ function LinkRow({ link, ownerName, disabled }: { link: QueueItem["links"][numbe
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {check ? <div className="proof-link-result">
-      <strong><span aria-hidden="true">{check.status === "confirmed" ? "✓" : check.status === "failed" ? "?" : "✗"}</span> {linkResult[check.status]}</strong>
+      <strong><span aria-hidden="true"><InlineIcon name={check.status === "confirmed" ? "check" : check.status === "failed" ? "question" : "close"} /></span> {linkResult[check.status]}</strong>
       {check.status === "confirmed" && <span>{check.holderName} completed “{check.title}”{check.issuer ? ` (${check.issuer})` : ""}{check.issuedOn ? `, ${check.issuedOn}` : ""}. Make sure the course supports this claim.</span>}
       {check.status === "name_mismatch" && <span>The certificate belongs to <b>{check.holderName || "someone else"}</b>, not {ownerName}{check.title ? `: “${check.title}”` : ""}.</span>}
       {check.status === "not_found" && <span>The issuer shows no certificate for this code. The link may be made up or mistyped.</span>}
@@ -189,7 +189,7 @@ function LanguageScore({ info }: { info: NonNullable<QueueItem["language"]> }) {
     {info.test && reading ? <>
       <p><span>Stated result</span><strong>{testResultText(info.test, info.score)}</strong>{info.testDate ? ` · taken ${info.testDate}` : " · no test date"}</p>
       <p><span>Score supports</span>{reading.level === null ? reading.text : reading.level === "below" ? <><strong>below B1</strong> ({reading.text})</> : <><strong>{reading.level}</strong> ({reading.text})</>}
-        {verdict === "supports" && <em> ✓ supports the claim</em>}{verdict === "below" && <em> ✗ lower than claimed</em>}</p>
+        {verdict === "supports" && <em> <InlineIcon name="check" /> supports the claim</em>}{verdict === "below" && <em> <InlineIcon name="close" /> lower than claimed</em>}</p>
       {age && <p className={age.expired ? "language-review-old" : undefined}><span>Result age</span>{age.text}</p>}
       <p className="ai-check-hint">Check that the report shows this score, the owner&apos;s name and the date. {info.level === "native" ? "Native is accepted from C1 upwards or other evidence (schooling, nationality)." : ""}</p>
     </> : <p className="ai-check-hint">No test result stated. Judge the proof file itself (certificate, schooling in that language); a reviewed level without a test is weaker evidence.</p>}

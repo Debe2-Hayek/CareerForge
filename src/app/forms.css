@@ -59,7 +59,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
 .password-toggle:hover { color: var(--ink); background: light-dark(#0000000a, #ffffff0d); }
 .password-toggle[aria-pressed="true"] { color: var(--ink); }
 .password-caps { display: inline-flex; align-items: center; gap: 6px; color: light-dark(#8a5a00, #f0d48a) !important; font-weight: 560 !important; animation: field-pop .25s ease-out; }
-.password-caps::before { content: "⇪"; }
 .password-meter { height: 4px; overflow: hidden; border-radius: 9px; background: light-dark(#ececea, #222b1d); }
 .password-meter span { display: block; height: 100%; border-radius: inherit; transition: width .35s cubic-bezier(.2,.8,.2,1), background .35s; }
 .password-meter span[data-level="low"] { background: light-dark(#d0573f, #ff9a7a); }

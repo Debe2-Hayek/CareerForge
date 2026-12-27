@@ -139,7 +139,7 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
 
     <div aria-live="polite">{message && <p className="notice claims-message" role="status"><AppIcon name="check" /> {message}</p>}</div>
 
-    <p className="claims-rules">Send a PDF, PNG or JPG up to 4 MB, or a public verification link. Only you and CareerForge reviewers can open your files.</p>
+    <p className="claims-rules">Send a PDF, PNG or JPG up to 4 MB, or a public verification link. Only you and CareerForge reviewers can open your files. A reviewer may let our AI service read one, to compare the name and dates with your claim. <Link href="/privacy#proof">How proof is handled</Link></p>
 
     {GROUPS.map(group => {
       const list = items.filter(item => item.kind === group.kind);

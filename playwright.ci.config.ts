@@ -7,7 +7,7 @@ export default defineConfig({
   ...base,
   testMatch: [
     "workspace.spec.ts", "navigation.spec.ts", "not-found.spec.ts", "ambient-background.spec.ts",
-    "accessibility.spec.ts", "auth.spec.ts", "recovery.spec.ts", "contrast.spec.ts", "homepage.spec.ts"
+    "accessibility.spec.ts", "auth.spec.ts", "recovery.spec.ts", "contrast.spec.ts", "homepage.spec.ts", "privacy.spec.ts"
   ],
   forbidOnly: true,
   retries: 0,

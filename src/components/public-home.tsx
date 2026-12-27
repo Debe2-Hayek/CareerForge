@@ -3,10 +3,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { LandingNav } from "./landing-nav";
 import { ForgeShowcase } from "./forge-showcase";
-import { BrandMark } from "./career-visuals";
 import { ScreenSearch } from "./screen-search";
 import { GraduationDemo } from "./home/graduation-demo";
 import { LiveJobs } from "./home/live-jobs";
+import { SiteFooter } from "./home/site-footer";
 import styles from "./home/home.module.css";
 import { DemoCv, DemoJobs } from "./feature-demos";
 import { wishes } from "./home/result-screens";
@@ -34,13 +34,6 @@ export const questions = [
   { q: "What does “Verified” mean?", a: "That something was checked: you passed a skill check here, or a reviewer looked at the document you sent. The badge says which. It is not an official certification." },
   { q: "Can an employer see my profile?", a: "Only if you create a share link and give it to them. The link shows the parts you chose." }
 ];
-
-const footer = [
-  { title: "Find work", links: [["Search jobs", "/jobs"], ["Applications", "/applications"], ["Application agent", "/application-agent"], ["CV and portfolio", "/documents"], ["CV analysis", "/cv-analysis"]] },
-  { title: "Learn", links: [["Roadmaps", "/learning-roadmap"], ["Workshops", "/workshops"], ["Project ideas", "/learning-roadmap/projects"], ["Skill checks", "/skill-checks"]] },
-  { title: "Plan", links: [["Career analysis", "/career-analysis"], ["Academic planner", "/academic-planner"], ["Graduation simulator", "/graduation-simulator"], ["AI assistant", "/career-assistant"]] },
-  { title: "CareerForge", links: [["Create account", "/register"], ["Sign in", "/login"], ["All features", "/features"]] }
-] as const;
 
 function SkillRow({ label, state, width, delay, pending = false }: { label: string; state: string; width: string; delay: string; pending?: boolean }) {
   return <div className={`lp-skill ${pending ? "is-pending" : "is-done"}`}>
@@ -195,12 +188,6 @@ export function PublicHome({ open }: { /** Real openings right now; null when th
       </section>
     </main>
 
-    <footer className={styles.footer}>
-      <div className={styles.footerTop}>
-        <div><Link href="/" className="brand lp-brand" aria-label="CareerForge home"><BrandMark /><span>CareerForge<i>.</i></span></Link><p>Prove your skills. Find the job that fits.</p></div>
-        {footer.map(column => <nav key={column.title} aria-label={column.title}><h2>{column.title}</h2><ul>{column.links.map(([label, href]) => <li key={label}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul></nav>)}
-      </div>
-      <p className={styles.footerEnd}>People, companies and documents in the examples are invented. Job openings are real and belong to the employers and sites named on each one.</p>
-    </footer>
+    <SiteFooter note="People, companies and documents in the examples are invented. Job openings are real and belong to the employers and sites named on each one." />
   </div>;
 }

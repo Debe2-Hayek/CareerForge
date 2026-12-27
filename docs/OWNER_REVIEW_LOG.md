@@ -14,13 +14,21 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Privacy page
+- **What:** a public page that says in plain words what is kept, who sees it, what the AI gets and how to remove it.
+- **Also corrected:** the upload page now says that a reviewer may let the AI read a proof. It said only reviewers could open files.
+- **Where:** `/privacy`, linked at the bottom of the homepage, on sign in and sign up, and where proof is uploaded.
+- **Remember:** the contact section appears only after a contact address is set in Vercel. There is no button yet to delete an account.
+- **Details:** [PRIVACY.md](PRIVACY.md) lists the code behind every statement.
+- **Status:** Ready. No database step.
+
 ## Professional icons, a portfolio fix and the project audit
 - **Icons:** one professional family (Phosphor) in the whole app. The grey 3D pictures and typed ticks, plus signs and arrows on the homepage are gone.
 - **Fixed:** a pass on the new React or SQL questions did not show on the profile portfolio. Earlier passes were not affected.
 - **Also:** a proper page when something crashes, security updates for build tools, and one command that runs every signed-in test.
 - **Audit:** what is strong, what is weak and what to do next, in order: [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
 - **How to try:** open the homepage in dark and light. For the portfolio, pass a check and open Profile portfolio.
-- **Status:** Icons, error page and updates are ready. The portfolio fix is live (27 December 2026).
+- **Status:** Live (PR #74, 27 December 2026).
 
 ## Fairer skill checks and an honest "Ready to apply"
 - **What:** React and SQL now have 20 questions each instead of 5. Every attempt picks five, one per topic, and first those you

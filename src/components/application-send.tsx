@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { eventText, practiceForm, submissionSchema, type AgentHistoryEvent, type AgentRules, type FormField, type FormJob, type FormProfile, type Submission } from "@/lib/application-agent/sending";
 import styles from "./application-agent.module.css";
+import { Choice } from "@/components/ui/select";
 
 const when = (value: string) => <time dateTime={value} suppressHydrationWarning>{new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>;
 async function api(path: string, method: string, body: unknown) {
@@ -16,7 +17,7 @@ async function api(path: string, method: string, body: unknown) {
 function Field({ field, busy }: { field: FormField; busy: boolean }) {
   const shared = { name: field.id, required: field.required, disabled: busy, defaultValue: field.value };
   return <label>{field.label}
-    {field.options ? <select {...shared}><option value="">Choose an answer</option>{field.options.map(option => <option key={option}>{option}</option>)}</select>
+    {field.options ? <Choice {...shared} defaultValue={String(field.value ?? "")} placeholder="Choose an answer" options={field.options.map(option => [option, option] as const)} />
       : <input {...shared} type={field.type} maxLength={500} {...(field.type === "number" ? { min: 1, max: 60 } : {})} />}
   </label>;
 }

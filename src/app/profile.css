@@ -17,7 +17,7 @@
 /* The overview: when every step is done the checklist steps aside. */
 .profile-overview[data-complete] { grid-template-areas: "identity strength"; }
 .strength-all-done { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 0 !important; color: #c6e49e !important; font-size: 12.5px !important; font-weight: 500; }
-.strength-all-done span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 10px; font-weight: 700; }
+.strength-all-done span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
 
 /* No CV or portfolio yet: one inviting card with a picture of what you get. */
 .docs-nudge { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 28px; margin: 18px 0 24px; padding: 30px 32px; overflow: hidden; border-color: #5d8237; background: radial-gradient(80% 140% at 100% 0%, #2c4220 0%, #18220f 55%, #131b0f 100%); }
@@ -60,8 +60,8 @@
 .profile-section-intro a:hover { text-decoration-color: currentColor; }
 .profile-section-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-content: start; min-width: 0; }
 .profile-section-fields .full-field { grid-column: 1 / -1; }
-.profile-section-fields label small, .tag-field-wrap > small { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
-.tag-proof-inline { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 9px; font-weight: 700; vertical-align: 1px; }
+.profile-section-fields label small, .tag-field-wrap > small { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.tag-proof-inline { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 12px; font-weight: 700; vertical-align: 1px; }
 
 /* Skills as tags. */
 .tag-field-wrap { display: grid; gap: 8px; min-width: 0; }
@@ -80,8 +80,8 @@
 .skill-tags button svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .skill-tags button:hover { background: #2a1616; color: #f1a5a5; }
 .skill-tags button:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
-.tag-proof { display: grid; place-items: center; flex-shrink: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 9.5px; font-weight: 700; }
-.tag-warning { flex-basis: 100%; margin: 2px 4px 0; color: light-dark(#8a5a00, #f0d48a); font-size: 12px; }
+.tag-proof { display: grid; place-items: center; flex-shrink: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--green); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+.tag-warning { flex-basis: 100%; margin: 2px 4px 0; color: light-dark(#8a5a00, #f0d48a); font-size: 13px; }
 .tag-field[data-full] input[type="text"] { display: none; }
 @keyframes tag-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes tag-flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 4px light-dark(#c48a1240, #f0d48a55); border-color: light-dark(#c48a12, #f0d48a); } }
@@ -101,7 +101,7 @@
 .docs-card-link:hover { border-color: var(--green); }
 .docs-live-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: light-dark(#1d9a3a, #7ddc6a); box-shadow: 0 0 0 3px light-dark(#1d9a3a33, #7ddc6a33); }
 .profile-links a > span:first-child { display: grid; gap: 2px; }
-.profile-links a small { color: var(--muted); font-size: 11.5px; }
+.profile-links a small { color: var(--muted); font-size: 12.5px; }
 .profile-links a { min-height: 54px; }
 
 @media (max-width: 1100px) {
@@ -131,10 +131,10 @@
 .profile-section-nav a:hover { border-color: #61734e; color: var(--ink); }
 .profile-section-nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .profile-section-nav a[data-done] { color: var(--ink); }
-.section-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed #4a5b3c; font-size: 10px; font-weight: 700; }
+.section-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed #4a5b3c; font-size: 12px; font-weight: 700; }
 .profile-section-nav a[data-done] .section-dot { border: 0; background: var(--green); color: var(--accent-ink); }
 .profile-section { scroll-margin-top: 96px; }
-.profile-signin { margin: 2px 12px 8px; padding-bottom: 10px; border-bottom: 1px solid #2b3a22; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.profile-signin { margin: 2px 12px 8px; padding-bottom: 10px; border-bottom: 1px solid #2b3a22; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .profile-signin strong { color: var(--ink); font-weight: 500; }
 
 /* Skills with a check get a direct way to prove them. */

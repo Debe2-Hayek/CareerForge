@@ -6,6 +6,7 @@ import {
   compareLevel, levelFromScore, levelInfo, levelLabel, LEVELS, resultAge, TEST_IDS, TESTS, testResultText,
   type LanguageLevel, type LanguageTest, type ProfileLanguage
 } from "@/lib/languages";
+import { Choice } from "@/components/ui/select";
 
 const COMMON = ["Arabic", "English", "French", "German", "Spanish", "Italian", "Turkish", "Armenian", "Chinese", "Portuguese", "Russian", "Japanese"];
 type Form = { id: string | null; language: string; level: LanguageLevel | ""; test: LanguageTest | ""; score: string; testDate: string };
@@ -99,16 +100,10 @@ export function ProfileLanguages({ initial }: { initial: ProfileLanguage[] }) {
           <datalist id="language-suggestions">{COMMON.map(name => <option key={name} value={name} />)}</datalist>
         </label>
         <label>Your level
-          <select value={form.level} onChange={event => set("level", event.target.value as LanguageLevel)} required disabled={busy}>
-            <option value="">Choose…</option>
-            {LEVELS.map(level => <option key={level} value={level}>{levelLabel(level)} · {levelInfo[level]}</option>)}
-          </select>
+          <Choice value={form.level} onValueChange={value => set("level", value as LanguageLevel)} required disabled={busy} placeholder="Choose…" options={LEVELS.map(level => [level, `${levelLabel(level)} · ${levelInfo[level]}`] as const)} />
         </label>
         <label><span>Test result <small>(optional)</small></span>
-          <select value={form.test} onChange={event => set("test", event.target.value as LanguageTest | "")} disabled={busy}>
-            <option value="">No test</option>
-            {TEST_IDS.map(test => <option key={test} value={test}>{TESTS[test].label}</option>)}
-          </select>
+          <Choice value={form.test} onValueChange={value => set("test", value as LanguageTest | "")} disabled={busy} options={[["", "No test"], ...TEST_IDS.map(test => [test, TESTS[test].label] as const)]} />
         </label>
         {form.test && <>
           <label>Score or level

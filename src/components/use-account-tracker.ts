@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import type { TrackerData, TrackerEntry } from "@/lib/tracker/schemas";
 
 export function useAccountTracker(initial: TrackerData | undefined) {
@@ -50,10 +51,24 @@ export function useAccountTracker(initial: TrackerData | undefined) {
         else if (response.status === 401) setMessage("Your session expired. Sign in again to continue.");
         else setMessage("The change could not be confirmed. Review the refreshed tracker and try again.");
       } else {
-        setMessage(status ? "Application status saved to your account." : entry ? "Opportunity removed from your account tracker." : "Opportunity saved to your account tracker.");
+        if (status) toast("Application status saved to your account.");
+        else if (entry) toast("Opportunity removed from your account tracker.", { duration: 8000, action: { label: "Undo", onClick: () => void restore(entry) } });
+        else toast("Opportunity saved to your account tracker.");
       }
     } catch { setMessage("Connection interrupted. Review the refreshed tracker before trying again; the change may have reached the server."); }
     finally { await refresh(); locks.current.delete(id); setPending([...locks.current]); }
+  }
+  /** Puts a removed opportunity back, with the status it had. */
+  async function restore(entry: TrackerEntry) {
+    const send = (method: string, path: string, body: object) => fetch(`/api/v1/applications${path}`, { method, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000), body: JSON.stringify(body) });
+    try {
+      const saved = await send("POST", "", { jobId: entry.jobId });
+      if (!saved.ok) throw new Error();
+      const { application } = await saved.json() as { application: TrackerEntry };
+      if (entry.status !== application.status && !(await send("PATCH", `/${encodeURIComponent(entry.jobId)}`, { revision: application.revision, status: entry.status })).ok) throw new Error();
+      toast("Back in your tracker.");
+    } catch { toast.error("It could not be put back completely. Check your tracker."); }
+    finally { await refresh(); }
   }
   return { data, error, message, pending, mutate, refresh };
 }

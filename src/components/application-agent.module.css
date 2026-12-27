@@ -27,8 +27,8 @@
 .job input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--green); }
 .job > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .job strong { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.job small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-.status { flex: none; padding: 4px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.job small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.status { flex: none; padding: 4px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .status[data-status="review"] { border-color: var(--green); color: var(--ink); }
 .status[data-status="approved"] { border-color: var(--green); background: var(--green); color: var(--accent-ink); }
 
@@ -44,11 +44,11 @@
 @keyframes turn { to { transform: rotate(1turn); } }
 .flow strong { font-size: 14px; font-weight: 500; }
 .flow li[data-state="waiting"] strong { color: var(--muted); }
-.flow small { color: var(--muted); font-size: 12px; line-height: 1.45; }
-.by { justify-self: start; color: var(--muted); font-size: 12px; }
+.flow small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.by { justify-self: start; color: var(--muted); font-size: 13px; }
 .by[data-ai="true"] { color: var(--ink); font-weight: 500; }
 /* The way back: from the checks and the reviewer to the writer. */
-.loop { position: relative; width: calc(100% / 7 * 3 + 32px); height: 22px; margin: 10px 0 26px calc(100% / 7 * 2); border: 2px dashed var(--line); border-top: 0; border-radius: 0 0 12px 12px; color: var(--muted); font-size: 12px; }
+.loop { position: relative; width: calc(100% / 7 * 3 + 32px); height: 22px; margin: 10px 0 26px calc(100% / 7 * 2); border: 2px dashed var(--line); border-top: 0; border-radius: 0 0 12px 12px; color: var(--muted); font-size: 13px; }
 .loop::before { content: ""; position: absolute; left: -7px; top: -3px; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--line); }
 .loop span { position: absolute; top: calc(100% + 6px); left: 0; right: 0; text-align: center; }
 .loop[data-used="true"] { border-color: var(--green); color: var(--ink); }
@@ -75,7 +75,7 @@
 .column input:focus-visible, .column textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
 .points { display: grid; gap: 8px; margin: 0; padding-left: 18px; list-style: disc; font-size: 14px; line-height: 1.6; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.tags li { padding: 5px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; }
+.tags li { padding: 5px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; }
 .tags li[data-match="true"] { border-color: var(--green); }
 .paper { gap: 12px; padding: 20px; border: 1px solid transparent; border-radius: 18px; background: var(--inset); }
 .paper p { font-size: 14px; line-height: 1.6; white-space: pre-line; }

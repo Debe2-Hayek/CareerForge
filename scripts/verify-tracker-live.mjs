@@ -1,3 +1,4 @@
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
 
@@ -10,8 +11,8 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   assert.equal((await (await second.context.request.get("/api/v1/applications")).json()).applications[0].revision, first.revision);
   await second.page.goto("/applications");
   const selector = second.page.getByLabel("Status for Junior Frontend Developer");
-  await selector.selectOption("Interview");
-  await expect(second.page.getByRole("status")).toContainText("status saved to your account");
+  await choose(selector, "Interview");
+  await expect(second.page.getByRole("region", { name: /Notifications/ })).toContainText("status saved to your account");
   await second.page.reload();
   await expect(selector).toHaveValue("Interview");
   assert.equal(await second.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -35,14 +36,14 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   // Simulate another device changing the row while this screen stays open.
   const previous = (await list(a))[0];
   assert.equal((await second.context.request.patch(endpoint, { data: { status: "Offer", revision: previous.revision } })).status(), 200);
-  await desktopStatus.selectOption("Applied");
+  await choose(desktopStatus, "Applied");
   await expect(a.page.getByRole("status")).toContainText("changed elsewhere");
   await expect(desktopStatus).toHaveValue("Offer");
 
   // A failed write must not display an optimistic success or lose confirmed state.
   await a.page.route("**/api/v1/applications/1", route => route.request().method() === "PATCH"
     ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "TEST_OUTAGE", message: "Temporary outage" } }) }) : route.continue());
-  await desktopStatus.selectOption("Rejected");
+  await choose(desktopStatus, "Rejected");
   await expect(a.page.getByRole("status")).toContainText("could not be confirmed");
   await expect(desktopStatus).toHaveValue("Offer");
   await a.page.unroute("**/api/v1/applications/1");
@@ -64,7 +65,7 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   await expect(selector).toHaveValue("Offer");
   await second.page.screenshot({ path: "test-results/tracker-mobile.png", fullPage: true, animations: "disabled" });
   await second.page.getByRole("button", { name: "Remove Junior Frontend Developer from tracker", exact: true }).click();
-  await expect(second.page.getByRole("status")).toContainText("removed from your account");
+  await expect(second.page.getByRole("region", { name: /Notifications/ })).toContainText("removed from your account");
   await expect(second.page.locator(".tracker-row")).toHaveCount(0);
   await a.page.reload();
   await expect(a.page.locator(".tracker-row")).toHaveCount(0);

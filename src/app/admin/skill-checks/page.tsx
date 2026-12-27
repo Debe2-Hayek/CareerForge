@@ -19,12 +19,12 @@ export default async function Page() {
     access = await authorizeReview();
     if (access) data = await readDraftsOverview(access.client);
   } catch {
-    return <AppShell pageTitle="Skill checks studio" privateAccount><div className="empty-state"><h1>The studio is temporarily unavailable.</h1><Link href="/admin/skill-checks" className="button primary">Try again</Link></div></AppShell>;
+    return <AppShell pageTitle="Skill checks studio" privateAccount displayName="CareerForge Admin"><div className="empty-state"><h1>The studio is temporarily unavailable.</h1><Link href="/admin/skill-checks" className="button primary">Try again</Link></div></AppShell>;
   }
   if (!access) notFound();
-  return <AppShell pageTitle="Skill checks studio" privateAccount>
+  return <AppShell pageTitle="Skill checks studio" privateAccount displayName="CareerForge Admin">
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Admin · skill checks</p><h1>Skill checks studio<span>.</span></h1><p>Prepare checks for any skill. The AI drafts, you decide what students see.</p></div></div>
+      <div className="page-heading"><div><h1>Skill checks studio</h1><p>Prepare checks for any skill. The AI drafts, you decide what students see.</p></div></div>
       <AdminTabs current="skill-checks" />
       <SkillDraftStudio drafts={data.drafts} live={data.live} />
     </div>

@@ -183,7 +183,7 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
 
   return <div className="profile-history-page">
     <Link href="/account" className="text-button">← Back to profile</Link>
-    <div className="page-heading"><div><p className="eyebrow">Your private profile</p><h1>Education &amp; experience.</h1><p>Save the details behind your story, then include them in your saved-profile CV.</p></div>
+    <div className="page-heading"><div><h1>Education &amp; experience</h1><p>Save the details behind your story, then include them in your saved-profile CV.</p></div>
       <div className="history-page-actions"><button type="button" className="button dark" onClick={reload} disabled={!ready || pending}>Reload saved records</button><Link className="button primary" href="/cv/saved">Preview saved CV</Link></div>
     </div>
     <p className="history-evidence-note">These records are self-reported. Issuer and employer verification are not connected. Your existing profile summaries remain separate.</p>

@@ -24,14 +24,14 @@ export default async function Page() {
       items = await Promise.all(workshops.map(async workshop => ({ workshop, roster: await readRoster(client, workshop.id) })));
     }
   } catch {
-    return <AppShell pageTitle="Workshops (admin)" privateAccount><div className="empty-state"><h1>Workshops are temporarily unavailable.</h1><Link href="/admin/workshops" className="button primary">Try again</Link></div></AppShell>;
+    return <AppShell pageTitle="Workshops (admin)" privateAccount displayName="CareerForge Admin"><div className="empty-state"><h1>Workshops are temporarily unavailable.</h1><Link href="/admin/workshops" className="button primary">Try again</Link></div></AppShell>;
   }
   // Non-admins get the same answer as for a page that does not exist.
   if (!access) notFound();
   const now = new Date().toISOString();
-  return <AppShell pageTitle="Workshops (admin)" privateAccount>
+  return <AppShell pageTitle="Workshops (admin)" privateAccount displayName="CareerForge Admin">
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Admin · workshops &amp; certificates</p><h1>CareerForge workshops<span>.</span></h1><p>Create a workshop, assign its trainer and record the trainer agreement. The trainer (or you) records attendance; certificates are issued once, from that record, after the session ends.</p></div><span className="outline-label">{items.length} {items.length === 1 ? "workshop" : "workshops"}</span></div>
+      <div className="page-heading"><div><h1>CareerForge workshops</h1><p>Create a workshop, assign its trainer and record the trainer agreement. The trainer (or you) records attendance; certificates are issued once, from that record, after the session ends.</p></div><span className="outline-label">{items.length} {items.length === 1 ? "workshop" : "workshops"}</span></div>
       <AdminTabs current="workshops" />
       <details className="panel workshop-new"><summary>New workshop</summary><WorkshopEditor /></details>
       {items.map(({ workshop, roster }) => <article key={workshop.id} className="admin-workshop" data-status={workshop.status}>

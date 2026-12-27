@@ -19,7 +19,7 @@ export default async function Page() {
   const degree = education.find(item => item.isCurrent) ?? education[0];
   return <AppShell pageTitle="Academic planner" privateAccount displayName={account.profile.name}>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Academic planner</p><h1>{planner ? <>Your way to the degree<span>.</span></> : <>Plan your degree<span>.</span></>}</h1><p>{planner ? `${planner.plan.program}${planner.plan.institution ? `, ${planner.plan.institution}` : ""}` : "Your courses, credits and grades in one place, and which course helps your career most."}</p></div></div>
+      <div className="page-heading"><div><h1>{planner ? <>Your way to the degree</> : <>Plan your degree</>}</h1><p>{planner ? `${planner.plan.program}${planner.plan.institution ? `, ${planner.plan.institution}` : ""}` : "Your courses, credits and grades in one place, and which course helps your career most."}</p></div></div>
       {planner ? <AcademicPlanner {...planner} /> : <PlanForm start={{ program: degree?.degree ?? "", institution: degree?.institution ?? "" }} />}
     </div>
   </AppShell>;

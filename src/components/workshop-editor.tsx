@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { kindHelp, type CertifiedWorkshop } from "@/lib/certified-workshops";
+import { Choice } from "@/components/ui/select";
 
 type Values = { title: string; summary: string; mode: "online" | "in_person"; location: string; startsAt: string; endsAt: string; capacity: string;
   certificateKind: "attendance" | "assessed"; passMark: string; trainerDisplay: string; agreementNote: string; status: CertifiedWorkshop["status"] };
@@ -52,17 +53,13 @@ export function WorkshopEditor({ workshop, agreementNote = "", trainerEmail = ""
     <div className="workshop-editor-grid">
       <label className="wide">Title<input value={values.title} onChange={event => set("title", event.target.value)} maxLength={120} required /></label>
       <label className="wide">Summary<textarea rows={2} value={values.summary} onChange={event => set("summary", event.target.value)} maxLength={600} /></label>
-      <label>Format<select value={values.mode} onChange={event => set("mode", event.target.value as Values["mode"])}><option value="online">Online</option><option value="in_person">In person</option></select></label>
+      <label>Format<Choice value={values.mode} onValueChange={value => set("mode", value as Values["mode"])} options={[["online", "Online"], ["in_person", "In person"]]} /></label>
       <label>Place or link note<input value={values.location} onChange={event => set("location", event.target.value)} maxLength={120} placeholder={values.mode === "online" ? "Zoom link sent by email" : "Room, building, city"} /></label>
       <label>Starts<input type="datetime-local" value={values.startsAt} onChange={event => set("startsAt", event.target.value)} required /></label>
       <label>Ends<input type="datetime-local" value={values.endsAt} onChange={event => set("endsAt", event.target.value)} required /></label>
       <label>Seats<input type="number" min={1} max={500} value={values.capacity} onChange={event => set("capacity", event.target.value)} /></label>
-      <label>Status<select value={values.status} onChange={event => set("status", event.target.value as Values["status"])}>
-        <option value="draft">Draft (staff only)</option><option value="open">Open for enrollment</option><option value="closed">Closed</option><option value="cancelled">Cancelled</option>
-      </select></label>
-      <label>Certificate type<select value={values.certificateKind} onChange={event => set("certificateKind", event.target.value as Values["certificateKind"])}>
-        <option value="attendance">Attendance only</option><option value="assessed">Assessed (pass mark)</option>
-      </select><small>{kindHelp[values.certificateKind]}</small></label>
+      <label>Status<Choice value={values.status} onValueChange={value => set("status", value as Values["status"])} options={[["draft", "Draft (staff only)"], ["open", "Open for enrollment"], ["closed", "Closed"], ["cancelled", "Cancelled"]]} /></label>
+      <label>Certificate type<Choice value={values.certificateKind} onValueChange={value => set("certificateKind", value as Values["certificateKind"])} options={[["attendance", "Attendance only"], ["assessed", "Assessed (pass mark)"]]} /><small>{kindHelp[values.certificateKind]}</small></label>
       {values.certificateKind === "assessed" && <label>Pass mark (out of 100)<input type="number" min={1} max={100} value={values.passMark} onChange={event => set("passMark", event.target.value)} /></label>}
       <label>Trainer name on certificates<input value={values.trainerDisplay} onChange={event => set("trainerDisplay", event.target.value)} maxLength={80} placeholder="As agreed with the trainer" /></label>
       <label>Trainer&apos;s account email<input id={`trainer-${id}`} type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="off" placeholder="They manage attendance" /></label>

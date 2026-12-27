@@ -7,7 +7,7 @@
 .history-section { min-width: 0; }
 .history-section > .section-heading { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .history-section h2 { font-size: 23px; font-weight: 500; }
-.history-section .section-heading p { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.history-section .section-heading p { color: var(--muted); font-size: 13px; margin-top: 8px; }
 .history-card { margin-top: 16px; overflow-wrap: anywhere; }
 .history-card h3 { font-size: 20px; font-weight: 500; margin: 14px 0 8px; line-height: 1.4; }
 .history-record-title { line-height: 1.6; }
@@ -30,14 +30,14 @@
 .history-field textarea { resize: vertical; }
 .history-field input:focus, .history-field textarea:focus { border-color: var(--green); outline: 2px solid var(--green); outline-offset: 3px; }
 .history-field [aria-invalid="true"] { border-color: #efa999; }
-.history-field .form-error { font-size: 12px; margin: 10px 0 0; }
+.history-field .form-error { font-size: 13px; margin: 10px 0 0; }
 .history-form-hint { color: var(--muted); font-size: 13px; line-height: 1.75; margin-bottom: 20px; }
 .history-current { display: flex; gap: 12px; align-items: center; font-size: 14px; min-height: 44px; line-height: 1.6; }
 .history-current input { width: 18px; height: 18px; flex: none; accent-color: var(--green); }
 .history-form .text-button { min-height: 44px; }
 .cv-history-entry { margin-top: 18px; break-inside: avoid; }
 .cv-history-entry h4 { font-size: 15px; font-weight: 650; margin: 0 0 6px; line-height: 1.5; }
-.cv-history-note, .cv-history-period { color: #4c5350; font-size: 12px; margin-top: 6px; line-height: 1.6; }
+.cv-history-note, .cv-history-period { color: #4c5350; font-size: 13px; margin-top: 6px; line-height: 1.6; }
 .cv-history-description { white-space: pre-wrap; margin-top: 8px; line-height: 1.65; }
 @media (max-width: 1000px) { .history-columns { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
@@ -48,8 +48,8 @@
   .history-field input, .history-field textarea { font-size: 16px; }
 }
 /* Trust marks on the printed CV (paper colours in both themes). */
-.cv-sheet .cv-check { margin-top: 4px; color: #2f6b1f; font-size: 12px; font-weight: 600; }
-.cv-sheet .cv-check-inline { color: #2f6b1f; font-size: 12px; font-weight: 600; }
+.cv-sheet .cv-check { margin-top: 4px; color: #2f6b1f; font-size: 13px; font-weight: 600; }
+.cv-sheet .cv-check-inline { color: #2f6b1f; font-size: 13px; font-weight: 600; }
 .cv-sheet .cv-languages { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-.cv-sheet .cv-trust { margin-top: 22px; padding-top: 12px; border-top: 1px solid #d8dcd6; color: #2f3532; font-size: 12px; }
+.cv-sheet .cv-trust { margin-top: 22px; padding-top: 12px; border-top: 1px solid #d8dcd6; color: #2f3532; font-size: 13px; }
 .cv-sheet .cv-trust a { color: #2f6b1f; overflow-wrap: anywhere; }

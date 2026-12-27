@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onLeavePage } from "./unsaved-profile-guard";
 import { AppIcon } from "./app-shell";
 import PortfolioBuilder from "./PortfolioBuilder.jsx";
 import { PHOTO_MAX_CHARS, suggestSlug, type BuilderState, type SiteStatus } from "@/lib/portfolio-site";
@@ -109,7 +110,8 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (pending.current || inFlight.current) { void flush(); event.preventDefault(); } };
     addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
+    const stopAsking = onLeavePage(() => !(pending.current || inFlight.current) || window.confirm("Your last edits are still being saved. Leave anyway?"));
+    return () => { stopAsking(); removeEventListener("beforeunload", warn); };
   }, [flush]);
 
   async function publish() {

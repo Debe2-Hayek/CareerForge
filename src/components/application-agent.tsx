@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EmptyStart } from "./empty-start";
 import { useRef, useState, type FormEvent } from "react";
 import { agentEventSchema, agentRunSchema, editWarningSchema, MAX_REVISIONS, NODES, nodeInfo, type AgentNode, type AgentRun, type EditWarning, type RunStatus } from "@/lib/application-agent/model";
 import type { AgentJobOption } from "@/lib/application-agent/server";
@@ -163,11 +164,7 @@ export function ApplicationAgent({ jobs: initial, name, rules: savedRules, histo
   }
 
   const extras = <><RulesPanel rules={rules} onRules={next => { setRules(next); router.refresh(); }} /><HistoryPanel events={history} /></>;
-  if (!jobs.length) return <div className={styles.page}><section className={`panel ${styles.empty}`}>
-    <h2>Save a job first</h2>
-    <p>The agent works on one real job at a time. Save a role you like, then come back here.</p>
-    <Link href="/jobs" className="button primary">Find opportunities</Link>
-  </section>{extras}</div>;
+  if (!jobs.length) return <div className={styles.page}><EmptyStart icon="jobs" title="Save a job first" text="The agent works on one real job at a time. Save a role you like, then come back here." href="/jobs" action="Find a job" steps={[["It reads the job", "And compares it with your saved profile."], ["It writes, then checks", "Every sentence must match something in your profile, or it is taken out."], ["You decide", "Edit it, copy it, and send it yourself."]]} />{extras}</div>;
 
   const log = live?.log ?? run?.state.log ?? [];
   const running = live !== null;

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import type { ProductRoadmapNode, ProductRoadmapView, RoadmapHorizon, RoadmapStatus } from "@/lib/product-roadmap";
 import styles from "./product-roadmap.module.css";
+import { Choice } from "@/components/ui/select";
 
 type FeedbackCounts = Record<string, { upvotes: number; frictionReports: number }>;
 type View = "graph" | "board";
@@ -129,7 +130,7 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
         <button type="button" aria-pressed={view === "board"} aria-keyshortcuts="B" onClick={() => setView("board")}><span aria-hidden="true">▥</span> Now / Next / Later <kbd>B</kbd></button>
       </div>
       <label className={styles.search}><span className="sr-only">Search roadmap</span><span aria-hidden="true">⌕</span><input ref={search} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && query.trim() && filtered.length === 0) window.dispatchEvent(new Event("careerforge:empty-search")); }} placeholder="Find a capability…" aria-keyshortcuts="/" /><kbd>/</kbd></label>
-      <label className={styles.track}><span className="sr-only">Filter by discipline</span><select value={track} onChange={event => setTrack(event.target.value)}><option value="all">All disciplines</option>{roadmap.tracks.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label>
+      <label className={styles.track}><span className="sr-only">Filter by discipline</span><Choice className="w-48 max-sm:w-full" value={track} onValueChange={setTrack} options={[["all", "All disciplines"], ...roadmap.tracks.map(item => [item.id, item.title] as const)]} /></label>
     </div>
 
     {filtered.length === 0 ? <div className={styles.empty}><strong>No nodes match that view.</strong><button type="button" onClick={() => { setQuery(""); setTrack("all"); }}>Clear filters</button></div> : view === "graph" ?

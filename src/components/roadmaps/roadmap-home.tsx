@@ -25,7 +25,7 @@ export function RoadmapHome({ snapshot, profile }: { snapshot: LearningSnapshot 
   }));
 
   return <div className={styles.page}>
-    <LearnHeader active="roadmaps" title="Choose your path." text="Pick a roadmap, follow the boxes from top to bottom, and tick them off as you learn. Everything is free." />
+    <LearnHeader active="roadmaps" title="Choose your path" text="Pick a roadmap, follow the boxes from top to bottom, and tick them off as you learn. Everything is free." />
 
     {!snapshot && <p className={styles.notice} role="status">Saved progress is temporarily unavailable. You can still explore every roadmap; saving will work again once the connection recovers.</p>}
 

@@ -17,7 +17,7 @@ export default async function Page() {
   try { const store = academicStore(account.client, account.userId); [plan, courses] = await Promise.all([store.plan(), store.courses()]); } catch { return unavailable; }
   return <AppShell pageTitle="Graduation simulator" privateAccount displayName={account.profile.name}>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">Graduation simulator</p><h1>When will you graduate<span>?</span></h1><p>Try what happens if you fail a course or take it later. Your real plan does not change.</p></div></div>
+      <div className="page-heading"><div><h1>When will you graduate?</h1><p>Try what happens if you fail a course or take it later. Your real plan does not change.</p></div></div>
       <GraduationSimulator plan={plan} courses={courses} now={termAt(new Date())} />
     </div>
   </AppShell>;

@@ -49,8 +49,8 @@ export default async function AdminDashboard() {
     <div className="account-content admin-home">
       <div className="page-heading admin-heading">
         <div>
-          <p className="eyebrow">Admin</p>
-          <h1>{waiting ? <>{waiting} {waiting === 1 ? "thing needs" : "things need"} you<span>.</span></> : <>All caught up<span>.</span></>}</h1>
+          
+          <h1>{waiting ? <>{waiting} {waiting === 1 ? "thing needs" : "things need"} you</> : <>All caught up</>}</h1>
           <p>Review proof, keep skill checks fresh and run workshops. Every decision here changes what employers can trust.</p>
         </div>
       </div>

@@ -131,10 +131,10 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
   const autofill = <ProfileCVStart disabled={!ready || pending} profile={profile} dirty={dirty} onSaved={saved => { setProfile(saved); setDirty(false); router.refresh(); }} />;
   const percentConfirmed = trust?.total ? Math.round((trust.confirmed / trust.total) * 100) : 0;
 
-  return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount accountActions={<button className="button primary" onClick={logout} disabled={!ready || pending}>Sign out</button>}>
+  return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount>
     <div className="account-content profile-page">
       <div className="page-heading profile-heading">
-        <div><p className="eyebrow">My profile</p><h1>Your story starts here<span>.</span></h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
+        <div><h1>Your profile</h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
       </div>
       {message && <div className="notice" role="status"><span>{message}</span>{needsDocuments
         ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <span aria-hidden="true">→</span></Link>

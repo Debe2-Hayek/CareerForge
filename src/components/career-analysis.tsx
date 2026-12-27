@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { careerLabel, type CareerDetail, type CareerSummary, type EvidenceLevel, type Priority } from "@/lib/career-analysis/score";
 import { careerExplanationResponseSchema, type CareerExplanation } from "@/lib/career-analysis/explain";
+import { Choice } from "@/components/ui/select";
 
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -70,9 +71,7 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
       <div className="career-top-head">
         <h2 id="career-top-title">Your closest careers</h2>
         <label className="career-select">Any career
-          <select value={detail.id} onChange={event => router.push(`/career-analysis?career=${encodeURIComponent(event.target.value)}`)}>
-            {ranked.map(career => <option key={career.id} value={career.id}>{career.title} · {career.score}%</option>)}
-          </select>
+          <Choice className="w-72 max-sm:w-full" value={detail.id} onValueChange={value => router.push(`/career-analysis?career=${encodeURIComponent(value)}`)} options={ranked.map(career => [career.id, `${career.title} · ${career.score}%`] as const)} />
         </label>
       </div>
       <ol className="career-cards">{top.map((career, index) => <li key={career.id}>

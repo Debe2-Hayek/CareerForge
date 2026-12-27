@@ -1,3 +1,4 @@
+import { AppShell } from "./app-shell";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -39,7 +40,7 @@ async function readJourney(client: SupabaseClient, userId: string, profile: Acco
 async function PublicJobs() {
   const page = await createClient().then(client => searchJobs(client, {}, null)).catch(() => null);
   if (page) return <CareerWorkspace view="jobs" guest={page} />;
-  return <main className="account-content"><div className="empty-state"><h1>The job list is temporarily unavailable.</h1><p>Please try again in a moment.</p><Link href="/jobs" className="button primary">Try again</Link><Link href="/login" className="text-button">Sign in</Link></div></main>;
+  return <AppShell pageTitle="Find opportunities"><div className="empty-state"><h1>The job list is temporarily unavailable.</h1><p>Please try again in a moment.</p><Link href="/jobs" className="button primary">Try again</Link><Link href="/login" className="text-button">Sign in</Link></div></AppShell>;
 }
 
 export async function WorkspacePage({ view }: { view: "overview" | "profile" | "jobs" | "applications" }) {
@@ -74,7 +75,7 @@ export async function WorkspacePage({ view }: { view: "overview" | "profile" | "
       if (view === "jobs") return <PublicJobs />;
       redirect("/login");
     }
-    return <main className="account-content"><div className="empty-state"><h1>Your workspace is temporarily unavailable.</h1><p>We could not load your account, profile or opportunities. Please try again or sign in again.</p><Link href={view === "overview" ? "/dashboard" : `/${view}`} className="button primary">Try again</Link><Link href="/login" className="text-button">Sign in</Link></div></main>;
+    return <AppShell pageTitle="" privateAccount><div className="empty-state"><h1>Your workspace is temporarily unavailable.</h1><p>We could not load your account, profile or opportunities. Please try again or sign in again.</p><Link href={view === "overview" ? "/dashboard" : `/${view}`} className="button primary">Try again</Link><Link href="/login" className="text-button">Sign in</Link></div></AppShell>;
   }
   if (view === "profile") redirect("/account");
   return <CareerWorkspace key={`${account.id}:${view}`} view={view} account={account} />;

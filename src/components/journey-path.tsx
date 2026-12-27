@@ -8,7 +8,7 @@ export function JourneyPath({ journey, firstName }: { journey: Journey; firstNam
     <header className="journey-head">
       <div>
         <p className="eyebrow">Your path</p>
-        <h1 id="journey-title">{firstName ? `Welcome back, ${firstName}` : "Welcome back"}<span>.</span></h1>
+        <h1 id="journey-title">{firstName ? `Welcome back, ${firstName}` : "Welcome back"}</h1>
         <p>{done === steps.length ? "You have completed every step. Keep your proof fresh and keep applying." : `You are on step ${current + 1} of ${steps.length}. One thing today moves you forward.`}</p>
       </div>
       <span className="journey-count" aria-label={`${done} of ${steps.length} steps done`}><strong>{done}</strong>/{steps.length}</span>

@@ -7,6 +7,7 @@
 // Public checks show the name only with consent; the admin revokes one and its check says so;
 // the certificate appears on the holder's checked-profile page.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-workshop-certificates-live.mjs
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -81,8 +82,8 @@ try {
   await form.getByLabel("Starts").fill(local(start));
   await form.getByLabel("Ends").fill(local(new Date(start.getTime() + 2 * 3600000)));
   await form.getByLabel("Seats").fill("3");
-  await form.getByLabel("Status").selectOption("open");
-  await form.getByLabel("Certificate type").selectOption("assessed");
+  await choose(form.getByLabel("Status"), "open");
+  await choose(form.getByLabel("Certificate type"), "assessed");
   await form.getByLabel("Pass mark (out of 100)").fill("70");
   await form.getByLabel("Trainer name on certificates").fill("Nadia Trainer");
   await form.getByLabel("Trainer's account email").fill(trainer.email);

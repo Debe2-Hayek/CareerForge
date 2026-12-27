@@ -1,6 +1,7 @@
 // Focused browser check of live listings on /jobs against the development
 // server and database. Creates one temporary confirmed identity (no mail),
 // and deletes it afterwards. Requires imported live listings. Never run against production.
+import { choose as pick } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -45,7 +46,7 @@ try {
 
   const heading = page.locator(".results-heading > span").first();
   const total = async number => expect(heading).toHaveText(new RegExp(`^${comma(number)} opportunit(y|ies)( ·|$)`), { timeout: 20000 });
-  const choose = (label, value) => page.getByLabel(label, { exact: true }).selectOption(value);
+  const choose = (label, value) => pick(page.getByLabel(label, { exact: true }), value);
   const clear = () => page.getByRole("button", { name: "Clear filters" }).click();
 
   stage = "catalog counts and paging";
@@ -125,7 +126,7 @@ try {
 
   stage = "save live listing to tracker";
   await dialog.getByRole("button", { name: "Save opportunity" }).click();
-  await expect(page.getByRole("status")).toContainText("saved to your account tracker");
+  await expect(page.getByRole("region", { name: /Notifications/ })).toContainText("saved to your account tracker");
   await page.keyboard.press("Escape");
   await page.goto("/applications");
   await expect(page.locator(".tracker-row")).toHaveCount(1);

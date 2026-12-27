@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { openOwnPortfolioSite } from "@/lib/portfolio-site-server";
 import { siteOrigin } from "@/lib/site-url";
+import { displayName } from "@/lib/account/display-name";
 import { AppShell } from "./app-shell";
 import { SuppliedDocumentBuilder } from "./supplied-document-builder";
 
@@ -16,6 +17,7 @@ async function publicOrigin() {
 export async function SuppliedDocumentPage() {
   if (!(await cookies()).getAll().some(cookie => cookie.name.startsWith("sb-"))) redirect("/login");
   // One session check (it used to be two in a row), then the draft and the site address together.
+  const name = displayName();
   let opened;
   try { opened = await openOwnPortfolioSite(); }
   catch {
@@ -27,7 +29,7 @@ export async function SuppliedDocumentPage() {
   // A failed read keeps the builder usable as a local sandbox; saving is then disabled.
   const site = opened.site;
   const origin = await publicOrigin();
-  return <AppShell pageTitle="CV & Portfolio" privateAccount contentClassName="document-workspace">
+  return <AppShell pageTitle="CV & Portfolio" privateAccount displayName={await name} contentClassName="document-workspace">
     <SuppliedDocumentBuilder initial={site} origin={origin} />
   </AppShell>;
 }

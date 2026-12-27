@@ -2,9 +2,10 @@ import Link from "next/link";
 import { pickReason, type ProjectPick, type TargetReason } from "@/lib/project-ideas/recommend";
 import type { ProjectPicksView } from "@/lib/project-ideas/server";
 import styles from "./roadmaps.module.css";
+import { Choice } from "@/components/ui/select";
 
 // Projects that practise several of the learner's gaps at once (report FR-5.3).
-// Server-rendered with a plain form, so choosing a career works without JavaScript.
+// Server-rendered; the career form is a plain link with ?career=, so the choice can be shared and reloaded.
 
 const base = "/learning-roadmap/projects";
 const why: Record<TargetReason, string> = {
@@ -16,10 +17,7 @@ const why: Record<TargetReason, string> = {
 function CareerForm({ view }: { view: ProjectPicksView }) {
   return <form className={styles.careerForm} action={base} method="get">
     <label>Career
-      <select key={view.target?.id ?? ""} name="career" aria-label="Career" defaultValue={view.target?.id ?? ""} required>
-        {!view.target && <option value="" disabled>Choose a career</option>}
-        {view.careers.map(career => <option key={career.id} value={career.id}>{career.title}</option>)}
-      </select>
+      <Choice className="mt-1.5" key={view.target?.id ?? ""} name="career" aria-label="Career" defaultValue={view.target?.id ?? ""} required placeholder="Choose a career" options={view.careers.map(career => [career.id, career.title] as const)} />
     </label>
     <button type="submit" className={styles.ghostButton}>Show</button>
   </form>;

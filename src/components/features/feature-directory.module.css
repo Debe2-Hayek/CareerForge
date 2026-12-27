@@ -28,7 +28,7 @@
 .tile:hover .icon { background: #c5ed85; color: #12190c; }
 .text { flex: 1; display: grid; gap: 3px; min-width: 0; padding-top: 2px; }
 .text strong { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 16.5px; font-weight: 600; line-height: 1.3; letter-spacing: -.012em; }
-.text em { padding: 1px 8px; border: 1px solid #54492f; border-radius: 99px; background: #342e20; color: #f0d7a3; font-size: 12px; font-style: normal; font-weight: 500; letter-spacing: 0; }
+.text em { padding: 1px 8px; border: 1px solid #54492f; border-radius: 99px; background: #342e20; color: #f0d7a3; font-size: 13px; font-style: normal; font-weight: 500; letter-spacing: 0; }
 .text small { color: var(--soft); font-size: 14.5px; line-height: 1.45; }
 .fact { margin-top: 5px; color: #c5ed85; font-size: 13.5px; line-height: 1.4; }
 .arrow { flex: none; align-self: center; color: var(--muted); opacity: 0; transform: translateX(-5px); transition: opacity .18s, transform .18s; }

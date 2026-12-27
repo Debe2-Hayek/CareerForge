@@ -1,3 +1,4 @@
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { verifyTrackerLive } from "./verify-tracker-live.mjs";
 import { verifyCVLive } from "./verify-cv-live.mjs";
@@ -63,7 +64,7 @@ try {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     stage = "waiting for authenticated account page";
     await expect(page).toHaveURL(`${baseURL}/account`, { timeout: 20000 });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your story starts here");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your profile");
     const menu = page.getByRole("button", { name: "Open navigation", exact: true });
     const mobileNavigation = await menu.isVisible();
     if (mobileNavigation) await menu.click();
@@ -148,12 +149,12 @@ try {
   await expect.poll(() => a.page.locator(".constellation-legend b").evaluateAll(numbers => numbers.reduce((sum, number) => sum + Number(number.textContent), 0))).toBe(2);
   await a.page.goto("/jobs");
   await expect(a.page.locator(".outline-label")).toContainText(/[\d,]+ live · 6 demo/);
-  await a.page.getByLabel("Listing type").selectOption("demo");
+  await choose(a.page.getByLabel("Listing type"), "demo");
   await expect(a.page.locator(".job-card")).toHaveCount(6);
   const frontend = a.page.locator(".job-card").filter({ has: a.page.getByRole("button", { name: "Junior Frontend Developer", exact: true }) });
   await expect(frontend).toContainText("1 of 4 skills: React");
   await a.page.getByRole("button", { name: "Save Junior Frontend Developer", exact: true }).click();
-  await expect(a.page.getByRole("status")).toContainText("saved to your account tracker");
+  await expect(a.page.getByRole("region", { name: /Notifications/ })).toContainText("saved to your account tracker");
   await a.page.goto("/applications");
   await expect(a.page.locator(".tracker-row")).toHaveCount(1);
   await a.page.goto("/profile");

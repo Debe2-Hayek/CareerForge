@@ -66,7 +66,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
 .password-meter span[data-level="mid"] { background: light-dark(#c48a12, #f0d48a); }
 .password-meter span[data-level="high"] { background: light-dark(#1d7a3a, #b7e38a); }
 .password-checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
-.password-checks li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--field-line); border-radius: 999px; color: var(--muted); font-size: 12px; transition: color .2s, border-color .2s, background .2s; }
+.password-checks li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--field-line); border-radius: 999px; color: var(--muted); font-size: 13px; transition: color .2s, border-color .2s, background .2s; }
 .password-checks li[data-met] { border-color: light-dark(#1d7a3a59, #b7e38a59); background: light-dark(#1d7a3a0f, #b7e38a14); color: var(--field-ok); animation: field-pop .3s ease-out; }
 .password-match { color: var(--muted) !important; }
 .password-match.is-match { color: var(--field-ok) !important; font-weight: 560 !important; animation: field-pop .3s ease-out; }
@@ -102,7 +102,7 @@ form[aria-busy="true"] button[type="submit"]::after { content: ""; position: abs
 
 /* Profile form: counters, live skill chips and a save bar that stays in reach while editing. */
 .field-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.field-counter { color: var(--muted); font: 500 11.5px/1 var(--mono); font-variant-numeric: tabular-nums; transition: color .2s; }
+.field-counter { color: var(--muted); font: 500 12.5px/1 var(--mono); font-variant-numeric: tabular-nums; transition: color .2s; }
 .field-counter[data-state="near"] { color: light-dark(#8a5a00, #f0d48a); }
 .field-counter[data-state="full"] { color: var(--field-danger); }
 .skill-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }

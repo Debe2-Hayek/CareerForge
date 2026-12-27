@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EmptyStart } from "./empty-start";
 import { useMemo, useState, type FormEvent } from "react";
 import { useSave } from "@/components/academic-planner";
 import type { Course, DegreePlan } from "@/lib/academic/model";
@@ -46,7 +47,7 @@ export function GraduationSimulator({ plan, courses, now }: { plan: Plan | null;
   const chosen = useMemo(() => new Map(ready?.nodes.flatMap(({ course }) => changes[course.id] ? [[course, changes[course.id]] as const] : []) ?? []), [ready, changes]);
   const result = useMemo(() => ready && expected ? simulate(ready, expected, chosen) : null, [ready, expected, chosen]);
 
-  if (!plan || !ready || !courses.length) return <section className={`${styles.card} ${styles.empty}`}><h2>First, your courses</h2><p>The simulator uses the courses you still have to take, and what each one needs first.</p><Link href="/academic-planner" className="button primary">Open the Academic planner</Link></section>;
+  if (!plan || !ready || !courses.length) return <EmptyStart icon="simulator" title="First, your courses" text="The simulator reads your own plan: the courses you still have to take, and what each one needs first." href="/academic-planner" action="Open the Academic planner" steps={[["Add your courses", "Type them, or paste the list from your university."], ["Say what each needs first", "So the simulator knows the order."], ["Try a change", "Fail one, delay one, take fewer credits, and see your new graduation term."]]} />;
   if (blocked || !expected || !result) return <><section className={`${styles.card} ${styles.empty}`}>
     <h2>One thing to fix first</h2>
     {ready.circle.length > 0 && <p>{ready.circle.length === 1 ? `${short(ready.circle[0])} needs itself.` : `${names(ready.circle)} need each other first, in a circle, so none of them could ever start.`} Change “Needs first” in one of them.</p>}

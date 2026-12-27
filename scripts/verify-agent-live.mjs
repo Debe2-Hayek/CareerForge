@@ -1,5 +1,6 @@
 // Live check of the Application agent on DEVELOPMENT only, with a temporary student who is deleted at the end.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3100 EXPECTED_SUPABASE_PROJECT_REF=<dev ref> node --env-file=.env scripts/verify-agent-live.mjs
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -131,12 +132,12 @@ try {
   await expect(rules.getByText("Saved.")).toBeVisible({ timeout: 15000 });
   await expect(history.getByText(/You allowed CareerForge/)).toBeVisible({ timeout: 15000 });
   await send.getByRole("textbox", { name: "Where you live" }).fill("Beirut");
-  await send.getByLabel(/allowed to work/).selectOption("Yes");
+  await choose(send.getByLabel(/allowed to work/), "Yes");
   await send.getByLabel("When can you start?").fill("2027-03-01");
   const hours = send.getByLabel("Hours you can work each week");
   if (await hours.count()) await hours.fill("20");
   const place = send.getByLabel(/^Can you work/);
-  if (await place.count()) await place.selectOption("Yes");
+  if (await place.count()) await choose(place, "Yes");
   await s.page.screenshot({ path: `${shots}/send-form.png`, fullPage: true });
   const submissions = async () => (await db.query("select status, attempts, reference, payload from public.application_submissions where user_id = $1", [user.id])).rows;
   const inbox = async () => (await db.query("select payload from careerforge_internal.practice_inbox where user_id = $1", [user.id])).rows;

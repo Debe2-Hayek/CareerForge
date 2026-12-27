@@ -1,3 +1,4 @@
+import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -228,16 +229,16 @@ export async function verifyWorkshopsLive(context) {
     await modal.getByLabel("Workshop link").fill("https://docs.docker.com/learn/paths/get-started-with-docker-containers/?utm_source=x");
     const title = `Another Docker course ${Date.now()}`;
     await modal.getByLabel("Title").fill(title);
-    await modal.getByLabel("Topic").selectOption("Cloud & DevOps");
-    await modal.getByLabel("Format").selectOption("Self-Paced / Recorded");
+    await choose(modal.getByLabel("Topic"), "Cloud & DevOps");
+    await choose(modal.getByLabel("Format"), "Self-Paced / Recorded");
     await modal.getByRole("button", { name: "Continue" }).click();
     await expect(modal.getByText("This workshop is already in the list.")).toBeVisible();
     await modal.getByLabel("Workshop link").fill(`https://example.com/my-course/${Date.now()}`);
     await modal.getByRole("button", { name: "Continue" }).click();
     await modal.getByLabel("What will you be able to do?").fill("Write <b>useful</b> scripts.");
-    await modal.getByLabel("Level").selectOption("Beginner");
+    await choose(modal.getByLabel("Level"), "Beginner");
     await modal.getByLabel("Minutes").fill("90");
-    await modal.getByLabel("Cost").selectOption("Free");
+    await choose(modal.getByLabel("Cost"), "Free");
     await modal.getByRole("button", { name: "Add workshop" }).click();
     await expect(modal).toHaveCount(0);
     await page.getByLabel("Search workshops").fill("another docker");

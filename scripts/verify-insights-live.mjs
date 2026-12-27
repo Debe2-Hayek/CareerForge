@@ -55,7 +55,7 @@ try {
 
   stage = "a new student gets a next step, not empty charts";
   await page.goto("/application-insights");
-  await expect(page.getByRole("heading", { level: 1, name: "See what works." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "See what works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Find a job to apply for" })).toBeVisible();
   assert.equal(await page.getByRole("heading", { name: "Where they stop" }).count(), 0);
   await page.screenshot({ path: `${shots}/empty.png` });

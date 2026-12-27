@@ -5,6 +5,7 @@ import { AppIcon } from "@/components/app-icons";
 import { activeFilterCount, defaultFilters, sortLabels, sortOptions, type DiscoveryFilters, type WorkshopSort } from "@/lib/workshops/discovery";
 import { workshopDifficulties, workshopFormats, type WorkshopDifficulty, type WorkshopFormat } from "@/lib/workshops/types";
 import styles from "./workshops.module.css";
+import { Choice as ListBox } from "@/components/ui/select";
 
 function Choice<T extends string>({ legend, name, value, options, onChange }: { legend: string; name: string; value: T | null; options: readonly { id: T; label: string }[]; onChange: (value: T | null) => void }) {
   return <fieldset className={styles.choice}>
@@ -44,7 +45,7 @@ export function FilterPopover({ filters, onChange }: { filters: DiscoveryFilters
       <Choice<WorkshopFormat> legend="Format" name="format" value={filters.format} options={workshopFormats.map(id => ({ id, label: id === "Live Online" ? "Live" : "Self-paced" }))} onChange={format => onChange({ ...filters, format })} />
       <label className={styles.toggle}><input type="checkbox" checked={filters.freeOnly} onChange={event => onChange({ ...filters, freeOnly: event.target.checked })} /><span>Completely free only</span></label>
       <label className={styles.sort}>Sort by
-        <select value={filters.sort} onChange={event => onChange({ ...filters, sort: event.target.value as WorkshopSort })}>{sortOptions.map(id => <option key={id} value={id}>{sortLabels[id]}</option>)}</select>
+        <ListBox value={filters.sort} onValueChange={value => onChange({ ...filters, sort: value as WorkshopSort })} options={sortOptions.map(id => [id, sortLabels[id]] as const)} />
       </label>
       <div className={styles.popoverFoot}>
         <button type="button" className={styles.textButton} disabled={!count} onClick={() => onChange({ ...defaultFilters, query: filters.query })}>Clear</button>

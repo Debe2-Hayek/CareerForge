@@ -122,7 +122,7 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 @media (max-width: 430px) { .lp-island { gap: 4px; } .lp-island .button { padding-inline: 13px; font-size: 13px; } .lp-brand { font-size: 16px; } }
 
 /* The side menu: quieter headings, soft rounded items. */
-.app-nav-heading { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.app-nav-heading { font-size: 13px; letter-spacing: 0; text-transform: none; }
 .app-nav-item { font-size: 14px; }
 .app-nav-item:hover { border-color: transparent; background: var(--plane); }
 .app-sidebar .app-nav-item.selected { border-color: transparent; background: var(--raised); box-shadow: none; color: var(--ink); }

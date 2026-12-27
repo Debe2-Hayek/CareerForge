@@ -61,7 +61,7 @@ try {
   await a.page.getByRole("button", { name: /Draft with AI/ }).click();
   const card = a.page.locator(".draft-card", { hasText: skill });
   await expect(card).toBeVisible({ timeout: 90000 });
-  const test = /TEST AI/.test(await card.locator(".eyebrow").first().innerText());
+  const test = /test ai/i.test(await card.locator(".eyebrow").first().innerText());
   console.log(test ? "Mode: development test AI (no credits used)" : "Mode: real AI");
   await expect(card.locator(".draft-question")).toHaveCount(5);
   await a.page.waitForTimeout(1200);

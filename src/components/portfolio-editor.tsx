@@ -50,7 +50,7 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
   }
 
   return <div className="feature-page portfolio-page">
-    <header className="feature-heading"><p className="eyebrow">YOUR STORY, FROM THE SOURCE</p><h1>Make your work visible.</h1><p>Build from your saved profile, review a template and choose exactly when to share.</p></header>
+    <header className="feature-heading"><p className="eyebrow">Your story, from the source</p><h1>Make your work visible.</h1><p>Build from your saved profile, review a template and choose exactly when to share.</p></header>
     <div className="portfolio-visibility"><strong>{saved.settings.isPublic ? "Public snapshot active" : "Private · Only you can view"}</strong><p>Draft changes stay private. Publishing creates an unlisted link anyone can open; profile edits do not silently update the shared snapshot.</p>{saved.settings.isPublic && saved.settings.slug && <Link className="text-button" href={`/p/${saved.settings.slug}`} target="_blank" rel="noopener noreferrer">Open public portfolio <span className="sr-only">(new tab)</span> ↗</Link>}</div>
     {message && <p className="notice" role="status">{message}</p>}{error && <p className="form-error" role="alert">{error}</p>}
     <div className="portfolio-editor-layout">
@@ -62,7 +62,7 @@ export function PortfolioEditor({ initial }: { initial: PortfolioData }) {
         <p className="portfolio-save-state" aria-live="polite">{dirty ? "Unsaved portfolio choices" : saved.settings.revision ? "Choices saved" : "Not saved yet"}</p>
         <div className="portfolio-actions"><button className="button primary" disabled={pending || (!dirty && !!saved.settings.revision)} onClick={() => operation("save")}>Save private choices</button><button className="text-button" disabled={pending} onClick={() => operation("reload")}>Reload saved state</button></div>
       </aside>
-      <section className="portfolio-preview-region" aria-label="Private portfolio preview"><p className="eyebrow">PRIVATE PREVIEW · CURRENT SAVED PROFILE</p><PortfolioPreview snapshot={composePortfolio(saved.source, template, sections)} /></section>
+      <section className="portfolio-preview-region" aria-label="Private portfolio preview"><p className="eyebrow">Private preview · current saved profile</p><PortfolioPreview snapshot={composePortfolio(saved.source, template, sections)} /></section>
     </div>
     <section className="panel portfolio-publication" aria-labelledby="publish-heading"><h2 id="publish-heading">Share only after reviewing.</h2><p>Publishing shares this preview’s selected profile text and limited skill evidence. It does not share your sign-in email, account ID, hidden sections or application records. Anyone with the link can read or copy the published details.</p>
       <label className="portfolio-consent"><input type="checkbox" checked={approved} disabled={pending || !saved.source.name.trim()} onChange={event => setApproved(event.target.checked)} />I reviewed this preview and approve making these selected details public.</label>

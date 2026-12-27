@@ -28,7 +28,7 @@ export default async function Page() {
   if (!access) notFound();
   return <AppShell pageTitle="Review claims" privateAccount>
     <div className="account-content">
-      <div className="page-heading"><div><p className="eyebrow">ADMIN · REVIEW QUEUE</p><h1>Review claims<span>.</span></h1><p>Open each file and compare it with the claim: the name, the institution or company, the title and the dates. Approve only when the proof matches; reject with a reason the user will see. Every file is fingerprinted and compared with proof from other accounts.</p></div><span className="outline-label">{items.length} waiting</span></div>
+      <div className="page-heading"><div><p className="eyebrow">Admin · review queue</p><h1>Review claims<span>.</span></h1><p>Open each file and compare it with the claim: the name, the institution or company, the title and the dates. Approve only when the proof matches; reject with a reason the user will see. Every file is fingerprinted and compared with proof from other accounts.</p></div><span className="outline-label">{items.length} waiting</span></div>
       <AdminTabs current="claims" />
       <ClaimReviewQueue items={items} />
     </div>

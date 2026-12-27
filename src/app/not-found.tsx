@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="recovery-page" id="main-content" data-self-diagnose-not-found>
       <div className="recovery-card">
         <Link className="brand" href="/" aria-label="CareerForge home"><BrandMark />CareerForge.</Link>
-        <p className="eyebrow">404 / PAGE NOT FOUND</p>
+        <p className="eyebrow">404 / Page not found</p>
         <h1>A detour, not a dead end.</h1>
         <p className="recovery-description">This page may have moved, or the address may be incorrect. Head back to CareerForge and choose your next step.</p>
         <nav className="recovery-actions" aria-label="Page recovery">

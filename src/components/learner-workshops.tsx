@@ -32,7 +32,7 @@ function WorkshopCard({ workshop, enrollment, now, onDone }: { workshop: Certifi
 
   return <li className="learner-workshop" data-enrolled={enrolled ? "yes" : "no"}>
     <div className="learner-workshop-main">
-      <p className="eyebrow">{kindLabel[workshop.certificateKind].toUpperCase()}{workshop.passMark ? ` · PASS MARK ${workshop.passMark}` : ""}</p>
+      <p className="eyebrow">{kindLabel[workshop.certificateKind]}{workshop.passMark ? ` · Pass mark ${workshop.passMark}` : ""}</p>
       <h3>{workshop.title}</h3>
       <p className="learner-workshop-when">{sessionText(workshop.startsAt, workshop.endsAt)} · {workshop.mode === "online" ? "Online" : "In person"}{workshop.location ? ` · ${workshop.location}` : ""}{workshop.trainerDisplay ? ` · with ${workshop.trainerDisplay}` : ""}</p>
       {workshop.summary && <p>{workshop.summary}</p>}

@@ -106,7 +106,7 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
   return <div className={styles.experience}>
     <header className={styles.hero}>
       <div>
-        <p className="eyebrow">LIVE PRODUCT SYSTEM · ROADMAP.SH SYNCED</p>
+        <p className="eyebrow">Live product system · roadmap.sh synced</p>
         <h1>See what CareerForge is becoming.</h1>
         <p>Explore the product as connected evidence, not promises. Open any node to inspect its files, verification notes and user signal.</p>
       </div>
@@ -149,7 +149,7 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
       </section>}
 
     <section className={styles.healing} aria-labelledby="self-healing-heading">
-      <div className={styles.healingIntro}><p className="eyebrow">SELF-HEALING FEED</p><h2 id="self-healing-heading">Problems become product memory.</h2><p>Only verified resolutions belong here. Automated proposals remain pull requests until a human reviews and merges them.</p></div>
+      <div className={styles.healingIntro}><p className="eyebrow">Self-healing feed</p><h2 id="self-healing-heading">Problems become product memory.</h2><p>Only verified resolutions belong here. Automated proposals remain pull requests until a human reviews and merges them.</p></div>
       <ol>{roadmap.selfHealedLog.map(entry => <li key={entry.id}><span className={styles.pulse} aria-hidden="true" /><div><small>{formatDate(entry.resolvedAt)} · resolved</small><strong>{entry.title}</strong><p>{entry.resolution}</p><code>{entry.revision.slice(0, 7)}</code></div></li>)}</ol>
     </section>
 
@@ -162,7 +162,7 @@ export function ProductRoadmap({ roadmap }: { roadmap: ProductRoadmapView }) {
       {selected && <article>
         <header><div><span className={styles.status} data-status={selected.status}><i />{statusLabels[selected.status]}</span><p>{selected.category} · impact {selected.uxImpactScore}/100</p></div><button type="button" aria-label="Close proof drawer" onClick={() => drawer.current?.close()}>×</button></header>
         <div className={styles.drawerBody}>
-          <p className="eyebrow">LIVE CODEBASE PROOF</p><h2 id="roadmap-node-title">{selected.title}</h2><p className={styles.hook}>{selected.creativeHook}</p><p>{selected.summary}</p>
+          <p className="eyebrow">Live codebase proof</p><h2 id="roadmap-node-title">{selected.title}</h2><p className={styles.hook}>{selected.creativeHook}</p><p>{selected.summary}</p>
           <section><h3>Evidence in this repository</h3>{selected.linkedFiles.length ? <ul className={styles.fileList}>{selected.linkedFiles.map(file => <li key={file}><code>{file}</code></li>)}</ul> : <p className={styles.muted}>No CareerForge file is linked yet. This is an upstream discovery, not implementation evidence.</p>}
           {selected.proof.metrics.length > 0 && <ul className={styles.metrics}>{selected.proof.metrics.map(metric => <li key={metric}>{metric}</li>)}</ul>}
           {selected.proof.revision && <a href={`https://github.com/Debe2-Hayek/CareerForge/commit/${selected.proof.revision}`} target="_blank" rel="noopener noreferrer">Inspect commit {selected.proof.revision.slice(0, 7)} <span aria-hidden="true">↗</span></a>}</section>

@@ -14,10 +14,15 @@ import "./slider.css";
 import "./checks.css";
 import "./forge.css";
 import "./admin.css";
+import "./calm.css";
+import localFont from "next/font/local";
 import { AmbientBackground } from "@/components/ambient-background";
 import { SelfDiagnoseProvider } from "@/components/self-diagnose-provider";
 import { siteOrigin } from "@/lib/site-url";
 import { themeColor, themeScript } from "@/lib/theme";
+
+// Instrument Sans (SIL Open Font License, src/app/fonts). Served from our own site: no request to a font service.
+const sans = localFont({ src: "./fonts/instrument-sans-latin-wght-normal.woff2", variable: "--font-sans", weight: "400 700", display: "swap" });
 
 const title = "CareerForge — Build a career you can stand behind";
 const description = "Build a private, evidence-first career profile, complete supported skill checks, create your CV and track your next opportunities with CareerForge.";
@@ -44,7 +49,7 @@ export default function RootLayout({
 }>) {
   return (
     // Extensions can add document-wrapper attributes; app descendants keep hydration checks.
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang="en" className={sans.variable} suppressHydrationWarning data-scroll-behavior="smooth">
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body suppressHydrationWarning>
         <div className="site-layer">{children}</div>

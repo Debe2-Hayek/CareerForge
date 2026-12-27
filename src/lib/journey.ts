@@ -45,20 +45,20 @@ export function journey(input: JourneyInput): Journey {
   if (!flags.profile) {
     const step = missing[0];
     action = step
-      ? { eyebrow: "NEXT STEP · ABOUT 2 MINUTES", title: step.label, text: `${step.detail} It is the base for every match and check.`, href: anchor(step.href), label: "Do it now" }
-      : { eyebrow: "NEXT STEP", title: "Open your profile", text: "Your profile could not be checked just now. Open it to continue.", href: "/account", label: "Open profile" };
+      ? { eyebrow: "Next step · about 2 minutes", title: step.label, text: `${step.detail} It is the base for every match and check.`, href: anchor(step.href), label: "Do it now" }
+      : { eyebrow: "Next step", title: "Open your profile", text: "Your profile could not be checked just now. Open it to continue.", href: "/account", label: "Open profile" };
   } else if (!flags.prove) {
     action = input.proofSent > 0
-      ? { eyebrow: "WHILE A REVIEWER CHECKS YOUR PROOF", title: "Prove a skill in a few minutes", text: "A passed skill check gives a skill a Verified badge straight away. No time limit.", href: "/skill-checks", label: "Take a skill check" }
-      : { eyebrow: "NEXT STEP · ABOUT 2 MINUTES", title: "Send your first proof", text: "A photo of a diploma or certificate is enough. A reviewer checks it and the fact gets a ✓ employers can trust.", href: "/account/verification", label: "Add proof" };
+      ? { eyebrow: "While a reviewer checks your proof", title: "Prove a skill in a few minutes", text: "A passed skill check gives a skill a Verified badge straight away. No time limit.", href: "/skill-checks", label: "Take a skill check" }
+      : { eyebrow: "Next step · about 2 minutes", title: "Send your first proof", text: "A photo of a diploma or certificate is enough. A reviewer checks it and the fact gets a ✓ employers can trust.", href: "/account/verification", label: "Add proof" };
   } else if (!flags.direction) {
-    action = { eyebrow: "NEXT STEP", title: "See which careers fit you", text: "Compare your profile with every career path, then start the free roadmap for the one you choose.", href: "/career-analysis", label: "Find my direction" };
+    action = { eyebrow: "Next step", title: "See which careers fit you", text: "Compare your profile with every career path, then start the free roadmap for the one you choose.", href: "/career-analysis", label: "Find my direction" };
   } else if (!flags.apply) {
     action = input.tracked > 0
-      ? { eyebrow: "NEXT STEP", title: "Check your fit, then apply", text: "See how your CV matches a saved job and what to fix before you apply.", href: "/cv-analysis", label: "Analyse my CV" }
-      : { eyebrow: "NEXT STEP", title: "Find jobs that match you", text: "Live openings ranked by how well your skills match.", href: "/jobs", label: "Explore jobs" };
+      ? { eyebrow: "Next step", title: "Check your fit, then apply", text: "See how your CV matches a saved job and what to fix before you apply.", href: "/cv-analysis", label: "Analyse my CV" }
+      : { eyebrow: "Next step", title: "Find jobs that match you", text: "Live openings ranked by how well your skills match.", href: "/jobs", label: "Explore jobs" };
   } else {
-    action = { eyebrow: "ALL FOUR STEPS DONE", title: "Share your checked profile", text: "Turn on your checked-profile link and put it on your CV, so employers see what CareerForge verified.", href: "/account/verification", label: "Share my proof" };
+    action = { eyebrow: "All four steps done", title: "Share your checked profile", text: "Turn on your checked-profile link and put it on your CV, so employers see what CareerForge verified.", href: "/account/verification", label: "Share my proof" };
   }
   return { steps, done: steps.filter(step => step.state === "done").length, current, action };
 }

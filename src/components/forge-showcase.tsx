@@ -119,7 +119,7 @@ export function ForgeShowcase() {
     onPointerEnter={event => { if (event.pointerType === "mouse") setHeld(true); }} onPointerLeave={() => setHeld(false)}>
     <div className="lp-forge-grid">
       <div className="lp-forge-copy lp-reveal">
-        <p className="eyebrow">THE FORGE</p>
+        <p className="eyebrow">The forge</p>
         <h2 id="forge-title">Bring your documents.<br /><span className="lp-gradient">Leave with proof.</span></h2>
         <p>CareerForge turns what you have (a CV, a diploma, the skills you practised) into a profile employers can check.</p>
         <div className="fw-steps" role="tablist" aria-label="How a profile becomes proof">

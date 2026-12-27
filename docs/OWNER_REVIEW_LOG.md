@@ -14,6 +14,29 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## A calmer look, and a new homepage strip
+- **What:** the homepage and every page of the app share one calm style: one clear font, soft panels instead of outlined
+  boxes, round buttons, labels in normal letters and more space. The ideas come from studying Mobbin; its pictures and words
+  are not used.
+- **Homepage:** the numbered slider is replaced by a strip like the one in your recording. A sentence types itself ("Find a
+  job that fits me"), example screens drift past, and they blur into the next set when the sentence changes.
+- **Where:** the homepage, then any page after signing in. Dark and light.
+- **How to try:** open the homepage, scroll to "Say what you need next." and press "Turn my notes into a CV". The round
+  button beside it pauses the strip.
+- **Kept:** the side menu, the moving background, the workshops ring, the Forge and the profile ring.
+- **Remember:** the people and companies on the example screens are invented, and the page says so.
+- **Status:** Ready. No database step.
+
+**Instructor questions**
+1. *Why one stylesheet loaded last (`src/app/calm.css`)?* Shape and type are decided in one place, so every page stays the same
+   and one file shows the whole style.
+2. *How does the light theme work?* The build adds a light colour beside each dark one (`postcss/light-theme.cjs`), and tests
+   check that text keeps enough contrast.
+3. *What if someone cannot watch moving things?* With "reduce motion" on their device the strip stands still and can be
+   scrolled by hand. Everyone has a pause button.
+4. *Does the font slow the page or tell another company who visits?* No. It is served from CareerForge itself, and only the
+   letters a page needs are loaded.
+
 ## Job search understands similar words
 - **What:** searching "nurse" also finds "Nursing" and "Infirmier"; "lawyer" also finds "Legal Counsel". 28 common jobs are covered.
 - **Where:** the search box in Find opportunities.
@@ -21,7 +44,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Also:** the automatic job refresh now checks that it talks to the real database server.
 - **Admins:** one university account was made an admin on 23 November for reviewing proof. It is a student again since
   27 December; the only admin on the live site is the separate admin account.
-- **Status:** Ready. Needs its database step (`202612270003_job_search_words.sql`) on the live database before merging.
+- **Status:** Live (PR #65, 27 December 2026).
 
 ## Jobs from eight sources, matched to each person
 - **What:** Find opportunities now holds about 3,800 real jobs in 18 fields, not only technology: Lebanon, the region, remote

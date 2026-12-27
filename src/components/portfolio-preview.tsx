@@ -6,7 +6,7 @@ export function PortfolioPreview({ snapshot, publishedAt, headingLevel = 2 }: { 
   const sections = [["About", profile.bio], ["Featured project", profile.project], ["Education", profile.education]];
   return <article className={`portfolio-sheet portfolio-${template}`} aria-label={publishedAt ? "Published portfolio" : "Portfolio preview"}>
     <header className="portfolio-identity">
-      <p className="eyebrow">PORTFOLIO</p>
+      <p className="eyebrow">Portfolio</p>
       <NameHeading>{profile.name || "Save your name in your profile to begin."}</NameHeading>
       {profile.headline.trim() && <p className="portfolio-headline">{profile.headline}</p>}
       {profile.location.trim() && <p className="portfolio-location">{profile.location}</p>}

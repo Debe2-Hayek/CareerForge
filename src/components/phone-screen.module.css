@@ -1,0 +1,19 @@
+.phone { display: flex; flex-direction: column; min-width: 0; height: 100%; padding: 14px 18px 0; overflow: hidden; border-radius: 30px 30px 0 0; background: var(--paper); box-shadow: 0 0 0 1px light-dark(#0000000f, #ffffff12), 0 24px 50px -20px #00000059; font-size: 12px; line-height: 1.4; text-align: left; }
+.status { display: flex; justify-content: flex-end; align-items: center; gap: 6px; min-height: 26px; margin-bottom: 14px; font-size: 11px; }
+.status b { font-weight: 600; }
+.status i { width: 18px; height: 9px; border-radius: 3px; background: currentColor; }
+.title { font-size: 19px; font-weight: 650; letter-spacing: -.03em; line-height: 1.2; }
+.note { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.ring { display: grid; place-items: center; align-self: center; width: 96px; height: 96px; margin: 0 0 14px; border-radius: 50%; background: radial-gradient(closest-side, var(--paper) 79%, transparent 80%), conic-gradient(var(--green) calc(var(--p) * 1%), var(--raised) 0); }
+.ring b { font-size: 21px; font-weight: 650; letter-spacing: -.03em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.chips i { padding: 6px 11px; border-radius: 99px; background: var(--raised); font-style: normal; font-weight: 500; }
+.chips i[data-on] { background: var(--green); color: var(--accent-ink); }
+.rows { display: grid; gap: 7px; margin-top: 14px; }
+.rows > span { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 13px; background: var(--raised); }
+.rows i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: light-dark(#dcdcdc, #3a3d39); font-size: 11px; font-style: normal; font-weight: 700; }
+.rows [data-mark="yes"] i, .rows [data-mark="on"] i { background: var(--green); color: var(--accent-ink); }
+.rows > span > span { display: grid; min-width: 0; }
+.rows b { font-weight: 600; }
+.rows small { color: var(--muted); font-size: 11px; }
+.action { margin-top: 14px; padding: 11px; border-radius: 99px; background: var(--green); color: var(--accent-ink); font-weight: 600; text-align: center; }

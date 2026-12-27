@@ -18,7 +18,7 @@ export default async function CertificateCheck({ params }: { params: Promise<{ i
       <header className="trust-hero">
         <div className="trust-brand"><Link href="/">CareerForge<span>.</span></Link>
           <span className="trust-seal" data-revoked={revoked ? "yes" : "no"}><span aria-hidden="true">{revoked ? "✗" : "✓"}</span> {revoked ? "Revoked" : "Valid certificate"}</span></div>
-        <p className="eyebrow">{kindLabel[certificate.kind].toUpperCase()}</p>
+        <p className="eyebrow">{kindLabel[certificate.kind]}</p>
         <h1>{certificate.workshop.title}</h1>
         <p className="trust-headline">{certificate.holderName ? <>Issued to <strong>{certificate.holderName}</strong></> : "The holder chose not to show their name on this check."}</p>
         {revoked && <p className="certificate-revoked" role="alert">This certificate was revoked by CareerForge on {formatDay(certificate.revokedAt!)} and is no longer valid.</p>}

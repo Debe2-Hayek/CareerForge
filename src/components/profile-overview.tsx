@@ -14,7 +14,7 @@ export function ProfileOverview({ profile, counts }: { profile: AccountProfile; 
     <div className="overview-identity">
       <div className="overview-avatar" aria-hidden="true">{initials}</div>
       <div>
-        <p className="eyebrow">YOUR PRIVATE PROFILE</p>
+        <p className="eyebrow">Your private profile</p>
         <h2>{profile.name || "Your name. Your next chapter."}</h2>
         <p>{profile.headline || "Add a headline: the role you are working toward."}</p>
         {profile.location && <small>⌖ {profile.location}</small>}

@@ -113,7 +113,7 @@
 .ringTrack i { display: block; height: 100%; border-radius: 9px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
 .ringTrack i[data-running] { animation: fill 5s linear forwards; }
 @keyframes fill { to { transform: scaleX(1); } }
-.ringArrow { position: absolute; z-index: 4; left: 8px; top: 46%; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--ink); opacity: 0; pointer-events: none; }
+.ringArrow { position: absolute; z-index: 4; left: 8px; top: 46%; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: var(--plane); color: var(--ink); opacity: 0; pointer-events: none; }
 .ringArrow[data-next] { left: auto; right: 8px; }
 .ringArrow[data-next] svg { transform: scaleX(-1); }
 .ringArrow:focus-visible { opacity: 1; pointer-events: auto; }
@@ -141,14 +141,14 @@
 
 /* ---------- Search and filters ---------- */
 .tools { display: flex; gap: 10px; }
-.search { flex: 1; display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 50px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); transition: border-color .18s; }
+.search { flex: 1; display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 50px; padding: 0 16px; border: 1px solid transparent; border-radius: 20px; background: var(--plane); color: var(--muted); transition: border-color .18s; }
 .search:focus-within { border-color: var(--accent); }
 .search svg { flex: none; }
 .search input { flex: 1; width: 0; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; }
 .search input:focus-visible { outline: none; }
 .search input::placeholder { color: var(--muted); }
 .filter { position: relative; }
-.filterButton { display: inline-flex; align-items: center; gap: 9px; height: 50px; padding: 0 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--soft); font-size: 14.5px; font-weight: 500; cursor: pointer; transition: border-color .18s, color .18s; }
+.filterButton { display: inline-flex; align-items: center; gap: 9px; height: 50px; padding: 0 17px; border: 1px solid transparent; border-radius: 20px; background: var(--plane); color: var(--soft); font-size: 14.5px; font-weight: 500; cursor: pointer; transition: border-color .18s, color .18s; }
 .filterButton:hover, .filterButton[aria-expanded="true"] { border-color: var(--line-strong); color: var(--ink); }
 .filterButton b { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: #12190c; font-size: 12px; line-height: 20px; text-align: center; }
 .popover { position: absolute; z-index: 30; top: calc(100% + 10px); right: 0; display: grid; gap: 20px; width: min(420px, calc(100vw - 40px)); padding: 20px; border: 1px solid var(--line-strong); border-radius: 18px; background: #11160f; box-shadow: 0 24px 60px #000a; outline: none; }
@@ -175,7 +175,7 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 284px), 1fr)); gap: 18px 16px; margin: 0; padding: 0; list-style: none; }
 .grid > li { animation: rise .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-.card { position: relative; display: flex; flex-direction: column; height: 100%; padding: 0 19px 15px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); transition: transform .28s cubic-bezier(.2, .8, .3, 1), border-color .2s, box-shadow .28s; }
+.card { position: relative; display: flex; flex-direction: column; height: 100%; padding: 0 19px 15px; border: 1px solid transparent; border-radius: 20px; background: var(--plane); transition: transform .28s cubic-bezier(.2, .8, .3, 1), border-color .2s, box-shadow .28s; }
 .card:hover, .card:focus-within { border-color: color-mix(in srgb, var(--accent) 62%, transparent); box-shadow: 0 24px 46px -26px color-mix(in srgb, var(--accent) 72%, #000); }
 .card:hover { transform: translateY(-5px); }
 .cover { position: relative; aspect-ratio: 16 / 9; margin: 0 -19px; overflow: hidden; border-radius: 19px 19px 0 0; }

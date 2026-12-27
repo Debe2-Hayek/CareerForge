@@ -1,13 +1,16 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { LandingNav } from "./landing-nav";
 import { Spotlight } from "./spotlight";
 import { ForgeShowcase } from "./forge-showcase";
-import { FeatureSlider, type Feature } from "./feature-slider";
+import type { IconName } from "./app-icons";
+import { PhoneScreen } from "./phone-screen";
+import { ScreenSearch, type Wish } from "./screen-search";
 import { DemoAssistant, DemoChecks, DemoCv, DemoJobs, DemoLearning, DemoPortfolio, DemoProfile, DemoTracker, DemoWorkshops } from "./feature-demos";
 import { roadmaps, roleRoadmaps, skillRoadmaps, topicCount } from "@/lib/roadmaps/catalog";
 import { curatedWorkshops } from "@/data/workshops/curated";
 import { statuses } from "@/lib/demo-workspace";
+import { fieldKeys } from "@/lib/jobs/fields";
 
 const glyphs = {
   profile: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-3a8 6 0 0 1 16 0v3",
@@ -26,7 +29,7 @@ const marqueeItems = ["Verified profile", "Skill checks", "Document check", "CV 
 
 const steps = [
   { n: "01", icon: "profile", title: "Build your profile", text: "Education, work, skills and languages in one private account. A CV can fill it in for you." },
-  { n: "02", icon: "checks", title: "Prove it", text: "Send proof, pass timed skill checks and earn workshop certificates. Each fact gets a badge." },
+  { n: "02", icon: "checks", title: "Prove it", text: "Send proof, pass skill checks and earn workshop certificates. Each fact gets a badge." },
   { n: "03", icon: "compass", title: "Choose a direction", text: "See which careers fit you, what you already have and the free path to the rest." },
   { n: "04", icon: "jobs", title: "Apply with proof", text: "Match live jobs, fix the gaps, and share a checked-profile link employers can trust." }
 ] as const;
@@ -51,8 +54,8 @@ function HeroMock() {
       <div className="lp-card-bar"><span className="lp-dots"><i /><i /><i /></span><span>sample profile / illustration</span></div>
       <div className="lp-card-body">
         <div className="lp-identity">
-          <span className="lp-avatar">AM</span>
-          <div><strong>Alex Morgan</strong><small>Junior front-end developer</small></div>
+          <span className="lp-avatar">KN</span>
+          <div><strong>Karim Nassar</strong><small>Junior full-stack developer</small></div>
           <div className="lp-ring">
             <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" className="lp-ring-track" /><circle cx="32" cy="32" r="26" className="lp-ring-value" /></svg>
             <span>3/4</span>
@@ -66,42 +69,62 @@ function HeroMock() {
         </div>
       </div>
     </div>
-    <div className="lp-float lp-float-cv" aria-hidden="true"><b>Alex Morgan</b><i /><i /><i className="short" /><i /><i className="short" /></div>
+    <div className="lp-float lp-float-cv" aria-hidden="true"><b>Karim Nassar</b><i /><i /><i className="short" /><i /><i className="short" /></div>
     <div className="lp-float lp-float-status" aria-hidden="true"><span className="status-dot status-interview" /><div><strong>Interview</strong><small>Demo role · Junior Web Developer</small></div></div>
   </div>;
 }
 
-// The tools in the homepage slider, each with a live-looking example of the tool and a way in.
+/** Where a tool's 3D emblem (CC0 3dicons) sits on a small tile inside the headline. */
+function Tile({ names }: { names: string[] }) {
+  return <span className="lp-inline" aria-hidden="true">{names.map((name, i) => <i key={name} style={vars({ "--obj": `url(/media/results/${name}.webp)`, "--i": String(i) })} />)}</span>;
+}
+
 // True numbers, read from the app's own data when the page is built.
 const topics = roadmaps.reduce((sum, roadmap) => sum + topicCount(roadmap), 0).toLocaleString("en");
-const tools: Feature[] = [
-  { id: "profile", tab: "Profile", accent: "#c6e49e", stat: { value: "4", label: "kinds of fact you can prove: degrees, jobs, skills, languages" }, href: "/account", cta: "Build your profile",
-    title: "A profile employers can trust", text: "Everything about you in one private place, and every claim can carry proof that a reviewer checks.",
-    points: ["Fill it in minutes: the AI reads your CV", "Badges show what is checked and what is not", "Only you can see it until you choose to share"], demo: <DemoProfile /> },
-  { id: "checks", tab: "Skill checks", accent: "#7fd6c2", stat: { value: "5", label: "questions in each check, with no time limit" }, href: "/skill-checks", cta: "Take a skill check",
-    title: "Prove a skill, get a ✓", text: "Short checks written and approved by reviewers, with no time limit. Pass one and the skill is Verified everywhere it appears.",
-    points: ["A new question order on every attempt", "A pass shows on your CV and portfolio", "Not yet? Learn the gap and try again in 24 hours"], demo: <DemoChecks /> },
-  { id: "learning", tab: "Roadmaps", accent: "#a6e3a1", stat: { value: String(roadmaps.length), label: `free roadmaps with ${topics} topics` }, href: "/learning-roadmap", cta: "Start learning",
-    title: "Know exactly what to learn next", text: `${roleRoadmaps.length} career paths and ${skillRoadmaps.length} skills, step by step, each with free courses and a project to build.`,
-    points: ["Pick a career; see every step in order", "Free courses only, checked links", "Your progress saves to your account"], demo: <DemoLearning /> },
-  { id: "workshops", tab: "Workshops", accent: "#ffd27a", stat: { value: String(curatedWorkshops.length), label: "free hands-on workshops" }, href: "/workshops", cta: "Browse workshops",
-    title: "Workshops that end in a certificate", text: "Live and self-paced sessions with trainers. Pass one and get a certificate anyone can check with a QR code.",
-    points: ["Scored by the trainer, not self-reported", "A public page proves it is genuine", "Adds a checked fact to your profile"], demo: <DemoWorkshops /> },
-  { id: "cv", tab: "CV", accent: "#f0d48a", stat: { value: "3", label: "CV styles, including one for online forms (ATS)" }, href: "/documents", cta: "Make your CV",
-    title: "A clean CV from rough notes", text: "Write a few lines the way you would tell a friend. The AI turns them into a print-ready A4 CV you can edit word by word.",
-    points: ["Download as PDF in one click", "Proven skills keep their ✓", "Nothing invented: only what you wrote"], demo: <DemoCv /> },
-  { id: "jobs", tab: "Jobs", accent: "#8cc8ff", stat: { value: "3", label: "markets: Lebanon, the region and remote" }, href: "/jobs", cta: "Find jobs",
-    title: "Jobs ranked by how well you fit", text: "Live openings scored against your profile, with the missing skills spelled out so you know what to close.",
-    points: ["See your match before you apply", "Missing skills link straight to a roadmap", "Save a job to track it"], demo: <DemoJobs /> },
-  { id: "tracker", tab: "Applications", accent: "#ffad8f", stat: { value: String(statuses.length), label: "stages, from saved to offer" }, href: "/applications", cta: "Track applications",
-    title: "Every application in one place", text: "Follow each application from saved to offer, with notes and dates, so nothing slips.",
-    points: ["Move a job along as it happens", "Notes and dates stay with each job", "Private to your account"], demo: <DemoTracker /> },
-  { id: "assistant", tab: "AI assistant", accent: "#b8a6ff", stat: { value: "20", label: "free questions a day" }, href: "/career-assistant", cta: "Ask the assistant",
-    title: "An AI that knows your profile", text: "Ask about careers, skills or your CV. It answers from what you choose to share, and your chats stay saved.",
-    points: ["Answers point to the right page", "You choose what it can see", "Chats are saved to your account"], demo: <DemoAssistant /> },
-  { id: "portfolio", tab: "Portfolio", accent: "#a99bff", stat: { value: "1", label: "link to your own portfolio website" }, href: "/documents", cta: "Publish a portfolio",
-    title: "Your own portfolio website", text: "The same notes become a one-page website at your own link. Publish when you are ready, take it offline any time.",
-    points: ["Pick colours and light or dark", "Contact buttons and CV download built in", "Only what you publish is public"], demo: <DemoPortfolio /> }
+const tools: { id: string; name: string; href: string; text: string; fact: string }[] = [
+  { id: "profile", name: "Profile", href: "/account", text: "Everything about you in one private place, with proof a reviewer checks.", fact: "Degrees, jobs, skills and languages" },
+  { id: "jobs", name: "Jobs", href: "/jobs", text: "Live openings sorted by how well they fit you, with the reasons.", fact: `${fieldKeys.length - 1} fields, open to everyone` },
+  { id: "learning", name: "Roadmaps", href: "/learning-roadmap", text: `${roleRoadmaps.length} careers and ${skillRoadmaps.length} skills, step by step, with free courses.`, fact: `${topics} topics` },
+  { id: "cv", name: "CV", href: "/documents", text: "Rough notes become a clean CV you can edit word by word and print.", fact: "3 styles, one for online forms" },
+  { id: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions, no time limit. Pass, and the skill is Verified everywhere.", fact: "Try again after 24 hours" },
+  { id: "portfolio", name: "Portfolio", href: "/documents", text: "The same notes become a one-page website at your own link.", fact: "Public only when you publish" },
+  { id: "workshops", name: "Workshops", href: "/workshops", text: "Free hands-on sessions. Certificates carry a code anyone can check.", fact: `${curatedWorkshops.length} workshops` },
+  { id: "tracker", name: "Applications", href: "/applications", text: "Follow every application, with notes and dates, so nothing slips.", fact: `${statuses.length} stages in one view` },
+  { id: "assistant", name: "AI assistant", href: "/career-assistant", text: "Ask about careers, skills or your CV. It names its sources.", fact: "You choose what it can see" }
+];
+
+const wide = (name: string, icon: IconName, view: ReactNode) => ({ name, icon, view });
+const phone = (name: string, icon: IconName, view: ReactNode) => ({ name, icon, view, phone: true });
+// Each sentence has six screens in the same order of sizes: wide, phone, wide, phone, wide, phone.
+const wishes: Wish[] = [
+  { id: "job", text: "Find a job that fits me", href: "/jobs", cta: "Find jobs", screens: [
+    wide("Matched jobs", "jobs", <DemoJobs />),
+    phone("Why it fits", "jobs", <PhoneScreen title="Junior React Developer" note="Cedar Apps · Beirut" chips={[{ text: "Good match", on: true }, { text: "Entry level" }]} rows={[{ title: "React", note: "On your profile", mark: "yes" }, { title: "SQL", note: "Verified", mark: "yes" }, { title: "Docker", note: "Learn it for free", mark: "no" }]} action="Prepare my application" />),
+    wide("Applications", "applications", <DemoTracker />),
+    phone("What you are looking for", "filter", <PhoneScreen title="What are you looking for?" chips={[{ text: "Software", on: true }, { text: "Data" }, { text: "Design" }, { text: "Health" }, { text: "Lebanon", on: true }, { text: "Remote", on: true }, { text: "Full-time" }, { text: "Internship", on: true }]} rows={[{ title: "Jobs like these move up", note: "Nothing is hidden", mark: "yes" }]} action="Save choices" />),
+    wide("Assistant", "assistant", <DemoAssistant />),
+    phone("Application agent", "agent", <PhoneScreen title="Your letter is ready" note="Checked sentence by sentence" rows={[{ title: "Written from your profile", mark: "yes" }, { title: "Reviewed", mark: "yes" }, { title: "You approve it", note: "Nothing is sent by itself", mark: "off" }]} action="Approve" />)] },
+  { id: "proof", text: "Prove what I already know", href: "/skill-checks", cta: "Take a skill check", screens: [
+    wide("Checked profile", "profile", <DemoProfile />),
+    phone("A skill check", "checks", <PhoneScreen title="Which join keeps every row from the left table?" note="Question 3 of 5" rows={[{ title: "LEFT JOIN", mark: "on" }, { title: "INNER JOIN", mark: "off" }, { title: "CROSS JOIN", mark: "off" }]} action="Next" />),
+    wide("Certificate", "workshops", <DemoWorkshops />),
+    phone("Profile strength", "profile", <PhoneScreen ring={80} title="You're getting noticed" rows={[{ title: "Degree reviewed", mark: "yes" }, { title: "SQL verified", mark: "yes" }, { title: "Prove one more skill", mark: "no" }]} />),
+    wide("Verified skill", "shield", <DemoChecks />),
+    phone("Send proof", "shield", <PhoneScreen title="Send your first proof" note="A photo of a diploma is enough" rows={[{ title: "diploma.jpg", note: "Private until reviewed", mark: "yes" }, { title: "A person decides", note: "AI only helps to read it", mark: "yes" }]} action="Send for review" />)] },
+  { id: "cv", text: "Turn my notes into a CV", href: "/documents", cta: "Make my CV", screens: [
+    wide("CV", "cv", <DemoCv />),
+    phone("Rough notes", "cv", <PhoneScreen title="Your notes" note="Write it the way you'd tell a friend"><p className="lp-notes">frontend intern at cedar apps for a year, built react screens, some node and postgres. finished cs in 2025. want a junior job in beirut or remote</p></PhoneScreen>),
+    wide("Portfolio", "portfolio", <DemoPortfolio />),
+    phone("CV analysis", "analysis", <PhoneScreen ring={72} title="Your CV and this job" rows={[{ title: "React, SQL, Git", note: "Matched", mark: "yes" }, { title: "Testing", note: "Missing", mark: "no" }]} />),
+    wide("Checked profile", "profile", <DemoProfile />),
+    phone("Styles", "portfolio", <PhoneScreen title="Pick a style" chips={[{ text: "Modern", on: true }, { text: "Classic" }, { text: "Online forms" }]} rows={[{ title: "Proven skills keep their ✓", mark: "yes" }, { title: "Nothing is invented", mark: "yes" }]} action="Download PDF" />)] },
+  { id: "learn", text: "Show me what to learn next", href: "/learning-roadmap", cta: "Pick a roadmap", screens: [
+    wide("Roadmap", "roadmap", <DemoLearning />),
+    phone("A topic", "roadmap", <PhoneScreen title="SQL joins" note="Backend Developer · step 12" rows={[{ title: "Read the short lesson", mark: "yes" }, { title: "Take a free course", mark: "yes" }, { title: "Build something with it", mark: "off" }]} action="Mark as done" />),
+    wide("Assistant", "assistant", <DemoAssistant />),
+    phone("Project idea", "projects", <PhoneScreen title="Recipe finder" note="Covers 4 topics you still need" rows={[{ title: "Search and filters", mark: "yes" }, { title: "Save favourites", mark: "on" }, { title: "Publish it", mark: "off" }]} action="Adapt with AI" />),
+    wide("Certificate", "workshops", <DemoWorkshops />),
+    phone("Careers", "compass", <PhoneScreen title="Careers that fit you" rows={[{ title: "Frontend Developer", note: "Closest to your skills", mark: "yes" }, { title: "QA Engineer", note: "A short step away", mark: "off" }, { title: "Data Analyst", note: "Builds on SQL", mark: "off" }]} />)] }
 ];
 
 export function PublicHome() {
@@ -112,16 +135,16 @@ export function PublicHome() {
     <main id="main-content" tabIndex={-1}>
       <section className="lp-hero" aria-labelledby="hero-title">
         <div className="lp-hero-copy">
-          <p className="lp-pill"><span className="live-dot" />Your potential. With evidence.</p>
-          <h1 id="hero-title">Build a career you can <span className="lp-gradient">stand behind.</span></h1>
-          <p className="lp-lede">Your profile, skill checks, CV and opportunities. One focused workspace for your next chapter.</p>
+          <h1 id="hero-title">Build a <Tile names={["jobs", "learning", "cv"]} /> career you can <Tile names={["checks", "profile", "workshops"]} /> stand behind.</h1>
+          <p className="lp-lede">Your profile, skill checks, CV and opportunities. One calm place for your next chapter.</p>
           <div className="lp-actions">
-            <Link href="/register" className="button primary">Start your journey <span aria-hidden="true">&#8599;</span></Link>
-            <Link href="/dashboard" className="button lp-ghost">Sign in to your workspace</Link>
+            <Link href="/register" className="button primary">Start your journey</Link>
+            <Link href="/dashboard" className="button lp-ghost">Sign in</Link>
           </div>
-          <ul className="lp-proof"><li>Private by default</li><li>Evidence before claims</li><li>Demo roles, clearly labelled</li></ul>
         </div>
-        <div className="lp-stage"><HeroMock /></div>
+        <div className="lp-stage" aria-label="Example documents" role="group">
+          <div className="lp-side lp-side-a"><DemoCv /></div><HeroMock /><div className="lp-side lp-side-b"><DemoJobs /></div>
+        </div>
       </section>
 
       <div className="lp-marquee" aria-label="What is inside CareerForge">
@@ -133,20 +156,26 @@ export function PublicHome() {
 
       <ForgeShowcase />
 
-      <section className="lp-section lp-inside" id="features" aria-labelledby="features-title">
-        <div className="lp-section-head lp-reveal">
-          <p className="eyebrow">EVERYTHING INSIDE</p>
-          <h2 id="features-title">One workspace. Every next step.</h2>
-          <p>Each part of CareerForge feeds the next, so your CV, your roles and your applications always agree with your profile.</p>
+      <section className="lp-wish" id="features" aria-labelledby="features-title">
+        <div className="lp-say lp-reveal">
+          <h2 id="features-title">Say what you need next.</h2>
+          <p>A job, a proof, a CV or a new skill. It is all in one place, and each part knows about the others.</p>
         </div>
-        <FeatureSlider items={tools} />
-        <p className="lp-more"><Link href="/features" className="text-button">Browse every feature <span aria-hidden="true">&#8599;</span></Link></p>
+        <ScreenSearch wishes={wishes} />
+      </section>
+
+      <section className="lp-section" aria-labelledby="tools-title">
+        <div className="lp-section-head lp-center lp-reveal"><h2 id="tools-title">One workspace.<br />Every next step.</h2></div>
+        <ul className="lp-tools">{tools.map(tool => <li key={tool.id} className="lp-reveal"><Link href={tool.href}>
+          <span className="lp-object" aria-hidden="true" style={vars({ "--obj": `url(/media/results/${tool.id}.webp)` })}><i /></span>
+          <h3>{tool.name}</h3><p>{tool.text}</p><small>{tool.fact}</small>
+        </Link></li>)}</ul>
+        <p className="lp-more"><Link href="/features" className="button lp-ghost">See every feature</Link></p>
       </section>
 
       <section className="lp-section" id="platform" aria-labelledby="platform-title">
         <div className="lp-section-head lp-reveal">
-          <p className="eyebrow">FROM WHAT YOU KNOW TO WHAT COMES NEXT</p>
-          <h2 id="platform-title">Your story, organized.</h2>
+                    <h2 id="platform-title">Your story, organized.</h2>
           <p>Four steps from a blank page to a profile employers can check.</p>
         </div>
         <Spotlight className="lp-steps">
@@ -159,12 +188,10 @@ export function PublicHome() {
         </Spotlight>
       </section>
 
-
       <section className="lp-section" id="principles" aria-labelledby="principles-title">
         <div className="lp-principles">
           <div className="lp-principles-head lp-reveal">
-            <p className="eyebrow">HOW WE BUILD IT</p>
-            <h2 id="principles-title">Claims are easy.<br /><span className="lp-gradient">Evidence is better.</span></h2>
+                        <h2 id="principles-title">Claims are easy.<br /><span className="lp-gradient">Evidence is better.</span></h2>
           </div>
           <div className="lp-principles-list">
             {principles.map(item => <div key={item.n} className="lp-principle lp-reveal"><span>{item.n}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></div>)}
@@ -174,10 +201,9 @@ export function PublicHome() {
 
       <section className="lp-cta" aria-labelledby="cta-title">
         <div className="lp-cta-panel lp-reveal">
-          <p className="eyebrow">YOUR NEXT CHAPTER</p>
-          <h2 id="cta-title">Ready to make it yours?</h2>
+                    <h2 id="cta-title">Ready to make it yours?</h2>
           <p>Create a private account and start with your profile. It takes a few minutes.</p>
-          <div className="lp-actions"><Link className="button primary" href="/register">Create your account <span aria-hidden="true">&#8599;</span></Link><Link className="button lp-ghost" href="/login">Sign in</Link></div>
+          <div className="lp-actions"><Link className="button primary" href="/register">Create your account</Link><Link className="button lp-ghost" href="/login">Sign in</Link></div>
           <p className="lp-caption">Free for students. Demo roles are labelled, AI answers are suggestions, and CareerForge never applies for you.</p>
         </div>
       </section>

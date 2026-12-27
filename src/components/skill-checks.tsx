@@ -51,7 +51,7 @@ export function SkillChecks({ cards, initialSession, focus }: { cards: CheckCard
   return <div className="account-content checks-page">
     <div className="page-heading checks-heading">
       <div>
-        <p className="eyebrow">VERIFICATION · SKILL CHECKS</p>
+        <p className="eyebrow">Verification · skill checks</p>
         <h1>Prove a skill, get a ✓<span>.</span></h1>
         <p>{QUESTION_COUNT} questions on the fundamentals. No time limit. Get {PASS_MARK} right and the skill is Verified on your profile, CV and portfolio.</p>
       </div>

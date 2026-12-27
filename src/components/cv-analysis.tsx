@@ -99,7 +99,7 @@ export function CvAnalysis({ candidate, jobs, initialJobId }: { candidate: Candi
             <span><strong>{analysis.score}<small>%</small></strong>match</span>
           </div>
           <div>
-            <p className="eyebrow">{job.source.toUpperCase()}</p>
+            <p className="eyebrow">{job.source}</p>
             <h2 id="fit-result-title">{job.title}{job.company && <small> · {job.company}</small>}</h2>
             <p className={`fit-label label-${analysis.score >= 75 ? "strong" : analysis.score >= 55 ? "good" : analysis.score >= 35 ? "partial" : "early"}`}>{analysis.label}</p>
             {job.id && <Link href={`/cv-analysis?job=${encodeURIComponent(job.id)}`} className="text-button fit-permalink">Link to this analysis</Link>}

@@ -4,10 +4,10 @@
    written for both themes with light-dark(), so white mode is designed, not converted. */
 
 :root {
-  --field-bg: light-dark(#ffffff, #10170d);
-  --field-bg-hover: light-dark(#fcfcfb, #131b10);
-  --field-line: light-dark(#d4d4ce, #34432b);
-  --field-line-hover: light-dark(#a6a69e, #4f6541);
+  --field-bg: light-dark(#ffffff, #121412);
+  --field-bg-hover: light-dark(#fcfcfb, #171917);
+  --field-line: light-dark(#deded9, #30342f);
+  --field-line-hover: light-dark(#a6a69e, #525a4e);
   --field-focus: light-dark(#111111, #c6e49e);
   --field-ring: light-dark(#11111117, #c6e49e26);
   --field-placeholder: light-dark(#8b8b85, #7d8f6d);

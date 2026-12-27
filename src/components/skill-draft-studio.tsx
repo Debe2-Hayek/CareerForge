@@ -55,7 +55,7 @@ function DraftEditor({ draft, onChanged }: { draft: DraftRow; onChanged: (text: 
   return <article className="panel draft-card" aria-labelledby={`draft-${draft.id}`}>
     <header className="draft-head">
       <div>
-        <p className="eyebrow">DRAFT · {draft.model ? (testAi ? "TEST AI, NOT REAL" : "AI-DRAFTED, NEEDS YOUR REVIEW") : "WRITTEN BY HAND"}</p>
+        <p className="eyebrow">Draft · {draft.model ? (testAi ? "Test AI, not real" : "AI-drafted, needs your review") : "Written by hand"}</p>
         <h3 id={`draft-${draft.id}`}>{draft.skill}{draft.focus && <small> · {draft.focus}</small>}</h3>
       </div>
       <div className={`draft-health${review.errors.length ? " has-errors" : ""}`} role="status">
@@ -119,9 +119,9 @@ export function SkillDraftStudio({ drafts, live }: { drafts: DraftRow[]; live: B
   return <div className="skill-studio">
     <section className="panel studio-new" aria-labelledby="studio-new-title">
       <div>
-        <p className="eyebrow">NEW CHECK</p>
+        <p className="eyebrow">New check</p>
         <h2 id="studio-new-title">Draft 5 questions for any skill</h2>
-        <p>The AI writes practical questions with three options and an explanation. You edit and approve them; nothing reaches students until you publish. Students get 10 minutes (100 with extended time) and need 4 of 5 to pass.</p>
+        <p>The AI writes practical questions with three options and an explanation. You edit and approve them; nothing reaches students until you publish. Students have no time limit and need 4 of 5 to pass.</p>
       </div>
       <form className="studio-form" onSubmit={event => start(event, "generate")}>
         <label>Skill<input value={skill} onChange={event => setSkill(event.target.value)} maxLength={60} placeholder="Python, Docker, Excel, Figma…" required /></label>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { suggestTeaches } from "@/lib/academic/course-skills";
-import { courseStatuses, resultOf, scales, seasons, showAverage, type Course, type CourseFields, type DegreePlan, type Scale } from "@/lib/academic/model";
+import { courseStatuses, offerSeasons, resultOf, scales, seasons, showAverage, type Course, type CourseFields, type DegreePlan, type Scale } from "@/lib/academic/model";
 import { readCourseList } from "@/lib/academic/paste";
 import type { Planner } from "@/lib/academic/server";
 import styles from "./academic-planner.module.css";
@@ -14,7 +14,7 @@ const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
 const list = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
 
 /** Sends one change, reloads the page's data, and keeps the problem to show when it was refused. */
-function useSave(onDone?: () => void) {
+export function useSave(onDone?: () => void) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [problem, setProblem] = useState("");
@@ -41,7 +41,7 @@ export function PlanForm({ start, saved, onDone }: { start?: { program: string; 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget), text = (name: string) => String(fields.get(name) ?? "");
-    send("PUT", "/api/v1/courses/plan", { revision: saved?.revision ?? null, plan: { program: text("program"), institution: text("institution"), requiredCredits: Number(text("required")), scale, passMark: Number(pass), repeatRule: text("repeat"), targetCareer: saved?.targetCareer ?? null } });
+    send("PUT", "/api/v1/courses/plan", { revision: saved?.revision ?? null, plan: { program: text("program"), institution: text("institution"), requiredCredits: Number(text("required")), scale, passMark: Number(pass), repeatRule: text("repeat"), targetCareer: saved?.targetCareer ?? null, termCredits: saved?.termCredits ?? 15, summerCredits: saved?.summerCredits ?? 0 } });
   }
   return <form className={saved ? styles.form : `${styles.form} ${styles.card}`} onSubmit={submit}>
     {!saved && <h2 className={styles.title}>Start with your degree</h2>}
@@ -80,7 +80,7 @@ function CourseForm({ course, plan, onClose }: { course: Course | null; plan: De
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget), text = (name: string) => String(fields.get(name) ?? "").trim();
-    const body: CourseFields = { code: text("code"), name: text("name"), credits: Number(text("credits")), status, grade: finished && text("grade") ? text("grade") : null, term: text("season") ? `${text("season")} ${text("year")}` : null, kind: text("kind") as CourseFields["kind"], teaches: list(teaches), requires: list(text("requires")) };
+    const body: CourseFields = { code: text("code"), name: text("name"), credits: Number(text("credits")), status, grade: finished && text("grade") ? text("grade") : null, term: text("season") ? `${text("season")} ${text("year")}` : null, kind: text("kind") as CourseFields["kind"], teaches: list(teaches), requires: list(text("requires")), offered: offerSeasons.filter(item => fields.has(`offered-${item}`)) };
     if (course) send("PATCH", `/api/v1/courses/${course.id}`, { revision: course.revision, course: body }); else send("POST", "/api/v1/courses", { courses: [body] });
   }
   return <Dialog title={course ? "Edit course" : "Add a course"} onClose={onClose}><form className={styles.form} onSubmit={submit}>
@@ -95,6 +95,7 @@ function CourseForm({ course, plan, onClose }: { course: Course | null; plan: De
       <Field label="Type"><select name="kind" defaultValue={course?.kind ?? "required"}><option value="required">Required</option><option value="elective">Elective</option></select></Field>
       <Field label="What it teaches" hint="Suggested from the name. Change it to match your course. Separate with commas." wide><textarea rows={2} maxLength={900} value={teaches} onChange={event => { setTeaches(event.target.value); setOwn(true); }} /></Field>
       <Field label="Needs first" hint="Codes of the courses you must pass before this one, separated by commas." wide><input name="requires" maxLength={120} defaultValue={course?.requires.join(", ")} placeholder="CS201" /></Field>
+      <fieldset className={`${styles.wide} ${styles.offered}`}><legend>Offered in</legend>{offerSeasons.map(item => <label key={item}><input type="checkbox" name={`offered-${item}`} defaultChecked={course?.offered.includes(item)} />{item}</label>)}<small>Leave empty if it runs every term. A course that runs once a year makes a failed one cost a full year.</small></fieldset>
     </div>
     {problem && <p className={styles.problem} role="alert">{problem}</p>}
     <div className={styles.buttons}><button className="button primary" disabled={busy}>{busy ? "Saving…" : "Save course"}</button>{course && <button type="button" className="button soft" disabled={busy} onClick={() => { if (window.confirm(`Remove ${course.name} from your plan?`)) send("DELETE", `/api/v1/courses/${course.id}`, { revision: course.revision }); }}>Remove</button>}</div>
@@ -139,6 +140,7 @@ export function AcademicPlanner({ plan, courses, progress, career, careers, next
       <div className={styles.bar} role="img" aria-label={segments.map(([, label, value]) => `${label}: ${value} credits`).join(", ")}>{segments.map(([id, label, value]) => progress.bars[id] > 0 && <i key={id} data-part={id} style={{ width: `${progress.bars[id]}%` }} title={`${label}: ${credits(value)}`} />)}</div>
       <ul className={styles.legend} aria-hidden="true">{segments.map(([id, label, value]) => <li key={id}><i data-part={id} />{label} <b>{value}</b></li>)}</ul>
       {progress.repeats.length > 0 && <p className={styles.repeat}>Still to pass: {progress.repeats.map(course => course.code || course.name).join(", ")}. {progress.repeats.length === 1 ? "It is" : "They are"} required and not planned again yet.</p>}
+      {(progress.planned > 0 || progress.current > 0 || progress.repeats.length > 0) && <p className={styles.repeat}><Link href="/graduation-simulator">See when you graduate, and what one failed course would change</Link></p>}
     </section>
 
     {courses.length === 0 ? <section className={`${styles.card} ${styles.empty}`}><h2 className={styles.title}>Add your courses</h2><p className={styles.note}>Paste the list from your transcript, then add the courses you still have to take.</p><div className={styles.buttons}><button type="button" className="button primary" onClick={() => setOpen("paste")}>Paste a list</button><button type="button" className="button soft" onClick={() => setOpen("new")}>Add one course</button></div></section> : <>

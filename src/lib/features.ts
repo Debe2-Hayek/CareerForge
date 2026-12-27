@@ -23,21 +23,8 @@ export const features: readonly Feature[] = [
   { id: "application-agent", label: "Application agent", href: "/application-agent", icon: "agent", group: "Applications", module: "M7", status: "Pilot", description: "Prepares CV text and a cover letter for a job you saved, using only facts from your profile. You approve it, then practise sending it to a fictional employer. Real employers get nothing." },
   { id: "application-insights", label: "Application insights", href: "/application-insights", icon: "outcomes", group: "Applications", module: "M7", status: "Available", description: "See who replies, where your applications stop and what to do next, counted from your own tracker." },
   { id: "career-assistant", label: "AI assistant", href: "/career-assistant", icon: "assistant", group: "Explore", module: "M9", status: "Pilot", description: "Ask career questions. Answers name their sources in CareerForge's roadmaps and use only the parts of your profile you choose to share." },
-  { id: "graduation-simulator", label: "Graduation simulator", href: "/graduation-simulator", icon: "simulator", group: "Explore", module: "M8", status: "Stretch", description: "Explore how course delays could affect your graduation plan." },
+  { id: "graduation-simulator", label: "Graduation simulator", href: "/graduation-simulator", icon: "simulator", group: "Learning", module: "M8", status: "Available", description: "See when you graduate, and what failing or delaying a course would change." },
 ];
-export type PlannedFeature = Feature & { steps: readonly [string, string, string]; prerequisite: string; startHref: string; startLabel: string };
-const plans: Record<string, Pick<PlannedFeature, "steps" | "prerequisite" | "startHref" | "startLabel">> = {
-  "career-analysis": { steps: ["Choose a target career and its requirements.", "Compute ranked matches and Critical, Important or Optional skill gaps.", "Save results and explain the evidence behind each score."], prerequisite: "A richer profile and a maintained career/skill taxonomy are needed before personalized results can be produced.", startHref: "/account", startLabel: "Build your profile" },
-  "cv-analysis": { steps: ["Upload a private PDF or DOCX and select a target role.", "Compute compatibility from skills, experience, projects and education.", "Explain gaps and suggest improvements grounded in your records."], prerequisite: "Secure document storage, parsing and a deterministic scoring engine are required. Document upload is not available yet.", startHref: "/cv/saved", startLabel: "Open your current CV" },
-  "career-assistant": { steps: ["Choose what profile context to include.", "Ask a career question using your own records.", "Receive a grounded answer with clear limitations."], prerequisite: "This is an M9 stretch feature after the core modules. A private, grounded conversation service is not connected.", startHref: "/account", startLabel: "Review your profile" },
-  "graduation-simulator": { steps: ["Start from your courses and prerequisites.", "Model a delayed or failed course as a scenario.", "Compare the effect on your graduation timeline."], prerequisite: "The Academic planner now holds your courses and what each one needs first. The simulator itself is not built yet, so no graduation date is predicted yet.", startHref: "/academic-planner", startLabel: "Open the Academic planner" },
-};
-export const plannedFeatures: readonly PlannedFeature[] = features.filter(feature => feature.status === "Planned" || feature.status === "Stretch").map(feature => ({ ...feature, ...plans[feature.id] }));
-export function getPlannedFeature(id: string): PlannedFeature {
-  const feature = plannedFeatures.find(feature => feature.id === id);
-  if (!feature) throw new Error("Unknown feature definition");
-  return feature;
-}
 export function isPrivateFeaturePath(path: string): boolean {
   return path === "/features" || path === "/admin" || path.startsWith("/admin/") || path.startsWith("/account/") || path.startsWith("/learning-roadmap/") || path === "/cv" || path === "/portfolio" || path.startsWith("/cv/") || path.startsWith("/portfolio/") || features.some(feature => feature.href === path);
 }

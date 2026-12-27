@@ -13,6 +13,7 @@ export type CourseStatus = (typeof courseStatuses)[number];
 export const scales = { "100": { label: "Out of 100", max: 100, pass: 60 }, "20": { label: "Out of 20", max: 20, pass: 10 }, "4": { label: "Out of 4.0", max: 4, pass: 1 }, letter: { label: "Letters (A to F)", max: 4, pass: 1 } } as const;
 export type Scale = keyof typeof scales;
 const letters: Record<string, number> = { "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, "D-": .7, F: 0 };
+export const offerSeasons = ["Fall", "Spring", "Summer"] as const;
 export const seasons = ["Winter", "Spring", "Summer", "Fall"] as const;
 
 export const cleanCode = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -21,14 +22,18 @@ const code = z.string().max(40).transform(cleanCode).pipe(z.string().max(12));
 const half = (max: number, min = 0) => z.number().min(min).max(max).refine(value => Number.isInteger(value * 10), "Use at most one decimal.");
 export const planSchema = z.object({
   program: line(160).pipe(z.string().min(1)), institution: line(160).default(""), requiredCredits: half(600, .5), scale: z.enum(Object.keys(scales) as [Scale, ...Scale[]]),
-  passMark: z.number().min(0).refine(value => Number.isInteger(Math.round(value * 1e6) / 1e4)), repeatRule: z.enum(["last", "best", "all"]), targetCareer: z.string().regex(/^[a-z0-9-]{1,60}$/).nullable()
+  passMark: z.number().min(0).refine(value => Number.isInteger(Math.round(value * 1e6) / 1e4)), repeatRule: z.enum(["last", "best", "all"]), targetCareer: z.string().regex(/^[a-z0-9-]{1,60}$/).nullable(),
+  /** The most credits in a Fall or Spring term, and in a Summer (0: no Summer courses). */
+  termCredits: half(60, 1).default(15), summerCredits: half(60).default(0)
 }).strict().refine(plan => plan.passMark <= scales[plan.scale].max, { message: "The pass mark is higher than the best grade." });
 export type DegreePlan = z.infer<typeof planSchema>;
 
 export const courseSchema = z.object({
   code: code.default(""), name: line(160).pipe(z.string().min(1)), credits: half(60), status: z.enum(courseStatuses),
   grade: z.string().trim().toUpperCase().regex(/^(\d{1,3}(\.\d{1,2})?|[ABCD][+-]?|F)$/).nullable(), term: z.string().regex(/^(Winter|Spring|Summer|Fall) 20\d{2}$/).nullable(),
-  kind: z.enum(["required", "elective"]), teaches: z.array(line(60).pipe(z.string().min(1))).max(12).transform(items => [...new Map(items.map(item => [item.toLowerCase(), item])).values()]), requires: z.array(code.pipe(z.string().min(1))).max(8).transform(items => [...new Set(items)])
+  kind: z.enum(["required", "elective"]), teaches: z.array(line(60).pipe(z.string().min(1))).max(12).transform(items => [...new Map(items.map(item => [item.toLowerCase(), item])).values()]), requires: z.array(code.pipe(z.string().min(1))).max(8).transform(items => [...new Set(items)]),
+  /** The terms it runs in. Empty: every term. */
+  offered: z.array(z.enum(offerSeasons)).max(3).transform(items => offerSeasons.filter(item => items.includes(item))).default([])
 }).strict().refine(course => course.grade === null || course.status === "passed" || course.status === "failed", { message: "A grade needs a finished course." })
   .refine(course => !course.code || !course.requires.includes(course.code), { message: "A course cannot require itself." });
 export type CourseFields = z.infer<typeof courseSchema>;
@@ -51,7 +56,7 @@ const keyOf = (course: Pick<Course, "code" | "name">) => course.code || course.n
 
 type Group = { key: string; attempts: Course[]; best: Course; state: CourseStatus };
 /** All attempts at one course together, oldest first. */
-function groupCourses(courses: Course[], plan: DegreePlan): Group[] {
+export function groupCourses(courses: Course[], plan: DegreePlan): Group[] {
   const groups = new Map<string, Course[]>();
   for (const course of [...courses].sort((a, b) => termOrder(a.term) - termOrder(b.term))) groups.set(keyOf(course), [...groups.get(keyOf(course)) ?? [], course]);
   return [...groups].map(([key, attempts]) => {

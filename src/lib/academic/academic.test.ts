@@ -6,9 +6,9 @@ import { suggestedSkills, suggestTeaches } from "./course-skills";
 import { courseSchema, degreeProgress, gradeValue, planSchema, recommendCourses, resultOf, termOrder, type Course, type DegreePlan } from "./model";
 import { readCourseList } from "./paste";
 
-const plan = (over: Partial<DegreePlan> = {}): DegreePlan => ({ program: "BS Computer Science", institution: "", requiredCredits: 100, scale: "100", passMark: 60, repeatRule: "last", targetCareer: null, ...over });
+const plan = (over: Partial<DegreePlan> = {}): DegreePlan => ({ program: "BS Computer Science", institution: "", requiredCredits: 100, scale: "100", passMark: 60, repeatRule: "last", targetCareer: null, termCredits: 15, summerCredits: 0, ...over });
 let n = 0;
-const course = (over: Partial<Course> = {}): Course => ({ id: `c${++n}`, revision: "r", code: `CS${100 + n}`, name: "Course", credits: 3, status: "passed", grade: null, term: "Fall 2025", kind: "required", teaches: [], requires: [], ...over });
+const course = (over: Partial<Course> = {}): Course => ({ id: `c${++n}`, revision: "r", code: `CS${100 + n}`, name: "Course", credits: 3, status: "passed", grade: null, term: "Fall 2025", kind: "required", teaches: [], requires: [], offered: [], ...over });
 const topic = (title: string, priority: CareerTopic["priority"] = "critical", evidence: CareerTopic["evidence"] = "none"): CareerTopic => ({ id: title, title, priority, evidence, section: "", detail: "", href: `/t/${title}` });
 
 test("only passed credits count, once per course, and the total never passes 100%", () => {

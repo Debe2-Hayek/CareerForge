@@ -29,6 +29,9 @@ Migration `202611260002_untimed_skill_checks.sql`; functions `start_untimed_skil
   analysis gaps and CV-analysis next steps; `/skill-checks?skill=React` opens one check directly.
 - **No time limit.** An attempt stays open until it is sent or ended; an abandoned one lapses after
   24 hours. Answers are kept on the device (sessionStorage) so leaving or reloading loses nothing.
+- **A question pool** (migration `202612270007_skill_question_pools.sql`). A bank can hold more than five questions, each with a
+  topic. An attempt gets one question from each of five topics, first those this person has not seen. An attempt that was ended or
+  lapsed gives the same questions next time. The catalog no longer sends questions to the browser.
 - **A new order every attempt.** The server stores a random question order and, per question, a random
   option order; the browser answers in that order and the server maps the answers back before grading.
   Answer keys never reach the browser.
@@ -39,6 +42,13 @@ Migration `202611260002_untimed_skill_checks.sql`; functions `start_untimed_skil
 - Only the latest version can be started; earlier passes stay valid. 4 of 5 to pass.
 - One question at a time with a progress bar, a review screen, and a result that says what changed
   (pass: links to the CV and to matching jobs; not yet: the retry time and the free roadmap).
+
+## Where the questions are kept
+
+This repository is public, so current questions and answers are never committed. The private file is `.deployment/skill-pools/pools.mjs`
+(ignored by git). `node scripts/load-skill-pool.mjs <pools.mjs> <out.sql>` checks it and writes the SQL that adds the next version of each
+skill; the same SQL is run on development and, after approval, on the live database. The ten questions in migration `202610230001` are
+public and are no longer used once the pool is loaded.
 
 ## Data and limits
 
@@ -60,6 +70,7 @@ Migration `202611260002_untimed_skill_checks.sql`; functions `start_untimed_skil
 
 ## Limitations
 
-- Five questions per version, the same for everyone taking that version. A larger pool with
-  random selection per attempt would make sharing answers harder; that is a next step.
+- React and SQL have 20 questions each. A skill published from one draft has five, the same for everyone; once a skill has a pool,
+  each new draft adds five.
+- Answers can still be looked up during a check, because nobody watches the student.
 - A check covers fundamentals; it is not proof of identity, professional level or mastery.

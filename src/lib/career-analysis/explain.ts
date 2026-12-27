@@ -17,7 +17,7 @@ export function careerFacts(detail: CareerDetail, headline: string) {
   const gaps = detail.topics.filter(topic => topic.priority !== "optional" && (topic.evidence === "none" || topic.evidence === "learning"));
   return {
     career: detail.title,
-    result: { score: detail.score, label: careerLabel(detail.score), critical: detail.critical, important: detail.important },
+    result: { score: detail.score, label: careerLabel(detail), critical: detail.critical, important: detail.important },
     headline,
     strengths: detail.topics.filter(topic => topic.evidence === "proven" || topic.evidence === "profile").map(topic => topic.title).slice(0, 10),
     criticalGaps: gaps.filter(topic => topic.priority === "critical").map(topic => topic.title).slice(0, 10),

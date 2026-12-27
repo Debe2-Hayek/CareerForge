@@ -152,7 +152,7 @@ export function SkillDraftStudio({ drafts, live }: { drafts: DraftRow[]; live: B
           <td data-label="Published">{day.format(new Date(bank.publishedAt))}</td><td data-label="Attempts">{bank.attempts}</td><td data-label="Pass rate">{bank.attempts ? `${Math.round((bank.passes / bank.attempts) * 100)}%` : "–"}</td>
         </tr>)}</tbody>
       </table>}
-      <p className="muted-note">Publishing a new draft for an existing skill creates the next version; earlier passes stay valid.</p>
+      <p className="muted-note">Publishing a new draft for an existing skill creates the next version; earlier passes stay valid. A skill with a question pool keeps it, and your five questions are added.</p>
     </section>
   </div>;
 }

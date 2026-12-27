@@ -5,7 +5,7 @@ import { checkHref, findCheck } from "@/lib/skill-checks";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { AppIcon } from "./app-icons";
-import { careerLabel, type CareerDetail, type CareerSummary, type EvidenceLevel, type Priority } from "@/lib/career-analysis/score";
+import { careerLabel, proofMissing, type CareerDetail, type CareerSummary, type EvidenceLevel, type Priority } from "@/lib/career-analysis/score";
 import { careerExplanationResponseSchema, type CareerExplanation } from "@/lib/career-analysis/explain";
 import { Choice } from "@/components/ui/select";
 
@@ -57,6 +57,7 @@ function Explain({ careerId }: { careerId: string }) {
 
 export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked: CareerSummary[]; detail: CareerDetail; empty: boolean; checks?: string[] }) {
   const router = useRouter();
+  const missing = proofMissing(detail);
   // Another career is worked out on the server: the reader stays in place and sees that it is loading.
   const [loading, startLoading] = useTransition();
   const choose = (id: string) => startLoading(() => router.push(`/career-analysis?career=${encodeURIComponent(id)}`, { scroll: false }));
@@ -94,7 +95,8 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
           <p className="eyebrow">Target career</p>
           <h2 id="career-detail-title">{detail.title}</h2>
           <p className="career-tagline">{detail.tagline}</p>
-          <p className={`fit-label label-${detail.score >= 75 ? "strong" : detail.score >= 50 ? "good" : detail.score >= 25 ? "partial" : "early"}`}>{careerLabel(detail.score)}</p>
+          <p className={`fit-label label-${detail.score >= 75 && !missing ? "strong" : detail.score >= 50 ? "good" : detail.score >= 25 ? "partial" : "early"}`}>{careerLabel(detail)}</p>
+          {missing > 0 && <p className="career-proof">Prove {missing} more {missing === 1 ? "skill" : "skills"} to be ready to apply{detail.unproven.length > 0 && <>, for example {detail.unproven.slice(0, 3).join(", ")}</>}. <Link href="/account/verification">Add proof</Link></p>}
         </div>
       </div>
       <div className="career-coverage">

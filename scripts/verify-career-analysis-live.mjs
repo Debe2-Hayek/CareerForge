@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { Client } from "pg";
+import { tsImport } from "tsx/esm/api";
 import { chromium, expect } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
@@ -89,6 +90,19 @@ try {
   await expect(s.page).toHaveURL(/career=/, { timeout: 15000 });
   await expect(s.page.locator(".career-detail h2")).not.toHaveText(firstTitle, { timeout: 15000 });
   console.log("Chosen career:", await s.page.locator(".career-detail h2").innerText(), await percentOf(s.page.locator(".career-detail").getByRole("img")) + "%");
+
+  stage = "a high score without proof is only strong on paper";
+  const { roleRoadmaps } = await tsImport("../src/lib/roadmaps/catalog.ts", import.meta.url);
+  const typed = roleRoadmaps.find(item => item.id === "frontend").sections.flatMap(section => section.topics.filter(topic => topic.kind === "core").map(topic => topic.title.slice(0, 80))).slice(0, 40);
+  const before = (await db.query("select self_reported_skills from public.profiles where id = $1", [user.id])).rows[0].self_reported_skills;
+  await db.query("update public.profiles set self_reported_skills = $2 where id = $1", [user.id, [...typed.filter(name => name !== "React").slice(0, 39), "React"]]);
+  await s.page.goto("/career-analysis?career=frontend");
+  await expect(s.page.locator(".career-detail .fit-label")).toHaveText("Strong on paper");
+  await expect(s.page.locator(".career-proof")).toContainText("Prove 2 more skills to be ready to apply");
+  await expect(s.page.locator(".career-proof").getByRole("link", { name: "Add proof" })).toHaveAttribute("href", "/account/verification");
+  for (const theme of ["dark", "light"]) { await s.page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme); for (const width of [1280, 390]) { await s.page.setViewportSize({ width, height: 900 }); await s.page.locator(".career-detail").scrollIntoViewIfNeeded(); await s.page.locator(".career-proof").screenshot({ path: `${shots}/proof-${theme}-${width}.png` }); await s.page.locator(".career-detail").screenshot({ path: `${shots}/paper-${theme}-${width}.png` }); assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scrolling at ${width}`); } }
+  await s.page.setViewportSize({ width: 1280, height: 900 });
+  await db.query("update public.profiles set self_reported_skills = $2 where id = $1", [user.id, before]);
 
   stage = "signed-out API is refused";
   const anonymous = await browser.newContext({ baseURL });

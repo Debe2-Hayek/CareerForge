@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Skill checks are part of verification: a pass is CareerForge's own confirmation of a skill (the
 // "Verified" level). Since 26 Nov they have no clock; fairness comes from a new question and option
-// order on every attempt, server-side grading, and a 24-hour wait after a failed attempt.
+// order on every attempt, a pool larger than one attempt, server-side grading, and a 24-hour wait after a failed attempt.
 
 /** Any published skill (React and SQL were the first two); versions grow when admins publish new questions. */
 const skillName = z.string().trim().min(1).max(60);
@@ -29,7 +29,8 @@ export const checkSessionSchema = z.object({
 export const sessionReplySchema = z.object({ session: checkSessionSchema.nullable() }).strict();
 export type CheckSession = z.infer<typeof checkSessionSchema>;
 export type ShownQuestion = z.infer<typeof shownQuestion>;
-export const bankSchema = z.array(z.object({ skill: skillName, version: bankVersion, questions: z.array(z.object({ id: z.string(), prompt: z.string(), options: z.array(z.string()).length(3) }).strict()).length(5) }).strict());
+/** Which skills have a check. The questions only arrive with an attempt, so nobody can read the pool beforehand. */
+export const catalogSchema = z.array(z.object({ skill: skillName, version: bankVersion }));
 export const resultSchema = z.object({ skill: z.string(), version: z.number(), score: z.number(), passed: z.boolean(), taken_at: z.string() });
 export const submissionResultSchema = z.object({
   skill: skillName, version: bankVersion,
@@ -37,7 +38,6 @@ export const submissionResultSchema = z.object({
   passed: z.boolean(), takenAt: z.iso.datetime({ offset: true }),
   retryAt: z.iso.datetime({ offset: true }).nullable().optional()
 }).strict().refine(result => result.passed === (result.score >= PASS_MARK));
-export type SkillBank = z.infer<typeof bankSchema>[number];
 export type CheckResult = z.infer<typeof resultSchema>;
 export type CheckOutcome = z.infer<typeof submissionResultSchema>;
 
@@ -89,7 +89,7 @@ export async function readCheckStandings(client: SupabaseClient, userId: string)
 export async function readCheckableSkills(client: SupabaseClient): Promise<string[]> {
   const { data, error } = await client.rpc("skill_check_catalog");
   if (error) return [];
-  return z.array(z.object({ skill: skillName }).loose()).catch([]).parse(data ?? []).map(bank => bank.skill);
+  return catalogSchema.catch([]).parse(data ?? []).map(bank => bank.skill);
 }
 
 /** The address that opens one skill's check directly. */

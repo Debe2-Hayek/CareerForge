@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { bankSchema, readCheckStandings, sessionReplySchema } from "@/lib/skill-checks";
+import { catalogSchema, readCheckStandings, sessionReplySchema } from "@/lib/skill-checks";
 import { learnHrefFor } from "@/lib/skill-check-links";
 import { SkillChecks, type CheckCard } from "@/components/skill-checks";
 import { AppShell } from "@/components/app-shell";
@@ -24,7 +24,7 @@ export default async function SkillChecksPage({ searchParams }: Props) {
       const [catalog, standings, profile, current] = await Promise.all([client.rpc("skill_check_catalog"), readCheckStandings(client, user.id), client.from("profiles").select("full_name,self_reported_skills").eq("id", user.id).single(), client.rpc("current_skill_check_session")]);
       if (catalog.error || profile.error || current.error) throw new Error("Checks unavailable");
       const selected = ((profile.data.self_reported_skills as string[] | null) ?? []).map(skill => skill.trim().toLowerCase());
-      const cards: CheckCard[] = bankSchema.parse(catalog.data).map(bank => {
+      const cards: CheckCard[] = catalogSchema.parse(catalog.data).map(bank => {
         const standing = standings.get(bank.skill.toLowerCase());
         return { skill: bank.skill, onProfile: selected.includes(bank.skill.toLowerCase()), passedAt: standing?.passedAt ?? null, lastScore: standing?.lastScore ?? null, retryAt: standing?.retryAt ?? null, learnHref: learnHrefFor(bank.skill) };
       });

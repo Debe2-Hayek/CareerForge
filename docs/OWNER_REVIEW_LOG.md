@@ -5,7 +5,7 @@ reminder. Newest first. Each entry: **what** it does, **where** to find it, **ho
 **status**, and **remember** (anything still pending). Technical details live in the linked docs.
 
 Status words: **Live** = on careerforge-phi.vercel.app. **Ready** = built and tested on development,
-waiting for its production database step and merge (none right now). **Waiting on credits** = works, but its AI
+waiting for its production database step and merge. **Waiting on credits** = works, but its AI
 part needs OpenRouter credits before it gives real answers.
 
 **26 December 2026:** the site and its database were paused and are back online. The old shared development database is
@@ -13,6 +13,18 @@ replaced by "CareerForge Development", in the same Supabase organisation as the 
 called "CareerForge Preview" there: do not delete it.
 
 ---
+
+## Academic planner
+- **What:** your courses, credits and grades in one place: how many credits are done, your average, and which course to take
+  first for the career you want.
+- **Where:** Academic planner in the menu, under Learning.
+- **How to try:** enter your degree and the credits it needs, press "Paste a list" and paste a few lines such as
+  "CS201 Data Structures 3 85". Then pick a career next to "Take these first".
+- **Good to know:** a repeated course counts once, a grade below your pass mark is a fail, and "Needs first" keeps a course
+  behind the one you must pass before it.
+- **Remember:** it starts from your own courses. There is no university catalogue inside, because we have no real one.
+- **Details and instructor questions:** [ACADEMIC_PLANNER.md](ACADEMIC_PLANNER.md).
+- **Status:** Ready. Needs its database step (`202612270005_academic_planner.sql`) on the live database before merging.
 
 ## Application insights
 - **What:** a page that counts your own applications: how many employers replied, how long they took, where applications stop,
@@ -24,7 +36,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Also:** a ready follow-up message for employers who stayed silent, and the CV & Portfolio editor now has the calm style too.
 - **Remember:** history began on 27 December 2026. For jobs moved earlier, the day is shown as unknown.
 - **Details and instructor questions:** [APPLICATION_INSIGHTS.md](APPLICATION_INSIGHTS.md).
-- **Status:** Ready. Needs its database step (`202612270004_application_insights.sql`) on the live database before merging.
+- **Status:** Live (PR #67, 27 December 2026).
 
 ## A calmer look, and a new homepage strip
 - **What:** the homepage and every page of the app share one calm style: one clear font, soft panels instead of outlined

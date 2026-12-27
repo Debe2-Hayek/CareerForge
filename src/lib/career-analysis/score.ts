@@ -44,7 +44,9 @@ export function topicPriority(kind: string, sectionIndex: number, sectionCount: 
 export function analyseCareer(roadmap: RoadmapLike, skills: SkillWithStatus[], marks: TopicMarks): CareerDetail {
   const topics: CareerTopic[] = roadmap.sections.flatMap((section, index) => section.topics.map(topic => {
     const priority = topicPriority(topic.kind, index, roadmap.sections.length);
-    const skill = skills.find(item => coveringName(item.name, topic.title) !== null);
+    const covering = skills.filter(item => coveringName(item.name, topic.title) !== null);
+    // The best proof counts, whatever order the skills were typed in.
+    const skill = covering.find(item => item.status === "verified" || item.status === "reviewed") ?? covering[0];
     const via = skill ? coveringName(skill.name, topic.title) : null;
     const name = skill && via && canonicalSkill(via) !== canonicalSkill(skill.name) ? `${skill.name} (shows ${via})` : skill?.name;
     const mark = marks[topic.id];

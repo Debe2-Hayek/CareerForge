@@ -46,6 +46,13 @@ test("evidence strength: proven beats profile beats learned beats in progress; o
   assert.equal(by("docker").href, "/learning-roadmap/frontend?topic=docker");
 });
 
+test("the best proof for a topic counts, whatever the order of the skills", () => {
+  const skills = [{ name: "Next.js", status: "self_declared" as const }, { name: "React", status: "verified" as const }];
+  for (const list of [skills, [...skills].reverse()]) assert.equal(analyseCareer(roadmap, list, {}).topics.find(topic => topic.id === "react")!.evidence, "proven");
+  const everything = roadmap.sections.flatMap(section => section.topics.map(topic => ({ name: topic.title, status: "self_declared" as const })));
+  assert.equal(analyseCareer(roadmap, everything, {}).score, 80, "without proof the score stops at 80");
+});
+
 test("ranking is deterministic and every real career can be scored", () => {
   const details = roleRoadmaps.map(item => analyseCareer(item, [{ name: "React", status: "verified" }, { name: "JavaScript", status: "self_declared" }, { name: "CSS", status: "self_declared" }, { name: "HTML", status: "self_declared" }], {}));
   const ranked = rankCareers(details);

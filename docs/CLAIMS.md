@@ -7,7 +7,7 @@ Every fact on a profile (an education record, a job, a skill) has a trust level:
 | Self-declared | Added by the owner, no proof | Default |
 | Proof submitted | Proof uploaded, waiting for a reviewer | Owner uploads a PDF/PNG/JPG at `/account/verification` |
 | Reviewed | A CareerForge reviewer compared the proof with the claim | Admin approves at `/admin/claims` |
-| Verified | Confirmed by CareerForge itself | A passed CareerForge skill check (React, SQL) |
+| Verified | Confirmed by CareerForge itself | A passed CareerForge skill check, for any skill with a published check |
 | Not accepted | The reviewer rejected the proof, with a reason | Admin rejects (a reason is required) |
 | Changed since proof | The owner edited the record after sending proof | Automatic: proof applies to the exact record revision |
 
@@ -218,7 +218,7 @@ Migration `202611250007_evidence_text.sql`; `src/lib/claims/document-reader.ts`,
 - Non-admins opening `/admin/claims` get the not-found page with HTTP 200, because the
   site-wide loading boundary streams before the role check. No queue data is loaded, and
   the review API returns 403.
-- Badges are not yet shown on the public portfolio or the saved-profile CV.
+- The public portfolio links to the checked-facts page; it does not show the badges itself. The saved-profile CV marks reviewed entries.
 - Image matches compare whole pictures: a heavily cropped photo of a diploma, or a photo taken
   at an angle, may not match. Matching is a full scan per file; fine for thousands of files, an
   index is needed beyond that.

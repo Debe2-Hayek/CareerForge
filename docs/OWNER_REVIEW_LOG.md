@@ -14,6 +14,13 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Instructor questions, and a fairer career score
+- **What:** 22 likely questions with short answers for skill checks, trust badges and career scoring, each tied to the code.
+- **Where:** [INSTRUCTOR_QUESTIONS.md](INSTRUCTOR_QUESTIONS.md). It also links to the questions of the other tools.
+- **Fixed on the way:** the career score depended on the order you typed your skills. Now your best proof always counts.
+- **Remember:** the weakest points are written down honestly: five fixed questions per check, and "Ready to apply" without proof.
+- **Status:** Ready. No database step.
+
 ## Graduation simulator
 - **What:** shows the term you graduate in, and what changes if you fail a course or take it later.
 - **Where:** Graduation simulator in the menu, under Learning, or the link in the Academic planner.
@@ -24,7 +31,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Remember:** it counts up to 15 credits a term until you change it under "How you study".
 - **Also:** this was the last unfinished tool, so "Coming soon" is gone from the menu.
 - **Details and instructor questions:** [GRADUATION_SIMULATOR.md](GRADUATION_SIMULATOR.md).
-- **Status:** Ready. Needs its database step (`202612270006_graduation_simulator.sql`) on the live database before merging.
+- **Status:** Live (PR #69, 27 December 2026).
 
 ## Academic planner
 - **What:** your courses, credits and grades in one place: how many credits are done, your average, and which course to take

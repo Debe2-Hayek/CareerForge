@@ -1,5 +1,6 @@
 /* The homepage strip: a typed sentence over a drifting row of screens. */
-.root { --high: clamp(330px, 31vw, 440px); --gap: 16px; }
+.root { --high: 440px; --gap: 16px; }
+@media (max-width: 1360px) { .root { --high: 400px; --fit: .91; } }
 .bar { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .query { display: flex; align-items: center; min-height: 1.4em; font-size: clamp(24px, 2.9vw, 38px); font-weight: 600; letter-spacing: -.025em; line-height: 1.3; }
 .query b { width: 3px; height: 1.05em; margin-left: 4px; border-radius: 2px; background: var(--green); }
@@ -13,22 +14,21 @@
 .window { margin-top: 30px; overflow-x: auto; scrollbar-width: none; }
 .window::-webkit-scrollbar { display: none; }
 .track { display: flex; width: max-content; }
-.track ul { display: flex; flex: none; gap: var(--gap); margin: 0; padding: 0 var(--gap) 0 0; list-style: none; }
-.track li { position: relative; flex: none; width: calc(var(--high) * 1.52); height: var(--high); overflow: hidden; border-radius: 28px; background: var(--raised); }
-.track li[data-phone] { width: calc(var(--high) * .8); }
-.face { position: absolute; inset: 0; display: grid; place-items: center; padding: 26px 40px; }
-.track li[data-phone] .face { padding: 34px 13% 0; place-items: stretch; }
+.track > ul { display: flex; flex: none; gap: var(--gap); margin: 0; padding: 0 var(--gap) 0 0; list-style: none; }
+.track > ul > li { position: relative; flex: none; width: calc(var(--high) * 1.52); height: var(--high); overflow: hidden; border-radius: 28px; background: var(--raised); }
+.track > ul > li[data-phone] { width: calc(var(--high) * .8); }
+.face { position: absolute; inset: 0; display: grid; justify-items: center; padding: 28px 30px 0; }
+.track > ul > li[data-phone] .face { padding: 34px 13% 0; place-items: stretch; }
 .badge { position: absolute; z-index: 5; top: 18px; left: 18px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: var(--green); color: var(--accent-ink); box-shadow: 0 8px 20px #0000002e; }
 .badge svg { width: 23px; height: 23px; }
-/* The demos are drawn for a taller stage; here they are pictures, so they shrink as a whole. */
-.face > :global(.r-scene) { width: 470px; zoom: 1.08; }
-.face > :global(.r-scene.r-wide) { width: 520px; zoom: 1; }
+/* The screens are drawn for a 669 by 440 tile; on a smaller one they shrink as a whole. */
+.face > :not(.badge) { zoom: var(--fit, 1); }
+.track > ul > li[data-phone] .face > :not(.badge) { zoom: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
   .window { overflow: hidden; }
   .track { animation: drift 80s linear infinite; animation-play-state: paused; }
   .window[data-moving] .track { animation-play-state: running; }
-  .window[data-moving]:hover .track { animation-play-state: paused; }
   .face[data-leaving] { animation: leave .6s var(--turn) ease both; }
   .face[data-entering] { animation: enter .7s calc(var(--turn) + 60ms) ease both; }
 }
@@ -48,9 +48,8 @@
 .note { max-width: 1280px; margin: 14px auto 0; padding: 0 32px; color: var(--muted); font-size: 13px; }
 
 @media (max-width: 760px) {
-  .root { --high: 340px; --gap: 12px; }
+  .root { --high: 340px; --fit: .76; --gap: 12px; }
   .bar, .controls, .note { padding: 0 20px; }
-  .face > :global(.r-scene), .face > :global(.r-scene.r-wide) { zoom: .84; }
   .controls > div:first-child { flex-wrap: nowrap; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; max-width: 100vw; }
   .controls > div:first-child button { flex: none; }
 }

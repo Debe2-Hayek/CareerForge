@@ -1,15 +1,14 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { LandingNav } from "./landing-nav";
 import { ForgeShowcase } from "./forge-showcase";
-import type { IconName } from "./app-icons";
-import { PhoneScreen } from "./phone-screen";
 import { BrandMark } from "./career-visuals";
-import { ScreenSearch, type Wish } from "./screen-search";
+import { ScreenSearch } from "./screen-search";
 import { GraduationDemo } from "./home/graduation-demo";
 import { LiveJobs } from "./home/live-jobs";
 import styles from "./home/home.module.css";
-import { DemoAssistant, DemoChecks, DemoCv, DemoJobs, DemoLearning, DemoPortfolio, DemoProfile, DemoTracker, DemoWorkshops } from "./feature-demos";
+import { DemoCv, DemoJobs } from "./feature-demos";
+import { wishes } from "./home/result-screens";
 import { roadmaps, roleRoadmaps, skillRoadmaps, topicCount } from "@/lib/roadmaps/catalog";
 import { curatedWorkshops } from "@/data/workshops/curated";
 import { fieldKeys } from "@/lib/jobs/fields";
@@ -93,40 +92,6 @@ const tools = [
   { id: "tracker", name: "Applications", href: "/applications", text: "Every role you applied for, and who tends to reply." },
   { id: "profile", name: "Profile", href: "/account", text: "Degrees, jobs, skills and languages, with proof attached." },
   { id: "assistant", name: "AI assistant", href: "/career-assistant", text: "Ask about careers or your CV. It names its sources." }
-];
-
-const wide = (name: string, icon: IconName, view: ReactNode) => ({ name, icon, view });
-const phone = (name: string, icon: IconName, view: ReactNode) => ({ name, icon, view, phone: true });
-// Each sentence has six screens in the same order of sizes: wide, phone, wide, phone, wide, phone.
-const wishes: Wish[] = [
-  { id: "job", text: "Find a job that fits me", href: "/jobs", cta: "Find jobs", screens: [
-    wide("Matched jobs", "jobs", <DemoJobs />),
-    phone("Why it fits", "jobs", <PhoneScreen title="Junior React Developer" note="Cedar Apps · Beirut" chips={[{ text: "Good match", on: true }, { text: "Entry level" }]} rows={[{ title: "React", note: "On your profile", mark: "yes" }, { title: "SQL", note: "Verified", mark: "yes" }, { title: "Docker", note: "Learn it for free", mark: "no" }]} action="Prepare my application" />),
-    wide("Applications", "applications", <DemoTracker />),
-    phone("What you are looking for", "filter", <PhoneScreen title="What are you looking for?" chips={[{ text: "Software", on: true }, { text: "Data" }, { text: "Design" }, { text: "Health" }, { text: "Lebanon", on: true }, { text: "Remote", on: true }, { text: "Full-time" }, { text: "Internship", on: true }]} rows={[{ title: "Jobs like these move up", note: "Nothing is hidden", mark: "yes" }]} action="Save choices" />),
-    wide("Assistant", "assistant", <DemoAssistant />),
-    phone("Application agent", "agent", <PhoneScreen title="Your letter is ready" note="Checked sentence by sentence" rows={[{ title: "Written from your profile", mark: "yes" }, { title: "Reviewed", mark: "yes" }, { title: "You approve it", note: "Nothing is sent by itself", mark: "off" }]} action="Approve" />)] },
-  { id: "proof", text: "Prove what I already know", href: "/skill-checks", cta: "Take a skill check", screens: [
-    wide("Checked profile", "profile", <DemoProfile />),
-    phone("A skill check", "checks", <PhoneScreen title="Which join keeps every row from the left table?" note="Question 3 of 5" rows={[{ title: "LEFT JOIN", mark: "on" }, { title: "INNER JOIN", mark: "off" }, { title: "CROSS JOIN", mark: "off" }]} action="Next" />),
-    wide("Certificate", "workshops", <DemoWorkshops />),
-    phone("Profile strength", "profile", <PhoneScreen ring={80} title="You're getting noticed" rows={[{ title: "Degree reviewed", mark: "yes" }, { title: "SQL verified", mark: "yes" }, { title: "Prove one more skill", mark: "no" }]} />),
-    wide("Verified skill", "shield", <DemoChecks />),
-    phone("Send proof", "shield", <PhoneScreen title="Send your first proof" note="A photo of a diploma is enough" rows={[{ title: "diploma.jpg", note: "Private until reviewed", mark: "yes" }, { title: "A person decides", note: "AI only helps to read it", mark: "yes" }]} action="Send for review" />)] },
-  { id: "cv", text: "Turn my notes into a CV", href: "/documents", cta: "Make my CV", screens: [
-    wide("CV", "cv", <DemoCv />),
-    phone("Rough notes", "cv", <PhoneScreen title="Your notes" note="Write it the way you'd tell a friend"><p className="lp-notes">frontend intern at cedar apps for a year, built react screens, some node and postgres. finished cs in 2025. want a junior job in beirut or remote</p></PhoneScreen>),
-    wide("Portfolio", "portfolio", <DemoPortfolio />),
-    phone("CV analysis", "analysis", <PhoneScreen ring={72} title="Your CV and this job" rows={[{ title: "React, SQL, Git", note: "Matched", mark: "yes" }, { title: "Testing", note: "Missing", mark: "no" }]} />),
-    wide("Checked profile", "profile", <DemoProfile />),
-    phone("Styles", "portfolio", <PhoneScreen title="Pick a style" chips={[{ text: "Modern", on: true }, { text: "Classic" }, { text: "Online forms" }]} rows={[{ title: "Proven skills keep their ✓", mark: "yes" }, { title: "Nothing is invented", mark: "yes" }]} action="Download PDF" />)] },
-  { id: "learn", text: "Show me what to learn next", href: "/learning-roadmap", cta: "Pick a roadmap", screens: [
-    wide("Roadmap", "roadmap", <DemoLearning />),
-    phone("A topic", "roadmap", <PhoneScreen title="SQL joins" note="Backend Developer · step 12" rows={[{ title: "Read the short lesson", mark: "yes" }, { title: "Take a free course", mark: "yes" }, { title: "Build something with it", mark: "off" }]} action="Mark as done" />),
-    wide("Assistant", "assistant", <DemoAssistant />),
-    phone("Project idea", "projects", <PhoneScreen title="Recipe finder" note="Covers 4 topics you still need" rows={[{ title: "Search and filters", mark: "yes" }, { title: "Save favourites", mark: "on" }, { title: "Publish it", mark: "off" }]} action="Adapt with AI" />),
-    wide("Certificate", "workshops", <DemoWorkshops />),
-    phone("Careers", "compass", <PhoneScreen title="Careers that fit you" rows={[{ title: "Frontend Developer", note: "Closest to your skills", mark: "yes" }, { title: "QA Engineer", note: "A short step away", mark: "off" }, { title: "Data Analyst", note: "Builds on SQL", mark: "off" }]} />)] }
 ];
 
 export function PublicHome({ open }: { /** Real openings right now; null when the number is not known. */ open: number | null }) {

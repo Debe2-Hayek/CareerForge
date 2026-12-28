@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { chromium, expect } from "@playwright/test";
+import { chromium } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 // Run against next dev: production React intentionally omits detailed diagnostics.
 // The document-start mutation models an extension changing markup before React boots.

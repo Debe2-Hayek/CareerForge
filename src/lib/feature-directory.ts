@@ -13,7 +13,7 @@ const copy: Record<string, string> = {
   "learning-roadmap": "Follow a free roadmap, one step at a time.",
   workshops: "Join a live session or practise any time.",
   projects: "Choose something to build for your portfolio.",
-  "skill-checks": "Show what you know in React and SQL.",
+  "skill-checks": "Show what you know in Python, React, SQL and more.",
   documents: "Create your CV and portfolio.",
   jobs: "Browse real openings and see how you match.",
   applications: "Keep track of every role you apply for.",

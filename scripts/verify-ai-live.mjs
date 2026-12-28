@@ -113,10 +113,17 @@ try {
   await page.goto("/documents");
   const notes = page.locator("#raw");
   await expect(notes).toBeVisible({ timeout: 30000 });
-  await notes.fill("i'm rana haddad, backend developer. worked at Murex for 3 years building payment APIs in Java. studied Computer Engineering at Lebanese American University. know Java, Spring Boot, PostgreSQL. built a budget tracker app.");
+  const rough = "i'm rana haddad, backend developer. worked at Murex for 3 years building payment APIs in Java. studied Computer Engineering at Lebanese American University. know Java, Spring Boot, PostgreSQL. built a budget tracker app.";
+  // Typing before the page is ready can join the text to the built-in example (two people in one note), so type until only ours stays.
+  await expect(async () => {
+    await notes.fill(rough);
+    await page.waitForTimeout(1000);
+    expect(await notes.inputValue()).toBe(rough);
+  }).toPass({ timeout: 30000 });
   await page.getByRole("button", { name: "Generate with AI" }).click();
-  await expect(page.getByText(/Done\. Click any text|Couldn't generate/)).toBeVisible({ timeout: 90000 });
-  const note = await page.getByText(/Done\. Click any text|Couldn't generate/).innerText();
+  const outcome = page.getByText(/Done\. Click any text|Couldn't generate|couldn't find enough/);
+  await expect(outcome).toBeVisible({ timeout: 90000 });
+  const note = await outcome.innerText();
   console.log("Builder:", note);
   assert.match(note, /Done/);
   await page.waitForTimeout(800);

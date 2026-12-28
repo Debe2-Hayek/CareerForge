@@ -8,7 +8,7 @@ import { mkdir } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import { chooseFile, expect } from "./live-expect.mjs";
 import { createClient } from "@supabase/supabase-js";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
@@ -17,7 +17,7 @@ const shots = "test-results/delete-account-live";
 const make = (role, name) => { const id = randomUUID(); return { id, role, name, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` }; };
 const [leaver, stayer, admin] = [make("student", `Leaver ${randomUUID()}`), make("student", "Staying Student"), make("admin", "Deletion Reviewer")];
 const users = [leaver, stayer, admin];
-const db = new Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 30000 });
+const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 30000 });
 const api = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const one = async (sql, params) => Object.values((await db.query(sql, params)).rows[0] ?? {})[0];
 const pdf = () => ({ name: "diploma.pdf", mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.4\n% test ${randomUUID()}\n%%EOF\n`) });

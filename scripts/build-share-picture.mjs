@@ -5,7 +5,8 @@ import { tsImport } from "tsx/esm/api";
 
 const { icons } = await tsImport("../src/data/icons.ts", import.meta.url);
 const font = readFileSync("src/app/fonts/instrument-sans-latin-wght-normal.woff2").toString("base64");
-const mark = readFileSync("src/app/icon.svg", "utf8");
+// The tab icon without its dark tile: both pictures are dark already.
+const mark = readFileSync("src/app/icon.svg", "utf8").replace(/<rect[^>]*>/, "").replace("scale(.86)", "");
 const tile = name => `<span class="tile"><svg viewBox="0 0 256 256" fill="#c5ed85"><path d="${icons[name].soft}" opacity=".2"/><path d="${icons[name].line}"/></svg></span>`;
 const browser = await chromium.launch({ channel: process.platform === "win32" ? "msedge" : "chromium" });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
@@ -27,6 +28,6 @@ p { position: absolute; left: 80px; top: 518px; margin: 0; color: #b9c0b3; font-
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: "src/app/opengraph-image.png" });
 await page.setViewportSize({ width: 180, height: 180 });
-await page.setContent(`<style>body { margin: 0; background: #fff; } svg { display: block; width: 156px; height: 156px; margin: 12px; }</style>${mark}`);
+await page.setContent(`<style>body { margin: 0; background: #121412; } svg { display: block; width: 156px; height: 156px; margin: 12px; }</style>${mark}`);
 await page.screenshot({ path: "src/app/apple-icon.png" });
 await browser.close();

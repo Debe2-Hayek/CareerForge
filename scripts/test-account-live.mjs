@@ -12,7 +12,7 @@ import { verifyProfileLayout } from "./verify-profile-layout.mjs";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import nextEnv from "@next/env";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { chromium, devices } from "@playwright/test";
 import { expect } from "./live-expect.mjs";
 
@@ -25,7 +25,7 @@ const learningOnly = process.argv.includes("--learning-only");
 const workshopsOnly = process.argv.includes("--workshops-only");
 const themeOnly = process.argv.includes("--theme-only");
 const users = [randomUUID(), randomUUID()].map(id => ({ id, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` }));
-const db = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 let browser;
 let currentPage;
 let stage = "connection";

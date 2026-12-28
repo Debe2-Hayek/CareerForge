@@ -4,9 +4,9 @@
 
 ## In one paragraph
 
-CareerForge is complete: every tool in the menu works with real data, and the access rules live in the database, not only in the pages.
-The weakest areas are now around the product, not inside it: nobody outside the team has tested the site, and styles have grown in
-too many files.
+Every tool in the menu works with real data, and the access rules live in the database, not only in the pages.
+The weakest areas: a few things the project report requires are still missing (first rows below), nobody outside the team has
+tested the site, and styles have grown in too many files.
 
 ## Strengths to keep
 
@@ -42,6 +42,11 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 
 | | Improvement | Why it matters | How |
 |---|---|---|---|
+| P1 | Admin can manage jobs, skills and careers, see statistics, and read one log of all admin actions | Required by the report (FR-A.1 to FR-A.5); today admins review proof, checks, interviews and workshops | Admin pages with database functions that check the role and write the log |
+| P1 | How often a skill appears in current listings of a career | Required (FR-4.3), and it tells students what to learn first | Count over the real listings, shown in Career analysis with the number of jobs behind it |
+| P1 | Learning plan by month | Required (FR-5.1); roadmaps have an order but no dates | Spread the open topics over months from the student's weekly hours |
+| P1 | Earlier versions of the main CV | Required (FR-6.6); only the text sent with an application is kept | Save a version when the CV changes; open and restore it |
+| P1 | Phone app | Required (sections 3.1 and 17) | First a token sign-in for the API, then an Expo app in small stages |
 | P1 | Test with five to eight real students | Everything so far was tested by its makers | The kit is ready, see `docs/STUDENT_TESTING.md`; the owner finds the students |
 | P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
 | P2 | `PortfolioBuilder.jsx` is 1,131 lines without types | The largest hand-written component and the only one the type checker cannot see | Split it by step and convert it to TypeScript |
@@ -54,7 +59,8 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 ## Suggested order
 
 1. Tests with students, then fix what they stumble on.
-2. Technical clean-up: the portfolio builder and the styles.
+2. The missing parts of the report, then the phone app. Corrections to the report itself are in `docs/REPORT_CHANGES.md`.
+3. Technical clean-up: the portfolio builder and the styles.
 
 ## Libraries
 

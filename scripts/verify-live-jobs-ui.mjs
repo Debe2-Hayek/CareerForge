@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import nextEnv from "@next/env";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { chromium } from "@playwright/test";
 import { expect } from "./live-expect.mjs";
 
@@ -14,7 +14,7 @@ nextEnv.loadEnvConfig(process.cwd());
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const user = { id: randomUUID(), password: `Test-${randomUUID()}!` };
 user.email = `${user.id}@careerforge.invalid`;
-const db = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 let browser, stage = "setup";
 try {
   await db.connect();

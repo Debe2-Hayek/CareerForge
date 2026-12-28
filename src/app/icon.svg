@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-55 -55 110 110">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-52 -52 104 104">
   <defs><path id="leaf" d="M0 0L-5.4-9C-5.6-16.5-11-20.4-14.8-26.6C-20.4-35.4-18.4-49-9.2-49C-4.8-49-1.4-46.4 0-41.5C1.4-46.4 4.8-49 9.2-49C18.4-49 20.4-35.4 14.8-26.6C11-20.4 5.6-16.5 5.4-9Z"/></defs>
-  <g fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"><use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(72)"/><use href="#leaf" transform="rotate(144)"/><use href="#leaf" transform="rotate(216)"/><use href="#leaf" transform="rotate(288)"/></g>
-  <g fill="#0e0f0e"><circle r="9"/><use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(72)"/><use href="#leaf" transform="rotate(144)"/><use href="#leaf" transform="rotate(216)"/><use href="#leaf" transform="rotate(288)"/></g>
+  <rect x="-52" y="-52" width="104" height="104" rx="24" fill="#121412"/>
+  <g fill="#c5ed85" transform="scale(.86)"><circle r="9"/><use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(72)"/><use href="#leaf" transform="rotate(144)"/><use href="#leaf" transform="rotate(216)"/><use href="#leaf" transform="rotate(288)"/></g>
 </svg>

@@ -6,11 +6,18 @@ The app now offers recovery instead of asking users to recreate accounts.
 
 - `/login` distinguishes invalid credentials from a provider-reported
   unconfirmed email, with links to password reset and confirmation resend.
-- `/forgot-password` requests a password reset email. Use the newest link in
-  the same browser, device and origin used to request it; keep the app running.
+- `/forgot-password` requests a password reset email. Its newest link works on
+  any device.
 - `/confirm-email` requests a fresh signup confirmation for eligible accounts.
   Already-confirmed or unknown accounts receive the same generic response.
-- `/auth/callback` exchanges a PKCE code, forwards `sb_flow_id` when present,
+- `/email-link` is where both emails lead. The one-time token is behind the `#`,
+  so browsers never send it in the page address and it stays out of logs. Only
+  pressing the button uses it up, because mail scanners open links first.
+  Confirming an address does not sign in: otherwise a link could put someone
+  into another person's account. A reset link does start a session, and the page
+  shows whose password is being changed.
+- `/auth/callback` serves emails sent before 28 December 2026 and needs the
+  browser that asked for them. It exchanges a PKCE code, forwards `sb_flow_id` when present,
   and routes a successful recovery exchange to `/reset-password`. Other
   successful exchanges go to `/account`. Failed/expired links return to login
   with safe recovery guidance; arbitrary `next` parameters are ignored.
@@ -25,6 +32,13 @@ Keep `http://localhost:3000/auth/callback` in Supabase's allowed redirect URLs.
 For a phone, request the link from the computer's LAN origin and allow that
 origin's `/auth/callback` too. Production uses the HTTPS equivalent. The reset
 flow reuses the existing callback path. Do not paste email tokens into chat.
+
+## Email texts
+
+`supabase/templates/confirmation.html` and `recovery.html` are the source. They
+must also be saved in the Supabase project (Authentication, Emails), because
+Supabase sends them. `src/lib/account/email-link.test.ts` checks their links and
+`scripts/verify-email-links-live.mjs` opens both links in a new browser.
 
 ## Guarantees and limits
 

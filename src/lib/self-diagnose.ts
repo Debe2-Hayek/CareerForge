@@ -4,7 +4,7 @@ const endpoint = "/api/v1/diagnostics";
 const slowEndpointMs = 1000;
 const knownRouteRoots = new Set([
   "academic-planner", "account", "api", "application-agent", "application-insights", "applications", "auth",
-  "career-analysis", "career-assistant", "confirm-email", "cv", "cv-analysis", "dashboard", "documents", "features",
+  "career-analysis", "career-assistant", "confirm-email", "cv", "cv-analysis", "dashboard", "documents", "email-link", "features",
   "forgot-password", "graduation-simulator", "jobs", "learning-roadmap", "p", "portfolio", "profile", "projects",
   "reset-password", "roadmap", "skill-checks", "workshops"
 ]);

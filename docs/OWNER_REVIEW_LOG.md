@@ -19,7 +19,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Covered buttons:** on seven pages the robot sat on top of a button at the very bottom, for example "Analyse this job". Pages now have some room under them.
 - **Jobs page:** when the search was slow, the page said it was unavailable after one attempt, and the robot had nothing to show. It now tries a second time.
 - **How to try:** open CV analysis on your phone and scroll to the end.
-- **Status:** Ready.
+- **Status:** Live (PR #82, 28 December 2026). The whole tour was checked on the live site at phone size.
 
 ## Email links that work on any device
 - **What:** the emails to confirm an address or reset a password now work in any browser or phone. Before, they only worked in the browser that asked for them.

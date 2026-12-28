@@ -20,12 +20,11 @@
     "test:rls": "node scripts/test-rls.mjs",
     "test:account:live": "node scripts/test-account-live.mjs",
     "test:live:all": "node scripts/test-live-all.mjs",
-    "prisma:generate": "prisma generate",
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "audit:performance": "node scripts/audit-performance.mjs",
     "test:e2e:ci": "playwright test --config playwright.ci.config.ts",
     "check:deployment": "node scripts/check-deployment.mjs",
-    "build:deploy": "npm run check:deployment && npm run prisma:generate && next build",
+    "build:deploy": "npm run check:deployment && next build",
     "test:skill-checks": "node scripts/test-skill-checks.mjs",
     "test:portfolios": "node scripts/test-portfolios.mjs",
     "test:portfolio-appearance": "node scripts/test-portfolio-appearance.mjs",
@@ -42,8 +41,6 @@
   "dependencies": {
     "@langchain/core": "^1.5.7",
     "@langchain/langgraph": "^1.8.2",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.75.0",
     "class-variance-authority": "^0.7.1",
@@ -73,13 +70,8 @@
     "eslint-config-next": "16.4.6",
     "pg": "^8.16.3",
     "postcss": "^8.5.33",
-    "prisma": "^7.10.1",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
-  },
-  "overrides": {
-    "effect": "3.22.2",
-    "mysql2": "^3.27.0"
   },
   "engines": {
     "node": "22.x"

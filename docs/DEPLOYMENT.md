@@ -9,7 +9,7 @@ integration until deploying the reviewed commit is authorized.
 
 Use the existing repository root, Next.js preset, Node 22 and npm lockfile.
 `vercel.json` selects `npm run build:deploy`: redacted configuration checks,
-Prisma generation, then Next production build. Ordinary `npm run build` remains
+then the Next production build. Ordinary `npm run build` remains
 available for local builds. `npm run build:offline` explicitly blanks Auth/origin
 configuration before compilation for the offline CI fixture. No build runs migrations.
 
@@ -26,7 +26,7 @@ Set each environment explicitly in Vercel:
 The current hosted MVP needs only the first three values. The final two values are
 optional discoverability settings. Private data operations use
 the public Supabase client with the authenticated user's session and database RLS.
-Prisma client generation does not connect to a database. Keep `DATABASE_URL` and
+The build does not connect to a database. Keep `DATABASE_URL` and
 `DIRECT_URL` in the local administration environment for reviewed migrations,
 database checks and other connection-based tools; do not upload them to Vercel.
 The production database-health endpoint remains disabled.
@@ -65,7 +65,7 @@ is a discovery hint, not a guarantee of indexing or ranking.
 ## Database and release gate
 
 The committed SQL in `supabase/migrations/` and its checksum runner are the current
-migration mechanism. Do not substitute Prisma migration commands from generic
+migration mechanism. Do not substitute migration commands from generic
 examples. Review the exact target, pending migrations, backup/restore capability
 and rollback plan before an explicitly authorized production migration. Confirm
 owner RLS, grants, trigger and six clearly fictional job seeds in that target.

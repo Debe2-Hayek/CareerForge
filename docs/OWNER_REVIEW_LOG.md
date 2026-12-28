@@ -14,13 +14,19 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## One tool less: Prisma is removed
+- **What:** Prisma, a second way to talk to the database, was used for a single check that developers run. That check now uses the same connection as the rest of CareerForge.
+- **Why:** 124 fewer packages to download and keep safe, a shorter build, and nothing in the website that expects a database password.
+- **What you see:** nothing changes.
+- **Status:** Ready.
+
 ## The black clover is CareerForge's icon
 - **What:** your five-leaf clover is now the AI assistant's mark, the logo beside the name, the icon in the browser tab, the icon in the menu, and the logo in the picture shown when a link is shared. An iPhone that saves the site to its home screen shows it too.
 - **How:** it is redrawn as a clean shape after your picture, so it stays sharp at every size. It is black with a white edge in both themes.
 - **Also fixed:** going back to an open skill check showed question 1 for a moment before the right question. It now opens where you left it.
 - **How to try:** open the homepage in the light and the dark theme, then the AI assistant.
 - **Remember:** browsers keep the old tab icon for a while; a hard refresh (Ctrl + F5) helps.
-- **Status:** Ready.
+- **Status:** Live (PR #83, 28 December 2026).
 
 ## Only CareerForge's own scripts can run
 - **What:** the browser now refuses every script that CareerForge did not put on the page. If a mistake ever let harmful code slip into a profile or a job advert, it would not run.
@@ -28,7 +34,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Also:** the number of open jobs on the homepage is still renewed every hour.
 - **How to try:** open any page, press F12 and look at the console: there should be no red lines about "Content Security Policy".
 - **Remember:** a new outside service, for example a map or a video, must first be added to the list.
-- **Status:** Ready.
+- **Status:** Live (PR #83, 28 December 2026). Eight public and 15 signed-in pages were checked on the live site: nothing was blocked.
 - **Docs:** [SECURITY_POLICY.md](SECURITY_POLICY.md), with questions an instructor may ask.
 
 ## The guide robot and the Jobs page, three problems fixed

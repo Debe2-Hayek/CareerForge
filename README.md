@@ -65,7 +65,7 @@ My portfolio offers two templates, saved private choices and explicit publicatio
 of selected profile facts. Shared links show an approved snapshot; later draft
 edits stay private until republished. Make private revokes subsequent public reads.
 See [portfolio behavior and report scope](docs/PORTFOLIO.md).
-After configuring `DATABASE_URL`, check the development database connection at
+After setting the two public Supabase values, check the database connection at
 <http://localhost:3000/api/v1/health/database>. This diagnostic is disabled in
 production (404); the public app-health route does not query the database.
 
@@ -92,9 +92,7 @@ verified user sessions and Supabase RLS; it needs no direct database credentials
 Keep `DATABASE_URL`/`DIRECT_URL` local for the reviewed migration/RLS tools and
 development diagnostics. Set `EXPECTED_SUPABASE_PROJECT_REF` to the exact
 development project ref so those tools reject a connection to another project.
-Prisma client generation works without either URL;
-commands that connect through Prisma still need `DIRECT_URL`. `prisma.config.ts`
-loads `.env` via `dotenv/config`; Next.js loads `.env.local` automatically. Do not
+Next.js loads `.env.local` automatically. Do not
 commit either local environment file, passwords, service-role keys, or other secrets.
 
 For real accounts, configure the public Supabase values and apply the reviewed
@@ -102,7 +100,6 @@ profile and jobs/tracker migrations to the shared **development** database:
 
 ```bash
 npm run db:migrate
-npm run prisma:generate
 npm run test:rls
 ```
 
@@ -180,11 +177,9 @@ Run `npm ci` after cloning and whenever `package-lock.json` changes. Keep one
 ## Database coordination
 
 Review and commit SQL migrations in `supabase/migrations`, including RLS and
-column grants. Keep the Prisma model in sync. Use `npm run db:migrate` rather
-than `prisma db push` or database resets. Coordinate with the team before
+column grants. Use `npm run db:migrate`, never database resets. Coordinate with the team before
 applying schema changes to the shared database. Account APIs use a verified
-Supabase session and an authenticated Data API client so RLS stays active;
-Prisma's direct connection is only used for infrastructure diagnostics here.
+Supabase session and an authenticated Data API client so RLS stays active.
 
 Additional verification commands:
 

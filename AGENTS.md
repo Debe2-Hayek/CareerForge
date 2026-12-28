@@ -39,7 +39,7 @@ Stretch scope pages; never imply those pages implement the underlying feature.
 Apply the owner's senior engineering/product instructions and
 `helper/Codex_NextJS_Production_Quality_Workflow.pdf` incrementally:
 - Inspect the relevant implementation before editing; preserve the existing
-  npm/Next.js/React/TypeScript/Supabase/Prisma architecture and working features.
+  npm/Next.js/React/TypeScript/Supabase architecture and working features.
 - Prioritize correctness, ownership/privacy, clear UX, accessibility and measured
   performance. Reuse components/tokens; avoid decorative clutter and dependencies
   without a demonstrated benefit.

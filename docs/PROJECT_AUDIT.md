@@ -44,7 +44,6 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 |---|---|---|---|
 | P2 | Confirmation email in its new design | The new password reset email was used on the live site, at another address than the sender. The new confirmation email uses the same way of sending, but nobody has received it yet | One real sign-up, for example before the student test |
 | P1 | Test with five to eight real students | Everything so far was tested by its makers | The kit is ready, see `docs/STUDENT_TESTING.md`; the owner finds the students |
-| P2 | Stricter script policy in the browser | The current policy blocks framing and plugins but does not limit scripts | Allow only our own scripts, first in report-only mode |
 | P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
 | P2 | Prisma is used only for one health check | It adds packages and a build step for a single `SELECT 1` | Replace it with the Supabase client and remove Prisma |
 | P2 | `PortfolioBuilder.jsx` is 1,131 lines without types | The largest hand-written component and the only one the type checker cannot see | Split it by step and convert it to TypeScript |
@@ -57,7 +56,7 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 ## Suggested order
 
 1. Tests with students, then fix what they stumble on. Before that, one real sign-up.
-2. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.
+2. Technical clean-up: Prisma, the portfolio builder and the styles.
 
 ## Libraries
 

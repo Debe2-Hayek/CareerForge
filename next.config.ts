@@ -65,9 +65,10 @@ const nextConfig: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Referrer-Policy", value: "no-referrer" },
-        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'" }
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }
       ] },
+      // Pages get their rule per visit in src/proxy.ts. Pictures skip the proxy, and an SVG opened by itself is a page too.
+      { source: "/:path*.:type(svg|png|jpg|jpeg|gif|webp|ico)", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'" }] },
       { source: "/media/workshops/:file", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       ...noIndexSources.map(source => ({
         source,

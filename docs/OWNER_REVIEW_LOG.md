@@ -14,6 +14,15 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Only CareerForge's own scripts can run
+- **What:** the browser now refuses every script that CareerForge did not put on the page. If a mistake ever let harmful code slip into a profile or a job advert, it would not run.
+- **What you see:** nothing changes. That is the goal.
+- **Also:** the number of open jobs on the homepage is still renewed every hour.
+- **How to try:** open any page, press F12 and look at the console: there should be no red lines about "Content Security Policy".
+- **Remember:** a new outside service, for example a map or a video, must first be added to the list.
+- **Status:** Ready.
+- **Docs:** [SECURITY_POLICY.md](SECURITY_POLICY.md), with questions an instructor may ask.
+
 ## The guide robot and the Jobs page, three problems fixed
 - **Slow pages:** the robot looked for the part to highlight for four seconds and then gave up, with only a dark page until then. Now its card appears after 1.5 seconds, and the highlight comes as soon as the page is ready.
 - **Covered buttons:** on seven pages the robot sat on top of a button at the very bottom, for example "Analyse this job". Pages now have some room under them.

@@ -224,7 +224,7 @@ Next configuration now disables X-Powered-By and sets nosniff, DENY framing,
 no-referrer and camera/microphone/geolocation denial headers. The CSP restricts
 base URLs to self, blocks object embeds and prevents framing. It deliberately
 does not add script/style/default source restrictions; those require a separate
-nonce/framework compatibility review. HTTPS/HSTS belongs to the verified target
+nonce/framework compatibility review (done on 28 December 2026, see `SECURITY_POLICY.md`). HTTPS/HSTS belongs to the verified target
 deployment and is not enabled speculatively for local HTTP/LAN use.
 
 `/api/v1/health/database` now returns no-store 404 in production before invoking

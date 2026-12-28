@@ -31,7 +31,7 @@ export function RoadmapHome({ snapshot, profile }: { snapshot: LearningSnapshot 
 
     {active.length > 0 && <section className={styles.block} aria-labelledby="continue-heading">
       <h2 id="continue-heading" className={styles.blockTitle}>Continue learning</h2>
-      <ul className={styles.continueRow}>
+      <ul className={styles.continueRow} data-guide="roadmaps">
         {active.slice(0, 4).map(({ roadmap, summary }) => <li key={roadmap.id}>
           <Link className={styles.continueCard} data-area={roadmap.area} href={`/learning-roadmap/${roadmap.id}${summary.nextId ? `?topic=${summary.nextId}` : ""}`}>
             <span className={styles.continueTop}><strong>{roadmap.title}</strong><span>{summary.percent}%</span></span>
@@ -44,7 +44,7 @@ export function RoadmapHome({ snapshot, profile }: { snapshot: LearningSnapshot 
 
     {suggestions.length > 0 && <section className={styles.block} aria-labelledby="suggest-heading">
       <h2 id="suggest-heading" className={styles.blockTitle}>Suggested for you</h2>
-      <ul className={styles.suggestRow}>
+      <ul className={styles.suggestRow} data-guide="roadmaps">
         {suggestions.map(({ roadmap, reason }) => <li key={roadmap.id}>
           <Link className={styles.suggestCard} data-area={roadmap.area} href={`/learning-roadmap/${roadmap.id}`}>
             <span className={styles.icon}><AreaIcon area={roadmap.area} /></span>

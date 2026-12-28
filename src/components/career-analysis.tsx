@@ -79,7 +79,7 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
           <Choice className="w-72 max-sm:w-full" value={detail.id} onValueChange={choose} options={ranked.map(career => [career.id, `${career.title} · ${career.score}%`] as const)} />
         </label>
       </div>
-      <ol className="career-cards">{top.map((career, index) => <li key={career.id}>
+      <ol className="career-cards" data-guide="careers">{top.map((career, index) => <li key={career.id}>
         <Link href={`/career-analysis?career=${encodeURIComponent(career.id)}`} scroll={false} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); if (career.id !== detail.id) choose(career.id); }} className={`panel career-card${career.id === detail.id ? " selected" : ""}`} aria-current={career.id === detail.id ? "true" : undefined}>
           <span className="career-rank">#{index + 1}</span>
           <Ring score={career.score} size="small" />

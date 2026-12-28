@@ -100,7 +100,7 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
     </label>
 
     <div className="profile-start-options">
-      <section className="panel profile-start-card" aria-labelledby="existing-cv-title">
+      <section className="panel profile-start-card" data-guide="profile" aria-labelledby="existing-cv-title">
         <h3 id="existing-cv-title">Upload your CV</h3>
         <p>The AI reads it and suggests your details, education and work experience.</p>
         <div className={`profile-cv-drop${dragging ? " dragging" : ""}${file ? " has-file" : ""}`} onDragOver={event => { event.preventDefault(); if (!locked) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop}>

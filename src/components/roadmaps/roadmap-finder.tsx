@@ -46,7 +46,7 @@ export function RoadmapFinder({ items }: { items: FinderItem[] }) {
   const narrowed = Boolean(deferred.trim() || area);
 
   return <section className={styles.block} aria-label="All roadmaps">
-    <div className={styles.searchBar}>
+    <div className={styles.searchBar} data-guide="roadmaps">
       <AppIcon name="search" size={18} />
       <label htmlFor="roadmap-search" className="sr-only">Search roadmaps</label>
       <input id="roadmap-search" type="search" value={query} onChange={event => setQuery(event.target.value.slice(0, 60))} placeholder="Search a role or skill" autoComplete="off" />

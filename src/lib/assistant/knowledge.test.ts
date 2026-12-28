@@ -5,7 +5,7 @@ import { addCitations, isAssistantHref, linkify, sourcesOf, withoutCitations } f
 import { systemPrompt } from "./context";
 import { passagesFor } from "./handlers";
 import { allPassages, findPassages, stem, type Passage } from "./knowledge";
-import { check, offTopic, tune, type RetrievalQuestion } from "./retrieval-questions";
+import { check, offTopic, site, tune, type RetrievalQuestion } from "./retrieval-questions";
 
 const found = (questions: RetrievalQuestion[]) => {
   const missed = questions.filter(({ q, want }) => !findPassages(q).some(passage => want.test(`${passage.title} | ${passage.href}`))).map(item => item.q);
@@ -13,7 +13,7 @@ const found = (questions: RetrievalQuestion[]) => {
 };
 
 test("the right passage is in the first five for at least 85% of the labelled questions", () => {
-  for (const [name, questions] of [["tune", tune], ["check", check]] as const) {
+  for (const [name, questions] of [["tune", tune], ["check", check], ["site", site]] as const) {
     const { share, missed } = found(questions);
     console.log(`${name}: ${questions.length - missed.length} of ${questions.length}${missed.length ? `; missed: ${missed.join(" / ")}` : ""}`);
     assert.ok(share >= 0.85, `${name}: ${missed.join(" / ")}`);

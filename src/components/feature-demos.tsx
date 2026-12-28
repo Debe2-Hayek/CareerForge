@@ -5,7 +5,6 @@
 // labelled "Example". Decorative: hidden from screen readers, since each slide's text says what it is.
 import { Tick, InlineIcon } from "@/components/app-icons";
 import type { CSSProperties, ReactNode } from "react";
-import { AiClover } from "./ai-clover";
 
 const at = (seconds: number) => ({ "--d": `${seconds}s` }) as CSSProperties;
 const QR = "M0 0h7v7H0zM2 2v3h3V2zM14 0h7v7h-7zM16 2v3h3V2zM0 14h7v7H0zM2 16v3h3v-3zM9 0h2v2H9zM9 4h3v2H9zM8 8h2v2H8zM12 8h3v2h-3zM9 11h2v3H9zM13 12h2v2h-2zM16 9h3v2h-3zM17 13h2v3h-2zM12 16h3v2h-3zM9 17h2v4H9zM14 19h3v2h-3zM19 18h2v3h-2z";

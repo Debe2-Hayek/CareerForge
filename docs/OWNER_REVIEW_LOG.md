@@ -14,6 +14,14 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## The black clover is CareerForge's icon
+- **What:** your five-leaf clover is now the AI assistant's mark, the logo beside the name, the icon in the browser tab, the icon in the menu, and the logo in the picture shown when a link is shared. An iPhone that saves the site to its home screen shows it too.
+- **How:** it is redrawn as a clean shape after your picture, so it stays sharp at every size. It is black with a white edge in both themes.
+- **Also fixed:** going back to an open skill check showed question 1 for a moment before the right question. It now opens where you left it.
+- **How to try:** open the homepage in the light and the dark theme, then the AI assistant.
+- **Remember:** browsers keep the old tab icon for a while; a hard refresh (Ctrl + F5) helps.
+- **Status:** Ready.
+
 ## Only CareerForge's own scripts can run
 - **What:** the browser now refuses every script that CareerForge did not put on the page. If a mistake ever let harmful code slip into a profile or a job advert, it would not run.
 - **What you see:** nothing changes. That is the goal.

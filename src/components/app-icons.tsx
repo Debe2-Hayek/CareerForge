@@ -1,10 +1,8 @@
 import { icons } from "@/data/icons";
-import { cloverLeaf } from "./ai-clover";
+import { LEAF_TURNS, SMALL_LEAF } from "./clover";
 
 /** Every icon in the app, from one family (Phosphor), plus the assistant's own clover mark. Add icons in scripts/build-icons.mjs. */
 export type IconName = keyof typeof icons | "assistant";
-
-const clover = [0, 1, 2, 3].map(quarter => cloverLeaf(quarter, 128, 128, 15.2)).join(" ");
 
 /** Decorative by design: the text or the label beside it says what it means. It takes the colour of the text around it. */
 export function AppIcon({ name, size = 20 }: { name: IconName; size?: number | string }) {
@@ -12,7 +10,7 @@ export function AppIcon({ name, size = 20 }: { name: IconName; size?: number | s
   return <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" stroke="none" aria-hidden="true" focusable="false">
     {icon
       ? <>{icon.soft && <path d={icon.soft} fill="currentColor" stroke="none" opacity=".2" />}<path d={icon.line} fill="currentColor" stroke="none" /></>
-      : <path d={clover} fill="none" stroke="currentColor" strokeWidth="16" strokeLinejoin="round" />}
+      : <g transform="translate(128 132) scale(2.3)">{LEAF_TURNS.map(turn => <path key={turn} transform={`rotate(${turn})`} d={SMALL_LEAF} />)}</g>}
   </svg>;
 }
 

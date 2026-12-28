@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { PASS_MARK, QUESTION_COUNT, RETRY_HOURS, sessionReplySchema, submissionResultSchema, type CheckOutcome, type CheckSession } from "@/lib/skill-checks";
 import { AppIcon, Tick } from "@/components/app-icons";
 import { SkillIcon } from "./skill-icon";
@@ -27,15 +27,25 @@ function errorOf(data: unknown, fallback: string): { message: string; retryAt?: 
   return { message: fallback };
 }
 
+type RunnerProps = {
+  skill: string; onProfile: boolean; initialSession?: CheckSession | null; withIntro?: boolean; learnHref?: string | null;
+  onClose: () => void; onFinished?: (outcome: CheckOutcome) => void;
+};
+const never = () => () => undefined;
+
 /**
  * One skill check, from the rules to the result. Used on the Skill checks page and inside the
  * Verification page. No clock: answers are kept on this device until submitted, so the person can
  * leave and come back; the server shuffles each attempt, grades it, and sets the 24-hour wait.
  */
-export function SkillCheckRunner({ skill, onProfile, initialSession = null, withIntro = true, learnHref = null, onClose, onFinished }: {
-  skill: string; onProfile: boolean; initialSession?: CheckSession | null; withIntro?: boolean; learnHref?: string | null;
-  onClose: () => void; onFinished?: (outcome: CheckOutcome) => void;
-}) {
+export function SkillCheckRunner(props: RunnerProps) {
+  // The server cannot know which question was open on this device, so an open attempt is drawn once the browser has it.
+  const inBrowser = useSyncExternalStore(never, () => true, () => false);
+  if (props.initialSession && !inBrowser) return <div className="check-runner" role="status"><p>Opening your check where you left it…</p></div>;
+  return <Runner {...props} />;
+}
+
+function Runner({ skill, onProfile, initialSession = null, withIntro = true, learnHref = null, onClose, onFinished }: RunnerProps) {
   const [session, setSession] = useState<CheckSession | null>(initialSession);
   const [phase, setPhase] = useState<Phase>(initialSession ? "answering" : withIntro ? "intro" : "answering");
   const [answers, setAnswers] = useState<Record<string, number>>(() => restore(initialSession).answers);

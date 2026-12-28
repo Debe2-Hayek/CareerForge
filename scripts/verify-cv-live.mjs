@@ -81,7 +81,7 @@ export async function verifyCVLive(context, db) {
     assert.equal(forged.status(), 400);
     assert.equal((await context.request.post("/api/v1/skill-checks", { headers: { Origin: "https://untrusted.example" }, data: {} })).status(), 403);
     await page.getByRole("button", { name: "Done", exact: true }).click();
-    await expect(card.locator(".check-state")).toContainText("Verified");
+    await expect(card.locator(".check-state")).toContainText("Verified", { timeout: 20000 }); // the page reloads its data first
     // UI-only fixture for the 24-hour wait (the real rule is checked in the rolled-back database run).
     const retryAt = new Date(Date.now() + 20 * 3600000).toISOString();
     await page.route("**/api/v1/skill-checks/sessions", route => route.fulfill({ status: 429, json: { error: { code: "TRY_LATER", message: "You can take this check again 24 hours after a failed attempt.", retryAt } } }));

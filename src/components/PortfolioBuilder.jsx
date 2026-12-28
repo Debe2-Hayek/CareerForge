@@ -203,7 +203,7 @@ export default function PortfolioBuilder({ initialState, onStateChange, notesCol
           <h1>Turn rough notes into a portfolio and CV</h1>
           <p className="sub">Write it the way you'd tell a friend. The AI handles the polish.</p>
           <label htmlFor="raw">Your notes</label>
-          <textarea id="raw" rows={10} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Where you worked, what you did, what you know, what you built…" />
+          <textarea id="raw" data-guide="notes" rows={10} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Where you worked, what you did, what you know, what you built…" />
           <div className="meta">
             <button className="link" onClick={() => setInput(SAMPLE)}>Use example</button>
             <span>{input.length} characters</span>

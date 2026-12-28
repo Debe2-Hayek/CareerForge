@@ -22,6 +22,17 @@ called "CareerForge Preview" there: do not delete it.
 - **Remember:** the test accounts still have to be created on the live site, and deleted after the tests.
 - **Status:** Ready.
 
+## A guide robot that shows students around
+- **What:** a small floating robot in the corner. It gives a six-stop tour, explains the page you are on, or opens the AI assistant.
+- **Calm by design:** it offers the tour once and never starts it. Students can hide it, and it stands still when motion is off.
+- **Not AI, on purpose:** the texts are fixed and approved by you, so they are always right, instant and free.
+- **Also better:** the AI assistant now knows these texts. For ten test questions about the site, it found the right page for all ten; before, for three.
+- **Where:** bottom right of the pages after signing in. Hidden it? Press Ctrl K and type "guide".
+- **How to try:** sign in, click the robot, then "Show me around".
+- **Remember:** the browser remembers that the tour was offered, not the account, so a new device offers it again.
+- **Details:** [GUIDE.md](GUIDE.md)
+- **Status:** Live (PR #79, 28 December 2026).
+
 ## Every AI feature tested again with the real AI
 - **What:** nine checks on development with the real AI (DeepSeek V4.1 Flash), not the test AI. All pass, and no app bug was found.
 - **Covered:** profile fill from a CV, Generate with AI, proof check, skill check drafts, CV vs job, career analysis, the assistant, the Application agent, adapting a project, and project interviews.

@@ -1,0 +1,62 @@
+/* ---------- The guide: a small robot, its panel and the tour ----------
+   The robot stands above the background-motion button. All its motion stops with that button and with reduced motion. */
+.guide { position: fixed; right: 16px; bottom: 62px; z-index: 18; display: grid; justify-items: end; pointer-events: none; }
+.guide > * { pointer-events: auto; }
+.guide-button { width: 66px; padding: 2px 4px 0; border: 0; border-radius: 24px; background: none; cursor: pointer; transition: scale .2s; }
+.guide-button:hover { scale: 1.07; } .guide-button:active { scale: .95; }
+.guide-robot { display: block; width: 100%; overflow: visible; }
+.robot-shadow { transform-origin: 60px 146px; animation: robot-shadow 4.2s ease-in-out infinite; }
+.robot-float { animation: robot-float 4.2s ease-in-out infinite; }
+.robot-head { transform-origin: 60px 84px; animation: robot-tilt 8.4s ease-in-out infinite; }
+.robot-eyes { transform-origin: 60px 56px; animation: robot-blink 5.4s infinite; }
+.robot-look { transition: transform .25s ease-out; }
+.robot-light { animation: robot-light 4.2s ease-in-out infinite; }
+.robot-arm { transform-origin: 41px 94px; animation: robot-sway 4.2s ease-in-out infinite; }
+.robot-hand { transform-origin: 79px 94px; animation: robot-hello 12s ease-in-out infinite; }
+.guide-button:is(:hover, :focus-visible) .robot-hand { animation: robot-wave .7s ease-in-out infinite alternate; }
+.guide-robot[data-still] * { animation: none !important; transition: none; }
+@keyframes robot-float { 50% { transform: translateY(-6px); } }
+@keyframes robot-shadow { 50% { transform: scaleX(.8); opacity: .55; } }
+@keyframes robot-tilt { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes robot-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+@keyframes robot-light { 50% { opacity: .55; } }
+@keyframes robot-sway { 50% { transform: rotate(7deg); } }
+@keyframes robot-hello { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-118deg); } 90%, 96% { transform: rotate(-88deg); } }
+@keyframes robot-wave { from { transform: rotate(-88deg); } to { transform: rotate(-122deg); } }
+
+.guide-panel, .guide-offer, .guide-card { border-radius: 24px; background: light-dark(#ffffff, #20231f); color: var(--ink); box-shadow: 0 26px 70px -22px light-dark(#00000052, #000000d9), 0 0 0 1px light-dark(#0000000d, #ffffff0f); }
+.guide-panel { width: min(320px, calc(100vw - 32px)); max-height: calc(100dvh - 230px); margin-bottom: 8px; padding: 20px; overflow-y: auto; }
+.guide-panel h2, .guide-card h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.guide-panel p, .guide-card p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.guide-choices { display: grid; gap: 8px; margin: 16px 0 10px; }
+.guide-choices > * { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 14px; min-height: 60px; padding: 10px 14px; border: 0; border-radius: 16px; background: var(--plane); color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.guide-choices > :hover { background: light-dark(#ebebe9, #2a2e28); }
+.guide-choices svg { color: var(--green); } .guide-choices b { display: block; font-size: 14px; font-weight: 600; } .guide-choices small, .guide-note { color: var(--muted); font-size: 13px; }
+.guide-panel .text-button { min-height: 40px; } .guide-note { display: block; }
+.guide-panel dl { display: grid; gap: 8px; margin: 16px 0 8px; } .guide-panel dl div { padding: 12px 14px; border-radius: 16px; background: var(--plane); }
+.guide-panel dt { color: var(--muted); font-size: 13px; } .guide-panel dd { margin: 2px 0 0; font-size: 14px; line-height: 1.5; }
+.guide-offer { width: 250px; margin-bottom: 8px; padding: 16px 18px; } .guide-offer p { margin: 0 0 10px; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.guide-offer div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .guide-offer .button { min-height: 40px; padding: 8px 16px; } .guide-offer .text-button { min-height: 40px; }
+
+/* The tour is a modal dialog that covers the page; the bright area is a hole in its shade. */
+.guide-dim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .6); }
+.guide-tour { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: transparent; }
+.guide-tour::backdrop { background: transparent; }
+.guide-tour[data-ready][data-plain] { background: rgb(0 0 0 / .6); }
+.guide-spot { position: absolute; border-radius: 26px; box-shadow: 0 0 0 3px var(--green), 0 0 0 200vmax rgb(0 0 0 / .6); pointer-events: none; }
+.guide-card { position: absolute; top: 50%; left: 50%; width: min(340px, calc(100vw - 24px)); padding: 20px; translate: -50% -50%; opacity: 0; }
+.guide-card[data-placed] { translate: none; } .guide-tour[data-ready] .guide-card { opacity: 1; }
+.guide-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: 13px; } .guide-card-top .guide-robot { width: 34px; margin-block: -6px -2px; } .guide-card-top em { margin-left: auto; font-style: normal; }
+.guide-dots { display: flex; gap: 6px; margin-top: 16px; } .guide-dots i { flex: 1; height: 4px; border-radius: 9px; background: light-dark(#dcdcd8, #3a4035); } .guide-dots i[data-on] { background: var(--green); }
+.guide-card-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 18px; } .guide-card-actions .text-button { min-height: 44px; margin-right: auto; } .guide-card-actions .button { min-height: 44px; }
+
+/* Bars that stay at the bottom of the profile keep their buttons free. */
+body:has(.profile-save-bar) .guide { bottom: 92px; }
+body:has(.profile-ai-actions) .guide { bottom: 150px; }
+@media (max-width: 760px) {
+  .guide { right: 8px; bottom: 60px; } .guide-button { width: 56px; }
+  .guide-panel { margin-right: 8px; }
+  body:has(.profile-ai-actions) .guide { bottom: 196px; }
+  .guide-card, .guide-card[data-placed] { inset: auto 12px 12px; width: auto; translate: none; }
+}
+@media print { .guide, .guide-tour, .guide-dim { display: none !important; } }

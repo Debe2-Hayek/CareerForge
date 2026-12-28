@@ -45,6 +45,9 @@ of 64 numbers per word piece, reduced to 2 MB. It runs on our own server: no out
 search sends the question nowhere. `scripts/build-assistant-embeddings.mjs` rebuilds the files. If they
 cannot be read, the search uses keywords only.
 
+The page descriptions include the [guide's](GUIDE.md) texts since 28 December 2026: ten questions about the site itself went from 3 to 10
+right, and the table below did not change.
+
 ### Measured before choosing (26 December 2026)
 
 52 labelled questions, written before seeing any result (`src/lib/assistant/retrieval-questions.ts`). A question

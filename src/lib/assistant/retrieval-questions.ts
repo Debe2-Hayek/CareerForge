@@ -60,5 +60,18 @@ export const check: RetrievalQuestion[] = [
   { q: "how do I save money on cloud costs", want: /cost/i },
   { q: "What is a message queue for?", want: /queue|messag|event/i }
 ];
+/** About the site itself. Written on 28 December 2026, before the guide's texts were added to the search and before seeing any result. */
+export const site: RetrievalQuestion[] = [
+  { q: "how do I get a skill verified?", want: /skill checks page|verify your profile/i },
+  { q: "can I fill in my profile from my CV?", want: /my profile page/i },
+  { q: "how many questions are in a skill check?", want: /skill checks page/i },
+  { q: "can I edit the CV that the AI wrote?", want: /cv & portfolio page/i },
+  { q: "do I apply for jobs here or on the employer's site?", want: /find opportunities page/i },
+  { q: "I am new on this website, what do I do first?", want: /overview page|my profile page/i },
+  { q: "how do I see which skills I am missing?", want: /career analysis page/i },
+  { q: "is my learning progress saved?", want: /learning roadmap page/i },
+  { q: "where can I save jobs that I like?", want: /find opportunities page/i },
+  { q: "I am not sure what to do now on CareerForge", want: /overview page/i }
+];
 /** Nothing in the content answers these, so the search should return nothing. */
 export const offTopic = ["hi", "thanks a lot!", "What is the weather in Beirut tomorrow?", "recipe for tabbouleh", "who won the football world cup", "ok great", "write me a love poem", "which bus goes to Tripoli"];

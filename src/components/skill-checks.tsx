@@ -71,7 +71,7 @@ export function SkillChecks({ cards, initialSession, focus }: { cards: CheckCard
         withIntro={open.intro} learnHref={card.learnHref} onClose={close} />
     </section> : <>
       <p className="checks-count">{verified ? `${verified} of ${cards.length} skills verified` : `${cards.length} skills have a check`}</p>
-      <div ref={grid} className="checks-grid">{sorted.map(item => {
+      <div ref={grid} className="checks-grid" data-guide="checks">{sorted.map(item => {
         const resumable = initialSession?.skill.toLowerCase() === item.skill.toLowerCase();
         const state = resumable ? "open" : item.passedAt ? "passed" : item.retryAt ? "wait" : item.onProfile ? "ready" : "add";
         return <article key={item.skill} className="panel check-card" data-state={state} data-skill={item.skill} data-focus={focus?.toLowerCase() === item.skill.toLowerCase() || undefined}>

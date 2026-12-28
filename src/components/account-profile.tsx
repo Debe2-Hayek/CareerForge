@@ -116,7 +116,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
 
       <ProfileOverview profile={profile} counts={counts} />
       {established
-        ? <details className="panel profile-ai-compact"><summary><span className="profile-ai-compact-icon" aria-hidden="true"><AppIcon name="spark" /></span><span><strong>Update your profile with AI</strong><small>Upload a newer CV or say what changed. You check every suggestion.</small></span></summary>{autofill}</details>
+        ? <details className="panel profile-ai-compact" data-guide="profile"><summary><span className="profile-ai-compact-icon" aria-hidden="true"><AppIcon name="spark" /></span><span><strong>Update your profile with AI</strong><small>Upload a newer CV or say what changed. You check every suggestion.</small></span></summary>{autofill}</details>
         : autofill}
 
       <div className="profile-layout">

@@ -2,7 +2,7 @@
 
 /** CareerForge pages the assistant may point to; only these become links. */
 export const ASSISTANT_PAGES: Record<string, string> = {
-  "/account": "My profile", "/account/verification": "Verify your profile", "/account/history": "Education & experience",
+  "/dashboard": "Overview", "/account": "My profile", "/account/verification": "Verify your profile", "/account/history": "Education & experience",
   "/account/projects": "Project interviews", "/skill-checks": "Skill checks", "/career-analysis": "Career analysis",
   "/cv-analysis": "CV analysis", "/learning-roadmap": "Learning roadmap", "/jobs": "Find opportunities",
   "/documents": "CV & Portfolio", "/applications": "Applications", "/workshops": "Workshops"

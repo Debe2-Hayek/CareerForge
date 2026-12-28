@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 // Every sentence here describes what the code does today. Change the page together with the code: docs/PRIVACY.md lists the proof.
-const updated = "27 December 2026";
+const updated = "28 December 2026";
 
 const short: { icon: IconName; title: string; text: string }[] = [
   { icon: "account", title: "Private from the start", text: "Your profile, plans, chats and applications are visible to you alone until you share something yourself." },
@@ -131,10 +131,11 @@ export default function PrivacyPage() {
             <ul>
               <li><b>Correct:</b> change anything in <Link href="/account">your profile</Link>.</li>
               <li><b>Delete:</b> remove chats, work and education records, and saved applications where you see them.</li>
+              <li><b>Take a copy:</b> <Link href="/account/data">download everything</Link> we keep about you in one file, with your proof files.</li>
               <li><b>Delete everything:</b> <Link href="/account/delete">delete your account</Link>. Your records, files and shared links are removed right away.</li>
               <li><b>Stop sharing:</b> switch off <Link href="/account/verification">your checked facts page</Link> or your portfolio.</li>
             </ul>
-            <p>We cannot take back copies other people saved. The services above keep their own technical logs for a limited time. There is no button yet to download everything in one file.{contactEmail ? " Write to us and we will do it for you." : ""}</p>
+            <p>We cannot take back copies other people saved. The services above keep their own technical logs for a limited time.</p>
           </Part>
 
           {contactEmail && <Part id="contact" title="Contact">

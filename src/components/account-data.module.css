@@ -6,6 +6,15 @@
 .removed li > span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--inset); color: var(--ink); }
 .removed h2 { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.35; }
 .removed p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.inside { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.inside li { display: flex; gap: 14px; }
+.inside li > span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--inset); color: var(--ink); }
+.inside h3 { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.inside p { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.status:empty { display: none; }
+.status p { margin: 0; font-size: 14.5px; }
+.status .error { color: var(--field-danger); }
+.status .done { display: flex; align-items: center; gap: 8px; color: var(--ink); }
 .before { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
 .before a, .help a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .form { display: grid; gap: 18px; padding: 24px; border-radius: 24px; background: var(--raised); }

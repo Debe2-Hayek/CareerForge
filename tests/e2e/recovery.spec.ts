@@ -51,3 +51,22 @@ test("anonymous password changes and callback failures remain safe", async ({ pa
   await expect(page.locator(".form-error[role=alert]")).toContainText("expired or was already used");
   await expect(page.locator("body")).not.toContainText("private-details");
 });
+
+test("an email link waits for the button, and says so when it was already used", async ({ page }) => {
+  const token = `pkce_${"b2".repeat(28)}`;
+  let calls = 0;
+  await page.route("**/api/v1/auth/email-link", route => { calls++; return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { code: "LINK_USED", message: "This link has expired or was already used." } }) }); });
+  await page.goto(`/email-link#signup.${token}`);
+  const confirm = page.getByRole("button", { name: "Confirm my email", exact: true });
+  await expect(confirm).toBeEnabled();
+  expect(calls).toBe(0);
+  await confirm.click();
+  await expect(page.locator(".form-error[role=alert]")).toContainText("If you already confirmed your email, just sign in.");
+  await expect(confirm).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Request a new confirmation" })).toBeVisible();
+  await page.goto("/email-link");
+  await expect(page.getByRole("heading", { name: "This link is incomplete" })).toBeVisible();
+  await page.goto("/login?confirmation=done");
+  await expect(page.getByRole("status").filter({ hasText: "Your email is confirmed" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

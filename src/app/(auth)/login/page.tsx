@@ -7,5 +7,5 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     : query.reason === "browser"
       ? "Open the newest email link in the browser where you requested it. Your email may already be confirmed; try signing in or reset your password."
       : "The email link could not finish sign-in. Your email may already be confirmed. Try signing in or use the recovery links below.";
-  return <AuthForm key="login" mode="login" callbackMessage={message} />;
+  return <AuthForm key="login" mode="login" callbackMessage={message} confirmed={query.confirmation === "done"} />;
 }

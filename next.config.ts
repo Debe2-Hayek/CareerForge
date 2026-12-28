@@ -8,6 +8,7 @@ const noIndexSources = [
   "/register",
   "/forgot-password",
   "/confirm-email",
+  "/email-link",
   "/reset-password",
   "/dashboard",
   "/account/:path*",

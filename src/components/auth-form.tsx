@@ -14,7 +14,7 @@ function greeting(hour: number) {
 
 const subscribeReady = () => () => {};
 
-export function AuthForm({ mode, callbackMessage }: { mode: "login" | "register"; callbackMessage?: string }) {
+export function AuthForm({ mode, callbackMessage, confirmed = false }: { mode: "login" | "register"; callbackMessage?: string; confirmed?: boolean }) {
   const registering = mode === "register";
   const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
   const router = useRouter();
@@ -55,10 +55,11 @@ export function AuthForm({ mode, callbackMessage }: { mode: "login" | "register"
         <p className="eyebrow auth-hello">{hello ? <><span className="auth-wave" aria-hidden="true"><AppIcon name="wave" /></span>{`${hello}${registering ? ", nice to meet you" : ", welcome back"}`}</> : registering ? "New to CareerForge" : "Already have an account"}</p>
         <h2 id="auth-title">{registering ? "Create your account" : "Sign in to CareerForge"}</h2>
         <p className="auth-intro">{registering ? "Two minutes, then your private workspace is ready. You may need to confirm your email first." : "Pick up right where you left off."}</p>
+        {confirmed && !message && <p className="confirmation" role="status">Your email is confirmed. Sign in to start.</p>}
         {callbackMessage && <p className="form-error" role="alert">{callbackMessage}</p>}
         {confirmation ? <div role="status" className="confirmation">
           <h3>Check your email</h3>
-          <p>If registration can proceed, a confirmation link will be sent to your email. Open the newest link in this browser, then sign in. Already registered? Use your existing password to sign in.</p>
+          <p>If registration can proceed, a confirmation link will be sent to your email. Open the newest email on any device, confirm, then sign in. Already registered? Use your existing password to sign in.</p>
           <Link className="text-button" href="/confirm-email">Request a new confirmation</Link>
           <Link className="button primary" href="/login" scroll={false}>Go to sign in</Link>
         </div> : <form className="form-grid" method="post" onSubmit={submit} onInput={() => { if (message) setMessage(""); }} aria-busy={pending}>

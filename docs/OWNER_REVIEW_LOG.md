@@ -14,13 +14,22 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Email links that work on any device
+- **What:** the emails to confirm an address or reset a password now work in any browser or phone. Before, they only worked in the browser that asked for them.
+- **How we found it:** you clicked the reset link in Chrome and got a confusing message. A student who signs up on a laptop and reads email on a phone would have had the same.
+- **New page:** the email leads to a page with one button. The link is only used up when the button is pressed, because some mail programs open links by themselves.
+- **Also new:** two short, clear emails in the style of CareerForge, and the reset page shows whose password is being changed.
+- **How to try:** choose "Forgot your password?", then open the email on your phone.
+- **Remember:** the two emails must be saved in the live Supabase project right after the merge. Older emails keep working the old way.
+- **Status:** Ready.
+
 ## Student testing kit, and a clearer first visit
 - **What:** a guide for you, a sheet for each student (four tasks, ten opinion questions, three open ones), a results file that adds itself up, and sign-in cards.
 - **Where:** the folder "Student testing kit" on your computer. It holds passwords and results, so it is not on GitHub. The method is in [STUDENT_TESTING.md](STUDENT_TESTING.md).
 - **Fixed:** students with an empty profile saw a scattered sentence on Career analysis and CV analysis. It reads as one sentence now.
-- **Found, very important:** students outside the team cannot finish signing up on the live site, because it has no mail service of its own. Forgotten passwords have the same problem. You need to connect one; until then, use the prepared accounts.
+- **Found, very important:** students outside the team cannot finish signing up on the live site, because it has no mail service of its own. Forgotten passwords had the same problem. You connected a Gmail account the same day, and the first emails arrived.
 - **Remember:** the test accounts still have to be created on the live site, and deleted after the tests.
-- **Status:** Ready.
+- **Status:** Live (PR #80, 28 December 2026).
 
 ## A guide robot that shows students around
 - **What:** a small floating robot in the corner. It gives a six-stop tour, explains the page you are on, or opens the AI assistant.

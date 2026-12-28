@@ -123,7 +123,7 @@ export function CvAnalysis({ candidate, jobs, initialJobId }: { candidate: Candi
       </div>
     </section>
 
-    {profileEmpty && <p className="notice">Your profile has no skills, work or education yet, so every job scores low. <Link href="/account" className="text-button">Fill in your profile</Link> first; AI autofill can read your CV.</p>}
+    {profileEmpty && <p className="notice"><span>Your profile has no skills, work or education yet, so every job scores low. <Link href="/account" className="text-button">Fill in your profile</Link> first; AI autofill can read your CV.</span></p>}
 
     {job && analysis ? <>
       <section ref={result} tabIndex={-1} className="panel fit-result" aria-labelledby="fit-result-title">

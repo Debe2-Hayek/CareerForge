@@ -122,6 +122,18 @@ try {
     await v.page.screenshot({ path: `${shots}/2-${name}.png`, fullPage: true });
     await v.context.close();
   }
+  stage = "an empty profile gets one readable sentence";
+  await db.query("delete from public.skill_check_attempts where user_id = $1", [user.id]);
+  await db.query("update public.profiles set headline = '', self_reported_skills = '{}' where id = $1", [user.id]);
+  const empty = await signIn({ viewport: { width: 390, height: 844 } });
+  for (const path of ["/career-analysis", "/cv-analysis"]) {
+    await empty.page.goto(path);
+    const notice = empty.page.locator(".notice").filter({ hasText: "Your profile has no skills" });
+    await expect(notice).toBeVisible();
+    for (const link of await notice.getByRole("link").all()) assert.equal(await link.evaluate(node => getComputedStyle(node).display), "inline", "links stay inside the sentence");
+    await noOverflow(empty.page);
+  }
+  await empty.context.close();
   console.log("Career analysis live test passed.");
 } catch (error) {
   console.error(`Career analysis live test failed at: ${stage}`);

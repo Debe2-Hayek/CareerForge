@@ -14,6 +14,14 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Student testing kit, and a clearer first visit
+- **What:** a guide for you, a sheet for each student (four tasks, ten opinion questions, three open ones), a results file that adds itself up, and sign-in cards.
+- **Where:** the folder "Student testing kit" on your computer. It holds passwords and results, so it is not on GitHub. The method is in [STUDENT_TESTING.md](STUDENT_TESTING.md).
+- **Fixed:** students with an empty profile saw a scattered sentence on Career analysis and CV analysis. It reads as one sentence now.
+- **Found, very important:** students outside the team cannot finish signing up on the live site, because it has no mail service of its own. Forgotten passwords have the same problem. You need to connect one; until then, use the prepared accounts.
+- **Remember:** the test accounts still have to be created on the live site, and deleted after the tests.
+- **Status:** Ready.
+
 ## Every AI feature tested again with the real AI
 - **What:** nine checks on development with the real AI (DeepSeek V4.1 Flash), not the test AI. All pass, and no app bug was found.
 - **Covered:** profile fill from a CV, Generate with AI, proof check, skill check drafts, CV vs job, career analysis, the assistant, the Application agent, adapting a project, and project interviews.
@@ -21,14 +29,14 @@ called "CareerForge Preview" there: do not delete it.
 - **Fixed (test only):** the Generate with AI test typed before the page was ready, so its notes were joined to the example notes. It now makes sure only its own notes are in the box.
 - **Cost:** less than one cent. The key had about $2.87 left of its $3 limit, which does not reset. The live site uses the same key.
 - **Remember:** not tested: good interview answers, a repository with a real ownership code (the test used a word already in the README), the live site, and the 15-step showcase.
-- **Status:** Tested on development, 28 December 2026. The test fix is not merged yet.
+- **Status:** Tested on development, 28 December 2026. The test fix is live (PR #78).
 
 ## Four new skill checks: JavaScript, Python, HTML and CSS
 - **What:** 20 questions each, like React and SQL. A student gets five, one per topic, and needs four right.
 - **Why:** "Ready to apply" asks for three proven skills, and only two skills had a check.
 - **Where:** Skill checks, and next to these skills on the profile, in jobs and in roadmaps.
 - **Remember:** the questions are private. They are in the private folder on your computer, never on GitHub.
-- **Status:** Ready. The questions need your approval before they go to the live database.
+- **Status:** Live (PR #78, 28 December 2026).
 
 ## Download my data, and interviews that always start
 - **What:** one ZIP with everything CareerForge keeps about a student: a page to read, a data file for other programs, and their proof files.

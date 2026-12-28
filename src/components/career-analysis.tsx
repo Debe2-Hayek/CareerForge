@@ -71,7 +71,7 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
   const counts = { gaps: detail.topics.filter(topic => isGap(topic.evidence) && topic.priority !== "optional").length, covered: detail.topics.filter(topic => !isGap(topic.evidence)).length, all: detail.topics.length };
 
   return <div className="career-page">
-    {empty && <p className="notice">Your profile has no skills yet and nothing is marked on a roadmap, so every career starts at 0%. <Link href="/account" className="text-button">Add your skills</Link> or mark what you already know on a <Link href="/learning-roadmap" className="text-button">learning roadmap</Link>.</p>}
+    {empty && <p className="notice"><span>Your profile has no skills yet and nothing is marked on a roadmap, so every career starts at 0%. <Link href="/account" className="text-button">Add your skills</Link> or mark what you already know on a <Link href="/learning-roadmap" className="text-button">learning roadmap</Link>.</span></p>}
     <section aria-labelledby="career-top-title" className="career-top">
       <div className="career-top-head">
         <h2 id="career-top-title">Your closest careers</h2>

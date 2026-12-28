@@ -5,8 +5,8 @@
 ## In one paragraph
 
 CareerForge is complete: every tool in the menu works with real data, and the access rules live in the database, not only in the pages.
-The weakest areas are now around the product, not inside it: no tests with real students, and styles that have grown in too
-many files.
+The weakest areas are now around the product, not inside it: new students outside the team cannot confirm their email address yet,
+nobody outside the team has tested the site, and styles have grown in too many files.
 
 ## Strengths to keep
 
@@ -22,6 +22,7 @@ many files.
 |---|---|---|
 | P0 | A pass on the new skill checks did not show on the profile portfolio | Migration `202612270008_portfolio_any_check.sql` |
 | P0 | Known security problems in build tools (one critical) | Packages updated; `npm audit` reports none |
+| P1 | New students saw a scattered sentence on Career analysis and CV analysis, because the notice for an empty profile was laid out as columns | One sentence again, and a signed-in test with an empty profile |
 | P1 | A crashed page showed a bare browser message | `src/app/error.tsx`, `src/app/global-error.tsx` |
 | P1 | Homepage icons were grey 3D pictures and typed characters | One icon family everywhere, `src/components/app-icons.tsx` |
 | P1 | No privacy page, and students were not told that a reviewer may let the AI read a proof | `/privacy` and the note on the upload page, `docs/PRIVACY.md` |
@@ -33,11 +34,12 @@ many files.
 
 ## Backlog
 
-P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
+P0 is critical, P1 high, P2 medium, P3 optional. One P0 item is open.
 
 | | Improvement | Why it matters | How |
 |---|---|---|---|
-| P1 | Test with five to eight real students | Everything so far was tested by its makers | Four tasks, a short form, results in the report |
+| P0 | Emails to new students | Signing up needs an email, and the live site has no mail service of its own. The built-in one only writes to members of the Supabase team, about two emails an hour. A student outside the team cannot finish signing up or reset a password | The owner connects a mail service (SMTP) in Supabase, then a real sign-up with an outside address is tested |
+| P1 | Test with five to eight real students | Everything so far was tested by its makers | The kit is ready, see `docs/STUDENT_TESTING.md`; the owner finds the students |
 | P2 | Stricter script policy in the browser | The current policy blocks framing and plugins but does not limit scripts | Allow only our own scripts, first in report-only mode |
 | P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
 | P2 | Prisma is used only for one health check | It adds packages and a build step for a single `SELECT 1` | Replace it with the Supabase client and remove Prisma |
@@ -51,8 +53,9 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 
 ## Suggested order
 
-1. Tests with students, then fix what they stumble on.
-2. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.
+1. A mail service, so that anyone can sign up.
+2. Tests with students, then fix what they stumble on.
+3. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.
 
 ## Libraries
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { PASS_MARK, QUESTION_COUNT, RETRY_HOURS, sessionReplySchema, submissionResultSchema, type CheckOutcome, type CheckSession } from "@/lib/skill-checks";
 import { AppIcon, Tick } from "@/components/app-icons";
+import { SkillIcon } from "./skill-icon";
 
 type Phase = "intro" | "answering" | "review" | "result";
 const LETTERS = ["A", "B", "C"];
@@ -117,7 +118,7 @@ export function SkillCheckRunner({ skill, onProfile, initialSession = null, with
 
   return <div className="check-runner" onKeyDown={onKey}>
     {phase === "intro" && <div className="check-intro">
-      <span className="check-mono" aria-hidden="true">{skill.slice(0, 2)}</span>
+      <span className="check-mono" aria-hidden="true"><SkillIcon skill={skill} size={26} /></span>
       <h2 ref={heading} tabIndex={-1}>The {skill} check</h2>
       <ul className="check-rules">
         <li><i><Tick /></i><span><b>{QUESTION_COUNT} questions</b> on the fundamentals, one at a time</span></li>

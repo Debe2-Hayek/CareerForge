@@ -83,7 +83,13 @@ try {
   stage = "all are Verified";
   await page.goto("/skill-checks", { waitUntil: "networkidle" });
   await expect(page.locator(".check-state", { hasText: "Verified" })).toHaveCount(banks.length);
-  await page.screenshot({ path: `${shots}/all.png`, fullPage: true });
+  for (const [theme, width] of [["dark", 1280], ["light", 1280], ["light", 390]]) {
+    await page.evaluate(value => localStorage.setItem("careerforge-theme", value), theme);
+    await page.setViewportSize({ width, height: 900 });
+    await page.reload({ waitUntil: "networkidle" });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scrolling");
+    await page.screenshot({ path: `${shots}/all-${theme}-${width}.png`, fullPage: true });
+  }
   console.log(`Skill pools live check passed: ${banks.map(bank => bank.skill).join(", ")}.`);
 } catch (error) {
   console.error(`Skill pools live check failed at: ${stage}`);

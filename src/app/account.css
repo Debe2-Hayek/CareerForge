@@ -205,7 +205,14 @@
 .checks-page .button > svg { width: 15px; height: 15px; } .check-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; } .check-back > svg { width: 15px; height: 15px; transform: rotate(180deg); }
 .ladder-dot svg, .check-state i svg { width: 60%; height: 60%; } .trust-ladder li + li { border-left-color: var(--line); } .trust-ladder li[data-here] b { color: var(--ink); } .trust-ladder li[data-here] .ladder-dot { box-shadow: none; }
 .checks-count { font: inherit; font-size: 14px; letter-spacing: 0; } .check-card, .check-card:hover, .check-card[data-state="passed"] { border-color: transparent; background: var(--plane); } .check-card[data-focus] { box-shadow: inset 0 0 0 2px var(--green); }
-.check-mono { background: var(--inset); color: var(--ink); box-shadow: none; font-family: inherit; } .check-mono svg { width: 20px; height: 20px; } .check-state { background: var(--inset); font-family: inherit; } .check-other { display: flex; flex-direction: column; } .check-other .check-card-actions { margin-top: auto; }
+.check-mono { background: var(--inset); color: var(--ink); box-shadow: none; font-family: inherit; } .check-mono svg { width: 24px; height: 24px; } .check-state { background: var(--inset); font-family: inherit; } .check-other { display: flex; flex-direction: column; } .check-other .check-card-actions { margin-top: auto; }
+/* The way out for skills without a check: one quiet row under the cards, whatever their number. */
+.check-card.check-other { grid-column: 1 / -1; }
+@media (min-width: 720px) {
+  .check-card.check-other { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 18px; }
+  .check-other .check-card-top { grid-row: 1 / 3; margin: 0; } .check-other h2 { align-self: end; font-size: 18px; } .check-other .check-card-meta { grid-column: 2; align-self: start; }
+  .check-other .check-card-actions { grid-area: 1 / 3 / 3 / 4; margin: 0; }
+}
 .check-step { font: inherit; font-size: 14px; letter-spacing: 0; } .check-progress button { position: relative; background: light-dark(#dcdcd8, #32382d); } .check-progress button::after { content: ""; position: absolute; inset: -14px 0; }
 .check-progress li[data-done] button { background: light-dark(#6b6b68, #8fb35f); } .check-progress li[data-current] button { background: var(--green); box-shadow: none; }
 .check-option { border-color: transparent; border-radius: 18px; background: var(--inset); } .check-option:hover { border-color: transparent; background: light-dark(#fafaf9, #282c25); } .check-option[data-picked] { border-color: transparent; background: var(--inset); box-shadow: inset 0 0 0 2px var(--green); }

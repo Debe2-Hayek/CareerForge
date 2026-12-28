@@ -50,17 +50,17 @@
 .guide-dots { display: flex; gap: 6px; margin-top: 16px; } .guide-dots i { flex: 1; height: 4px; border-radius: 9px; background: light-dark(#dcdcd8, #3a4035); } .guide-dots i[data-on] { background: var(--green); }
 .guide-card-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 18px; } .guide-card-actions .text-button { min-height: 44px; margin-right: auto; } .guide-card-actions .button { min-height: 44px; }
 
-/* Room under the page, so the last button can always be scrolled clear of the robot. */
-body:has(.guide) .app-content { padding-bottom: 168px; }
+/* Room under the page, so the last button can always be scrolled clear of the robot. Not on paper: a printed CV has no robot. */
+@media screen { body:has(.guide) .app-content { padding-bottom: 168px; } }
 
 /* Bars that stay at the bottom of the profile keep their buttons free. */
 body:has(.profile-save-bar) .guide { bottom: 92px; }
 body:has(.profile-ai-actions) .guide { bottom: 150px; }
 @media (max-width: 760px) {
   .guide { right: 8px; bottom: 60px; } .guide-button { width: 56px; }
-  body:has(.guide) .app-content { padding-bottom: 150px; }
   .guide-panel { margin-right: 8px; }
   body:has(.profile-ai-actions) .guide { bottom: 196px; }
   .guide-card, .guide-card[data-placed] { inset: auto 12px 12px; width: auto; translate: none; }
 }
+@media screen and (max-width: 760px) { body:has(.guide) .app-content { padding-bottom: 150px; } }
 @media print { .guide, .guide-tour, .guide-dim { display: none !important; } }

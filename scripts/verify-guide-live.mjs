@@ -179,7 +179,7 @@ try {
   stage = "the robot never covers the last button of a page";
   await Promise.all([{ width: 390, height: 844 }, { width: 1280, height: 800 }].map(async viewport => {
     const v = await open("/cv-analysis", { viewport });
-    for (const path of ["/cv-analysis", "/features", "/skill-checks", "/academic-planner", "/account", "/account/data", "/account/delete"]) {
+    for (const path of ["/cv-analysis", "/features", "/skill-checks", "/academic-planner", "/account", "/account/data", "/account/delete", "/documents"]) {
       await v.page.goto(path);
       await expect(robot(v.page)).toBeVisible();
       await v.page.waitForTimeout(500);

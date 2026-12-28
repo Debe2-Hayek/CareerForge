@@ -1,4 +1,4 @@
-import { Client } from "pg";
+import { Client, escapeIdentifier } from "pg";
 
 const LOST = /ECONNRESET|ECONNREFUSED|ETIMEDOUT|EPIPE|Connection terminated|not queryable|connection error/i;
 
@@ -15,6 +15,7 @@ export function liveDb(options, create = settings => new Client(settings)) {
   };
   return {
     connect: open,
+    escapeIdentifier,
     async query(...args) {
       const word = /^\s*(begin|commit|rollback)\b/i.exec(typeof args[0] === "string" ? args[0] : "")?.[1].toLowerCase();
       try {

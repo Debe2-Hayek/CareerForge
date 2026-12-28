@@ -8,6 +8,7 @@ export const regionLabels = {
   abroad: "Abroad (visa likely)"
 } as const;
 export type RegionKey = keyof typeof regionLabels;
+export const jobModes = ["Remote", "Hybrid", "On-site"] as const;
 
 /** Experience levels, lowest first. Demo roles are entry level. */
 export const levelLabels = {

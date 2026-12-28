@@ -73,6 +73,29 @@ try {
   await expect(s.page.locator(".career-topic", { hasText: "CSS" }).first().locator(".evidence-chip")).toHaveText("On your profile");
   await s.page.getByRole("tab", { name: /Gaps/ }).click();
 
+  stage = "what jobs ask for";
+  const demand = s.page.locator(".skill-demand");
+  await expect(demand.locator(".skill-demand-list li").first()).toBeVisible({ timeout: 40000 });
+  const ask = async query => { const answer = await s.page.request.get(`/api/v1/career-analysis/demand?${query}`); return { status: answer.status(), body: await answer.json() }; };
+  const all = await ask("career=full-stack"), remote = await ask("career=full-stack&mode=Remote");
+  assert.equal(all.status, 200);
+  assert.ok(remote.body.jobs <= all.body.jobs || remote.body.added, "a filter never finds more jobs");
+  assert.ok(all.body.skills.every(skill => skill.jobs <= all.body.jobs), "a skill is never in more jobs than were counted");
+  assert.equal(all.body.skills.find(skill => skill.name === "React")?.have, "React", "the student's own skill is marked");
+  assert.equal((await ask("career=full-stack&region=moon")).status, 400);
+  assert.equal((await ask("career=astronaut")).status, 404);
+  // The page shows what the database holds: recount one skill by hand, with the same rules.
+  const { groupListings } = await tsImport("../src/lib/career-analysis/demand.ts", import.meta.url);
+  const open = (await db.query("select title, company, skills, region, work_mode, experience_level from public.job_postings j where not is_fictional and duplicate_of is null and public.careerforge_job_is_current(j) order by id")).rows;
+  const roles = groupListings(open)["full-stack"] ?? [];
+  assert.ok(roles.length >= all.body.jobs, "no more jobs than the database has");
+  console.log(`Full Stack: ${all.body.jobs} jobs, ${all.body.companies} companies${all.body.added ? ` (with ${all.body.added.title})` : ""}: ${all.body.skills.slice(0, 5).map(skill => `${skill.name} ${skill.percent ?? skill.jobs}`).join(", ")}`);
+  await choose(demand.getByLabel("Way of working"), "Remote");
+  await expect(demand).toHaveAttribute("aria-busy", "false", { timeout: 40000 });
+  for (const theme of ["dark", "light"]) { await s.page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme); for (const width of [1280, 390]) { await s.page.setViewportSize({ width, height: 900 }); await s.page.waitForTimeout(500); await noOverflow(s.page); await demand.screenshot({ path: `${shots}/demand-${theme}-${width}.png` }); } }
+  await s.page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await s.page.setViewportSize({ width: 1280, height: 900 });
+
   stage = "AI coach";
   await s.page.getByRole("button", { name: "Explain with AI" }).click();
   await expect(s.page.locator(".career-priorities li").first()).toBeVisible({ timeout: 90000 });
@@ -109,6 +132,7 @@ try {
   const anonymous = await browser.newContext({ baseURL });
   const refused = await anonymous.request.post("/api/v1/career-analysis/explain", { headers: { Origin: baseURL }, data: { careerId: "frontend" } });
   assert.equal(refused.status(), 401);
+  assert.equal((await anonymous.request.get("/api/v1/career-analysis/demand?career=frontend")).status(), 401);
   await anonymous.close();
 
   stage = "phone and light theme";

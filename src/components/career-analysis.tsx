@@ -8,6 +8,7 @@ import { AppIcon } from "./app-icons";
 import { careerLabel, proofMissing, type CareerDetail, type CareerSummary, type EvidenceLevel, type Priority } from "@/lib/career-analysis/score";
 import { careerExplanationResponseSchema, type CareerExplanation } from "@/lib/career-analysis/explain";
 import { Choice } from "@/components/ui/select";
+import { SkillDemandPanel } from "@/components/skill-demand";
 
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -110,6 +111,8 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
         <Link href={`/learning-roadmap/projects?career=${encodeURIComponent(detail.id)}`} className="text-button">Projects for these gaps<AppIcon name="arrow" /></Link>
       </div>
     </section>
+
+    <SkillDemandPanel careerId={detail.id} title={detail.title} />
 
     <Explain careerId={detail.id} />
 

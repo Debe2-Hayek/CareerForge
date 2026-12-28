@@ -4,6 +4,8 @@ import { readBoundedJson } from "../account/request-body";
 import { AiError, type AiProvider } from "../ai/provider";
 import { AiLimitError, runAi, type AiRunStore } from "../ai/runner";
 import type { CareerDetail } from "./score";
+import { demandFiltersSchema, type DemandFilters } from "./demand";
+import type { SkillDemand } from "./demand-view";
 import { CAREER_EXPLAIN_PROMPT, aiCareerSchema, careerFacts, careerPrompt, guardCareer } from "./explain";
 
 export type CareerExplainAccess = { detail(careerId: string): Promise<{ detail: CareerDetail; headline: string } | null>; runs: AiRunStore };
@@ -38,4 +40,25 @@ export function careerExplainHandlers(authorize: () => Promise<CareerExplainAcce
     }
   }
   return { POST };
+}
+
+export type CareerDemandAccess = { demand(careerId: string, filters: DemandFilters): Promise<SkillDemand | null> };
+const demandQuery = demandFiltersSchema.extend({ career: z.string().regex(/^[a-z0-9-]{1,60}$/) });
+
+/** GET /api/v1/career-analysis/demand?career=…&region=…&mode=…&level=…: how often current listings ask for each skill. */
+export function careerDemandHandlers(authorize: () => Promise<CareerDemandAccess | null>) {
+  async function GET(request: Request) {
+    let access: CareerDemandAccess | null;
+    try { access = await authorize(); }
+    catch { return failure("AUTH_UNAVAILABLE", "Your session could not be verified. Please try again.", 503); }
+    if (!access) return failure("UNAUTHORIZED", "Sign in to see what jobs ask for.", 401);
+    const input = demandQuery.safeParse(Object.fromEntries(new URL(request.url).searchParams));
+    if (!input.success) return failure("INVALID_INPUT", "Choose a career and filters from the lists.", 400);
+    const { career, ...filters } = input.data;
+    try {
+      const found = await access.demand(career, filters);
+      return found ? json(found) : failure("NOT_FOUND", "This career is not available.", 404);
+    } catch { return failure("LISTINGS_UNAVAILABLE", "The job listings could not be read. Please try again.", 503); }
+  }
+  return { GET };
 }

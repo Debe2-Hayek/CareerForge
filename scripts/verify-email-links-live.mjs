@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "@playwright/test";
-import pg from "pg";
+import { liveDb } from "./live-db.mjs";
 import { expect } from "./live-expect.mjs";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
@@ -40,7 +40,7 @@ try {
   const url = new URL(connection);
   if (!url.hostname.includes(expectedRef) && !decodeURIComponent(url.username).endsWith(`.${expectedRef}`)) throw new Error("DATABASE_PROJECT_MISMATCH");
   if (expectedRef === "gmrribyxcpcmqlqhdwea") throw new Error("Never run this against production.");
-  db = new pg.Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+  db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
   await db.connect();
   await db.query(`insert into auth.users (id, instance_id, aud, role, email, encrypted_password, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
     confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)

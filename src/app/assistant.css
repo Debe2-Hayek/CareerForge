@@ -69,16 +69,13 @@
 .chat-new-mini svg { width: 17px; height: 17px; }
 .chat-new-mini:hover { background: light-dark(#e4e4e2, #2b3028); border-color: #6f9a40; }
 
-/* The mark (src/components/clover.tsx): black leaves with a white edge in both themes, as in the logo.
-   Both colours are written out, because plain colours are reversed for the light theme (postcss).
+/* The mark (src/components/clover.tsx) in the main colour of the theme: lime on dark, black on light.
    With the assistant it turns slowly when live and breathes leaf by leaf while thinking. */
 .clover { display: block; overflow: visible; }
-.clover-edge { fill: light-dark(#fff, #fff); stroke: light-dark(#fff, #fff); stroke-width: 9px; stroke-linejoin: round; }
-.clover.is-small .clover-edge { stroke-width: 13px; }
-.clover-leaf, .clover-heart { fill: light-dark(#0e0f0e, #0e0f0e); }
-.clover-lines { fill: none; stroke: light-dark(#7a7e79, #7a7e79); stroke-width: .9px; stroke-linecap: round; }
+.clover-leaf, .clover-heart { fill: var(--green); }
+.clover-lines { fill: none; stroke: var(--accent-ink); stroke-width: 1px; stroke-linecap: round; opacity: .55; }
 .clover-leaf { transform-box: view-box; transform-origin: 0 0; }
-.clover-turn { transform-box: view-box; transform-origin: 55px 55px; }
+.clover-turn { transform-box: view-box; transform-origin: 52px 52px; }
 .clover.is-live .clover-turn { animation: clover-turn 40s linear infinite; }
 .clover.is-thinking .clover-turn { animation-duration: 7s; }
 .clover.is-thinking .clover-leaf { animation: clover-breathe 1.4s ease-in-out infinite; animation-delay: calc(var(--k) * .18s); }

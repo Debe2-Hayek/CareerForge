@@ -10,9 +10,8 @@ They do not verify live accounts, email, RLS or database migrations.
 
 The configuration starts a production server at `127.0.0.1:3200`, refuses to
 reuse an existing server and clears public Supabase configuration for that child.
-The CI job also clears those values before build. It uses the existing dummy
-Prisma configuration only for generation; no database service or secrets are
-required. Tests run with reduced motion, one worker and no retries. Existing
+The CI job also clears those values before build. No database service or secrets
+are required. Tests run with reduced motion, one worker and no retries. Existing
 development browser configuration and the owner's server remain separate.
 
 The GitHub workflow installs Chromium with its Linux dependencies, then runs
@@ -21,7 +20,7 @@ reports/traces/screenshots are retained for seven days. These scenarios contain
 only fictional guest data; never add authenticated live tests to this artifact
 job. See [Playwright CI guidance](https://playwright.dev/docs/ci).
 
-To reproduce from a fresh checkout: install dependencies, generate Prisma,
+To reproduce from a fresh checkout: install dependencies,
 build with public Supabase values unset/empty, install the platform's Playwright
 browser and run `npm run test:e2e:ci`. On Windows the shared configuration uses
 installed Edge; Linux CI uses Playwright Chromium. A local Windows pass is not

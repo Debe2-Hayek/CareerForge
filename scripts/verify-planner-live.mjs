@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { chromium } from "@playwright/test";
 import { expect } from "./live-expect.mjs";
 
@@ -15,7 +15,7 @@ const connection = (process.env.DIRECT_URL || process.env.DATABASE_URL || "").tr
 const shots = "test-results/planner-live";
 const user = { id: randomUUID(), password: `Test-${randomUUID()}!` };
 user.email = `${user.id}@careerforge.invalid`;
-const db = new Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 let browser, stage = "setup";
 try {

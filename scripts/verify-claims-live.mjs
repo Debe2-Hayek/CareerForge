@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
 import { chooseFile, expect } from "./live-expect.mjs";
@@ -17,7 +17,7 @@ const shots = "test-results/claims-live";
 const make = role => { const id = randomUUID(); return { id, role, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` }; };
 const [alice, bob, admin] = [make("student"), make("student"), make("admin")];
 const users = [alice, bob, admin];
-const db = new Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 let browser;
 let stage = "setup";
 

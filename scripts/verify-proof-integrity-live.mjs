@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
 import { chooseFile, expect } from "./live-expect.mjs";
@@ -21,7 +21,7 @@ const COURSERA_LINK = "https://www.coursera.org/verify/YTG6DFCAQS4N";
 const make = (role, name) => { const id = randomUUID(); return { id, role, name, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` }; };
 const [alice, bob, admin] = [make("student", "Rana Haddad"), make("student", "Karim Nassar"), make("admin", "Claims Reviewer")];
 const users = [alice, bob, admin];
-const db = new Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 let browser;
 let stage = "setup";
 const diploma = name => `<!doctype html><html><body style="margin:0;font-family:Georgia;text-align:center;padding:60px;border:14px double #1d3b6a;background:#fbf7ec">

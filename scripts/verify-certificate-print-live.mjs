@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { chromium } from "@playwright/test";
 import { expect } from "./live-expect.mjs";
 
@@ -17,7 +17,7 @@ const connection = (process.env.DIRECT_URL || process.env.DATABASE_URL || "").tr
 const shots = "test-results/certificate-print-live";
 const make = name => { const id = randomUUID(); return { id, name, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` }; };
 const [holder, other] = [make("Rana Haddad"), make("Karim Nassar")];
-const db = new Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 let browser;
 let stage = "setup";
 let workshopId;

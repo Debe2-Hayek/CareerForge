@@ -50,7 +50,7 @@ forced breaking Prisma 6 downgrade. The root lock now uses a narrow npm override
 to patched, semver-compatible `effect` 3.22.2 instead. Prisma Client generation,
 ESLint, TypeScript, all 149 unit tests and the 49-page offline production build
 passed on that exact lockfile; a fresh `npm audit --audit-level=low` reports zero
-vulnerabilities. Revalidate the override when Prisma updates its own pin.
+vulnerabilities. Prisma and this override were removed on 28 December 2026.
 
 ## Remaining P4.1 gates
 
@@ -227,8 +227,8 @@ does not add script/style/default source restrictions; those require a separate
 nonce/framework compatibility review (done on 28 December 2026, see `SECURITY_POLICY.md`). HTTPS/HSTS belongs to the verified target
 deployment and is not enabled speculatively for local HTTP/LAN use.
 
-`/api/v1/health/database` now returns no-store 404 in production before invoking
-Prisma. Local development diagnostics still report connected/unavailable without
+`/api/v1/health/database` now returns no-store 404 in production before asking
+the database (since 28 December 2026 through the public Supabase client). Local development diagnostics still report connected/unavailable without
 connection details. `/api/v1/health` remains a lightweight public liveness check;
 it is not evidence of database readiness. Production operational DB checks need
 a separately reviewed private mechanism rather than a public query endpoint.

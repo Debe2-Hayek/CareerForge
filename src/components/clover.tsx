@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 
 /**
- * CareerForge's mark, also used by the assistant: a black five-leaf clover with a white edge, drawn from the owner's picture.
- * The same shapes are in src/app/icon.svg (browser tab). One leaf points up from the centre at 0 0; the others are turns of it.
+ * CareerForge's mark, also used by the assistant: a five-leaf clover drawn from the owner's picture. It takes the main colour of
+ * the theme: lime on dark, black on light. The same shapes are in src/app/icon.svg (browser tab).
+ * One leaf points up from the centre at 0 0; the others are turns of it.
  */
 export const LEAF = "M0 0L-6.5-9C-7-16.5-13.6-20.4-17.4-26.6C-22.6-35.4-19.4-48.4-9.4-48.5C-4.8-48.5-1.4-46.4 0-43C1.4-46.4 4.8-48.5 9.4-48.5C19.4-48.4 22.6-35.4 17.4-26.6C13.6-20.4 7-16.5 6.5-9Z";
 /** Slimmer, so the gaps between the leaves stay open below 40 pixels. */
@@ -14,9 +15,8 @@ export const LEAF_TURNS = [0, 72, 144, 216, 288];
 /** Live: it turns very slowly. Thinking: its leaves also breathe one after the other. Reduced motion keeps it still. */
 export function Clover({ size, live = false, thinking = false }: { size: number; live?: boolean; thinking?: boolean }) {
   const large = size >= 40, leaf = large ? LEAF : SMALL_LEAF;
-  return <svg className={`clover${large ? "" : " is-small"}${live ? " is-live" : ""}${thinking ? " is-thinking" : ""}`} viewBox="0 0 110 110" width={size} height={size} aria-hidden="true" focusable="false">
-    <g className="clover-turn"><g transform="translate(55 55)">
-      {LEAF_TURNS.map(turn => <path key={turn} className="clover-edge" transform={`rotate(${turn})`} d={leaf} />)}
+  return <svg className={`clover${live ? " is-live" : ""}${thinking ? " is-thinking" : ""}`} viewBox="0 0 104 104" width={size} height={size} aria-hidden="true" focusable="false">
+    <g className="clover-turn"><g transform="translate(52 52)">
       <circle className="clover-heart" r="9" />
       {LEAF_TURNS.map((turn, k) => <g key={turn} transform={`rotate(${turn})`}>
         <g className="clover-leaf" style={{ "--k": k } as CSSProperties}><path d={leaf} />{large && <path className="clover-lines" d={LINES} />}</g>

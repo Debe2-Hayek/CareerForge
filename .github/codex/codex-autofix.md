@@ -23,7 +23,7 @@ For an actionable signal:
 Hard boundaries:
 
 - Do not modify `.github/**`, `AGENTS.md`, diagnostics inputs, dependencies,
-  lockfiles, deployment configuration, environment files, Prisma/Supabase
+  lockfiles, deployment configuration, environment files, Supabase
   schema or migrations, authentication/session code, generated code, or
   unrelated features.
 - Do not call external services, search the web, install dependencies, change

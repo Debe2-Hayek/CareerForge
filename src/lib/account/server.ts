@@ -7,7 +7,6 @@ export async function authorizeProfile(): Promise<ProfileAccess | null> {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return null;
   // Use the authenticated Supabase client so Postgres RLS remains active.
-  // Prisma's direct database connection is intentionally not used here.
   return {
     userId: user.id,
     async read() {

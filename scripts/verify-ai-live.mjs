@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { chromium } from "@playwright/test";
 import { expect } from "./live-expect.mjs";
 
@@ -15,7 +15,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
 const user = { id: randomUUID(), password: `Test-${randomUUID()}!` };
 user.email = `${user.id}@careerforge.invalid`;
-const db = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 const shots = "test-results/ai-live";
 const CV_HTML = `<!doctype html><html><body style="font-family:Arial;padding:40px;line-height:1.5">
 <h1>Rana Haddad</h1><p>Backend Developer · Beirut, Lebanon · rana.haddad@example.com</p>

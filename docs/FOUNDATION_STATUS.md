@@ -15,16 +15,14 @@ It adds the missing test command using Node's test runner and the installed
 Run these checks before committing:
 
 ```sh
-npm run prisma:generate
 npm run lint
 npm run typecheck
 npm test
 npm run build
 ```
 
-Prisma generation needs `DIRECT_URL` to parse its configuration but does not
-connect to a database. CI supplies a local placeholder, requires no secrets,
-and does not run migrations or contact the shared Supabase database.
+CI requires no secrets and does not run migrations or contact the shared Supabase
+database.
 
 Tests cover the public health response and the middleware's offline behavior
 when Supabase configuration is absent or incomplete. They do not establish

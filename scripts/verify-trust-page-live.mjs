@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { Client } from "pg";
+import { liveDb } from "./live-db.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
 import { expect } from "./live-expect.mjs";
@@ -19,7 +19,7 @@ const connection = (process.env.DIRECT_URL || process.env.DATABASE_URL || "").tr
 const shots = "test-results/trust-page-live";
 const id = randomUUID();
 const student = { id, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` };
-const db = new Client({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
+const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
 let browser;
 let stage = "setup";
 

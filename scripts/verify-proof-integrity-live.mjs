@@ -10,7 +10,7 @@ import { mkdir } from "node:fs/promises";
 import { Client } from "pg";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
-import { expect } from "./live-expect.mjs";
+import { chooseFile, expect } from "./live-expect.mjs";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
@@ -87,9 +87,9 @@ try {
   const a = await signIn(alice);
   await a.page.goto("/account/verification");
   const aliceRow = a.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" });
-  await aliceRow.locator('input[type="file"]').setInputFiles({ name: "diploma.png", mimeType: "image/png", buffer: alicePng });
+  await chooseFile(aliceRow.locator('input[type="file"]'), { name: "diploma.png", mimeType: "image/png", buffer: alicePng });
   await expect(aliceRow.locator(".claim-badge")).toHaveText("Proof submitted", { timeout: 30000 });
-  await aliceRow.locator('input[type="file"]').setInputFiles({ name: "diploma.pdf", mimeType: "application/pdf", buffer: alicePdf });
+  await chooseFile(aliceRow.locator('input[type="file"]'), { name: "diploma.pdf", mimeType: "application/pdf", buffer: alicePdf });
   await expect(aliceRow).toContainText("2 files sent", { timeout: 30000 });
 
   stage = "student B sends A's PNG straight to the database with a forged fingerprint";
@@ -104,9 +104,9 @@ try {
   const b = await signIn(bob);
   await b.page.goto("/account/verification");
   const bobRow = b.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" });
-  await bobRow.locator('input[type="file"]').setInputFiles({ name: "diploma-karim.png", mimeType: "image/png", buffer: editedPng });
+  await chooseFile(bobRow.locator('input[type="file"]'), { name: "diploma-karim.png", mimeType: "image/png", buffer: editedPng });
   await expect(bobRow).toContainText("2 files sent", { timeout: 30000 });
-  await bobRow.locator('input[type="file"]').setInputFiles({ name: "diploma-karim.pdf", mimeType: "application/pdf", buffer: reexportedPdf });
+  await chooseFile(bobRow.locator('input[type="file"]'), { name: "diploma-karim.pdf", mimeType: "application/pdf", buffer: reexportedPdf });
   await expect(bobRow).toContainText("3 files sent", { timeout: 30000 });
 
   stage = "student B adds verification links";

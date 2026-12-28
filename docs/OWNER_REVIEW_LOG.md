@@ -14,14 +14,21 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## The guide robot and the Jobs page, three problems fixed
+- **Slow pages:** the robot looked for the part to highlight for four seconds and then gave up, with only a dark page until then. Now its card appears after 1.5 seconds, and the highlight comes as soon as the page is ready.
+- **Covered buttons:** on seven pages the robot sat on top of a button at the very bottom, for example "Analyse this job". Pages now have some room under them.
+- **Jobs page:** when the search was slow, the page said it was unavailable after one attempt, and the robot had nothing to show. It now tries a second time.
+- **How to try:** open CV analysis on your phone and scroll to the end.
+- **Status:** Ready.
+
 ## Email links that work on any device
 - **What:** the emails to confirm an address or reset a password now work in any browser or phone. Before, they only worked in the browser that asked for them.
 - **How we found it:** you clicked the reset link in Chrome and got a confusing message. A student who signs up on a laptop and reads email on a phone would have had the same.
 - **New page:** the email leads to a page with one button. The link is only used up when the button is pressed, because some mail programs open links by themselves.
 - **Also new:** two short, clear emails in the style of CareerForge, and the reset page shows whose password is being changed.
 - **How to try:** choose "Forgot your password?", then open the email on your phone.
-- **Remember:** the two emails must be saved in the live Supabase project right after the merge. Older emails keep working the old way.
-- **Status:** Ready.
+- **Remember:** older emails keep working the old way.
+- **Status:** Live (PR #81 and both emails, 28 December 2026).
 
 ## Student testing kit, and a clearer first visit
 - **What:** a guide for you, a sheet for each student (four tasks, ten opinion questions, three open ones), a results file that adds itself up, and sign-in cards.

@@ -11,7 +11,7 @@ import { mkdir } from "node:fs/promises";
 import { Client } from "pg";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
-import { expect } from "./live-expect.mjs";
+import { chooseFile, expect } from "./live-expect.mjs";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
@@ -118,7 +118,7 @@ try {
   await s.page.goto("/account/verification");
   const englishRow = s.page.locator(".claim-row", { hasText: "English" });
   await expect(englishRow).toContainText("C2 · Proficient · IELTS 7.0");
-  await englishRow.locator('input[type="file"]').setInputFiles({ name: "ielts-report.png", mimeType: "image/png", buffer: report });
+  await chooseFile(englishRow.locator('input[type="file"]'), { name: "ielts-report.png", mimeType: "image/png", buffer: report });
   await expect(englishRow.locator(".claim-badge")).toHaveText("Proof submitted", { timeout: 30000 });
   await expect(s.page.locator(".claims-group", { hasText: "Languages" }).locator(".claim-row")).toHaveCount(3);
 
@@ -145,7 +145,7 @@ try {
   await expect(s.page.locator(".claim-row", { hasText: "English" }).locator(".claim-badge")).toHaveText("Changed since proof");
 
   stage = "new proof for the corrected level is approved";
-  await s.page.locator(".claim-row", { hasText: "English" }).locator('input[type="file"]').setInputFiles({ name: "ielts-report.png", mimeType: "image/png", buffer: report });
+  await chooseFile(s.page.locator(".claim-row", { hasText: "English" }).locator('input[type="file"]'), { name: "ielts-report.png", mimeType: "image/png", buffer: report });
   await expect(s.page.locator(".claim-row", { hasText: "English" }).locator(".claim-badge")).toHaveText("Proof submitted", { timeout: 30000 });
   await a.page.reload();
   await expect(languageCard(a.page).locator(".language-review")).toHaveAttribute("data-verdict", "supports");

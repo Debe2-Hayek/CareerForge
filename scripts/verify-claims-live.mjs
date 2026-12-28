@@ -8,7 +8,7 @@ import { mkdir } from "node:fs/promises";
 import { Client } from "pg";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
-import { expect } from "./live-expect.mjs";
+import { chooseFile, expect } from "./live-expect.mjs";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
@@ -74,11 +74,11 @@ try {
   await expect(a.page.getByRole("heading", { level: 1 })).toContainText("Verify your profile");
   const degree = a.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" });
   await expect(degree.locator(".claim-badge")).toHaveText("Self-declared");
-  await degree.locator('input[type="file"]').setInputFiles(proof);
+  await chooseFile(degree.locator('input[type="file"]'), proof);
   await expect(a.page.getByText(/Proof sent for/)).toBeVisible({ timeout: 30000 });
   await expect(degree.locator(".claim-badge")).toHaveText("Proof submitted", { timeout: 15000 });
   const bad = { name: "evil.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ not a pdf") };
-  await a.page.locator(".claim-row", { hasText: "Backend Developer" }).locator('input[type="file"]').setInputFiles(bad);
+  await chooseFile(a.page.locator(".claim-row", { hasText: "Backend Developer" }).locator('input[type="file"]'), bad);
   await expect(a.page.locator(".claim-row", { hasText: "Backend Developer" }).getByRole("alert")).toContainText("Only PDF, PNG and JPG");
   await expect(a.page.locator(".claim-row", { hasText: "React" })).toContainText("Take the check");
   await settle(a.page); await noOverflow(a.page);
@@ -87,7 +87,7 @@ try {
   stage = "verification: same file from another account (Bob)";
   const b = await signIn(bob);
   await b.page.goto("/account/verification");
-  await b.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" }).locator('input[type="file"]').setInputFiles(proof);
+  await chooseFile(b.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" }).locator('input[type="file"]'), proof);
   await expect(b.page.getByText(/Proof sent for/)).toBeVisible({ timeout: 30000 });
 
   stage = "non-admin cannot open the queue";

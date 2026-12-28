@@ -32,6 +32,8 @@ function readStep(): number | null {
   const step = Number(read(STEP) ?? NaN);
   return Number.isInteger(step) && step >= 0 && step <= LAST_STEP ? step : null;
 }
+/** How long a stop waits for its part of the page before the card is shown without a highlight. */
+const PATIENCE = 1500;
 /** The page the tour is on its way to; any other page change means the person went somewhere themselves. */
 let going: string | null = null;
 const endTour = () => { going = null; write(STEP, null); };
@@ -79,24 +81,35 @@ function Tour({ step, still }: { step: number; still: boolean }) {
     };
     const update = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(settle); };
     const watcher = new ResizeObserver(update);
+    let shown = false;
     const show = () => {
-      if (!dialog.current || !card.current) return;
+      if (shown || !dialog.current) return;
+      shown = true;
       if (!dialog.current.open) dialog.current.showModal();
-      if (target) {
-        const by = scrollNeeded(boxOf(target), { width: card.current.offsetWidth, height: card.current.offsetHeight }, { width: document.documentElement.clientWidth, height: window.innerHeight });
-        if (by) window.scrollBy({ top: by, behavior: "instant" });
-      }
       settle();
       next.current?.focus({ preventScroll: true });
       watcher.observe(document.body);
-      // A page slides in for half a second when it opens; measure again once it stands still.
-      timers.push(setTimeout(update, 600));
       window.addEventListener("resize", update);
       window.addEventListener("scroll", update, { passive: true, capture: true });
     };
+    const reveal = () => {
+      show(); // The card has no size until the dialog is open.
+      if (!target || !card.current) return;
+      const by = scrollNeeded(boxOf(target), { width: card.current.offsetWidth, height: card.current.offsetHeight }, { width: document.documentElement.clientWidth, height: window.innerHeight });
+      if (by) window.scrollBy({ top: by, behavior: "instant" });
+      settle();
+      // A page slides in for half a second when it opens; measure again once it stands still.
+      timers.push(setTimeout(update, 600));
+    };
+    // Keeps looking while the stop is open: a slow list appears late, and a list that is drawn again replaces its parts.
     const search = () => {
-      target = stop ? visible(stop.target) : null;
-      if (!stop || target || performance.now() - began > 4000) { clearInterval(timer); show(); }
+      if (!stop) { clearInterval(timer); show(); return; }
+      if (target?.isConnected) return;
+      const lost = target !== null;
+      target = visible(stop.target);
+      if (target) reveal();
+      else if (lost) update();
+      else if (performance.now() - began > PATIENCE) show();
     };
     const timer = setInterval(search, 100);
     return () => { clearInterval(timer); timers.forEach(clearTimeout); cancelAnimationFrame(frame); watcher.disconnect(); window.removeEventListener("resize", update); window.removeEventListener("scroll", update, { capture: true }); };

@@ -5,6 +5,7 @@ import { profileFromRow } from "../account/schemas";
 import { sharedEmbeddings } from "../assistant/embeddings";
 import { experienceYears } from "../cv-analysis/score";
 import { historyAccess } from "../profile-history-server";
+import { retryOnce } from "../retry";
 import { catalogJob } from "../tracker/schemas";
 import { searchTerms } from "./search-words";
 import { matchInput, type MatchInput } from "./match";
@@ -31,13 +32,12 @@ const pageSchema = z.object({ total: z.number(), live: z.number(), demo: z.numbe
 /** One page of current listings. Without a matcher (guests) the newest come first and nothing personal is used. */
 export async function searchJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit = PAGE): Promise<JobPage> {
   const wanted = matcher?.seeker.preferences ?? noPreferences;
-  const { data, error } = await client.rpc("search_jobs", {
+  const data = await retryOnce(() => client.rpc("search_jobs", {
     p_terms: searchTerms(filters.search ?? ""), p_region: filters.region ?? null, p_mode: filters.mode ?? null, p_type: filters.type ?? null, p_level: filters.level ?? null,
     p_field: filters.field ?? null, p_listing: filters.source ?? null, p_skills: matcher?.input.skills ?? [], p_meaning: matcher?.input.meaning ?? null, p_goal: matcher?.input.goal ?? null,
     p_fields: wanted.fields.length ? wanted.fields : matcher?.input.field ? [matcher.input.field] : [], p_regions: wanted.regions, p_modes: wanted.modes, p_types: wanted.types, p_chosen: wanted.fields.length > 0,
     p_newest: !matcher || filters.sort === "newest", p_limit: limit, p_offset: filters.offset ?? 0
-  });
-  if (error) throw error;
+  }).throwOnError().then(answer => answer.data));
   const page = pageSchema.parse(data);
   return { ...page, jobs: page.jobs.map(catalogJob) };
 }

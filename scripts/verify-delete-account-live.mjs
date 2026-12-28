@@ -6,7 +6,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "@playwright/test";
-import { expect } from "./live-expect.mjs";
+import { chooseFile, expect } from "./live-expect.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { Client } from "pg";
 
@@ -113,7 +113,7 @@ try {
   const b = await signIn(stayer);
   for (const { page } of [a, b]) {
     await page.goto("/account/verification", { waitUntil: "networkidle" }); // a file chosen before the page is ready is ignored
-    await page.locator(".claim-row", { hasText: "B.S. Computer Science" }).locator('input[type="file"]').setInputFiles(pdf());
+    await chooseFile(page.locator(".claim-row", { hasText: "B.S. Computer Science" }).locator('input[type="file"]'), pdf());
     await expect(page.getByText(/Proof sent for/)).toBeVisible({ timeout: 40000 });
   }
   const evidence = await one("select id from public.claim_evidence where user_id = $1", [leaver.id]);

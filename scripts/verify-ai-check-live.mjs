@@ -9,7 +9,7 @@ import { mkdir } from "node:fs/promises";
 import { Client } from "pg";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
-import { expect } from "./live-expect.mjs";
+import { chooseFile, expect } from "./live-expect.mjs";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
@@ -72,9 +72,9 @@ try {
   await s.page.goto("/account/verification");
   await s.page.waitForLoadState("networkidle"); // the file field only listens once the page has started
   const row = s.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" });
-  await row.locator('input[type="file"]').setInputFiles({ name: "diploma.pdf", mimeType: "application/pdf", buffer: pdf });
+  await chooseFile(row.locator('input[type="file"]'), { name: "diploma.pdf", mimeType: "application/pdf", buffer: pdf });
   await expect(row.locator(".claim-badge")).toHaveText("Proof submitted", { timeout: 30000 });
-  await row.locator('input[type="file"]').setInputFiles({ name: "diploma-photo.png", mimeType: "image/png", buffer: png });
+  await chooseFile(row.locator('input[type="file"]'), { name: "diploma-photo.png", mimeType: "image/png", buffer: png });
   await expect(row).toContainText("2 files sent", { timeout: 30000 });
 
   stage = "admin runs the AI check on both files";

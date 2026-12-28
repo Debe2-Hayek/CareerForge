@@ -14,12 +14,29 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## The black clover is CareerForge's icon
+- **What:** your five-leaf clover is now the AI assistant's mark, the logo beside the name, the icon in the browser tab, the icon in the menu, and the logo in the picture shown when a link is shared. An iPhone that saves the site to its home screen shows it too.
+- **How:** it is redrawn as a clean shape after your picture, so it stays sharp at every size. It is black with a white edge in both themes.
+- **Also fixed:** going back to an open skill check showed question 1 for a moment before the right question. It now opens where you left it.
+- **How to try:** open the homepage in the light and the dark theme, then the AI assistant.
+- **Remember:** browsers keep the old tab icon for a while; a hard refresh (Ctrl + F5) helps.
+- **Status:** Ready.
+
+## Only CareerForge's own scripts can run
+- **What:** the browser now refuses every script that CareerForge did not put on the page. If a mistake ever let harmful code slip into a profile or a job advert, it would not run.
+- **What you see:** nothing changes. That is the goal.
+- **Also:** the number of open jobs on the homepage is still renewed every hour.
+- **How to try:** open any page, press F12 and look at the console: there should be no red lines about "Content Security Policy".
+- **Remember:** a new outside service, for example a map or a video, must first be added to the list.
+- **Status:** Ready.
+- **Docs:** [SECURITY_POLICY.md](SECURITY_POLICY.md), with questions an instructor may ask.
+
 ## The guide robot and the Jobs page, three problems fixed
 - **Slow pages:** the robot looked for the part to highlight for four seconds and then gave up, with only a dark page until then. Now its card appears after 1.5 seconds, and the highlight comes as soon as the page is ready.
 - **Covered buttons:** on seven pages the robot sat on top of a button at the very bottom, for example "Analyse this job". Pages now have some room under them.
 - **Jobs page:** when the search was slow, the page said it was unavailable after one attempt, and the robot had nothing to show. It now tries a second time.
 - **How to try:** open CV analysis on your phone and scroll to the end.
-- **Status:** Ready.
+- **Status:** Live (PR #82, 28 December 2026). The whole tour was checked on the live site at phone size.
 
 ## Email links that work on any device
 - **What:** the emails to confirm an address or reset a password now work in any browser or phone. Before, they only worked in the browser that asked for them.

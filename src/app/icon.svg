@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#c5ed85"/>
-  <g transform="translate(12 10) scale(1.65)" fill="none" stroke="#233714" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M7 18V6h9M7 11.5h7M16 18l3-7" stroke-width="2"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-55 -55 110 110">
+  <defs><path id="leaf" d="M0 0L-5.4-9C-5.6-16.5-11-20.4-14.8-26.6C-20.4-35.4-18.4-49-9.2-49C-4.8-49-1.4-46.4 0-41.5C1.4-46.4 4.8-49 9.2-49C18.4-49 20.4-35.4 14.8-26.6C11-20.4 5.6-16.5 5.4-9Z"/></defs>
+  <g fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"><use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(72)"/><use href="#leaf" transform="rotate(144)"/><use href="#leaf" transform="rotate(216)"/><use href="#leaf" transform="rotate(288)"/></g>
+  <g fill="#0e0f0e"><circle r="9"/><use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(72)"/><use href="#leaf" transform="rotate(144)"/><use href="#leaf" transform="rotate(216)"/><use href="#leaf" transform="rotate(288)"/></g>
 </svg>

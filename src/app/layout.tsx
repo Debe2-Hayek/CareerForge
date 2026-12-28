@@ -20,6 +20,7 @@ import "./jobs.css";
 import "./account.css";
 import "./guide.css";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import { Toaster } from "@/components/ui/sonner";
 import { AmbientBackground } from "@/components/ambient-background";
 import { SelfDiagnoseProvider } from "@/components/self-diagnose-provider";
@@ -47,11 +48,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: themeColor.dark, colorScheme: "dark light" };
 
-export default function RootLayout({
+/** Every page is made for its visit, never ahead of time: its scripts must carry that visit's number (src/lib/security-policy.ts). */
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await connection();
   return (
     // Extensions can add document-wrapper attributes; app descendants keep hydration checks.
     <html lang="en" className={sans.variable} suppressHydrationWarning data-scroll-behavior="smooth">

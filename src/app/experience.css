@@ -260,7 +260,6 @@ body:has(dialog:modal) .ambient, body:has(dialog:modal) .ambient * { animation-p
 /* 7. Sidebar: collapse handle, tabs, icon tiles ---------------------------- */
 .app-sidebar { transition: width .32s var(--ease); }
 .app-main { transition: margin-left .32s var(--ease); }
-.brand-mark { box-shadow: 0 0 28px #c5ed8533; }
 
 /* Collapse handle: a round tab that sits on the sidebar edge, plus a hover rail along the edge. */
 .sidebar-handle { position: fixed; top: 26px; left: calc(var(--sidebar-width) - 15px); z-index: 25; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #4a5e38; border-radius: 50%; background: #1b2417; color: #c7e59b; box-shadow: 0 4px 16px #0006; transition: left .32s var(--ease), background .2s, border-color .2s, color .2s, box-shadow .2s, transform .2s var(--ease); }
@@ -336,10 +335,8 @@ body:has(dialog:modal) .ambient, body:has(dialog:modal) .ambient * { animation-p
 
 .lp-brand { position: relative; z-index: 1; margin: 0; gap: 9px; font-size: 18px; letter-spacing: -.045em; }
 .lp-brand i { font-style: normal; color: var(--green); text-shadow: 0 0 12px #c5ed85aa; }
-.lp-brand .brand-mark { position: relative; width: 30px; height: 30px; border-radius: 10px; animation: mark-in .9s var(--ease) .35s both; transition: transform .4s var(--ease); }
+.lp-brand .brand-mark { position: relative; animation: mark-in .9s var(--ease) .35s both; transition: transform .4s var(--ease); }
 .lp-brand:hover .brand-mark { transform: rotate(-8deg) scale(1.1); }
-.lp-brand .brand-mark::after { content: ""; position: absolute; inset: -2px; border: 1px solid var(--green); border-radius: inherit; opacity: 0; pointer-events: none; }
-.lp-brand:hover .brand-mark::after { animation: mark-ring .8s var(--ease); }
 .lp-sep { width: 1px; height: 22px; margin: 0 6px 0 4px; background: linear-gradient(transparent, #ffffff30, transparent); }
 
 .lp-links { --lens-x: 0px; --lens-w: 0px; --lens-o: 0; position: relative; display: flex; align-items: center; gap: 2px; z-index: 1; }
@@ -375,7 +372,6 @@ body:has(dialog:modal) .ambient, body:has(dialog:modal) .ambient * { animation-p
 @keyframes island-fade { from { opacity: 0; } }
 @keyframes mark-in { from { opacity: 0; transform: scale(.3) rotate(-90deg); } }
 @keyframes mark-breathe { 50% { box-shadow: 0 0 36px #c5ed8570; } }
-@keyframes mark-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
 @keyframes cta-pulse { 0% { box-shadow: 0 6px 22px #c5ed8533, 0 0 0 0 #c5ed8566; } 70%, 100% { box-shadow: 0 6px 22px #c5ed8533, 0 0 0 16px #c5ed8500; } }
 @keyframes sheet-in { from { opacity: 0; } }
 @keyframes sheet-link { from { opacity: 0; transform: translateY(26px); } }

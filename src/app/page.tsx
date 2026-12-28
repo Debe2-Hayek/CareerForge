@@ -3,9 +3,6 @@ import { PublicHome, questions } from "@/components/public-home";
 import { openJobs } from "@/lib/home-server";
 import { siteOrigin } from "@/lib/site-url";
 
-/** The page is prepared ahead of time and renewed every hour, for the number of open jobs. */
-export const revalidate = 3600;
-
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
   robots: {

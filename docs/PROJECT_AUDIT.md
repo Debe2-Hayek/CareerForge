@@ -5,8 +5,8 @@
 ## In one paragraph
 
 CareerForge is complete: every tool in the menu works with real data, and the access rules live in the database, not only in the pages.
-The weakest areas are now around the product, not inside it: new students outside the team cannot confirm their email address yet,
-nobody outside the team has tested the site, and styles have grown in too many files.
+The weakest areas are now around the product, not inside it: nobody outside the team has tested the site, and styles have grown in
+too many files.
 
 ## Strengths to keep
 
@@ -22,6 +22,7 @@ nobody outside the team has tested the site, and styles have grown in too many f
 |---|---|---|
 | P0 | A pass on the new skill checks did not show on the profile portfolio | Migration `202612270008_portfolio_any_check.sql` |
 | P0 | Known security problems in build tools (one critical) | Packages updated; `npm audit` reports none |
+| P0 | Students outside the team could not finish signing up or reset a password: the live site had no mail service of its own | A Gmail account sends the emails since 28 December 2026 |
 | P1 | The guide robot gave up on slow pages, and covered the last button on seven pages | It keeps looking, and pages have room at the bottom, `docs/GUIDE.md` |
 | P2 | The Jobs page had one attempt at loading, and showed "temporarily unavailable" when the search was slow | A second attempt, `src/lib/retry.ts` |
 | P1 | Email links only worked in the browser that asked for them, not on a phone | `/email-link`, `docs/ACCOUNT_RECOVERY.md` |
@@ -37,13 +38,12 @@ nobody outside the team has tested the site, and styles have grown in too many f
 
 ## Backlog
 
-P0 is critical, P1 high, P2 medium, P3 optional. One P0 item is open.
+P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 
 | | Improvement | Why it matters | How |
 |---|---|---|---|
-| P0 | Emails to new students | The live site had no mail service of its own, so students outside the team could not finish signing up. A Gmail account is connected since 28 December 2026 and its first emails arrived, but only at that same account | One real sign-up with an address of another person, then close this item |
+| P2 | Confirmation email in its new design | The new password reset email was used on the live site, at another address than the sender. The new confirmation email uses the same way of sending, but nobody has received it yet | One real sign-up, for example before the student test |
 | P1 | Test with five to eight real students | Everything so far was tested by its makers | The kit is ready, see `docs/STUDENT_TESTING.md`; the owner finds the students |
-| P2 | Stricter script policy in the browser | The current policy blocks framing and plugins but does not limit scripts | Allow only our own scripts, first in report-only mode |
 | P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
 | P2 | Prisma is used only for one health check | It adds packages and a build step for a single `SELECT 1` | Replace it with the Supabase client and remove Prisma |
 | P2 | `PortfolioBuilder.jsx` is 1,131 lines without types | The largest hand-written component and the only one the type checker cannot see | Split it by step and convert it to TypeScript |
@@ -55,9 +55,8 @@ P0 is critical, P1 high, P2 medium, P3 optional. One P0 item is open.
 
 ## Suggested order
 
-1. One sign-up with an outside address.
-2. Tests with students, then fix what they stumble on.
-3. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.
+1. Tests with students, then fix what they stumble on. Before that, one real sign-up.
+2. Technical clean-up: Prisma, the portfolio builder and the styles.
 
 ## Libraries
 

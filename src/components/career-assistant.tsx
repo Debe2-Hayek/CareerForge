@@ -7,7 +7,7 @@ import type { ContextChoice } from "@/lib/assistant/context";
 import { boldSpans, groupChats, titleFor, toBlocks, type ChatMessage } from "@/lib/assistant/chat-store";
 import type { ChatDetail, ChatSummary } from "@/lib/assistant/chats";
 import { AppIcon, type IconName } from "./app-icons";
-import { AiClover } from "./ai-clover";
+import { Clover } from "./clover";
 
 const STARTERS: { text: string; hint: string; icon: IconName }[] = [
   { text: "Which career fits me best, and why?", hint: "Compares your profile with the career paths", icon: "compass" },
@@ -54,7 +54,7 @@ function Reply({ text }: { text: string }) {
 /** The assistant's mark: the clover (it turns slowly when live and breathes while thinking). */
 function Orb({ size = "small", thinking = false, live = false }: { size?: "small" | "large"; thinking?: boolean; live?: boolean }) {
   return <span className={`ai-orb ai-orb-${size}${thinking ? " is-thinking" : ""}`} aria-hidden="true">
-    <AiClover size={size === "large" ? 120 : 26} live={size === "large" || live || thinking} thinking={thinking} />
+    <Clover size={size === "large" ? 120 : 26} live={size === "large" || live || thinking} thinking={thinking} />
   </span>;
 }
 

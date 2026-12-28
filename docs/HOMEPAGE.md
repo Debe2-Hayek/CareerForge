@@ -15,7 +15,7 @@ One page for visitors who have never heard of CareerForge. Code: `src/components
 
 ## Decisions
 
-- **Prepared page, renewed hourly** (`revalidate = 3600`). Visitors never wait for the database. `src/lib/home-server.ts` reads
+- **Made for each visit, with an hourly number.** The strict script rule needs that, see `docs/SECURITY_POLICY.md`. Visitors wait at most one second for the number of jobs. `src/lib/home-server.ts` reads
   the count with the public key; on any failure it returns null and the heading appears without a number.
 - **No job adverts on the page.** Several sources require a credit and a link beside each advert, so the page shows the count
   and leads to the search, where those rules are already followed.

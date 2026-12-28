@@ -7,6 +7,7 @@
 | Students see only their own data | Row rules in `supabase/migrations`, tested by `scripts/test-rls.mjs` |
 | Reviewers can open proof files | Storage rule `claim_evidence_files_owner_or_admin_select`, migration `202611240003` |
 | A sent file cannot be removed by the student | Storage rule `claim_evidence_files_owner_delete_unreferenced`, same migration |
+| The download holds everything kept about a person | `export_my_data()`, migration `202612280001`; `scripts/verify-download-data-live.mjs` fails if a new table is forgotten |
 | Deleting an account removes rows, files and links | Migration `202612270009`, proven by `scripts/verify-delete-account-live.mjs` |
 | Files are compared across accounts | `careerforge_evidence_matches`, migration `202611250001` |
 | A reviewer may let the AI read a proof (picture, or PDF text) | `runEvidenceCheck` in `src/lib/claims/server.ts` |

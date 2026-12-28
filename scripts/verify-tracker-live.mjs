@@ -1,6 +1,6 @@
 import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
-import { expect } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 export async function verifyTrackerLive({ a, b, second, userB }) {
   const list = async client => (await (await client.context.request.get("/api/v1/applications")).json()).applications;

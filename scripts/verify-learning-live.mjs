@@ -1,6 +1,6 @@
 import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
-import { expect } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 // Live end-to-end check of the learning roadmaps for a temporary signed-in
 // account (run via test:account:live against the development database only).

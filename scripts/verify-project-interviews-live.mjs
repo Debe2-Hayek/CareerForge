@@ -9,7 +9,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { Client } from "pg";
 import { createClient } from "@supabase/supabase-js";
-import { chromium, expect } from "@playwright/test";
+import { chromium } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
@@ -103,6 +104,15 @@ try {
   assert.ok(hidden.error, "owners cannot read the AI review column");
   assert.ok((await api(s.page, { action: "start", id: third.id })).ok());
   assert.equal((await (await api(s.page, { action: "submit", id: third.id, answers: { q1: "It prints.", q2: "It prints.", q3: "It prints." } })).json()).status, "submitted");
+
+  stage = "the clock starts every time";
+  // The start once read the clock twice, and about 1 in 20 starts was refused.
+  await db.query("begin");
+  await db.query("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)", [student.id, JSON.stringify({ sub: student.id, role: "authenticated" })]);
+  await db.query(`do $$ declare item uuid; begin for n in 1..2000 loop
+    insert into public.project_interviews (user_id, repo_owner, repo_name, status, questions) values (auth.uid(), 'rana-test', 'clock', 'ready', '[]') returning id into item;
+    perform public.start_project_interview(item); delete from public.project_interviews where id = item; end loop; end $$`);
+  await db.query("rollback");
 
   stage = "admin reviews both submitted interviews";
   const a = await signIn(admin);

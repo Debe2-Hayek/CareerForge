@@ -14,6 +14,15 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Download my data, and interviews that always start
+- **What:** one ZIP with everything CareerForge keeps about a student: a page to read, a data file for other programs, and their proof files.
+- **Left out on purpose:** the names of reviewers, and questions of an interview not taken yet (otherwise it would be a way to cheat).
+- **Fixed:** about 1 in 20 project interviews refused to start and said "not at that step any more". Trying again worked.
+- **Where:** My profile, "Download your data" on the right.
+- **How to try:** download it, open the ZIP, then open your-data.html.
+- **Details:** [DOWNLOAD_DATA.md](DOWNLOAD_DATA.md)
+- **Status:** Ready. Needs its two live database steps before the merge.
+
 ## Delete my account
 - **What:** a student can delete their account and everything in it: records, proof files, badges, chats and shared links. It happens right away.
 - **Safe by design:** it asks for the password and the word DELETE. The database checks the password too, so an open laptop is not enough.
@@ -21,7 +30,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How to try:** register a throwaway account, add something, delete it, then try to sign in again. Do not use your own account.
 - **Remember:** administrator accounts cannot be deleted here, so the project never loses its last administrator.
 - **Details:** [DELETE_ACCOUNT.md](DELETE_ACCOUNT.md)
-- **Status:** Ready. Needs its live database step before the merge.
+- **Status:** Live (PR #76, 28 December 2026).
 
 ## Privacy page
 - **What:** a public page that says in plain words what is kept, who sees it, what the AI gets and how to remove it.

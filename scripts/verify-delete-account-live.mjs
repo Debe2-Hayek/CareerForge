@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { chromium, expect } from "@playwright/test";
+import { chromium } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { Client } from "pg";
 

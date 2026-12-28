@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { expect } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 import { writeFile } from "node:fs/promises";
 
 export async function verifyCVLive(context, db) {

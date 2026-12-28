@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
-import { expect } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 // Exercise the supplied builder inside CareerForge without promoting its local
 // sample edits into saved profile facts or approved public snapshots.

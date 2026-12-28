@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { expect } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 // Visits every page in both themes for a temporary signed-in account (development
 // only, via test:account:live) and measures the contrast of the visible text.

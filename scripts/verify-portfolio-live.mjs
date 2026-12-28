@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { expect } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 export async function verifyPortfolioLive(context) {
   const profileResponse = await context.request.get("/api/v1/profile");

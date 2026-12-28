@@ -7,7 +7,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import nextEnv from "@next/env";
 import { Client } from "pg";
-import { chromium, expect } from "@playwright/test";
+import { chromium } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";

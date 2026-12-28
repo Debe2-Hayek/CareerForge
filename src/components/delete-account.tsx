@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { DELETE_WORD } from "@/lib/account/delete-word";
 import { AppIcon, type IconName } from "./app-icons";
-import styles from "./delete-account.module.css";
+import styles from "./account-data.module.css";
 import { PasswordField } from "./password-field";
 
 const removed: { icon: IconName; title: string; text: string }[] = [
@@ -58,7 +58,7 @@ export function DeleteAccount({ email }: { email: string }) {
       <span><AppIcon name={item.icon} size={22} /></span><div><h2>{item.title}</h2><p>{item.text}</p></div>
     </li>)}</ul>
 
-    <p className={styles.before}>Want to keep a copy of your CV? <Link href="/cv/saved">Open it</Link> and save it first. Applications you sent on other websites stay with those employers.</p>
+    <p className={styles.before}>Want to keep a copy? <Link href="/account/data">Download your data</Link> first. Applications you sent on other websites stay with those employers.</p>
 
     <form className={styles.form} onSubmit={submit} aria-labelledby="delete-confirm-title">
       <h2 id="delete-confirm-title">Confirm it is you</h2>

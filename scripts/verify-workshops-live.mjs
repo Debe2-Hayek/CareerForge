@@ -2,7 +2,7 @@ import { choose } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { expect } from "@playwright/test";
+import { expect } from "./live-expect.mjs";
 
 // Live end-to-end check of Workshops for a temporary signed-in account (run via
 // test:account:live against the development database only). Requires migration

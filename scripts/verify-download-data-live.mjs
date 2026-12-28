@@ -9,7 +9,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { expect } from "./live-expect.mjs";
+import { chooseFile, expect } from "./live-expect.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { Client } from "pg";
 
@@ -86,7 +86,7 @@ try {
   const { page } = await signIn(rana);
   const proof = Buffer.from(`%PDF-1.4\n% test ${randomUUID()}\n%%EOF\n`);
   await page.goto("/account/verification", { waitUntil: "networkidle" }); // a file chosen before the page is ready is ignored
-  await page.locator(".claim-row", { hasText: "B.S. Computer Science" }).locator('input[type="file"]').setInputFiles({ name: "diploma.pdf", mimeType: "application/pdf", buffer: proof });
+  await chooseFile(page.locator(".claim-row", { hasText: "B.S. Computer Science" }).locator('input[type="file"]'), { name: "diploma.pdf", mimeType: "application/pdf", buffer: proof });
   await expect(page.getByText(/Proof sent for/)).toBeVisible({ timeout: 40000 });
 
   stage = "download through the page";

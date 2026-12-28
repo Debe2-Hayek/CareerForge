@@ -25,7 +25,8 @@ To change a text, edit `src/lib/guide.ts`. To move a stop, move its `data-guide`
 - Each page draws its own frame, so the place in the tour is kept in the browser tab. A refresh continues at the same stop.
 - Escape, "Skip tour" and the browser's Back button end it. Unsaved profile changes are asked about first.
 - "Offered" and "hidden" are kept in this browser, not in the account. On a new device the tour is offered again.
-- If a page does not have the part a stop points at, the card is shown in the middle.
+- If the part a stop points at is not there after 1.5 seconds, the card is shown in the middle. The guide keeps looking, and highlights the part as soon as it appears.
+- Pages have extra room at the bottom while the robot is there, so it never covers the last button.
 - It is not shown to visitors or administrators, or on the AI assistant page, where it would cover the message box.
 - All its motion stops with the background-motion button and with the device's reduced-motion setting.
 

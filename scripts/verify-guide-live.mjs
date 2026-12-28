@@ -34,6 +34,7 @@ const at = async (page, path) => expect.poll(() => new URL(page.url()).pathname)
 
 /** The bright area is on the screen, and the card is on the screen and not over it. */
 async function wellPlaced(page, name) {
+  await expect(page.locator(".guide-spot")).toBeVisible();
   await page.waitForTimeout(900);
   const { spot, box, view, wide } = await page.evaluate(() => {
     const rect = selector => { const r = document.querySelector(selector)?.getBoundingClientRect(); return r && { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
@@ -148,6 +149,52 @@ try {
     await expect(t.page.locator("dialog.guide-tour")).toHaveCount(0);
     assert.deepEqual(t.errors, []);
     await t.context.close();
+  }));
+
+  stage = "a page that is slow, or that draws its list again, still gets its highlight";
+  const slow = await open("/skill-checks");
+  await slow.context.addInitScript(() => {
+    if (location.pathname !== "/jobs") return;
+    sessionStorage.setItem("careerforge-guide-step", "6");
+    const late = document.createElement("style");
+    late.textContent = '[data-guide="jobs"] { display: none !important; }';
+    const add = () => document.documentElement ? document.documentElement.append(late) : setTimeout(add, 5);
+    add();
+    window.showJobs = () => late.remove();
+  });
+  await slow.page.goto("/jobs");
+  await expect(card(slow.page)).toContainText("6 of 6", { timeout: 3500 });
+  await expect(slow.page.locator(".guide-spot")).toHaveCount(0);
+  await slow.page.waitForTimeout(5000);
+  await slow.page.evaluate(() => window.showJobs());
+  await expect(slow.page.locator(".guide-spot")).toBeVisible();
+  await wellPlaced(slow.page, "slow /jobs");
+  await expect(slow.page.getByRole("button", { name: "Finish", exact: true })).toBeFocused();
+  await slow.page.evaluate(() => { const old = document.querySelector('[data-guide="jobs"] > :first-child'); old.replaceWith(old.cloneNode(true)); });
+  await slow.page.waitForTimeout(1000);
+  await wellPlaced(slow.page, "redrawn /jobs");
+  assert.deepEqual(slow.errors, []);
+  await slow.context.close();
+
+  stage = "the robot never covers the last button of a page";
+  await Promise.all([{ width: 390, height: 844 }, { width: 1280, height: 800 }].map(async viewport => {
+    const v = await open("/cv-analysis", { viewport });
+    for (const path of ["/cv-analysis", "/features", "/skill-checks", "/academic-planner", "/account", "/account/data", "/account/delete"]) {
+      await v.page.goto(path);
+      await expect(robot(v.page)).toBeVisible();
+      await v.page.waitForTimeout(500);
+      const covered = await v.page.evaluate(() => {
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+        const r = document.querySelector(".guide-button").getBoundingClientRect();
+        return [...document.querySelectorAll("main a, main button, main input, main select, main textarea")].filter(item => !item.closest(".guide") && !item.classList.contains("sr-only")).filter(item => {
+          const q = item.getBoundingClientRect();
+          return Math.min(q.right, r.right) - Math.max(q.left, r.left) > 6 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 6;
+        }).map(item => item.innerText || item.ariaLabel || item.name);
+      });
+      if (["/cv-analysis", "/features"].includes(path)) await v.page.screenshot({ path: `${shots}/end-${viewport.width}${path.replace("/", "-")}.png` });
+      assert.deepEqual(covered, [], `${viewport.width} ${path}`);
+    }
+    await v.context.close();
   }));
 
   stage = "leaving the tour: Escape, the Back button of the browser, and unsaved profile changes";

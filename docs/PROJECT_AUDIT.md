@@ -22,6 +22,8 @@ nobody outside the team has tested the site, and styles have grown in too many f
 |---|---|---|
 | P0 | A pass on the new skill checks did not show on the profile portfolio | Migration `202612270008_portfolio_any_check.sql` |
 | P0 | Known security problems in build tools (one critical) | Packages updated; `npm audit` reports none |
+| P1 | The guide robot gave up on slow pages, and covered the last button on seven pages | It keeps looking, and pages have room at the bottom, `docs/GUIDE.md` |
+| P2 | The Jobs page had one attempt at loading, and showed "temporarily unavailable" when the search was slow | A second attempt, `src/lib/retry.ts` |
 | P1 | Email links only worked in the browser that asked for them, not on a phone | `/email-link`, `docs/ACCOUNT_RECOVERY.md` |
 | P1 | New students saw a scattered sentence on Career analysis and CV analysis, because the notice for an empty profile was laid out as columns | One sentence again, and a signed-in test with an empty profile |
 | P1 | A crashed page showed a bare browser message | `src/app/error.tsx`, `src/app/global-error.tsx` |
@@ -45,7 +47,6 @@ P0 is critical, P1 high, P2 medium, P3 optional. One P0 item is open.
 | P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
 | P2 | Prisma is used only for one health check | It adds packages and a build step for a single `SELECT 1` | Replace it with the Supabase client and remove Prisma |
 | P2 | `PortfolioBuilder.jsx` is 1,131 lines without types | The largest hand-written component and the only one the type checker cannot see | Split it by step and convert it to TypeScript |
-| P2 | Jobs page has one attempt at loading | Under heavy load it showed "temporarily unavailable" once | One quick retry before showing the message |
 | P2 | Safari and iPhone | Only tested in Chromium browsers | Add WebKit to the CI browser suite, then try a real phone |
 | P2 | Backups | Not confirmed that the live database has automatic backups | Check the plan; otherwise a scheduled export to private storage |
 | P3 | Add a job from outside to Applications | Insights only see jobs found inside CareerForge | A short form: title, company, link |

@@ -23,8 +23,8 @@ A check has 5 questions with 3 options. 4 correct answers pass and make the skil
    4.5% per attempt: with 3 options, 4 or 5 right out of 5 is 11 chances in 243. Someone who guesses every day for a month would
    pass about 3 times in 4. The daily wait slows guessing but does not stop it. *This is the weakest point; see question 6.*
 6. **What is the biggest weakness, and how would you fix it?**
-   Nobody watches the student, so answers can still be looked up during a check. Sharing them is harder now: React and SQL each have
-   20 questions, every attempt gets one from each of five topics, and new attempts prefer questions the student has not seen. Ending an attempt
+   Nobody watches the student, so answers can still be looked up during a check. Sharing them is harder now: React, SQL, JavaScript, Python, HTML
+   and CSS each have 20 questions, every attempt gets one from each of five topics, and new attempts prefer questions the student has not seen. Ending an attempt
    early gives the same five again. "Verified" means "passed our check", not "is an expert".
    *Proof: `pick_skill_questions` in migration `202612270007`.*
 7. **This repository is public. Can a student read the answers in it?**

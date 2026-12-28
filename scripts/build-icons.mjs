@@ -13,7 +13,7 @@ if (!assets) throw new Error("Give the folder with the Phosphor assets.");
 /** Icons that stand for a thing: two tones. */
 const duotone = {
   compass: "compass", courses: "book-open", roadmap: "path", workshops: "chalkboard-teacher", features: "shapes", grid: "grid-four", brain: "brain",
-  code: "code", python: "file-py", shield: "shield-check", cloud: "cloud", cpu: "cpu", bookmark: "bookmark-simple", filter: "sliders-horizontal",
+  code: "code", python: "file-py", javascript: "file-js", html: "file-html", css: "file-css", sql: "file-sql", react: "atom", shield: "shield-check", cloud: "cloud", cpu: "cpu", bookmark: "bookmark-simple", filter: "sliders-horizontal",
   share: "share-network", calendar: "calendar-blank", clock: "clock", projects: "hammer", analysis: "file-magnifying-glass", portfolio: "browser",
   agent: "robot", outcomes: "chart-line-up", simulator: "graduation-cap", cv: "file-text", checks: "seal-check", overview: "squares-four", profile: "user",
   jobs: "briefcase", applications: "kanban", account: "lock-key", panel: "sidebar-simple", spark: "sparkle", sun: "sun", moon: "moon", eye: "eye",

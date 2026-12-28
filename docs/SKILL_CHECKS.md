@@ -47,7 +47,7 @@ Migration `202611260002_untimed_skill_checks.sql`; functions `start_untimed_skil
 
 This repository is public, so current questions and answers are never committed. The private file is `.deployment/skill-pools/pools.mjs`
 (ignored by git). `node scripts/load-skill-pool.mjs <pools.mjs> <out.sql>` checks it and writes the SQL that adds the next version of each
-skill; the same SQL is run on development and, after approval, on the live database. The ten questions in migration `202610230001` are
+skill. JavaScript answers were run as code, and CSS and most HTML form answers were measured in a browser. The same SQL is run on development and, after approval, on the live database. The ten questions in migration `202610230001` are
 public and are no longer used once the pool is loaded.
 
 ## Data and limits
@@ -70,7 +70,7 @@ public and are no longer used once the pool is loaded.
 
 ## Limitations
 
-- React and SQL have 20 questions each. A skill published from one draft has five, the same for everyone; once a skill has a pool,
+- React, SQL, JavaScript, Python, HTML and CSS have 20 questions each. A skill published from one draft has five, the same for everyone; once a skill has a pool,
   each new draft adds five.
 - Answers can still be looked up during a check, because nobody watches the student.
 - A check covers fundamentals; it is not proof of identity, professional level or mastery.

@@ -77,7 +77,7 @@ function Tile({ names }: { names: IconName[] }) {
 // True numbers, read from the app's own data when the page is built.
 const topics = roadmaps.reduce((sum, roadmap) => sum + topicCount(roadmap), 0).toLocaleString("en");
 const tools: { icon: IconName; name: string; href: string; text: string }[] = [
-  { icon: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions on React or SQL, with no clock. Pass and the skill is Verified." },
+  { icon: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions on Python, JavaScript, SQL and more, with no clock. Pass and the skill is Verified." },
   { icon: "cv", name: "CV", href: "/documents", text: "Rough notes become a clean CV you can edit word by word." },
   { icon: "agent", name: "Application agent", href: "/application-agent", text: "A letter for one job, checked against your own facts." },
   { icon: "roadmap", name: "Roadmaps", href: "/learning-roadmap", text: `${roleRoadmaps.length} careers and ${skillRoadmaps.length} skills in ${topics} topics, with free courses.` },

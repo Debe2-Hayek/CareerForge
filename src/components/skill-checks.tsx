@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PASS_MARK, QUESTION_COUNT, type CheckSession } from "@/lib/skill-checks";
 import { AppIcon } from "./app-icons";
+import { SkillIcon } from "./skill-icon";
 import { SkillCheckRunner } from "./skill-check-runner";
 
 export type CheckCard = {
@@ -75,7 +76,7 @@ export function SkillChecks({ cards, initialSession, focus }: { cards: CheckCard
         const state = resumable ? "open" : item.passedAt ? "passed" : item.retryAt ? "wait" : item.onProfile ? "ready" : "add";
         return <article key={item.skill} className="panel check-card" data-state={state} data-skill={item.skill} data-focus={focus?.toLowerCase() === item.skill.toLowerCase() || undefined}>
           <div className="check-card-top">
-            <span className="check-mono" aria-hidden="true">{item.skill.slice(0, 2)}</span>
+            <span className="check-mono" aria-hidden="true"><SkillIcon skill={item.skill} size={24} /></span>
             <span className="check-state">{state === "passed" ? <><i aria-hidden="true"><AppIcon name="check" /></i>Verified</> : state === "wait" ? "Not yet" : state === "open" ? "In progress" : state === "ready" ? "On your profile" : "Not on your profile"}</span>
           </div>
           <h2>{item.skill}</h2>
@@ -83,7 +84,7 @@ export function SkillChecks({ cards, initialSession, focus }: { cards: CheckCard
           <div className="check-card-actions">
             {state === "wait"
               ? item.learnHref ? <Link href={item.learnHref} className="button ghost">Learn {item.skill}<AppIcon name="arrow" /></Link> : <span className="check-card-wait">Come back later</span>
-              : <button type="button" className={state === "passed" ? "button ghost" : "button primary"} onClick={() => setOpen({ skill: item.skill, intro: state === "add" })}>
+              : <button type="button" className={state === "passed" ? "button soft" : "button primary"} onClick={() => setOpen({ skill: item.skill, intro: state === "add" })}>
                 {state === "open" ? "Continue" : state === "passed" ? "Take again" : state === "ready" ? "Start check" : "Add & start"}
               </button>}
             {state !== "wait" && item.learnHref && state !== "passed" && <Link href={item.learnHref} className="text-button">Free roadmap</Link>}

@@ -14,6 +14,22 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Every AI feature tested again with the real AI
+- **What:** nine checks on development with the real AI (DeepSeek V4.1 Flash), not the test AI. All pass, and no app bug was found.
+- **Covered:** profile fill from a CV, Generate with AI, proof check, skill check drafts, CV vs job, career analysis, the assistant, the Application agent, adapting a project, and project interviews.
+- **New:** the first project interview with the real AI, on the public CareerForge repository. It asked four questions about the real code and gave "I am not sure" answers 0 out of 8.
+- **Fixed (test only):** the Generate with AI test typed before the page was ready, so its notes were joined to the example notes. It now makes sure only its own notes are in the box.
+- **Cost:** less than one cent. The key had about $2.87 left of its $3 limit, which does not reset. The live site uses the same key.
+- **Remember:** not tested: good interview answers, a repository with a real ownership code (the test used a word already in the README), the live site, and the 15-step showcase.
+- **Status:** Tested on development, 28 December 2026. The test fix is not merged yet.
+
+## Four new skill checks: JavaScript, Python, HTML and CSS
+- **What:** 20 questions each, like React and SQL. A student gets five, one per topic, and needs four right.
+- **Why:** "Ready to apply" asks for three proven skills, and only two skills had a check.
+- **Where:** Skill checks, and next to these skills on the profile, in jobs and in roadmaps.
+- **Remember:** the questions are private. They are in the private folder on your computer, never on GitHub.
+- **Status:** Ready. The questions need your approval before they go to the live database.
+
 ## Download my data, and interviews that always start
 - **What:** one ZIP with everything CareerForge keeps about a student: a page to read, a data file for other programs, and their proof files.
 - **Left out on purpose:** the names of reviewers, and questions of an interview not taken yet (otherwise it would be a way to cheat).
@@ -21,7 +37,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** My profile, "Download your data" on the right.
 - **How to try:** download it, open the ZIP, then open your-data.html.
 - **Details:** [DOWNLOAD_DATA.md](DOWNLOAD_DATA.md)
-- **Status:** Ready. Needs its two live database steps before the merge.
+- **Status:** Live (PR #77, 28 December 2026).
 
 ## Delete my account
 - **What:** a student can delete their account and everything in it: records, proof files, badges, chats and shared links. It happens right away.

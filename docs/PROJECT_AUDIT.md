@@ -26,6 +26,7 @@ many files.
 | P1 | Homepage icons were grey 3D pictures and typed characters | One icon family everywhere, `src/components/app-icons.tsx` |
 | P1 | No privacy page, and students were not told that a reviewer may let the AI read a proof | `/privacy` and the note on the upload page, `docs/PRIVACY.md` |
 | P1 | Students could not delete their account, and uploaded files would have stayed behind | `/account/delete`, `docs/DELETE_ACCOUNT.md` |
+| P1 | Only React and SQL had a check, so the three proven skills of "Ready to apply" were out of reach | JavaScript, Python, HTML and CSS added, 20 questions each |
 | P1 | About 1 in 20 project interviews refused to start: the database read the clock twice | Migration `202612280002_interview_start_clock.sql` |
 | P1 | Students could not take a copy of their data | `/account/data`, `docs/DOWNLOAD_DATA.md` |
 | P1 | Signed-in tests could be skipped before a release | `npm run test:live:all` runs all of them |
@@ -37,7 +38,6 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 | | Improvement | Why it matters | How |
 |---|---|---|---|
 | P1 | Test with five to eight real students | Everything so far was tested by its makers | Four tasks, a short form, results in the report |
-| P1 | Checks for more skills | Only React and SQL have one; "Ready to apply" asks for three proven skills | Same private pool file, starting with JavaScript, Python and HTML/CSS |
 | P2 | Stricter script policy in the browser | The current policy blocks framing and plugins but does not limit scripts | Allow only our own scripts, first in report-only mode |
 | P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
 | P2 | Prisma is used only for one health check | It adds packages and a build step for a single `SELECT 1` | Replace it with the Supabase client and remove Prisma |
@@ -51,9 +51,8 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 
 ## Suggested order
 
-1. Three more skill checks, because they make "Ready to apply" reachable.
-2. Tests with students, then fix what they stumble on.
-3. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.
+1. Tests with students, then fix what they stumble on.
+2. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.
 
 ## Libraries
 

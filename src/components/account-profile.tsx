@@ -167,6 +167,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
             <Link href="/account/history"><span>Education &amp; experience<small>Degrees and jobs with dates</small></span><AppIcon name="arrow" /></Link>
             <Link href="/cv/saved"><span>Your simple CV<small>Built from this page</small></span><AppIcon name="arrow" /></Link>
             <Link href="/jobs"><span>Explore your matches<small>Jobs that fit your skills</small></span><AppIcon name="arrow" /></Link>
+            <Link href="/account/delete"><span>Delete your account<small>Remove everything, for good</small></span><AppIcon name="arrow" /></Link>
           </nav>
         </aside>
       </div>

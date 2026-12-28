@@ -1,6 +1,7 @@
 import { ALIASES } from "@/data/skill-relations";
 import { claimStatusInfo } from "@/lib/claims/model";
 import { features } from "@/lib/features";
+import { pageHelp } from "@/lib/guide";
 import { roadmaps } from "@/lib/roadmaps/catalog";
 import { isAssistantHref } from "./citations";
 import { sharedEmbeddings, similarity, type Embed } from "./embeddings";
@@ -13,7 +14,7 @@ import { sharedEmbeddings, similarity, type Embed } from "./embeddings";
  * is small and changes only with the code, so there is nothing to keep in step in a database.
  */
 export type Passage = { href: string; title: string; kind: "topic" | "project" | "roadmap" | "page"; text: string };
-type Vectors = { title: Float32Array; text: Float32Array };
+type Vectors = { title: Float32Array; texts: Float32Array[] };
 type Entry = { passage: Passage; terms: Map<string, number>; length: number; vectors: Vectors | null };
 
 const STOP = new Set(("a an the and or but if then else of to in on at by for from with without into about as is are was were be been being am do does did doing done have has had having can could should would will shall may might must " +
@@ -57,8 +58,13 @@ export function searchTerms(text: string): string[] {
 /** Everyday words for a subject whose content uses another name. */
 const ALSO: [RegExp, string][] = [
   [/\b(blind|deaf|disab(led|ility|ilities)|colou?r-?blind)\b/i, "accessibility screen reader"],
-  [/\b(slow|slowly|speed up|faster)\b/i, "performance"]
+  [/\b(slow|slowly|speed up|faster)\b/i, "performance"],
+  // "I am new on this website", "what do I do now on CareerForge": only when the site itself is meant.
+  [/\b(new|start|first|next|now|lost)\b.*\b(this|the) (web)?site\b|\b(this|the) (web)?site\b.*\b(start|first|next|now)\b|\b(new|start|first|next|now|lost)\b.*\bcareerforge\b/i, "overview page progress next steps at a glance"]
 ];
+
+/** The guide's words about a page. They are measured on their own, because one average of two texts is close to neither. */
+const helpFor = (href: string) => { const help = Object.hasOwn(pageHelp, href) ? pageHelp[href] : null; return help && `${help.about} ${help.start} ${help.tip}`; };
 
 function passages(): Passage[] {
   const out: Passage[] = [];
@@ -82,7 +88,7 @@ function passages(): Passage[] {
       text: `${project.summary} Requirements: ${project.requirements.join("; ")}.${project.skills.length ? ` Skills: ${project.skills.join(", ")}.` : ""}`
     });
   }
-  for (const feature of features) if (feature.status !== "Planned" && feature.status !== "Stretch" && isAssistantHref(feature.href)) out.push({ href: feature.href, title: `${feature.label} page`, kind: "page", text: feature.description });
+  for (const feature of features) if (feature.status !== "Planned" && feature.status !== "Stretch" && isAssistantHref(feature.href)) out.push({ href: feature.href, title: `${feature.label} page`, kind: "page", text: [feature.description, helpFor(feature.href)].filter(Boolean).join(" ") });
   out.push({ href: "/account/verification", title: "Verify your profile page", kind: "page", text: `Send proof such as a certificate or diploma for a skill, job or degree. Trust labels: ${Object.values(claimStatusInfo).map(info => `${info.label}: ${info.help}`).join(" ")}` });
   return out;
 }
@@ -96,7 +102,7 @@ function buildIndex(): Index {
   const embed = sharedEmbeddings();
   const seenIn = new Map<string, number>();
   const entries = passages().map((passage): Entry => {
-    const terms = new Map<string, number>();
+    const terms = new Map<string, number>(), help = passage.kind === "page" ? helpFor(passage.href) : null;
     const add = (words: string[], weight: number) => { for (const word of words) terms.set(word, (terms.get(word) ?? 0) + weight); };
     // The roadmap name in brackets counts as text: as a title it would put its whole roadmap first.
     const [, title, within = ""] = /^(.*?)(?: \((.*)\))?$/.exec(passage.title)!;
@@ -104,7 +110,7 @@ function buildIndex(): Index {
     add(searchTerms(within), 1);
     add(searchTerms(passage.text), 1);
     for (const word of terms.keys()) seenIn.set(word, (seenIn.get(word) ?? 0) + 1);
-    return { passage, terms, length: [...terms.values()].reduce((sum, count) => sum + count, 0), vectors: embed && { title: embed(passage.title), text: embed(`${passage.title}. ${passage.text.slice(0, 500)}`) } };
+    return { passage, terms, length: [...terms.values()].reduce((sum, count) => sum + count, 0), vectors: embed && { title: embed(passage.title), texts: (help ? [passage.text.slice(0, -help.length), help] : [passage.text.slice(0, 500)]).map(text => embed(`${passage.title}. ${text}`)) } };
   });
   return { embed, entries, seenIn, average: entries.reduce((sum, entry) => sum + entry.length, 0) / entries.length };
 }
@@ -141,7 +147,7 @@ export function findPassages(asked: string, limit = 5): Passage[] {
   const keyword = byKeyword(current, words);
   if (!current.embed) return keyword.slice(0, limit).map(entry => entry.passage);
   const vector = current.embed(question);
-  const meaning = current.entries.map(entry => ({ entry, score: (1 - TITLE_SHARE) * similarity(vector, entry.vectors!.text) + TITLE_SHARE * similarity(vector, entry.vectors!.title) })).sort((a, b) => b.score - a.score);
+  const meaning = current.entries.map(entry => ({ entry, score: (1 - TITLE_SHARE) * Math.max(...entry.vectors!.texts.map(text => similarity(vector, text))) + TITLE_SHARE * similarity(vector, entry.vectors!.title) })).sort((a, b) => b.score - a.score);
   if (meaning[0].score < ON_TOPIC) return [];
   const points = new Map<Entry, number>();
   for (const list of [keyword, meaning.map(item => item.entry)]) list.slice(0, DEPTH).forEach((entry, i) => points.set(entry, (points.get(entry) ?? 0) + 1 / (RRF + i + 1)));

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import { features, featureGroups, type FeatureIcon } from "@/lib/features";
 import { AppIcon, InlineIcon, type IconName } from "./app-icons";
 import { CommandPalette, type PaletteItem } from "./command-palette";
+import { Guide, openGuide } from "./guide";
 import { canLeavePage } from "./unsaved-profile-guard";
 import { ThemeToggle } from "./theme-toggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
@@ -252,6 +253,7 @@ export function AppShell({ children, pageTitle: title, displayName: givenName, a
     }),
     ...(privateAccount ? [] : [{ id: "page-account", label: "My account", group: "Account", icon: "account" as IconName, href: "/account", keywords: "private profile settings", current: isActivePath(pathname, "/account") }]),
     { id: "act-sidebar", label: handleLabel, group: "Actions", icon: "panel", shortcut: "[", keywords: "navigation menu toggle collapse expand" },
+    ...(privateAccount && !admin && pathname !== "/career-assistant" ? [{ id: "act-guide", label: "Open the guide", group: "Actions", icon: "compass" as IconName, keywords: "robot tour help show me around explain this page" }] : []),
     { id: "act-motion", label: "Pause or resume background motion", group: "Actions", icon: "spark", keywords: "animation background reduce calm" },
     { id: "act-theme", label: "Switch between dark and light", group: "Actions", icon: "spark", keywords: "theme light dark mode color appearance" }
   ];
@@ -259,6 +261,7 @@ export function AppShell({ children, pageTitle: title, displayName: givenName, a
     setPaletteOpen(false);
     if (item.href) router.push(item.href);
     else if (item.id === "act-sidebar") toggleSidebar();
+    else if (item.id === "act-guide") openGuide();
     else if (item.id === "act-motion") toggleMotion();
     else if (item.id === "act-theme") toggleTheme();
   }
@@ -281,6 +284,8 @@ export function AppShell({ children, pageTitle: title, displayName: givenName, a
       if (event.target === event.currentTarget) { const bounds = event.currentTarget.getBoundingClientRect(); if (event.clientX > bounds.right || event.clientY > bounds.bottom) drawer.current?.close(); }
     }}><SidebarNav admin={admin} unknown={unknown} mobile pathname={pathname} items={navigationItems} privateAccount={privateAccount} applicationCount={applicationCount} displayName={displayName} initials={initials} collapsed={false} onNavigate={closeDrawer} /></dialog>
     <div className="app-main"><header className="app-topbar"><button ref={menuButton} className="shell-icon-button mobile-menu-button" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("button")?.focus(); }}><AppIcon name="menu" /></button><p className="app-breadcrumb">{pageTitle}</p><div className="app-topbar-actions"><button type="button" className="cmdk-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Search pages and actions" onClick={() => setPaletteOpen(true)}><AppIcon name="search" /><span className="cmdk-trigger-text">Search or jump to…</span><kbd>{mac ? "⌘" : "Ctrl"} K</kbd></button><ThemeToggle />{accountActions}{!privateAccount && !unknown && <Link className="button primary app-topbar-join" href="/register">Create account</Link>}</div></header><main id="main-content" tabIndex={-1} className={`app-content ${contentClassName}`}>{children}</main></div>
+    {/* On the assistant page the robot would sit on the message box, and that page is already the place to ask. */}
+    {privateAccount && !admin && !loading && pathname !== "/career-assistant" && <Guide />}
     <CommandPalette open={paletteOpen} items={paletteItems} onClose={() => setPaletteOpen(false)} onPick={pick} />
   </div>;
 }

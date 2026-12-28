@@ -104,4 +104,4 @@ The test "evidence strength" checks exactly this case.
 ## Questions for the other tools
 
 [Academic planner](ACADEMIC_PLANNER.md) · [Graduation simulator](GRADUATION_SIMULATOR.md) · [Application insights](APPLICATION_INSIGHTS.md) ·
-[Application agent](APPLICATION_AGENT.md) · [AI assistant](ASSISTANT.md) · [Project ideas](PROJECT_IDEAS.md) · [Design system](DESIGN_SYSTEM.md)
+[Application agent](APPLICATION_AGENT.md) · [AI assistant](ASSISTANT.md) · [Guide](GUIDE.md) · [Project ideas](PROJECT_IDEAS.md) · [Design system](DESIGN_SYSTEM.md)

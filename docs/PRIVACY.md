@@ -7,6 +7,7 @@
 | Students see only their own data | Row rules in `supabase/migrations`, tested by `scripts/test-rls.mjs` |
 | Reviewers can open proof files | Storage rule `claim_evidence_files_owner_or_admin_select`, migration `202611240003` |
 | A sent file cannot be removed by the student | Storage rule `claim_evidence_files_owner_delete_unreferenced`, same migration |
+| Deleting an account removes rows, files and links | Migration `202612270009`, proven by `scripts/verify-delete-account-live.mjs` |
 | Files are compared across accounts | `careerforge_evidence_matches`, migration `202611250001` |
 | A reviewer may let the AI read a proof (picture, or PDF text) | `runEvidenceCheck` in `src/lib/claims/server.ts` |
 | A CV file is read in memory and not kept | `src/lib/ai/document-text.ts` |
@@ -25,7 +26,7 @@ the project and not a personal one. It is not written in this repository.
 
 ## Deleting an account by hand
 
-There is no button yet. Remove the person's folder in the private `claim-evidence` storage first, then the user in Supabase Auth. Their rows are
-deleted with the account; the files are not.
+Students use `/account/delete` ([DELETE_ACCOUNT.md](DELETE_ACCOUNT.md)). For an administrator, or on request: remove the person's folder in the private
+`claim-evidence` storage first, then the user in Supabase Auth. Their rows are deleted with the account; the files are not.
 
 The page is a plain description, not legal advice.

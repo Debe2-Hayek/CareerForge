@@ -21,7 +21,7 @@ const short: { icon: IconName; title: string; text: string }[] = [
   { icon: "account", title: "Private from the start", text: "Your profile, plans, chats and applications are visible to you alone until you share something yourself." },
   { icon: "spark", title: "AI only when you ask", text: "Your text goes to the AI service when you use an AI tool. The one exception: a reviewer may let it read proof or an interview you sent for review." },
   { icon: "close", title: "No ads, no selling", text: "There is no advertising and no tracking for other companies. Your data is not sold or given to employers." },
-  { icon: "trash", title: "Yours to remove", text: "You can delete chats, records and shared pages yourself, at any time." }
+  { icon: "trash", title: "Yours to remove", text: "Delete single items, or your whole account with everything in it, at any time." }
 ];
 
 const kept: { what: string; detail: string; who: string; time: string }[] = [
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
             <ul>
               <li>We compare a file with proof from other accounts to find copies. If one matches, the reviewer sees both.</li>
               <li>The reviewer may let the AI service read a file: the picture of a photo, or the text of a PDF. The AI gives notes and the reviewer decides.</li>
-              <li>A file you have sent stays with its review, so you cannot remove it yourself.</li>
+              <li>A file you have sent stays with its review. It is removed when you delete your account.</li>
             </ul>
             <p>You can cover anything the proof does not need, such as an ID number or a date of birth, before you upload it.</p>
           </Part>
@@ -131,9 +131,10 @@ export default function PrivacyPage() {
             <ul>
               <li><b>Correct:</b> change anything in <Link href="/account">your profile</Link>.</li>
               <li><b>Delete:</b> remove chats, work and education records, and saved applications where you see them.</li>
+              <li><b>Delete everything:</b> <Link href="/account/delete">delete your account</Link>. Your records, files and shared links are removed right away.</li>
               <li><b>Stop sharing:</b> switch off <Link href="/account/verification">your checked facts page</Link> or your portfolio.</li>
             </ul>
-            <p>There is no button yet to delete a whole account or download everything in one file.{contactEmail ? " Write to us and we will do it for you." : ""}</p>
+            <p>We cannot take back copies other people saved. The services above keep their own technical logs for a limited time. There is no button yet to download everything in one file.{contactEmail ? " Write to us and we will do it for you." : ""}</p>
           </Part>
 
           {contactEmail && <Part id="contact" title="Contact">

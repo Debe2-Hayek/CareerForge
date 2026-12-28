@@ -14,13 +14,22 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Delete my account
+- **What:** a student can delete their account and everything in it: records, proof files, badges, chats and shared links. It happens right away.
+- **Safe by design:** it asks for the password and the word DELETE. The database checks the password too, so an open laptop is not enough.
+- **Where:** My profile, last link on the right ("Delete your account"). The privacy page links to it.
+- **How to try:** register a throwaway account, add something, delete it, then try to sign in again. Do not use your own account.
+- **Remember:** administrator accounts cannot be deleted here, so the project never loses its last administrator.
+- **Details:** [DELETE_ACCOUNT.md](DELETE_ACCOUNT.md)
+- **Status:** Ready. Needs its live database step before the merge.
+
 ## Privacy page
 - **What:** a public page that says in plain words what is kept, who sees it, what the AI gets and how to remove it.
 - **Also corrected:** the upload page now says that a reviewer may let the AI read a proof. It said only reviewers could open files.
 - **Where:** `/privacy`, linked at the bottom of the homepage, on sign in and sign up, and where proof is uploaded.
-- **Remember:** the contact section appears only after a contact address is set in Vercel. There is no button yet to delete an account.
+- **Remember:** the contact section appears only after a contact address is set in Vercel.
 - **Details:** [PRIVACY.md](PRIVACY.md) lists the code behind every statement.
-- **Status:** Ready. No database step.
+- **Status:** Live (PR #75, 27 December 2026).
 
 ## Professional icons, a portfolio fix and the project audit
 - **Icons:** one professional family (Phosphor) in the whole app. The grey 3D pictures and typed ticks, plus signs and arrows on the homepage are gone.

@@ -5,8 +5,8 @@
 ## In one paragraph
 
 CareerForge is complete: every tool in the menu works with real data, and the access rules live in the database, not only in the pages.
-The weakest areas are now around the product, not inside it: no way for students to delete their own account, no tests with real
-students, and styles that have grown in too many files.
+The weakest areas are now around the product, not inside it: no tests with real students, no download of all your data, and styles
+that have grown in too many files.
 
 ## Strengths to keep
 
@@ -25,6 +25,7 @@ students, and styles that have grown in too many files.
 | P1 | A crashed page showed a bare browser message | `src/app/error.tsx`, `src/app/global-error.tsx` |
 | P1 | Homepage icons were grey 3D pictures and typed characters | One icon family everywhere, `src/components/app-icons.tsx` |
 | P1 | No privacy page, and students were not told that a reviewer may let the AI read a proof | `/privacy` and the note on the upload page, `docs/PRIVACY.md` |
+| P1 | Students could not delete their account, and uploaded files would have stayed behind | `/account/delete`, `docs/DELETE_ACCOUNT.md` |
 | P1 | Signed-in tests could be skipped before a release | `npm run test:live:all` runs all of them |
 
 ## Backlog
@@ -33,7 +34,7 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 
 | | Improvement | Why it matters | How |
 |---|---|---|---|
-| P1 | Delete my account, download my data | There is no button for either. It is a basic right in many countries and an easy question for an examiner | Owner-only route with a typed confirmation; the tables already delete with the account, uploaded files need their own step |
+| P1 | Download my data | A basic right in many countries, and useful before deleting an account | One file with every record the student owns, plus their uploaded proof |
 | P1 | Test with five to eight real students | Everything so far was tested by its makers | Four tasks, a short form, results in the report |
 | P1 | Checks for more skills | Only React and SQL have one; "Ready to apply" asks for three proven skills | Same private pool file, starting with JavaScript, Python and HTML/CSS |
 | P2 | Stricter script policy in the browser | The current policy blocks framing and plugins but does not limit scripts | Allow only our own scripts, first in report-only mode |
@@ -49,7 +50,7 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 
 ## Suggested order
 
-1. Account deletion and data download, because they protect real students.
+1. Data download, because it completes the student's control over their data.
 2. Three more skill checks, because they make "Ready to apply" reachable.
 3. Tests with students, then fix what they stumble on.
 4. Technical clean-up: script policy, Prisma, the portfolio builder and the styles.

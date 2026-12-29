@@ -14,11 +14,19 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Career analysis shows what jobs ask for
+- **What:** for the chosen career, how often each skill appears in the job listings open right now, with the number of jobs and companies behind it. Your own skills are ticked, the others link to where you learn them, and one line names the skill to learn next.
+- **Why:** the report requires it (FR-4.3), and it tells students what to learn first from real jobs.
+- **Fair numbers:** the same job in ten cities counts once and one company counts at most five times. With fewer than 10 jobs, jobs of a similar career are added and the page says so.
+- **Where:** Career analysis, under your chosen career.
+- **How to try:** choose DevOps Engineer, then set the place to "Lebanon".
+- **Status:** Ready.
+
 ## One tool less: Prisma is removed
 - **What:** Prisma, a second way to talk to the database, was used for a single check that developers run. That check now uses the same connection as the rest of CareerForge.
 - **Why:** 124 fewer packages to download and keep safe, a shorter build, and nothing in the website that expects a database password.
 - **What you see:** nothing changes.
-- **Status:** Ready.
+- **Status:** Live (PR #84, 29 December 2026).
 
 ## The clover is CareerForge's icon
 - **What:** your five-leaf clover is now the AI assistant's mark, the logo beside the name, the icon in the browser tab, the icon in the menu, and the logo in the picture shown when a link is shared. An iPhone that saves the site to its home screen shows it too.
@@ -26,7 +34,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Also fixed:** going back to an open skill check showed question 1 for a moment before the right question. It now opens where you left it.
 - **How to try:** open the homepage in the light and the dark theme, then the AI assistant.
 - **Remember:** browsers keep the old tab icon for a while; a hard refresh (Ctrl + F5) helps.
-- **Status:** Live in black (PR #83, 28 December 2026). The colours: Ready.
+- **Status:** Live (PR #83 and, for the colours, PR #84, 29 December 2026).
 
 ## Only CareerForge's own scripts can run
 - **What:** the browser now refuses every script that CareerForge did not put on the page. If a mistake ever let harmful code slip into a profile or a job advert, it would not run.

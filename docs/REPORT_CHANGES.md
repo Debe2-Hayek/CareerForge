@@ -54,6 +54,5 @@ Do not change these passages: they are planned work. The list is kept in `PROJEC
 
 - Phone app, and the token sign-in it needs (13, 17).
 - Admin: manage jobs, skills and careers, statistics, and one log of all admin actions (FR-A.1 to FR-A.5).
-- How often a skill appears in the current listings of a career (FR-4.3).
 - Learning plan by month (FR-5.1).
 - Earlier versions of the main CV (FR-6.6).

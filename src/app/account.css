@@ -201,6 +201,24 @@
 @media (max-width: 1000px) { .career-group ul { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .fit-tabs button { padding: 0 8px; white-space: nowrap; } }
 
+/* What jobs ask for (in Career analysis). */
+.skill-demand { display: grid; gap: 20px; }
+.skill-demand-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; } .skill-demand-head > div:first-child { flex: 1 1 340px; }
+.skill-demand h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; } .skill-demand-head p { min-height: 1.6em; margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.skill-demand-filters { display: flex; flex-wrap: wrap; gap: 8px; } .skill-demand-filters [data-slot="select-trigger"]:not(.bg-primary) { background: var(--inset); }
+.skill-demand-first { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px; border-radius: 18px; background: var(--inset); font-size: 15px; line-height: 1.55; } .skill-demand-first > svg { flex: none; color: var(--green); }
+.skill-demand-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; transition: opacity .2s; } .skill-demand[aria-busy="true"] :is(.skill-demand-list, .skill-demand-first) { opacity: .45; }
+.skill-demand-list li { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 72px; align-items: center; gap: 18px; min-height: 44px; }
+.skill-demand-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font-size: 15px; } .skill-demand-name strong { font-weight: 600; overflow-wrap: anywhere; }
+.skill-demand-name small { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; } .skill-demand-name small > svg { flex: none; color: var(--green); }
+.skill-demand-name a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ink); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); } .skill-demand-name a:hover { text-decoration-color: currentColor; }
+.skill-demand-bar { height: 10px; border-radius: 0 4px 4px 0; background: light-dark(#e6e6e3, #262a24); } .skill-demand-bar > span { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: var(--green); transition: width .4s; }
+.skill-demand-share { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.skill-demand .muted-note { margin: 0; } .skill-demand .text-button { min-height: 44px; }
+.skill-demand-wait { display: grid; gap: 14px; padding: 8px 0; } .skill-demand-wait span { height: 18px; border-radius: 8px; background: light-dark(#e6e6e3, #262a24); } .skill-demand-wait span:nth-child(even) { width: 78%; } .skill-demand-wait span:nth-child(3n) { width: 56%; }
+@media (max-width: 760px) { .skill-demand-list { gap: 8px; } .skill-demand-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; } .skill-demand-name { min-height: 44px; } .skill-demand-bar { grid-row: 2; grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .skill-demand-bar > span, .skill-demand-list { transition: none; } }
+
 /* Skill checks. */
 .checks-page .button > svg { width: 15px; height: 15px; } .check-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; } .check-back > svg { width: 15px; height: 15px; transform: rotate(180deg); }
 .ladder-dot svg, .check-state i svg { width: 60%; height: 60%; } .trust-ladder li + li { border-left-color: var(--line); } .trust-ladder li[data-here] b { color: var(--ink); } .trust-ladder li[data-here] .ladder-dot { box-shadow: none; }

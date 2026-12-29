@@ -1,13 +1,13 @@
 import { z } from "zod";
 import type { CatalogJob } from "../tracker/schemas";
-import { levelLabels, regionLabels, type LevelKey, type RegionKey } from "./display";
+import { jobModes, levelLabels, regionLabels, type LevelKey, type RegionKey } from "./display";
 import { fieldKeys, fieldLabels, type FieldKey } from "./fields";
 
 // Job search shared by the page and the server: filters, preferences and the reasons shown for a match.
 
 export const PAGE = 24;
 const regionKeys = Object.keys(regionLabels) as [RegionKey, ...RegionKey[]], levelKeys = Object.keys(levelLabels) as [LevelKey, ...LevelKey[]];
-export const jobModes = ["Remote", "Hybrid", "On-site"] as const;
+export { jobModes };
 export const jobTypes = ["Full-time", "Part-time", "Internship", "Contract", "Temporary"] as const;
 
 export const filtersSchema = z.object({

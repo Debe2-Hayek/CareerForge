@@ -70,6 +70,8 @@ test("own skills are marked, and what to learn next is one the roadmaps teach", 
   assert.equal(by("Docker").have, "docker"); assert.equal(by("React").have, "Next.js", "Next.js shows React");
   assert.equal(by("Docker").href, "/learning-roadmap/devops?topic=docker"); assert.equal(by("AWS").href, "/learning-roadmap/aws"); assert.equal(by("English").href, null);
   assert.equal(learnFirst(skills)?.name, "AWS");
+  const web = { id: "frontend", topics: [{ title: "JavaScript", href: "js" }, { title: "TypeScript", href: "ts" }, { title: "React", href: "react" }] };
+  assert.deepEqual(count(companies(12, "Frontend Developer", () => ["React", "TypeScript"]), {}, [], web).skills.map(skill => skill.href), ["react", "ts"], "a skill opens its own topic, not one it also shows");
   assert.equal(learnFirst(skills.filter(skill => skill.have)), null);
   assert.equal(learnFirst(count(companies(2, "DevOps Engineer", () => ["AWS"])).skills), null, "two jobs are not a reason to learn something");
   assert.equal(learnFirst(count(companies(12, "DevOps Engineer", i => i ? ["Cybersecurity", "AWS"] : ["Cybersecurity"])).skills)?.name, "AWS", "a whole field is not advice");

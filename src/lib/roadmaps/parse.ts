@@ -124,7 +124,7 @@ export function parseRoadmap(meta: RoadmapMeta, body: string, shared: Map<string
     if (content.startsWith("@")) {
       const topic = shared.get(content.slice(1));
       if (!topic) throw new Error(`${where}: unknown shared topic`);
-      section.topics.push({ ...topic, kind, shared: true, lesson: lessons.get(topic.id) ?? null, guide: null, deepDive: topic.deepDive === meta.id ? null : topic.deepDive });
+      section.topics.push({ ...topic, kind, shared: true, lesson: lessons.get(topic.id) ?? null, guide: null, hours: null, deepDive: topic.deepDive === meta.id ? null : topic.deepDive });
       continue;
     }
     const [title, summary, spec] = fields(content);
@@ -133,7 +133,7 @@ export function parseRoadmap(meta: RoadmapMeta, body: string, shared: Map<string
     const resources = parsed.resources.length ? parsed.resources : defaults;
     if (!resources.length) throw new Error(`${where}: no resource and no section default`);
     const id = slugify(title);
-    section.topics.push({ id, title, summary, kind, resources, deepDive: parsed.deepDive, shared: false, lesson: lessons.get(`${meta.id}/${id}`) ?? null, guide: null });
+    section.topics.push({ id, title, summary, kind, resources, deepDive: parsed.deepDive, shared: false, lesson: lessons.get(`${meta.id}/${id}`) ?? null, guide: null, hours: null });
   }
   return {
     id: meta.id, version: meta.version ?? 1, kind: meta.kind, title: meta.title, area: meta.area, tagline: meta.tagline, inDepth: false,

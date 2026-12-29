@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { jobModes, levelLabels, regionLabels, type LevelKey, type RegionKey } from "../jobs/display";
-import { linkSkill } from "../skill-match";
+import { canonicalSkill, linkSkill } from "../skill-match";
 import { ENOUGH, type SkillDemand } from "./demand-view";
 import { careersOf, careerTitles } from "./job-titles";
-import { coveringName, skillCoversTopic, type CareerTopic } from "./score";
+import { skillCoversTopic, type CareerTopic } from "./score";
 
 /**
  * How often each skill appears in the current listings of a career (report FR-4.3): plain counting over CareerForge's own
@@ -65,7 +65,8 @@ export function skillDemand(listings: ListingsByCareer, career: Career, filters:
   const counts = new Map<string, number>();
   for (const job of both) for (const skill of new Set(job.skills)) counts.set(skill, (counts.get(skill) ?? 0) + 1);
   const learn = (skill: string) => {
-    const topic = career.topics.find(item => coveringName(skill, item.title) !== null);
+    // Only the skill's own name counts here: knowing React also shows JavaScript, but React is not learned in the JavaScript topic.
+    const topic = career.topics.find(item => skillCoversTopic(skill, item.title) || skillCoversTopic(canonicalSkill(skill), item.title));
     if (topic) return topic.href;
     // The shortest title is the roadmap about the skill itself.
     const own = roadmaps.filter(item => item.kind === "skill" && skillCoversTopic(skill, item.title)).sort((a, b) => a.title.length - b.title.length)[0]?.id ?? TAUGHT[skill];

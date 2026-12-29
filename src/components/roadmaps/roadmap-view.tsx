@@ -1,6 +1,6 @@
 "use client";
 
-import { InlineIcon } from "@/components/app-icons";
+import { AppIcon, InlineIcon } from "@/components/app-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -11,13 +11,14 @@ import { resetProgress, saveEnrollment, saveProgress } from "../learning/learnin
 import type { ProjectStates, ViewRoadmap, ViewSettings } from "./client-types";
 import { ProjectPanel } from "./project-panel";
 import { RoadmapMap } from "./roadmap-map";
+import { RoadmapPlan } from "./roadmap-plan";
 import { TopicPanel } from "./topic-panel";
 import styles from "./roadmaps.module.css";
 
 type Open = { kind: "topic" | "project"; id: string } | null;
 
 /** One roadmap: header, map, projects and the side panel. Changes show at once and are rolled back if saving fails. */
-export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTrack, started, settings, storageAvailable, initialOpen, initialPlans = null, adaptAvailable = false, children }: {
+export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTrack, started, settings, storageAvailable, initialOpen, covered, today, initialView = "map", initialPlans = null, adaptAvailable = false, children }: {
   roadmap: ViewRoadmap;
   initialMarks: TopicMarks;
   initialProjects: ProjectStates;
@@ -26,6 +27,10 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
   settings: ViewSettings;
   storageAvailable: boolean;
   initialOpen: Open;
+  /** Topic id → the profile skill that covers it, and the day the monthly plan starts ("2026-12-29"). */
+  covered: Record<string, string>;
+  today: string;
+  initialView?: "map" | "plan";
   /** The learner's adapted projects by project id; null when they cannot be read. */
   initialPlans?: Record<string, AdaptedProject> | null;
   adaptAvailable?: boolean;
@@ -37,6 +42,8 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
   const [plans, setPlans] = useState<Record<string, AdaptedProject | null>>(initialPlans ?? {});
   const [track, setTrack] = useState(initialTrack);
   const [open, setOpen] = useState<Open>(initialOpen);
+  const [view, setView] = useState(initialView);
+  const [weeklyHours, setWeeklyHours] = useState(settings.weeklyHours);
   const [inList, setInList] = useState(started);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -65,9 +72,9 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
   const show = useCallback((next: Open) => {
     setOpen(next);
     const url = new URL(window.location.href);
-    url.search = next ? `?${next.kind}=${next.id}` : "";
+    url.search = new URLSearchParams({ ...(next ? { [next.kind]: next.id } : {}), ...(view === "plan" ? { view } : {}) }).toString();
     window.history.replaceState(null, "", url);
-  }, []);
+  }, [view]);
   const openTopic = useCallback((id: string) => show({ kind: "topic", id }), [show]);
 
   const mark = useCallback(async (id: string, state: TopicState | null) => {
@@ -111,8 +118,8 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
     refreshSoon();
   }
 
-  async function enroll(goalId: string, success: string | null) {
-    const result = await saveEnrollment({ courseId: roadmap.id, goalId, ...settings });
+  async function enroll(goalId: string, success: string | null, hours = weeklyHours) {
+    const result = await saveEnrollment({ courseId: roadmap.id, goalId, ...settings, weeklyHours: hours });
     if (!result.ok) { setToast({ text: result.message, tone: "error" }); return false; }
     setInList(true);
     if (success) setToast({ text: success, tone: "info" });
@@ -124,6 +131,17 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
     const before = track;
     setTrack(id);
     if (storageAvailable && !(await enroll(id, null))) setTrack(before);
+  }
+
+  async function chooseHours(hours: number) {
+    const before = weeklyHours;
+    setWeeklyHours(hours);
+    if (storageAvailable && !(await enroll(track ?? "complete", null, hours))) setWeeklyHours(before);
+  }
+
+  function chooseView(next: "map" | "plan") {
+    setView(next);
+    window.history.replaceState(null, "", next === "plan" ? "?view=plan" : window.location.pathname);
   }
 
   async function reset() {
@@ -163,12 +181,19 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
         <span>Your goal</span>
         {roadmap.tracks.map(item => <button key={item.id} type="button" aria-pressed={item.id === track} onClick={() => void chooseTrack(item.id)}>{item.title}</button>)}
       </div>}
-      <ul className={styles.legend} aria-label="Legend">
-        <li data-kind="core">Core</li><li data-kind="good">Good to know</li><li data-kind="optional">Optional</li><li data-kind="done">Done</li>
-      </ul>
+      <div className={styles.viewRow}>
+        <div className={styles.views} role="group" aria-label="Show as">
+          {(["map", "plan"] as const).map(item => <button key={item} type="button" aria-pressed={view === item} onClick={() => chooseView(item)}><AppIcon name={item === "map" ? "roadmap" : "calendar"} size={18} />{item === "map" ? "Map" : "Plan by month"}</button>)}
+        </div>
+        {view === "map" && <ul className={styles.legend} aria-label="Legend">
+          <li data-kind="core">Core</li><li data-kind="good">Good to know</li><li data-kind="optional">Optional</li><li data-kind="done">Done</li>
+        </ul>}
+      </div>
     </header>
 
-    <RoadmapMap sections={sections} marks={marks} nextId={summary.nextId} readOnly={!storageAvailable} onOpen={openTopic} onToggle={toggle} />
+    {view === "map"
+      ? <RoadmapMap sections={sections} marks={marks} nextId={summary.nextId} readOnly={!storageAvailable} onOpen={openTopic} onToggle={toggle} />
+      : <RoadmapPlan roadmap={roadmap} sections={sections} marks={marks} covered={covered} today={today} weeklyHours={weeklyHours} readOnly={!storageAvailable} onHours={hours => void chooseHours(hours)} onOpen={openTopic} onToggle={toggle} />}
 
     <section id="projects" className={styles.block} aria-labelledby="projects-heading">
       <h2 id="projects-heading" className={styles.blockTitle}>Projects for your portfolio</h2>

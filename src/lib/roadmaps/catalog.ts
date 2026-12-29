@@ -43,7 +43,7 @@ function fromGuidedCourse(course: LearningCourse): Roadmap {
       checkpoint: null,
       topics: course.topics.filter(topic => topic.phaseId === phase.id).map(topic => ({
         id: topic.id, title: topic.title, summary: topic.summary, kind: topic.tier === "optional" ? "optional" as const : "core" as const,
-        resources: topic.resources, deepDive: null, shared: false, lesson: null,
+        resources: topic.resources, deepDive: null, shared: false, lesson: null, hours: topic.hours,
         guide: {
           why: topic.why, objectives: topic.objectives, example: topic.example?.code ?? null,
           exercises: topic.miniProject ? [...topic.exercises, `Mini-project: ${topic.miniProject}`] : topic.exercises,

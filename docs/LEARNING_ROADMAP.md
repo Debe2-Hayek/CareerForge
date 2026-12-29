@@ -25,6 +25,13 @@ they offered too many choices at once.
      roadmap that uses it.
    - The in-depth paths (Python, JavaScript & Web) add *Your goal*, which chooses
      the sections shown, and full lessons inside the panel.
+   - *Plan by month* (`?view=plan`, report FR-5.1): the open core topics laid out by month from
+     the hours a week the student chooses (saved with the roadmap). Topics the profile already
+     shows are left out and named, with a button to include them. *Jobs first* moves up the topics
+     that current listings ask for (see [CAREER_ANALYSIS.md](CAREER_ANALYSIS.md)). The plan is worked out from
+     today on every visit (`src/lib/roadmaps/plan.ts`, no AI), so it adapts to progress and missed
+     weeks. Estimates: 4 hours for a topic (the average of the 104 topics estimated one by one in
+     the in-depth paths), 12 for a topic with its own roadmap, half for one already begun.
    - Below the map: portfolio projects, free courses, related roadmaps.
 3. **Projects** (`/learning-roadmap/projects`): [picks for the student's gaps](PROJECT_IDEAS.md), then project briefs by level and
    subject, plus step-by-step tutorials. A brief opens in its roadmap, where it

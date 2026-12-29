@@ -14,13 +14,21 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## A learning plan by month
+- **What:** every roadmap can be shown as a plan by month. Choose the hours you have each week and see what to finish each month and when you are done. Topics already on your profile are left out.
+- **Why:** the report requires it (FR-5.1), and a date is easier to work towards than a long list.
+- **It adapts:** the plan always starts today. Tick a topic, or miss a week, and the months move by themselves. "Jobs first" puts the topics that current jobs ask for at the top.
+- **Where:** Career analysis, "Plan these gaps by month", or any roadmap, "Plan by month".
+- **Also fixed:** in "What jobs ask for", Learn beside React and TypeScript opened the JavaScript topic. Each skill now opens its own.
+- **Status:** Ready.
+
 ## Career analysis shows what jobs ask for
 - **What:** for the chosen career, how often each skill appears in the job listings open right now, with the number of jobs and companies behind it. Your own skills are ticked, the others link to where you learn them, and one line names the skill to learn next.
 - **Why:** the report requires it (FR-4.3), and it tells students what to learn first from real jobs.
 - **Fair numbers:** the same job in ten cities counts once and one company counts at most five times. With fewer than 10 jobs, jobs of a similar career are added and the page says so.
 - **Where:** Career analysis, under your chosen career.
 - **How to try:** choose DevOps Engineer, then set the place to "Lebanon".
-- **Status:** Ready.
+- **Status:** Live (PR #85, 29 December 2026). Checked on the live site: DevOps counts 42 jobs from 37 companies.
 
 ## One tool less: Prisma is removed
 - **What:** Prisma, a second way to talk to the database, was used for a single check that developers run. That check now uses the same connection as the rest of CareerForge.

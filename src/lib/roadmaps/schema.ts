@@ -49,7 +49,9 @@ export const roadmapTopicSchema = z.object({
   /** Shared topics mean the same thing everywhere, so completing one counts in every roadmap that uses it. */
   shared: z.boolean(),
   lesson: lessonSchema.nullable(),
-  guide: guideSchema.nullable()
+  guide: guideSchema.nullable(),
+  /** Estimated by hand in the in-depth paths; the others use the averages in plan.ts. */
+  hours: z.number().positive().nullable()
 }).strict();
 export type RoadmapTopic = z.infer<typeof roadmapTopicSchema>;
 

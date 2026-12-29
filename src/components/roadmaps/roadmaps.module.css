@@ -396,3 +396,43 @@
 .adapt .hint:empty { display: none; }
 
 @media (max-width: 640px) { .areas { flex-wrap: nowrap; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; } .areas button { flex: none; } }
+
+/* ---------- Plan by month ---------- */
+.viewRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 24px; }
+.viewRow .legend { margin: 0; }
+.views { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--plane); }
+.views button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 18px; border: 0; border-radius: 99px; background: transparent; color: var(--soft); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.views button:hover { color: var(--ink); }
+.views button[aria-pressed="true"] { background: var(--green); color: var(--accent-ink); }
+.plan { display: grid; gap: 16px; margin-top: 28px; }
+.planHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 28px; }
+.planHead > div:first-child { flex: 1 1 340px; }
+.planHead h2 { margin: 0 0 6px; font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+.planHead p { max-width: 60ch; margin: 0; color: var(--soft); font-size: 15.5px; line-height: 1.6; }
+.planHead strong { color: var(--ink); font-weight: 600; }
+.planControls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.planControls label { display: grid; gap: 6px; color: var(--soft); font-size: 14px; }
+.planNote { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 18px; border-radius: 18px; background: var(--plane); color: var(--soft); font-size: 14.5px; line-height: 1.6; }
+.planNote > svg { flex: none; margin-top: 3px; color: var(--green); }
+.planNote strong { color: var(--ink); font-weight: 600; }
+.planNote .linkButton { padding: 0; font-size: inherit; color: var(--ink); }
+.months { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.month { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 20px; padding: 16px 14px; border-radius: 24px; background: var(--plane); }
+.month[data-current] { box-shadow: inset 0 0 0 2px var(--green); }
+.monthHead { display: grid; align-content: start; gap: 2px; padding: 8px 8px 0 10px; }
+.monthHead h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.monthHead span { color: var(--muted); font-size: 13.5px; }
+.underway { align-self: center; margin: 0; padding: 8px; color: var(--soft); font-size: 15px; }
+.underway strong { color: var(--ink); font-weight: 600; }
+.month ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
+.planTopic { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; border-radius: 14px; }
+.planTopic .check { align-self: stretch; }
+.planTopic:hover { background: var(--raised); }
+.planOpen { display: grid; gap: 1px; min-height: 52px; align-content: center; padding: 6px 4px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.planOpen strong { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.planOpen small { color: var(--muted); font-size: 13px; }
+.planFacts { display: grid; justify-items: end; gap: 1px; padding-right: 10px; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.planFacts > span { display: inline-flex; align-items: center; gap: 5px; }
+.planFoot { max-width: 80ch; margin: 4px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.planFoot a { color: var(--ink); }
+@media (max-width: 760px) { .month { grid-template-columns: minmax(0, 1fr); padding: 16px 8px 10px; } .monthHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 2px 10px 0; } }

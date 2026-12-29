@@ -7,6 +7,7 @@ import { RoadmapView } from "@/components/roadmaps/roadmap-view";
 import { loadLearningAccount } from "@/lib/learning/page-data";
 import { aiProvider } from "@/lib/ai/server";
 import { readAdaptations } from "@/lib/project-ideas/adapt-server";
+import { coveringName } from "@/lib/career-analysis/score";
 import { slugSchema } from "@/lib/learning/schema";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
 import { roadmapLookup } from "@/lib/roadmaps/lookup";
@@ -37,6 +38,8 @@ export default async function RoadmapPage({ params, searchParams }: { params: Pa
   const topicId = topic.success && roadmap.sections.some(section => section.topics.some(item => item.id === topic.data)) ? topic.data : null;
   const projectId = project.success && roadmap.projects.some(item => item.id === project.data) ? project.data : null;
   const plans = await readAdaptations(account.client, roadmap.id).catch(() => null);
+  // The same rule as Career analysis: a profile skill covers the topics that carry its name.
+  const covered = Object.fromEntries(roadmap.sections.flatMap(section => section.topics).flatMap(item => { const skill = account.profile.skills.find(name => coveringName(name, item.title) !== null); return skill ? [[item.id, skill]] : []; }));
   const enrollment = account.snapshot?.enrollments.find(item => item.courseId === roadmap.id);
 
   return <AppShell pageTitle="Learning roadmap" privateAccount displayName={account.profile.name}>
@@ -48,6 +51,9 @@ export default async function RoadmapPage({ params, searchParams }: { params: Pa
       initialTrack={trackShowing(roadmap, trackFor(roadmap, account.snapshot), topicId)}
       started={Boolean(enrollment)}
       settings={{ level: enrollment?.level ?? "new", weeklyHours: enrollment?.weeklyHours ?? 6, format: enrollment?.format ?? "mixed" }}
+      covered={covered}
+      today={new Date().toISOString().slice(0, 10)}
+      initialView={search.view === "plan" ? "plan" : "map"}
       initialPlans={plans}
       adaptAvailable={aiProvider() !== null}
       storageAvailable={account.snapshot !== null}

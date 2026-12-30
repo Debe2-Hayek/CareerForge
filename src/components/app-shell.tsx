@@ -8,6 +8,7 @@ import { features, featureGroups, type FeatureIcon } from "@/lib/features";
 import { AppIcon, InlineIcon, type IconName } from "./app-icons";
 import { CommandPalette, type PaletteItem } from "./command-palette";
 import { Guide, openGuide } from "./guide";
+import { forgetRobotChat } from "./robot-chat-store";
 import { canLeavePage } from "./unsaved-profile-guard";
 import { ThemeToggle } from "./theme-toggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
@@ -47,6 +48,7 @@ function useIsAdmin(signedIn: boolean) {
 async function signOut() {
   if (!canLeavePage()) return;
   rememberAdmin(null);
+  forgetRobotChat();
   await fetch("/api/v1/auth/logout", { method: "POST" }).catch(() => null);
   // A full page load, so nothing from this session stays in memory.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -285,7 +287,7 @@ export function AppShell({ children, pageTitle: title, displayName: givenName, a
     }}><SidebarNav admin={admin} unknown={unknown} mobile pathname={pathname} items={navigationItems} privateAccount={privateAccount} applicationCount={applicationCount} displayName={displayName} initials={initials} collapsed={false} onNavigate={closeDrawer} /></dialog>
     <div className="app-main"><header className="app-topbar"><button ref={menuButton} className="shell-icon-button mobile-menu-button" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("button")?.focus(); }}><AppIcon name="menu" /></button><p className="app-breadcrumb">{pageTitle}</p><div className="app-topbar-actions"><button type="button" className="cmdk-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Search pages and actions" onClick={() => setPaletteOpen(true)}><AppIcon name="search" /><span className="cmdk-trigger-text">Search or jump to…</span><kbd>{mac ? "⌘" : "Ctrl"} K</kbd></button><ThemeToggle />{accountActions}{!privateAccount && !unknown && <Link className="button primary app-topbar-join" href="/register">Create account</Link>}</div></header><main id="main-content" tabIndex={-1} className={`app-content ${contentClassName}`}>{children}</main></div>
     {/* On the assistant page the robot would sit on the message box, and that page is already the place to ask. */}
-    {privateAccount && !admin && !loading && pathname !== "/career-assistant" && <Guide />}
+    {privateAccount && !admin && !loading && <Guide />}
     <CommandPalette open={paletteOpen} items={paletteItems} onClose={() => setPaletteOpen(false)} onPick={pick} />
   </div>;
 }

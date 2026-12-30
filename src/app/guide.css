@@ -38,6 +38,51 @@
 .guide-offer { width: 250px; margin-bottom: 8px; padding: 16px 18px; } .guide-offer p { margin: 0 0 10px; font-size: 14px; font-weight: 500; line-height: 1.45; }
 .guide-offer div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .guide-offer .button { min-height: 40px; padding: 8px 16px; } .guide-offer .text-button { min-height: 40px; }
 
+/* The robot's chat. */
+.guide-panel.robot-chat { display: flex; flex-direction: column; width: min(400px, calc(100vw - 32px)); height: min(620px, calc(100dvh - 210px)); max-height: none; padding: 0; overflow: hidden; }
+.robot-bar { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 18px; } .robot-bar > div { flex: 1; min-width: 0; } .robot-bar .guide-robot { flex: none; width: 38px; margin-block: -4px -2px; }
+.robot-bar h2 { font-size: 16px; } .robot-bar p { margin: 0; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.robot-bar .icon-button { flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--muted); } .robot-bar .icon-button:hover { background: var(--plane); color: var(--ink); }
+.robot-log { position: relative; display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; padding: 4px 18px 18px; overflow-y: auto; overscroll-behavior: contain; }
+.robot-log:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; border-radius: 12px; }
+.robot-hello > p { margin-top: 0; } .robot-hello .guide-choices { margin: 14px 0; }
+.robot-hello .guide-hide { min-height: 40px; } .robot-hello .answer-options { margin-bottom: 14px; }
+.robot-hello { display: flex; flex-direction: column; } .robot-hello > .answer-options { order: 1; } .robot-hello > .guide-hide { order: 2; align-self: flex-start; } .robot-hello > .guide-note { order: 3; }
+.robot-turn { min-width: 0; font-size: 14.5px; line-height: 1.6; } .robot-turn.from-user { align-self: flex-end; max-width: 86%; padding: 9px 15px; border-radius: 18px 18px 5px 18px; background: light-dark(#e9f3dc, #2c3d20); color: var(--ink); }
+.guide-panel .robot-turn.from-user p { margin: 0; color: inherit; font-size: inherit; overflow-wrap: anywhere; white-space: pre-wrap; }
+.guide-panel .robot-turn .chat-answer p { margin: 0; color: var(--ink); font-size: inherit; line-height: inherit; } .guide-panel .robot-turn .chat-answer > * + * { margin-top: 10px; } .guide-panel .robot-turn .chat-answer :is(ul, ol) { gap: 8px; padding-left: 20px; }
+.robot-turn .chat-sources { margin-top: 12px; padding-top: 10px; } .robot-more { min-height: 40px; color: var(--muted); font-size: 13px; }
+.robot-foot { padding: 10px 14px 12px; border-top: 1px solid light-dark(#00000012, #ffffff14); }
+.robot-foot form { display: flex; align-items: flex-end; gap: 8px; padding: 5px 5px 5px 16px; border: 1px solid var(--field-line); border-radius: 24px; background: var(--field-bg); } .robot-foot form:focus-within { border-color: var(--green); }
+.robot-foot textarea { flex: 1; min-width: 0; min-height: 40px; padding: 9px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.45; resize: none; outline: none; box-shadow: none; }
+.robot-foot .form-error { margin: 0 0 8px; }
+.robot-foot details { margin-top: 6px; color: var(--muted); font-size: 13px; } .robot-foot summary { display: flex; justify-content: space-between; gap: 12px; min-height: 28px; align-items: center; cursor: pointer; } .robot-foot summary::-webkit-details-marker { display: none; }
+.guide-panel .robot-foot details p { margin: 4px 0 8px; font-size: 13px; } .robot-foot details label { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink); } .robot-foot details[open] { max-height: 190px; overflow-y: auto; }
+/* A dot on the robot while a conversation is waiting behind it. */
+.guide-button[data-talk]::after { content: ""; position: absolute; right: 6px; top: 8px; width: 12px; height: 12px; border: 2px solid var(--plane); border-radius: 50%; background: var(--green); } .guide-button { position: relative; }
+
+/* Parts of an answer, in the robot's chat and on the assistant's page. */
+.assistant-show { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 12px 3px 9px; border-radius: 99px; background: light-dark(#e2f0d1, #2c4119); color: light-dark(#2b4a10, #d5efb1); font-size: 13.5px; font-weight: 600; line-height: 1.4; text-decoration: none; vertical-align: 1px; }
+.assistant-show:hover { background: light-dark(#d2e7ba, #38531f); } .assistant-show:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.answer-options { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; }
+.answer-options button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 15px; border: 0; border-radius: 14px; background: var(--plane); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; } .answer-options button:hover:not(:disabled) { background: light-dark(#e6e6e3, #2f342c); } .answer-options button.is-other { background: none; color: var(--muted); } .answer-options button:disabled { opacity: .6; cursor: default; }
+.task-card { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: light-dark(#f1f7e9, #263019); } .task-card ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.task-card li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.5; } .task-card li small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; } .task-card li[data-failed] small { color: var(--field-danger); }
+.task-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: light-dark(#d8e9c3, #3a5222); color: light-dark(#2b4a10, #d5efb1); font-size: 13px; font-weight: 600; } .task-card li[data-done] .task-mark { background: var(--green); color: light-dark(#fff, #10160c); }
+.task-actions { display: flex; align-items: center; gap: 14px; margin-top: 14px; } .task-actions .button { min-height: 42px; }
+.guide-panel .task-status, .task-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 10px 0 0; color: var(--muted); font-size: 13.5px; } .task-status:empty { display: none; } .task-status .text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.found-jobs ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; } .found-jobs li { display: grid; gap: 4px; padding: 12px 15px 6px; border-radius: 16px; background: var(--plane); }
+.found-jobs strong { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.4; } .found-jobs small { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; } .found-jobs .found-fit { color: light-dark(#3b6317, #b9dd8f); }
+.found-actions { display: flex; gap: 18px; } .found-actions .text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+
+/* "Show me": a ring around the part. The page stays usable, so it can be pressed at once. */
+.guide-ring { position: fixed; z-index: 17; border-radius: 18px; box-shadow: 0 0 0 3px var(--green), 0 0 0 9px light-dark(#5d942a40, #a8d86b40), 0 0 0 200vmax rgb(0 0 0 / .42); pointer-events: none; animation: guide-ring .45s ease-out; }
+@keyframes guide-ring { from { opacity: 0; scale: 1.06; } }
+.guide-here { position: fixed; z-index: 18; display: flex; align-items: center; gap: 8px; max-width: 280px; padding: 12px 16px; line-height: 1.45; border-radius: 14px; background: light-dark(#ffffff, #20231f); color: var(--ink); box-shadow: 0 12px 34px -12px #000000a0; font-size: 14px; } .guide-here p { margin: 0; } .guide-here b { font-weight: 600; }
+.guide-here small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.guide-here.is-note { right: 16px; bottom: 150px; max-width: min(320px, calc(100vw - 32px)); line-height: 1.5; } .guide-here.is-note .icon-button { flex: none; width: 36px; height: 36px; border: 0; background: none; }
+@media (prefers-reduced-motion: reduce) { .guide-ring { animation: none; } }
+
 /* The tour is a modal dialog that covers the page; the bright area is a hole in its shade. */
 .guide-dim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .6); }
 .guide-tour { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: transparent; }
@@ -58,9 +103,9 @@ body:has(.profile-save-bar) .guide { bottom: 92px; }
 body:has(.profile-ai-actions) .guide { bottom: 150px; }
 @media (max-width: 760px) {
   .guide { right: 8px; bottom: 60px; } .guide-button { width: 56px; }
-  .guide-panel { margin-right: 8px; }
+  .guide-panel { margin-right: 8px; } .guide-panel.robot-chat { width: calc(100vw - 16px); height: min(600px, calc(100dvh - 150px)); margin-right: 0; } .robot-foot textarea { font-size: 16px; }
   body:has(.profile-ai-actions) .guide { bottom: 196px; }
   .guide-card, .guide-card[data-placed] { inset: auto 12px 12px; width: auto; translate: none; }
 }
 @media screen and (max-width: 760px) { body:has(.guide) .app-content { padding-bottom: 150px; } }
-@media print { .guide, .guide-tour, .guide-dim { display: none !important; } }
+@media print { .guide, .guide-tour, .guide-dim, .guide-ring, .guide-here { display: none !important; } }

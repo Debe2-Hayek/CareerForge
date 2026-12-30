@@ -14,6 +14,16 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## The robot is now a chat that explains everything and does small tasks
+- **What:** the robot answers in a small chat on every page. "Explain this page" tells what each part is for, and "Show me" goes there and puts a bright ring around it. It can also find jobs, show missing skills, add a skill, start a roadmap, mark a topic or save a job.
+- **Safe:** nothing changes before you press Confirm, and Undo takes it back. It never applies, publishes, deletes or gives a Verified badge.
+- **Exact:** answers about the site are fixed texts, instant and free. A test points at every part of every page, so a text cannot describe a button that is gone. If a question is unclear it asks back. Other questions go to the AI assistant, with the same daily limit.
+- **How to try it:** press the robot, choose "Explain this page", or type "add Python to my skills".
+- **Also fixed:** the profile and roadmap pages show a change made elsewhere at once, and never lose unsaved edits because of it.
+- **Details:** [GUIDE.md](GUIDE.md).
+- **Remember:** no database change is needed. The help texts need the owner's approval.
+- **Status:** Ready.
+
 ## Earlier versions of your CV, and clean printing
 - **What:** CareerForge keeps earlier versions of the CV while a student works. They can open one, see what changed since, download it, restore it, name it or delete it. Marking a job as applied also keeps the CV of that moment.
 - **Why:** the report requires it (FR-6.6), and an AI rewrite or a mistake no longer costs a student their CV.
@@ -21,8 +31,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** CV & Portfolio, "Versions".
 - **Also fixed:** in the dark theme a downloaded CV had a black page around it, "Professional bullet" had no margins, and empty bullets were printed. All three styles now print clean, also on page 2. The site also has a classic tab icon for older browsers.
 - **Details:** [CV_VERSIONS.md](CV_VERSIONS.md).
-- **Remember:** the live database needs migration 202612300001 before the merge.
-- **Status:** Ready.
+- **Status:** Live (PR #87, 30 December 2026).
 
 ## A learning plan by month
 - **What:** every roadmap can be shown as a plan by month. Choose the hours you have each week and see what to finish each month and when you are done. Topics already on your profile are left out.

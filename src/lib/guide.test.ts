@@ -3,17 +3,15 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { features } from "./features";
-import { LAST_STEP, intro, outro, pageHelp, placeCard, scrollNeeded, stops, type Box } from "./guide";
+import { LAST_STEP, intro, outro, placeCard, scrollNeeded, stops, type Box } from "./guide";
 
 const source = (function files(folder: string): string[] { return readdirSync(folder, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(join(folder, entry.name)) : /(?<!\.test)\.(tsx|jsx)$/.test(entry.name) ? [readFileSync(join(folder, entry.name), "utf8")] : []); })("src/components").join("\n");
 
-test("every stop and every page help is about a page that works today", () => {
+test("every stop is a page that works today", () => {
   const ready = new Set(features.filter(feature => feature.status === "Available" || feature.status === "Pilot").map(feature => feature.href));
   assert.equal(stops.length, 6);
   assert.equal(LAST_STEP, 7);
-  for (const href of [...stops.map(stop => stop.href), ...Object.keys(pageHelp)]) assert.ok(ready.has(href), href);
-  for (const stop of stops) assert.ok(pageHelp[stop.href], `${stop.href} has help`);
-  for (const [href, help] of Object.entries(pageHelp)) assert.equal(help.name, features.find(feature => feature.href === href)!.label);
+  for (const href of stops.map(stop => stop.href)) assert.ok(ready.has(href), href);
 });
 
 test("what a stop points at still exists in the pages", () => {
@@ -21,16 +19,6 @@ test("what a stop points at still exists in the pages", () => {
     const mark = /^\[(data-guide="[a-z]+")\]/.exec(target)?.[1];
     assert.ok(mark && source.includes(mark), target);
   }
-});
-
-test("names in quotes and numbers in the texts match the pages", () => {
-  const words = Object.values(pageHelp).flatMap(help => [help.start, help.tip]).join(" ");
-  assert.ok(words.includes("Explain with AI") && source.includes("Explain with AI"));
-  assert.ok(words.includes("Strong match") && readFileSync("src/lib/jobs/search.ts", "utf8").includes("Strong match"));
-  assert.ok(words.includes("Next step") && readFileSync("src/lib/journey.ts", "utf8").includes("Next step"));
-  const checks = readFileSync("src/lib/skill-checks.ts", "utf8");
-  assert.match(checks, /QUESTION_COUNT = 5\b/);
-  assert.match(checks, /PASS_MARK = 4\b/);
 });
 
 test("the texts stay short and plain", () => {

@@ -13,6 +13,7 @@ import { ProjectPanel } from "./project-panel";
 import { RoadmapMap } from "./roadmap-map";
 import { RoadmapPlan } from "./roadmap-plan";
 import { TopicPanel } from "./topic-panel";
+import { onSavedChange } from "../unsaved-profile-guard";
 import styles from "./roadmaps.module.css";
 
 type Open = { kind: "topic" | "project"; id: string } | null;
@@ -51,6 +52,12 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const marksRef = useRef(marks);
   useEffect(() => { marksRef.current = marks; }, [marks]);
+  // A topic marked in the robot's chat shows on the map at once.
+  useEffect(() => onSavedChange(change => {
+    if (change.kind !== "learning" || change.courseId !== roadmap.id || !change.itemId) return;
+    const { itemId, state } = change;
+    setMarks(current => { const copy = { ...current }; if (state) copy[itemId] = { state, via: null }; else delete copy[itemId]; return copy; });
+  }), [roadmap.id]);
 
   const sections = useMemo(() => sectionsFor(roadmap, track), [roadmap, track]);
   const topics = useMemo(() => sections.flatMap(section => section.topics), [sections]);
@@ -173,7 +180,7 @@ export function RoadmapView({ roadmap, initialMarks, initialProjects, initialTra
           <span>{summary.done} of {summary.total} core topics done</span>
         </div>
         {summary.nextId
-          ? <button type="button" className="button primary" onClick={() => openTopic(summary.nextId!)}>{summary.done || inList ? "Continue" : "Start"}: {summary.nextTitle}</button>
+          ? <button type="button" className="button primary" data-help="path-start" onClick={() => openTopic(summary.nextId!)}>{summary.done || inList ? "Continue" : "Start"}: {summary.nextTitle}</button>
           : <a className="button primary" href="#projects">Build a project</a>}
         {!inList && storageAvailable && <button type="button" className={styles.ghostButton} onClick={() => void enroll(track ?? "complete", "Saved to your roadmaps.")}>Save for later</button>}
       </div>

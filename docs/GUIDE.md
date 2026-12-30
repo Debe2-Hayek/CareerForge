@@ -1,58 +1,85 @@
-# The guide (robot and tour)
+# The guide (robot, chat and tour)
 
-A small robot in the corner of the signed-in pages. It offers three things:
+A small robot in the corner of the signed-in pages. Its chat does three things:
 
-1. **Show me around:** a tour with six stops (My profile, Career analysis, Learning roadmap, Skill checks, CV & Portfolio, Find opportunities).
-2. **Explain this page:** what the page does, where to start and one tip. On Overview and the six tour pages.
-3. **Ask a question:** opens the [AI assistant](ASSISTANT.md).
+1. **Explains:** every student page and its parts, and answers questions about the site. "Show me" goes to the right page and puts a bright ring around the exact place.
+2. **Does small tasks:** finds jobs, shows missing skills, compares a saved job with the profile. After **Confirm** it adds a skill, starts a roadmap, marks a topic or saves a job, and **Undo** takes it back.
+3. **Shows around:** the tour with six stops.
+
+It is the door to the [AI assistant](ASSISTANT.md), not a second one: same sources, same saved chats, same daily limit.
+
+## How a message is answered
+
+The first step that fits answers. Only the last one uses AI.
+
+| Step | Example | Where |
+|---|---|---|
+| The open page | "what is this?" | `src/lib/help/pages.ts` |
+| A task | "add React to my skills" | `src/lib/assistant/tasks.ts` |
+| A fixed answer | "how do I download my CV" | `src/lib/help/answers.ts`, `match.ts` |
+| Asks back when two answers are close | "Which of these do you mean?" | `match.ts` |
+| The AI, with the page's text and the nearest fixed answers as sources | "how do I explain a gap in my studies" | `src/lib/assistant/handlers.ts` |
+
+Under every fixed answer there is "Not what you meant? Ask the AI".
+
+## Why the site answers are not written by AI
+
+They must be exact. The texts are fixed, approved by the owner, instant and free. Tests check that every student page has help, that every button
+name exists in the pages, and that numbers match the code. A browser test visits every page and points at every part.
+
+## Tasks are safe by design
+
+- **A look-up happens at once. A change is only prepared.** The student reads it and presses Confirm.
+- **No new power.** Confirm calls the same function as the normal button on the page, with the student's own session. The same checks and database rules apply.
+- **The AI cannot change anything.** It may name a task from a list of five. That goes through the same checks and still needs Confirm.
+- **Not possible, on purpose:** applying, publishing, deleting, changing a password, marking a skill as verified. The robot says where the student can do it.
+- **Undo is careful:** it never removes learning progress made since, or a job whose status has moved on. It does not overwrite unsaved edits in the profile form.
+
+## Measured
+
+Two sets of questions, written before the first result (`src/lib/help/questions.ts`). The check set was not used for tuning.
+
+| First result on the 50 check questions | |
+|---|---|
+| Right answer at once | 14 |
+| Right answer among the choices | 14 |
+| Passed to the AI together with the right text | 14, and 18 after giving it six texts instead of three |
+| Not reached | 8, then 4 |
+| **Wrong answer** | **0** |
+
+The wordings that were missed were then added, so today's higher result on this set is a fitted one, not a prediction.
+Of 35 career, learning and small-talk messages, none gets a fixed answer; for 4 the robot asks back first.
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| All texts, the stops, and where the card goes | `src/lib/guide.ts` |
-| The robot drawing | `src/components/guide-robot.tsx` |
-| Robot button, panel and tour | `src/components/guide.tsx` |
+| Help texts and what each part points at | `src/lib/help/pages.ts`, `answers.ts` |
+| Finding a part on the page, the ring | `src/lib/help/find-part.ts`, `src/components/guide-point.tsx` |
+| The chat, kept while the student changes page | `src/components/robot-chat.tsx`, `robot-chat-store.ts` |
+| Answers, Confirm card, found jobs (also used by the assistant's page) | `src/components/assistant-parts.tsx` |
+| Saving and undoing a change | `src/components/task-run.ts` |
+| Tour texts and card position | `src/lib/guide.ts` |
 | Styles and motion | `src/app/guide.css` |
-| What a stop points at | `data-guide="…"` on the part of the page |
-
-To change a text, edit `src/lib/guide.ts`. To move a stop, move its `data-guide` mark. A test fails if a mark is missing.
 
 ## How it behaves
 
-- It is offered once, on Overview or My profile, and never starts by itself.
+- It never opens by itself. The tour is offered once, on Overview or My profile.
 - A student can hide it. Searching for "guide" (Ctrl K) brings it back.
-- Each page draws its own frame, so the place in the tour is kept in the browser tab. A refresh continues at the same stop.
-- Escape, "Skip tour" and the browser's Back button end it. Unsaved profile changes are asked about first.
-- "Offered" and "hidden" are kept in this browser, not in the account. On a new device the tour is offered again.
-- If the part a stop points at is not there after 1.5 seconds, the card is shown in the middle. The guide keeps looking, and highlights the part as soon as it appears.
-- Pages have extra room at the bottom while the robot is there, so it never covers the last button.
-- It is not shown to visitors or administrators, or on the AI assistant page, where it would cover the message box.
+- The talk stays while the student changes page, for this browser tab. Signing out removes it from the browser. It is also saved to the account, like every chat.
+- "Show me" closes the chat, so the page is free. A dot on the robot shows that the talk is waiting.
+- If a part is not there yet, the robot says when it can be seen, for example "once you saved a job".
+- It is not shown to visitors or administrators, or on the AI assistant page, which gives the same answers.
 - All its motion stops with the background-motion button and with the device's reduced-motion setting.
-
-## The texts also help the assistant
-
-The assistant searches the same texts. Ten questions about the site itself were written before the change
-(`site` in `src/lib/assistant/retrieval-questions.ts`):
-
-| Right page in the first five | Before | After |
-|---|---|---|
-| Questions about the site (10) | 3 | 10 |
-| Earlier questions, tuning (24) | 24 | 24 |
-| Earlier questions, check (28) | 25 | 25 |
-
-The ten site questions also guided the last changes, so 10 of 10 is a fitted result, not a prediction for new questions.
-A page's description and its guide text are compared separately, because one average of both lost an earlier question.
-Overview was added to the pages the assistant may link to.
 
 ## Instructor questions
 
-1. **Why is the tour not written by AI?** Its facts are fixed, so they should be exact, instant and free. An AI could describe a button that does not exist. AI is used for open questions.
-2. **How do you know the tour stays correct?** `src/lib/guide.test.ts` checks that every page is available, every highlighted part exists, and quoted button names and numbers match the code. `scripts/verify-guide-live.mjs` walks through the whole tour in a browser.
-3. **Can someone use it with a keyboard or a screen reader?** Yes. The tour is a native dialog: focus stays inside, the title and text are its name and description, Escape closes it, and focus returns to the robot.
-4. **Is the robot an AI agent?** No. It is a guided help tool that leads to the AI assistant.
+1. **Is the robot an AI agent?** It works in steps like one: understands a request, looks things up, prepares changes, and reports. Every change needs the student's Confirm. Simple requests are understood by rules, other wordings by the AI.
+2. **Why not let the AI do everything?** Rules are exact, instant and free for clear requests. AI is used where rules cannot help.
+3. **What if someone hides an instruction in a job text?** The worst it can do is make the AI suggest one of five harmless tasks, which the student sees and must confirm.
+4. **How do you know the explanations stay correct?** The tests above fail when a page, a button name or a number changes.
+5. **Can someone use it with a keyboard or a screen reader?** Yes. New answers are announced, Escape closes the chat, and "Show me" moves the focus to the part it points at.
 
-## Limits
+## Good to know
 
-- English only, like the rest of the site.
-- A signed-in student sees it; a visitor on the homepage does not.
+- The texts and the understood requests are in English, like the rest of the site.

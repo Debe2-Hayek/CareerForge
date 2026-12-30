@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { LAST_STEP, intro, outro, pageHelp, placeCard, scrollNeeded, stops, type Box } from "@/lib/guide";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { LAST_STEP, intro, outro, placeCard, scrollNeeded, stops, type Box } from "@/lib/guide";
 import { AppIcon } from "./app-icons";
 import { GuideRobot } from "./guide-robot";
+import { PointAt } from "./guide-point";
+import { RobotChatPanel } from "./robot-chat";
+import { changeRobotChat, useRobotChat } from "./robot-chat-store";
 import { canLeavePage } from "./unsaved-profile-guard";
+import { helpKey } from "@/lib/help/pages";
 
 // What this browser remembers: whether the tour was offered and whether the robot is hidden (localStorage), and the step
 // of a running tour (this tab only). Every page draws its own frame, so the tour's place has to outlive the component.
@@ -152,65 +155,59 @@ function Tour({ step, still }: { step: number; still: boolean }) {
   </>;
 }
 
-/** The small robot in the corner: a short tour, help for the page you are on, and the way to the AI assistant. */
+/** The small robot in the corner: a chat that explains the page, points at things and does small tasks, and the tour. */
 export function Guide() {
   const pathname = usePathname();
   const seen = useSyncExternalStore(subscribe, readSeen, () => "hidden");
   const step = useSyncExternalStore(subscribe, readStep, () => null);
   const still = useSyncExternalStore(subscribe, readStill, () => true);
-  const [view, setView] = useState<"closed" | "menu" | "page">("closed");
+  const { open, messages } = useRobotChat();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
-  const help = pageHelp[pathname];
   const touring = step !== null;
   const wasTouring = useRef(false);
-  const close = useCallback((back = true) => { setView("closed"); if (back) button.current?.focus({ preventScroll: true }); }, []);
+  const show = useCallback((on: boolean) => changeRobotChat(chat => chat.open === on ? chat : { ...chat, open: on }), []);
+  const close = useCallback(() => { show(false); button.current?.focus({ preventScroll: true }); }, [show]);
+  /** The highlight needs the page free: the chat steps aside and waits behind the robot. */
+  const stepAside = useCallback(() => show(false), [show]);
 
   useEffect(() => {
-    const open = () => setView("menu");
-    window.addEventListener(OPEN, open);
-    return () => window.removeEventListener(OPEN, open);
+    const show = () => changeRobotChat(chat => ({ ...chat, open: true }));
+    window.addEventListener(OPEN, show);
+    return () => window.removeEventListener(OPEN, show);
   }, []);
   useEffect(() => {
-    if (view === "closed") return;
-    const key = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); close(); } };
-    const outside = (event: PointerEvent) => { const at = event.target as Node; if (!panel.current?.contains(at) && !button.current?.contains(at)) close(false); };
+    if (!open) return;
+    const key = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented && panel.current?.contains(document.activeElement)) { event.preventDefault(); close(); } };
     document.addEventListener("keydown", key);
-    document.addEventListener("pointerdown", outside);
-    return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", outside); };
-  }, [view, close]);
-  // The keyboard goes into the panel when it opens, and back to the robot after the tour.
-  useLayoutEffect(() => { if (view !== "closed") panel.current?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true }); }, [view, seen]);
+    return () => document.removeEventListener("keydown", key);
+  }, [open, close]);
+  // On a phone the chat covers the page, so following a link closes it.
+  const path = useRef(pathname);
+  useEffect(() => { if (path.current !== pathname) { path.current = pathname; if (window.matchMedia("(max-width: 760px)").matches) show(false); } }, [pathname, show]);
   useEffect(() => { if (wasTouring.current && !touring) button.current?.focus({ preventScroll: true }); wasTouring.current = touring; }, [touring]);
 
+  // The assistant's own page is the same chat, so the robot stays away there. "Show me" still works.
+  if (pathname === "/career-assistant") return <PointAt onStart={stepAside} />;
   if (touring) return <Tour step={step} still={still} />;
-  if (seen === "hidden") return null;
-  const start = () => { write(SEEN, "seen"); setView("closed"); write(STEP, "0"); };
-  const offer = seen === null && view === "closed" && (pathname === "/dashboard" || pathname === "/account");
+  if (seen === "hidden") return <PointAt onStart={stepAside} />;
+  const start = () => { write(SEEN, "seen"); show(false); write(STEP, "0"); };
+  const offer = seen === null && !open && (pathname === "/dashboard" || pathname === "/account");
 
-  return <div className="guide">
+  return <><PointAt onStart={stepAside} /><div className="guide">
     {offer && <div className="guide-offer" role="group" aria-label="Tour offer"><p>New here? I can show you around.</p>
       <div><button type="button" className="button primary" onClick={start}>Show me around</button><button type="button" className="text-button" onClick={() => write(SEEN, "seen")}>No thanks</button></div></div>}
-    {view !== "closed" && <div ref={panel} className="guide-panel" id={`${id}p`} role="dialog" aria-labelledby={`${id}h`}>
-      {view === "page" && help ? <>
-        <h2 id={`${id}h`}>{help.name}</h2>
-        <p>{help.about}</p>
-        <dl><div><dt>Where to start</dt><dd>{help.start}</dd></div><div><dt>Tip</dt><dd>{help.tip}</dd></div></dl>
-        <button type="button" className="text-button" onClick={() => setView("menu")}><AppIcon name="back" size={15} />All help</button>
-      </> : <>
-        <h2 id={`${id}h`}>Hi, need a hand?</h2>
-        <p>I can show you how CareerForge works.</p>
+    {open && <div ref={panel} className="guide-panel robot-chat" id={`${id}p`} role="dialog" aria-labelledby={`${id}h`}>
+      <RobotChatPanel id={`${id}h`} still={still} onClose={close}>{ask => <>
         <div className="guide-choices">
+          {helpKey(pathname) && <button type="button" onClick={() => ask("Explain this page")}><AppIcon name="eye" size={22} /><span><b>Explain this page</b><small>What it does and what each part is for</small></span></button>}
           <button type="button" onClick={start}><AppIcon name="compass" size={22} /><span><b>Show me around</b><small>6 stops, about 2 minutes</small></span></button>
-          {help && <button type="button" onClick={() => setView("page")}><AppIcon name="eye" size={22} /><span><b>Explain this page</b><small>What it does and where to start</small></span></button>}
-          <Link href="/career-assistant"><AppIcon name="assistant" size={22} /><span><b>Ask a question</b><small>Opens the AI assistant</small></span></Link>
         </div>
-        <button type="button" className="text-button guide-hide" onClick={() => { write(SEEN, "hidden"); setView("closed"); document.querySelector<HTMLElement>(".cmdk-trigger")?.focus(); }}>Hide the guide</button>
-        <small className="guide-note">To bring it back, search for &quot;guide&quot; at the top.</small>
-      </>}
+        <button type="button" className="text-button guide-hide" onClick={() => { write(SEEN, "hidden"); show(false); document.querySelector<HTMLElement>(".cmdk-trigger")?.focus(); }}>Hide the guide</button>
+        <small className="guide-note">To bring it back, search for &quot;guide&quot; at the top.</small></>}</RobotChatPanel>
     </div>}
-    <button ref={button} type="button" className="guide-button" aria-label="Guide" aria-haspopup="dialog" aria-expanded={view !== "closed"} aria-controls={view !== "closed" ? `${id}p` : undefined}
-      onClick={() => { if (view === "closed") { write(SEEN, "seen"); setView("menu"); } else close(); }}><GuideRobot still={still} watch /></button>
-  </div>;
+    <button ref={button} type="button" className="guide-button" aria-label="Guide" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${id}p` : undefined} data-talk={!open && messages.length > 0 || undefined}
+      onClick={() => { if (!open) { write(SEEN, "seen"); show(true); } else close(); }}><GuideRobot still={still} watch /></button>
+  </div></>;
 }

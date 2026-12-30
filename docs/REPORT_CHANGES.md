@@ -46,6 +46,7 @@ The agent still does the work: it checks the job, writes, verifies every sentenc
 | 3.3, 3.4, 16.1, 21 | Real job listings are a future enhancement | Real listings from permitted public sources are included, beside the practice employer (`LIVE_JOBS.md`) |
 | 3.3, 5.8 | Graduation simulator is a stretch goal | Built (`GRADUATION_SIMULATOR.md`) |
 | 3.3, 5.9 | AI assistant is a stretch goal | Built, answers with sources (`ASSISTANT.md`) |
+| 5.6, FR-6.6 | Versioned copies of the CV | Also says in plain words what changed, can restore and undo, and shows which CV was current for each application (`CV_VERSIONS.md`) |
 | New | Not mentioned | Skill checks, reviewed proof with trust badges, project interviews, workshops with certificates, account export and deletion |
 
 ## 4. Not yet as the report says
@@ -54,4 +55,3 @@ Do not change these passages: they are planned work. The list is kept in `PROJEC
 
 - Phone app, and the token sign-in it needs (13, 17).
 - Admin: manage jobs, skills and careers, statistics, and one log of all admin actions (FR-A.1 to FR-A.5).
-- Earlier versions of the main CV (FR-6.6).

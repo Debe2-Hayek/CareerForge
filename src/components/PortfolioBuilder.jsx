@@ -282,6 +282,18 @@ export function PublishedPortfolio({ state }) {
   );
 }
 
+/* CareerForge addition: a kept version of the CV, read-only, exactly as it prints. */
+export function SavedCV({ state }) {
+  return (
+    <ReadOnlyCtx.Provider value={true}>
+      <div className="pb pb-cv-copy" style={themeVars(state.theme, state.custom, state.mode)}>
+        <style dangerouslySetInnerHTML={{ __html: CSS }} />
+        <CV d={state.data} photo={state.cvPhoto ? state.photo : null} variant={state.cvStyle} />
+      </div>
+    </ReadOnlyCtx.Provider>
+  );
+}
+
 function Portfolio({ d, photo, setPhoto, onCV }) {
   const ref = useRef(null);
   const [active, setActive] = useState("about");
@@ -536,12 +548,15 @@ function Avatar({ photo, setPhoto, name }) {
 }
 
 /* ---------- View B: ATS-friendly CV (single column, semantic, no icons or tables) ---------- */
+/* CareerForge: real margins on every printed page of the text styles. It comes after the general page rule, so it wins. */
+const PageMargins = () => <style dangerouslySetInnerHTML={{ __html: "@page{size:A4;margin:13mm 12mm}" }} />;
 function CV({ d, photo, variant }) {
   const { addSkill, add } = useContext(ListCtx);
   if (variant === "bullet") return <CVBullet d={d} />;
   if (variant === "modern") return <CVModern d={d} photo={photo} />;
   return (
     <div className="cv-wrap">
+      <PageMargins />
       <article className="cv ats">
         {photo && <img className="cv-photo" src={photo} alt="" />}
         <Ed as="h1" v={d.name} p={["name"]} />
@@ -580,7 +595,7 @@ function CV({ d, photo, variant }) {
 
 /* Owner's 2025 bullet template: centered headings, education first, plain text. */
 function CVBullet({ d }) {
-  const [showControls, setShowControls] = useState(true);
+  const [showControls, setShowControls] = useState(!useContext(ReadOnlyCtx));
   const { add, remove, addSkill } = useContext(ListCtx);
   const set = useContext(EditCtx);
   const education = d.education || [];
@@ -588,6 +603,7 @@ function CVBullet({ d }) {
   const activities = d.activities || [];
   const projects = d.projects || [];
   return <div className="cv-wrap">
+    <PageMargins />
     <button className="btn sm no-print bullet-preview-toggle" aria-pressed={!showControls} onClick={() => setShowControls(show => !show)}>{showControls ? "Preview layout" : "Show editing controls"}</button>
     <article className="cv bullet" data-editing={showControls} aria-label="Professional bullet CV">
       <header className="bullet-header">

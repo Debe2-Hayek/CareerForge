@@ -14,13 +14,23 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Earlier versions of your CV, and clean printing
+- **What:** CareerForge keeps earlier versions of the CV while a student works. They can open one, see what changed since, download it, restore it, name it or delete it. Marking a job as applied also keeps the CV of that moment.
+- **Why:** the report requires it (FR-6.6), and an AI rewrite or a mistake no longer costs a student their CV.
+- **Safe:** a restore keeps the present CV first, so it can be undone. Only the student sees the versions.
+- **Where:** CV & Portfolio, "Versions".
+- **Also fixed:** in the dark theme a downloaded CV had a black page around it, "Professional bullet" had no margins, and empty bullets were printed. All three styles now print clean, also on page 2. The site also has a classic tab icon for older browsers.
+- **Details:** [CV_VERSIONS.md](CV_VERSIONS.md).
+- **Remember:** the live database needs migration 202612300001 before the merge.
+- **Status:** Ready.
+
 ## A learning plan by month
 - **What:** every roadmap can be shown as a plan by month. Choose the hours you have each week and see what to finish each month and when you are done. Topics already on your profile are left out.
 - **Why:** the report requires it (FR-5.1), and a date is easier to work towards than a long list.
 - **It adapts:** the plan always starts today. Tick a topic, or miss a week, and the months move by themselves. "Jobs first" puts the topics that current jobs ask for at the top.
 - **Where:** Career analysis, "Plan these gaps by month", or any roadmap, "Plan by month".
 - **Also fixed:** in "What jobs ask for", Learn beside React and TypeScript opened the JavaScript topic. Each skill now opens its own.
-- **Status:** Ready.
+- **Status:** Live (PR #86, 29 December 2026).
 
 ## Career analysis shows what jobs ask for
 - **What:** for the chosen career, how often each skill appears in the job listings open right now, with the number of jobs and companies behind it. Your own skills are ticked, the others link to where you learn them, and one line names the skill to learn next.

@@ -106,7 +106,7 @@ function isActivePath(pathname: string, href: string) {
     || (href === "/account" && pathname.startsWith("/account/"))
     // Project ideas is its own tab inside the learning area.
     || (href === "/learning-roadmap" && pathname.startsWith("/learning-roadmap/") && pathname !== "/learning-roadmap/projects")
-    || (href === "/documents" && (pathname.startsWith("/cv/") || pathname.startsWith("/portfolio/")));
+    || (href === "/documents" && (pathname.startsWith("/documents/") || pathname.startsWith("/cv/") || pathname.startsWith("/portfolio/")));
 }
 
 /**

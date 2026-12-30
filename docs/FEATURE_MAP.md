@@ -32,7 +32,7 @@ its generic logos, metrics, testimonials and trial claims are not product facts.
   pages rather than multiplying top-level navigation entries.
 - CV tailoring, cover letters, field mapping, eligibility, exclusions, limits,
   duplicate prevention and review/submission belong to the Application Agent.
-  Version retrieval belongs to My CV; degree progress belongs to Academic Planner;
+  Earlier CV versions are at `/documents/versions`, opened from CV & Portfolio; degree progress belongs to Academic Planner;
   skill gaps belong to Career Analysis. These are remaining requirements, not
   implemented by the planned pages.
 - The owner's newer instruction requires approval of each specific application

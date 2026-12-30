@@ -11,3 +11,6 @@ export default PortfolioBuilder;
 
 /** Read-only published website view of the builder's portfolio. */
 export declare const PublishedPortfolio: ComponentType<{ state: PublishedState }>;
+
+/** Read-only view of a kept version of the CV, exactly as it prints. */
+export declare const SavedCV: ComponentType<{ state: BuilderState }>;

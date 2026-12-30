@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onLeavePage } from "./unsaved-profile-guard";
 import { AppIcon } from "./app-shell";
@@ -67,6 +68,7 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestName = useRef(initial?.draft?.data.name ?? "");
   const storageAvailable = initial !== null;
+  const router = useRouter();
 
   // One save runs at a time and drains every pending edit, so revisions stay in order.
   const flush = useCallback(async (): Promise<boolean> => {
@@ -166,6 +168,11 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
           title={notesCollapsed ? "Show the notes panel" : "Hide the notes panel for a wider preview"} onClick={() => setNotesCollapsed(collapsed => !collapsed)}>
           <AppIcon name="panel" /><span aria-hidden="true">Notes</span>
         </button>
+        {/* The last edits are saved first, so the list starts from the CV as it is on this page. */}
+        {storageAvailable && <button type="button" className="docbar-button docbar-versions" aria-label="Earlier versions" title="See and restore earlier versions"
+          onClick={() => void flush().then(saved => { if (saved) router.push("/documents/versions"); })}>
+          <AppIcon name="clock" /><span aria-hidden="true">Versions</span>
+        </button>}
         <details className="docbar-more">
           <summary className="docbar-button" aria-label="More document tools" title="More document tools"><AppIcon name="more" /></summary>
           <nav className="docbar-menu" aria-label="Saved document tools">

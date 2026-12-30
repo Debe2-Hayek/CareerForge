@@ -98,13 +98,14 @@
   .supplied-builder-page[data-notes-collapsed="true"] .pb > .panel { visibility: hidden; }
 }
 @media print {
-  .app-shell:has(.document-workspace) .app-sidebar,
-  .app-shell:has(.document-workspace) .app-topbar,
-  .app-shell:has(.document-workspace) .navigation-drawer,
-  .app-shell:has(.document-workspace) .skip-link,
+  .app-shell:has(.document-workspace, .pb-cv-copy) .app-sidebar,
+  .app-shell:has(.document-workspace, .pb-cv-copy) .app-topbar,
+  .app-shell:has(.document-workspace, .pb-cv-copy) .navigation-drawer,
+  .app-shell:has(.document-workspace, .pb-cv-copy) .skip-link,
   .supplied-builder-bar { display: none !important; }
-  .app-shell:has(.document-workspace) .app-main { margin: 0 !important; }
+  .app-shell:has(.document-workspace, .pb-cv-copy) .app-main { margin: 0 !important; }
   .document-workspace { padding: 0; max-width: none; container-type: normal; }
+  .app-main :has(.pb-cv-copy) { padding: 0; margin: 0; max-width: none; min-height: 0; }
   .supplied-builder-page .pb .preview { padding: 0; background: transparent; }
   .supplied-builder-page { display: block; height: auto; min-height: 0; background: white; }
   .supplied-builder-page .pb .stage { position: static; container-type: normal; }
@@ -140,9 +141,22 @@
   .pb .cv.bullet .bullet-row > :last-child { max-width: 100%; text-align: left; }
   .pb .cv.bullet .bullet-control, .pb .cv.bullet .bullet-remove { min-height: 44px; }
 }
-@page professional-bullet { size: letter; margin: .5in .42in; }
+/* Printing. The sheet is always white, whatever the theme. The page margins of the two text
+   styles come with the CV itself (PortfolioBuilder.jsx, PageMargins); the Modern style fills the sheet. */
+.pb .cv.ats ul { list-style: disc outside; }
 @media print {
-  .pb .cv.bullet { page: professional-bullet; position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; font-size: 11pt; }
+  :root:has(.pb .cv, .cv-page), body:has(.pb .cv, .cv-page) { min-height: 0 !important; background: #fff !important; color-scheme: light; }
+  body:has(.pb .cv) :is(.app-shell, .app-main, .app-content, main) { min-height: 0 !important; background: #fff !important; }
+  .pb .cv li:has(> .ed:empty) { display: none; }
+  .pb .cv.ats { position: static !important; padding: 0 !important; }
+  /* Modern on two pages: the coloured side runs down every page, and the text keeps its margin at the top of page 2. */
+  .pb .cv.modern { overflow: visible !important; }
+  .pb .cv.modern::before { content: ""; position: fixed; z-index: 0; inset: 0 auto 0 0; width: 250px; background: color-mix(in srgb, var(--a) 14%, #0f1226); }
+  .pb .cv.modern > * { position: relative; z-index: 1; }
+  .pb .cv.modern .cv-main { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .pb .cv.modern .mx-job, .pb .cv.modern .edu { break-inside: avoid; }
+  .pb .cprint { list-style: none !important; padding: 0 !important; }
+  .pb .cv.bullet { position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; font-size: 11pt; }
   .pb .cv.bullet .bullet-entry { break-inside: avoid; }
   .pb .cv.bullet .bullet-control, .pb .cv.bullet .bullet-remove { display: none !important; }
   .pb .cv.bullet .ed { background: transparent; outline: 0; }
@@ -224,6 +238,7 @@
   .docbar { grid-template-columns: minmax(0, 1fr); }
   .docbar-actions { justify-content: space-between; }
   .docbar-publish { flex: 1; }
+  .docbar-versions { padding: 0; } .docbar-versions span { display: none; }
   .docbar-menu { right: auto; left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .docbar-live-dot { animation: none; } }

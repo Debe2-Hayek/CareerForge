@@ -98,7 +98,7 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
         cacheKey: [system, JSON.stringify(messages)]
       });
       // A task the AI names is checked like one the person typed; the text itself can never change anything.
-      const { text, tasks } = canAct ? tasksFromAi(run.text) : { text: run.text, tasks: [] };
+      const { text, tasks } = canAct ? tasksFromAi(run.text, question) : { text: run.text, tasks: [] };
       const done = tasks.length ? await runTasks(tasks, access.tasks!, { path: place!, shown: input.data.shown ?? [] }) : null;
       const reply = [addCitations(text, passages), done?.reply].filter(Boolean).join("\n\n");
       const saved = await save(access, input.data.chatId, messages, reply, info.service === "fake");

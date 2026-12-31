@@ -97,6 +97,7 @@ day (migration `202611240009_assistant_chat.sql`, which keeps every earlier AI l
 - Unit: `src/lib/assistant/knowledge.test.ts` (search quality on the labelled questions, off-topic questions, every
   link is real, citations). `src/lib/assistant/assistant.test.ts` (context selection, links, OpenAI request shape and
   fallback, endpoint rules).
+- With the real AI: `scripts/measure-assistant-answers.ts`, 40 made-up questions, results in [GUIDE.md](GUIDE.md). Run it after a change to the prompt or model.
 - Live on development with the test AI (`scripts/verify-assistant-live.mjs`): only ticked context
   sent, internal link works, follow-up keeps the conversation, signed-out refused; screenshots in
   dark, light and phone. 23 November 2026. Rerun with OpenAI once a funded key is set (2 calls).

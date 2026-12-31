@@ -21,7 +21,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How to try it:** press the robot, choose "Explain this page", or type "add Python to my skills".
 - **Also fixed:** the profile and roadmap pages show a change made elsewhere at once, and never lose unsaved edits because of it.
 - **Details:** [GUIDE.md](GUIDE.md).
-- **Remember:** no database change is needed. The help texts need the owner's approval.
+- **Tested:** also with the real AI, 40 made-up student questions; the mistakes it showed are fixed.
 - **Status:** Ready.
 
 ## Earlier versions of your CV, and clean printing

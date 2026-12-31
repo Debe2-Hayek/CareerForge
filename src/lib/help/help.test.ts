@@ -54,6 +54,7 @@ test("the right text is reached, and an unclear question never gets a wrong answ
   for (const [name, questions] of [["tuning", tuning], ["check", check]] as const) { const { right, wrong } = reach(questions); console.log(`${name}: ${right} of ${questions.length}`); assert.deepEqual(wrong, []); assert.ok(right / questions.length >= 0.95, name); }
   assert.deepEqual(forAi.filter(question => findHelp(question).kind === "answer"), [], "career and learning questions go to the AI");
   assert.ok(forAi.filter(question => findHelp(question).kind === "choose").length <= 1);
+  for (const question of ["Am I ready to apply for frontend jobs?", "is my cv good?", "What is my GPA?", "is there a dark side to using ai for my cv"]) assert.equal(findHelp(question).kind, "none", question);
 });
 test("questions about the open page are understood", () => {
   for (const text of ["Explain this page", "what is this?", "What can I do here?", "help", "help me", "I don't understand this page", "how does this page work?", "what is this page for", "I'm confused", "where am i"]) assert.ok(asksAboutPage(text), text);

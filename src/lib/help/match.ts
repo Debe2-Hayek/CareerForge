@@ -50,12 +50,14 @@ export const SURE = 0.72, LIKELY = 0.57, RELATED = 0.3;
 const MARGIN = 0.1;
 /** Career and coding questions share words with the site's texts ("job", "list", "learn") but are not about the site: no guessing, the AI answers. */
 const NOT_THE_SITE = /\binterview|\bsalary\b|\bsalaries\b|\b(?:learn|study) (?:faster|better)\b|\bin (?:python|javascript|typescript|java|c\+\+|c#|php|sql|css|html|react)\b/i;
+/** "Am I ready to apply?", "Is my CV good?", "What is my average?": about the person, so a fixed text about the page would miss the point. */
+const ABOUT_THEM = /\b(?:am i|are we) (?:ready|good|qualified|enough|too|able)\b|\b(?:is|are) my .*\b(?:good|ok|okay|enough|ready|strong|bad|fine)\b|^what(?:'?s| is| are) my\b|\b(?:worth it|dark side|good idea|bad idea|risks?)\b/i;
 export type HelpResult = { kind: "answer"; answer: HelpAnswer } | { kind: "choose"; answers: HelpAnswer[] } | { kind: "none"; related: HelpAnswer[] };
 /** One clear answer, a short list to choose from when two are close, or nothing: then the question is for the AI. */
 export function findHelp(question: string, path = ""): HelpResult {
   const ranked = rankHelp(question, path), [first, second] = ranked;
   const lead = first ? first.score - (second?.score ?? 0) : 0;
-  if (first && (first.score >= SURE && lead >= MARGIN || first.score >= 0.62 && lead >= 2 * MARGIN || first.score >= 0.95)) return { kind: "answer", answer: first.answer };
-  if (first && first.score >= LIKELY && !NOT_THE_SITE.test(question)) return { kind: "choose", answers: ranked.filter(item => item.score >= first.score - 2 * MARGIN).slice(0, 3).map(item => item.answer) };
+  if (first && !ABOUT_THEM.test(question) && (first.score >= SURE && lead >= MARGIN || first.score >= 0.62 && lead >= 2 * MARGIN || first.score >= 0.95)) return { kind: "answer", answer: first.answer };
+  if (first && first.score >= LIKELY && !NOT_THE_SITE.test(question) && !ABOUT_THEM.test(question)) return { kind: "choose", answers: ranked.filter(item => item.score >= first.score - 2 * MARGIN).slice(0, 3).map(item => item.answer) };
   return { kind: "none", related: ranked.filter(item => item.score >= RELATED).slice(0, 6).map(item => item.answer) };
 }

@@ -50,6 +50,21 @@ Two sets of questions, written before the first result (`src/lib/help/questions.
 The wordings that were missed were then added, so today's higher result on this set is a fitted one, not a prediction.
 Of 35 career, learning and small-talk messages, none gets a fixed answer; for 4 the robot asks back first.
 
+### With the real AI (31 December 2026)
+
+40 made-up student questions went through the real assistant (`scripts/measure-assistant-answers.ts`), and the answers were read one by one, not
+scored by a program. Answers took about 1 to 3 seconds. The first round showed mistakes that no test with a stand-in could show, and each is fixed:
+
+| Seen | Fix |
+|---|---|
+| A question about DNS ended with an offer to mark DNS as done | A task is dropped when the student's words do not ask for it (`tasksFromAi`, with a test) |
+| "Am I ready to apply?" and "is my CV good?" got a fixed text about the page | Questions about the person go to the AI |
+| "I can't add skills" above the button that adds the skill | Clearer rule in the prompt |
+| It promised that a certificate in Arabic is accepted | It must say that it is not sure when our texts do not say it |
+| It refused to write a short text about the student | It writes a draft from known facts |
+
+The 18 questions around these fixes were asked again and improved. It can still be imprecise: once it called a skill self-declared that is not on the profile.
+
 ## Where things are
 
 | What | Where |

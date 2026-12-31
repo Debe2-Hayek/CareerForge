@@ -108,6 +108,7 @@ export const helpPages: Record<string, HelpPage> = {
   "/documents": page("CV & Portfolio", "Write rough notes and AI turns them into a CV and a portfolio. You can edit every word.", "Replace the example notes with your own.", "Read it before you share it, because AI can make mistakes.", [
     part("documents-notes", "Your notes", "Write about yourself in your own words. The AI uses only facts from here.", "[data-guide=\"notes\"]"),
     part("documents-generate", "Generate with AI", "Turns your notes into a CV and a portfolio."),
+    part("documents-colour", "Colours", "The coloured dots change the colour of your portfolio and of the Modern CV. The last one lets you choose your own.", "[aria-label=\"Accent color\"]"),
     part("documents-cv", "CV", "Shows your CV. You can change its style and download it as a PDF."),
     part("documents-versions", "Versions", "Earlier versions of your CV. You can read one or bring it back.", "Earlier versions"),
     part("documents-publish", "Publish website", "Puts your portfolio online at your own address.", "Publish website", "until your portfolio is online. After that the button is \"Manage live site\"")

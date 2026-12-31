@@ -41,7 +41,7 @@ export type TaskPlace = { path: string; shown: string[] };
 
 const clean = (text: string) => text.normalize("NFKC").replace(/[“”"]/g, "").replace(/\s+/g, " ").trim();
 const plain = (text: string) => clean(text).toLowerCase().replace(/[.!?]+$/, "").trim();
-const POLITE = /^(?:(?:hey|hi|ok|okay|please|now|then|also|can you|could you|would you|will you|i want you to|i want to|i would like to|i'd like to|help me|help me to|let's|just) )+/i;
+const POLITE = /^(?:(?:hey|hi|ok|okay|please|now|then|also|can you|could you|would you|will you|i want you to|i want to|i would like to|i'd like to|help me|help me to|let'?s|just) )+/i;
 /** "How do I add a skill?" asks for an explanation; only a request to do something is a task. */
 const ASKING = /^(?:how|where|why|who|when|should|is|are|do|does|did|which button|can i|could i|may i)\b/;
 
@@ -80,7 +80,7 @@ const ORDER: Record<string, number> = { first: 1, "1st": 1, one: 1, second: 2, "
 
 function one(raw: string): Task | null {
   const text = clean(raw).replace(POLITE, ""), low = plain(text);
-  if (/^(?:what|which)(?: skills?)? (?:am i|i am|i'm|do i|are my|is my)?\b.*\b(?:miss(?:ing)?|lack(?:ing)?|gaps?)\b/.test(low) || /^(?:show(?: me)?|list|find|tell me) (?:me )?(?:my |the |what )?(?:missing skills|skills? (?:i am|i'm|im) missing|(?:skill )?gaps?|(?:i am|i'm|im) missing)/.test(low) || /^what skills do i need\b/.test(low)) {
+  if (/^(?:what|which)(?: skills?)? (?:am i|i am|i'm|do i|are my|is my)?\b.*\b(?:miss(?:ing)?|lack(?:ing)?|gaps?)\b/.test(low) || /^(?:show(?: me)?|list|find|tell me) (?:me )?(?:my |the |what )?(?:missing skills|skills? (?:i am|i'm|im) missing|(?:skill )?gaps?|(?:i am|i'm|im) missing)/.test(low) || /^what skills do i need\b/.test(low) || /^(?:what|which (?:skills?|topics?)) (?:should|do|must|can) i (?:need to )?(?:learn|study)(?: next| first| now)?$/.test(low)) {
     const career = /\b(?:for|to be(?:come)?|to work as)\s+(?:a |an |the )?(.+)$/.exec(low)?.[1] ?? null;
     return { do: "missing_skills", career };
   }
@@ -99,6 +99,9 @@ function one(raw: string): Task | null {
   if (skill) { const skills = skillsFrom(skill); return skills && { do: "add_skill", skills }; }
   const path = /^(?:start|begin|open|follow|add|save) (?:with |me on )?(?:the |a |my )?(.+?) (?:learning )?(?:roadmap|path|track)(?: for me)?$/.exec(low)?.[1] ?? /^(?:start|begin) learning (?:the |a )?(.+)$/.exec(low)?.[1];
   if (path && !/^(?:learning|new|any|this|first)$/.test(path)) return { do: "start_roadmap", name: path };
+  // "Let's begin with the cyber security one": only when it names a roadmap.
+  const named = /^(?:start|begin|go) with (?:the |a )?(.+?)(?: one)?$/.exec(low)?.[1];
+  if (named && findRoadmap(named)) return { do: "start_roadmap", name: named };
   const marked = /^(?:mark|tick|set|check off) (?:the topic |the |topic )?(.+?) (?:topic )?(?:as )?(done|finished|completed?|learned|known|learning|in progress)$/.exec(low) ?? /^i (?:have |just |already )*(finished|completed|learned|learnt|know) (?:learning |the topic |topic )?(.+)$/.exec(low);
   if (marked) {
     const [topic, how] = /^(?:finished|completed|learned|learnt|know)$/.test(marked[1]) ? [marked[2], marked[1]] : [marked[1], marked[2]];
@@ -119,13 +122,19 @@ export function readTasks(message: string): Task[] | null {
   return whole && (parts.length === 1 || whole.do !== "start_roadmap") ? [whole] : null;
 }
 
-/** Lines such as "TASK add_skill: React" that the AI may end its answer with. Anything else on such a line is dropped. */
-export function tasksFromAi(answer: string): { text: string; tasks: Task[] } {
+/** Words the person must have used before the AI may offer a task: a question about DNS never becomes "mark DNS as done". */
+const WISHED: Record<string, RegExp> = {
+  find_jobs: /\b(?:jobs?|internships?|work|roles?|positions?|openings?|vacanc|look(?:ing)? for|find|search)/i, missing_skills: /\b(?:miss|skills?|gaps?|lack|need|learn)/i, add_skill: /\b(?:add|put|include|contain|have|list|write|skills?)\b/i,
+  start_roadmap: /\b(?:start|begin|open|follow|roadmap|path|want to (?:learn|become|be)|let'?s)\b/i, mark_topic: /\b(?:mark|tick|done|finish(?:ed)?|completed?|learned|learnt|know)\b/i
+};
+/** Lines such as "TASK add_skill: React" that the AI may end its answer with. Anything else on such a line is dropped, and so is a task the person did not ask for. */
+export function tasksFromAi(answer: string, message: string): { text: string; tasks: Task[] } {
   const tasks: Task[] = [];
   const text = answer.split("\n").filter(line => {
     const found = /^\W*TASK\s+([a-z_]+)\s*:\s*(.*?)\W*$/i.exec(line);
     if (!found) return !/^\W*TASK\b/.test(line);
     const [, name, value] = found, short = value.slice(0, 120);
+    if (!Object.hasOwn(WISHED, name) || !WISHED[name].test(message) || /\b(?:don'?t|do not|never|not sure)\b/i.test(message) && name === "mark_topic") return false;
     if (name === "find_jobs" && short) tasks.push({ do: "find_jobs", ...jobFilters(short) });
     if (name === "missing_skills") tasks.push({ do: "missing_skills", career: short || null });
     if (name === "add_skill") { const skills = skillsFrom(short); if (skills) tasks.push({ do: "add_skill", skills }); }
@@ -158,7 +167,7 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
     case "find_jobs": {
       const { page, seeker } = await tools.jobs(task.filters);
       const cards = page.jobs.slice(0, 5).map((job): JobCard => { const fit = fitOf(job, seeker); return { id: job.id, title: job.title, company: job.company, place: job.location, fit: fit ? `${fit.label}: ${fit.reasons[0]}` : null }; });
-      const said = [task.words && `"${task.words}"`, task.filters.type, task.filters.level === "entry" ? "entry level" : task.filters.level, task.filters.mode, task.filters.region === "lebanon" ? "in Lebanon" : task.filters.region === "mena" ? "in the region" : task.filters.region === "abroad" ? "abroad" : ""].filter(Boolean).join(", ");
+      const said = [task.words && `"${task.words}"`, task.filters.type, task.filters.level === "entry" ? "entry level" : task.filters.level, task.filters.mode, task.filters.region === "lebanon" ? "in Lebanon" : task.filters.region === "mena" ? "in the region" : task.filters.region === "abroad" ? "abroad" : ""].filter(Boolean).join(", ").replace(/, (?=in |abroad)/g, " ");
       if (!cards.length) return { reply: `I found no open job for ${said || "that"} right now. Try fewer or simpler words, for example only the job title. New jobs arrive every day on /jobs.` };
       const total = page.total === 1 ? "one open job" : `${page.total.toLocaleString("en-US")} open jobs`;
       return { reply: `I found ${total}${said ? ` for ${said}` : ""}${page.total > cards.length ? `. These ${cards.length} fit you best` : ""}. Press Save to keep one. All of them: /jobs\n${cards.map((card, i) => `${i + 1}. ${card.title}, ${card.company} (${card.place})${card.fit ? `. ${card.fit}` : ""}`).join("\n")}`, jobs: cards };

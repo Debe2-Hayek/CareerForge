@@ -9,11 +9,11 @@ test("plain requests become tasks", () => {
   for (const [text, want] of [
     ["add React to my skills", "skill React"], ["Please add python and sql to my profile", "skill Python+SQL"], ["can you add communication to my skills?", "skill Communication"], ["add skill Docker", "skill Docker"], ["put Excel in my skills please", "skill Excel"],
     ["add C++ to my skills", "skill C++"], ["add node.js, k8s and postgres to my skills", "skill Node.js+Kubernetes+PostgreSQL"],
-    ["start the frontend roadmap", "roadmap frontend"], ["I want to start learning data analysis", "roadmap data analysis"], ["open the Python path", "roadmap python"],
+    ["start the frontend roadmap", "roadmap frontend"], ["I want to start learning data analysis", "roadmap data analysis"], ["open the Python path", "roadmap python"], ["lets begin with the cyber security one", "roadmap cyber security"], ["start with the basics", null],
     ["mark HTML as done", "completed html"], ["i finished learning git", "completed git"], ["I already know HTTP", "known http"], ["set the topic DNS as learning", "in_progress dns"],
     ["find marketing internships in Lebanon", "find marketing|region=lebanon,type=Internship"], ["show me remote frontend jobs", "find frontend|mode=Remote"], ["looking for a part time job in Beirut", "find |region=lebanon,type=Part-time"], ["find me jobs that match my profile", "find |"],
     ["I want a junior accountant job in Dubai", "find accountant dubai|region=mena,level=entry"], ["save the first one", "save 1"], ["save the first and third", "save 1,3"], ["save all of them", "save all"], ["save this job", "save "],
-    ["what am I missing?", "missing -"], ["which skills am I missing for data analyst", "missing data analyst"], ["what skills do I need to become a backend developer?", "missing backend developer"], ["show my gaps", "missing -"],
+    ["what am I missing?", "missing -"], ["What should I learn next?", "missing -"], ["which skills should I learn first?", "missing -"], ["which skills am I missing for data analyst", "missing data analyst"], ["what skills do I need to become a backend developer?", "missing backend developer"], ["show my gaps", "missing -"],
     ["compare me with the QUAYO job", "compare quayo job"], ["what should I do next?", "next_step"], ["what's my next step", "next_step"],
     ["add React and start the frontend roadmap", null], ["add React to my skills and start the frontend roadmap", "skill React; roadmap frontend"], ["find data jobs then add SQL to my skills", "find data|; skill SQL"]
   ] as const) assert.equal(said(text), want, text);
@@ -64,7 +64,10 @@ test("looking things up needs no confirmation, and a failing part says so", asyn
   assert.match((await run("what am I missing?")).reply, /1\. HTTP/);
 });
 test("tasks named by the AI pass the same checks; anything else on a task line disappears", () => {
-  const { text, tasks } = tasksFromAi("Good idea.\nTASK add_skill: React\nTASK delete_account: yes\nTASK start_roadmap: Data Analyst\nTASK add_skill: my university degree");
+  const { text, tasks } = tasksFromAi("Good idea.\nTASK add_skill: React\nTASK delete_account: yes\nTASK start_roadmap: Data Analyst\nTASK add_skill: my university degree", "add React and let's start data analysis");
   assert.equal(text, "Good idea.");
   assert.deepEqual(tasks, [{ do: "add_skill", skills: ["React"] }, { do: "start_roadmap", name: "Data Analyst" }]);
+  // Seen with the real AI on 31 December 2026: tasks nobody asked for.
+  for (const [answer, message] of [["TASK mark_topic: DNS", "I don't get what DNS does"], ["TASK mark_topic: DNS", "I don't know what DNS is"], ["TASK start_roadmap: Graduation simulator", "if i skip databases this term what happens"], ["TASK start_roadmap: Frontend", "Should I learn React or Vue first?"]]) assert.deepEqual(tasksFromAi(answer, message).tasks, [], message);
+  assert.equal(tasksFromAi("TASK add_skill: Figma", "my skills should also contain figma pls").tasks.length, 1);
 });

@@ -6,7 +6,12 @@ import { defaultGoal, getRoadmap, roadmaps } from "../roadmaps/catalog";
 import type { Roadmap } from "../roadmaps/schema";
 import { canonicalSkill, sameSkill } from "../skill-match";
 import type { TopicState } from "../learning/schema";
-import { MAX_PROPOSALS, type JobCard, type Proposal } from "./task-types";
+import type { AccountProfile } from "../account/schemas";
+import { SourceText } from "../ai/grounding";
+import { statuses, type ApplicationStatus } from "../demo-workspace";
+import { WRITABLE, answersGuide, askedField, asksToWrite, fieldLimit, fieldNames, guided, GUIDED_HINT, nextQuestion, readField, readRecord, recordDraft, recordLabel, splitChanges, validField } from "./fields";
+import { keepTrue } from "./writing";
+import { MAX_PROPOSALS, type JobCard, type NextLink, type ProfileField, type Proposal, type RecordDraft } from "./task-types";
 
 /**
  * What the assistant can do for a student. Looking things up happens at once. A change is only proposed here: the student
@@ -20,6 +25,15 @@ export type Task =
   | { do: "compare_job"; job: string }
   | { do: "next_step" }
   | { do: "add_skill"; skills: string[] }
+  | { do: "remove_skill"; skills: string[] }
+  /** `ai`: the AI wrote the text, so it is checked against what is known about the student. */
+  | { do: "set_field"; field: ProfileField; value: string; ai?: true }
+  | { do: "add_record"; record: RecordDraft; ai?: true }
+  /** The guided way through the empty fields: the answer to one question, then the next question. */
+  | { do: "fill_profile"; after: (typeof guided)[number]["field"] | null; answer?: string }
+  | { do: "set_status"; job: string; status: ApplicationStatus; /** "I applied to…" may be a remark about a job we do not know. */ remark?: true }
+  | { do: "prepare_job"; job: string }
+  | { do: "plan_career"; career: string }
   | { do: "start_roadmap"; name: string }
   | { do: "mark_topic"; topic: string; state: TopicState; /** "I know…" may be a remark and not a request. */ remark?: true }
   | { do: "save_job"; which: number[] | "all" };
@@ -27,7 +41,10 @@ export type Task =
 export type TaskTools = {
   skills(): Promise<string[]>;
   jobs(filters: JobFilters): Promise<{ page: JobPage; seeker: Seeker | null }>;
-  savedJobs(): Promise<{ id: string; title: string; company: string }[]>;
+  profile(): Promise<AccountProfile>;
+  /** Work and studies in words, for checking what the AI writes. */
+  history(): Promise<{ kind: RecordDraft["kind"]; title: string; place: string; text: string }[]>;
+  savedJobs(): Promise<{ id: string; title: string; company: string; status?: ApplicationStatus }[]>;
   job(id: string): Promise<{ id: string; title: string; company: string } | null>;
   gaps(careerId: string | null): Promise<{ id: string; title: string; score: number; roadmap?: boolean; gaps: { title: string; href: string | null }[] }>;
   /** A career an admin added ("Accountant"), which has no roadmap to find it by. */
@@ -37,9 +54,9 @@ export type TaskTools = {
   /** Roadmaps the person started, most recent first, and the topic states of each. */
   learning(): Promise<{ started: string[]; topics: Record<string, Record<string, TopicState>> }>;
 };
-export type TaskReply = { reply: string; proposals?: Proposal[]; jobs?: JobCard[] };
+export type TaskReply = { reply: string; proposals?: Proposal[]; jobs?: JobCard[]; links?: NextLink[] };
 /** What the page knows: its address and the jobs the assistant just showed, for "save the second one". */
-export type TaskPlace = { path: string; shown: string[] };
+export type TaskPlace = { path: string; shown: string[]; /** What the student wrote in this chat: facts the AI may use. */ said?: string };
 
 const clean = (text: string) => text.normalize("NFKC").replace(/[“”"]/g, "").replace(/\s+/g, " ").trim();
 const plain = (text: string) => clean(text).toLowerCase().replace(/[.!?]+$/, "").trim();
@@ -78,6 +95,19 @@ export function jobFilters(text: string): { filters: JobFilters; words: string }
   return { filters, words };
 }
 
+/** "I applied to the Cedar job", "mark my application at Cedar as interview", "Cedar rejected me". */
+function readStatus(text: string): Task | null {
+  const said = text.replace(/[.!]+$/, ""), named = (word: string) => statuses.find(item => item.toLowerCase().startsWith(word.toLowerCase().slice(0, 5)))!;
+  if (/\?/.test(said) || said.length > 90) return null;
+  const marked = /^(?:mark|set|move|change|update) (?:my |the )?(?:application|job|status)?(?: (?:to|at|for|of|with|status))* ?(?:the |my )?(.+?) (?:as|to) (saved|applied|interview(?:ing)?|offer|rejected)$/i.exec(said);
+  if (marked && !/^(?:status|application|job|it|this|that)$/i.test(marked[1])) return { do: "set_status", job: marked[1], status: named(marked[2]) };
+  const remark = (job: string | undefined, status: ApplicationStatus): Task | null => job && !/\b(?:many|some|several|lots?|jobs|companies|nothing|any|yet|online|\d+)\b/i.test(job) ? { do: "set_status", job, status, remark: true } : null;
+  return remark(/^i (?:have |just |already )*(?:applied|sent my (?:cv|application)) (?:to|for|at) (?:the |a |an )?(.+)$/i.exec(said)?.[1], "Applied")
+    ?? remark(/^i (?:have |just |already )*(?:got|have|received|was given) an? (?:job )?interview (?:at|from|with|for) (?:the )?(.+)$/i.exec(said)?.[1], "Interview")
+    ?? remark(/^i (?:have |just |already )*(?:got|have|received|was given) an? (?:job )?offer (?:at|from|with|for) (?:the )?(.+)$/i.exec(said)?.[1], "Offer")
+    ?? remark(/^i (?:was|got|have been) rejected (?:by|from|at|for) (?:the )?(.+)$/i.exec(said)?.[1] ?? /^(.+?) (?:has )?rejected me$/i.exec(said)?.[1], "Rejected");
+}
+
 const ORDER: Record<string, number> = { first: 1, "1st": 1, one: 1, second: 2, "2nd": 2, two: 2, third: 3, "3rd": 3, three: 3, fourth: 4, "4th": 4, four: 4, fifth: 5, "5th": 5, five: 5, last: -1 };
 
 function one(raw: string): Task | null {
@@ -89,7 +119,20 @@ function one(raw: string): Task | null {
   if (/^what(?:'s| is| should| do| must)?(?: my| i)?(?: do| the)? next(?: step)?$|^what (?:should|do|can|must) i do (?:next|now)$|^what(?:'s| is) (?:my |the )?next(?: step)?$|^(?:show (?:me )?)?my next step$/.test(low)) return { do: "next_step" };
   const compare = /^(?:compare|check|match|measure) (?:me|my (?:profile|cv|resume|skills)|the job)?\s*(?:with|to|against|for)\s+(?:the |my |a )?(.+)$/.exec(low)?.[1];
   if (compare) return { do: "compare_job", job: compare };
+  if (/^(?:fill|complete|finish|set up|build)(?: in| out| up)? (?:my |the )?profile(?: with me| for me| together| step by step)?$|^what(?: is|'s) (?:still )?(?:missing|empty) (?:in|from|on) my profile$/.test(low)) return { do: "fill_profile", after: null };
   if (ASKING.test(low)) return null;
+  const goal = /^(?:make (?:me )?a (?:career )?plan (?:for me )?(?:to (?:become|be|get a job as)|for)|plan my (?:way|path|career) (?:to(?: become| be)?|as)|become|be|work as|get (?:hired|a job|an internship) as|turn into) (?:a |an )?(.+)$/.exec(low)?.[1];
+  if (goal) return { do: "plan_career", career: goal };
+  const ready = /^(?:prepare|get ready|get me ready|tailor|adapt|write|make)(?: me| myself)?(?: (?:my |an? |the )?(?:application|cv|resume|cover letter|letter))? (?:for|to apply (?:to|for|at)) (?:the |a |an |my )?(.+)$/.exec(low)?.[1];
+  if (ready && !/\b(?:interviews?|exams?|tests?|checks?|university|courses?|graduation|work|school|life|future)\b/.test(ready) && (/^(?:prepare|get|tailor|adapt)/.test(low) || /\b(?:application|cv|resume|letter)\b/.test(low))) return { do: "prepare_job", job: ready };
+  const status = readStatus(clean(text));
+  if (status) return status;
+  const gone = /^(?:remove|delete|take|drop) (?:the skills? )?(.+?) (?:from|out of|off) (?:my )?(?:skills?|profile|skill list|list of skills)$/.exec(low)?.[1] ?? /^(?:remove|delete|drop) (?:the |my )?skills? (.+)$/.exec(low)?.[1];
+  if (gone) { const skills = skillsFrom(gone); if (skills) return { do: "remove_skill", skills }; }
+  const field = readField(clean(raw).replace(POLITE, ""));
+  if (field) return { do: "set_field", ...field };
+  const record = readRecord(text);
+  if (record) return { do: "add_record", record };
   const save = /^(?:save|bookmark|keep) (?:the |job )?(.+?)(?: (?:job|one|ones|jobs|role))?$/.exec(low)?.[1];
   if (save) {
     if (/^(?:all|both|all of them|them|them all|these|those)$/.test(save)) return { do: "save_job", which: "all" };
@@ -115,31 +158,60 @@ function one(raw: string): Task | null {
   return null;
 }
 /** The tasks in a message, in order; null when any part of it is not a clear request. */
-export function readTasks(message: string): Task[] | null {
-  if (message.length > 200) return null;
+export function readTasks(typed: string): Task[] | null {
+  const message = splitChanges(typed);
+  // A long message is a request only when it gives the text of a field ("change my about text to …").
+  if (message.length > 200) { const field = message.length <= 1200 ? readField(clean(message).replace(POLITE, "")) : null; return field ? [{ do: "set_field", ...field }] : null; }
   const whole = one(message);
   // "Add React and start the frontend roadmap": two requests. "Add React and SQL to my skills": one.
-  const parts = clean(message).split(/\s*(?:,? and then |,? then |; | and (?=(?:add|start|save|mark|find|show|tick|begin|compare)\b)|, (?=(?:add|start|save|mark|find|show|tick|begin)\b))\s*/i);
+  const parts = clean(message).split(/\s*(?:,? and then |,? then |; | and (?=(?:add|start|save|mark|find|show|tick|begin|compare|change|set|update|write|remove|delete|improve)\b)|, (?=(?:add|start|save|mark|find|show|tick|begin|change|set|update|write|remove|delete|improve)\b))\s*/i);
   if (parts.length > 1 && parts.length <= MAX_PROPOSALS) { const tasks = parts.map(one); if (tasks.every(task => task !== null)) return tasks; }
+  // "Change my city to Tripoli and write a better headline": the second wish must not end up inside the city.
+  if (whole?.do === "set_field" && parts.slice(1).some(part => /\b(?:my|me|headline|about|skills?|city|location|profile|roadmap|jobs?)\b/i.test(part))) return null;
   return whole && (parts.length === 1 || whole.do !== "start_roadmap") ? [whole] : null;
+}
+
+/** The next step of the guided way, when the assistant's last message asked for a field; null when the message is something else. */
+export function guidedTask(message: string, assistant: string | undefined): Task | null | "stop" {
+  const field = askedField(assistant), low = plain(message);
+  if (!field) return null;
+  if (/^(?:stop|cancel|enough|no more|later|not now|quit|end)$/.test(low)) return "stop";
+  if (/^(?:skip|next|pass|none|nothing|no|skip (?:it|this)|i have none|i don'?t have (?:one|any))$/.test(low)) return { do: "fill_profile", after: field };
+  return answersGuide(message) ? { do: "fill_profile", after: field, answer: message.normalize("NFKC").trim() } : null;
 }
 
 /** Words the person must have used before the AI may offer a task: a question about DNS never becomes "mark DNS as done". */
 const WISHED: Record<string, RegExp> = {
   find_jobs: /\b(?:jobs?|internships?|work|roles?|positions?|openings?|vacanc|look(?:ing)? for|find|search)/i, missing_skills: /\b(?:miss|skills?|gaps?|lack|need|learn)/i, add_skill: /\b(?:add|put|include|contain|have|list|write|skills?)\b/i,
+  remove_skill: /\b(?:remove|delete|drop|take|no longer|forgot|don'?t (?:know|have))\b/i, set_status: /\b(?:applied|apply|sent|interview|offer|reject|mark|status|got)/i,
+  add_experience: /\b(?:add|put|include|work(?:ed|ing)?|job|intern|experience|fill)/i, add_education: /\b(?:add|put|include|stud(?:y|ied|ying)|degree|graduat|education|fill)/i,
+  plan_career: /\b(?:become|plan|be an?|work as|career|path|goal|get (?:in)?to)\b/i, prepare_job: /\b(?:prepare|ready|tailor|adapt|application|cv|letter|apply)\b/i,
   start_roadmap: /\b(?:start|begin|open|follow|roadmap|path|want to (?:learn|become|be)|let'?s)\b/i, mark_topic: /\b(?:mark|tick|done|finish(?:ed)?|completed?|learned|learnt|know)\b/i
 };
+const WRITE = /\b(?:re-?write|write|change|update|set|fix|improve|make|better|shorter|longer|draft|fill|suggest|add|put|moved?|live)\b/i;
+const LATER = /\b(?:shorter|longer|simpler|again|another|other|more|less|different|instead|formal|friendl|not like|better|try|yes|ok)/i;
 /** Lines such as "TASK add_skill: React" that the AI may end its answer with. Anything else on such a line is dropped, and so is a task the person did not ask for. */
-export function tasksFromAi(answer: string, message: string): { text: string; tasks: Task[] } {
+export function tasksFromAi(answer: string, message: string, /** What the person wrote just before, for "make it shorter". */ earlier = ""): { text: string; tasks: Task[] } {
   const tasks: Task[] = [];
   const text = answer.split("\n").filter(line => {
     const found = /^\W*TASK\s+([a-z_]+)\s*:\s*(.*?)\W*$/i.exec(line);
-    if (!found) return !/^\W*TASK\b/.test(line);
+    if (!found) return !/^\W*TASK\b|^\W*Prepared:/.test(line);
     const [, name, value] = found, short = value.slice(0, 120);
+    if (Object.hasOwn(WRITABLE, name)) {
+      const written = line.slice(line.indexOf(":") + 1).replace(/\*\*/g, "").trim();
+      if (written && (WRITE.test(message) || LATER.test(message) && asksToWrite(earlier))) tasks.push({ do: "set_field", field: WRITABLE[name], value: written, ai: true });
+      return false;
+    }
     if (!Object.hasOwn(WISHED, name) || !WISHED[name].test(message) || /\b(?:don'?t|do not|never|not sure)\b/i.test(message) && name === "mark_topic") return false;
     if (name === "find_jobs" && short) tasks.push({ do: "find_jobs", ...jobFilters(short) });
     if (name === "missing_skills") tasks.push({ do: "missing_skills", career: short || null });
     if (name === "add_skill") { const skills = skillsFrom(short); if (skills) tasks.push({ do: "add_skill", skills }); }
+    if (name === "remove_skill") { const skills = skillsFrom(short); if (skills) tasks.push({ do: "remove_skill", skills }); }
+    if (name === "plan_career" && short) tasks.push({ do: "plan_career", career: short });
+    if (name === "prepare_job" && short) tasks.push({ do: "prepare_job", job: short });
+    const cells = value.slice(0, 400).split("|").map(cell => cell.trim());
+    if (name === "set_status") { const status = statuses.find(item => item.toLowerCase() === cells[1]?.toLowerCase()); if (cells[0] && status) tasks.push({ do: "set_status", job: cells[0], status }); }
+    if ((name === "add_experience" || name === "add_education") && cells[0] && cells[1]) tasks.push({ do: "add_record", record: recordDraft(name === "add_experience" ? "experience" : "education", cells[0], cells[1], cells[2] ?? "", cells[3] ?? ""), ai: true });
     if (name === "start_roadmap" && short) tasks.push({ do: "start_roadmap", name: short });
     if (name === "mark_topic" && short) tasks.push({ do: "mark_topic", topic: short, state: "completed" });
     return false;
@@ -164,15 +236,29 @@ export function findRoadmap(name: string): Roadmap | Roadmap[] | null {
 const quote = (names: string[]) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 const pathId = (path: string) => getRoadmap(/^\/learning-roadmap\/([a-z0-9-]+)$/.exec(path)?.[1]) ?? null;
 
+type SavedJob = Awaited<ReturnType<TaskTools["savedJobs"]>>[number];
+/** The saved jobs a few words fit: every word must be in the title or the company. */
+function pickSaved(saved: SavedJob[], words: string): SavedJob[] {
+  const wanted = plain(words).split(" ").filter(word => word.length > 1 && !/^(?:job|role|the|at|for|saved|my|position|description|company|application|as|an|in|of|from|with|and)$/.test(word));
+  return wanted.length ? saved.filter(job => wanted.every(word => `${job.title} ${job.company}`.toLowerCase().includes(word))) : saved;
+}
+const jobLines = (cards: readonly JobCard[]) => cards.map((card, i) => `${i + 1}. ${card.title}, ${card.company} (${card.place})${card.fit ? `. ${card.fit}` : ""}`).join("\n");
+const jobCards = (page: JobPage, seeker: Seeker | null, count: number) => page.jobs.slice(0, count).map((job): JobCard => { const fit = fitOf(job, seeker); return { id: job.id, title: job.title, company: job.company, place: job.location, fit: fit ? `${fit.label}: ${fit.reasons[0]}` : null }; });
+/** Everything the student said about themselves: the only facts AI text may use. */
+async function knownAbout(tools: TaskTools, profile: AccountProfile, said: string) {
+  const history = await tools.history();
+  return [profile.name, profile.headline, profile.location, profile.bio, profile.education, profile.project, `Skills: ${profile.skills.join(", ")}`, ...history.map(item => item.text), said].filter(Boolean).join("\n");
+}
+
 async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<TaskReply> {
   switch (task.do) {
     case "find_jobs": {
       const { page, seeker } = await tools.jobs(task.filters);
-      const cards = page.jobs.slice(0, 5).map((job): JobCard => { const fit = fitOf(job, seeker); return { id: job.id, title: job.title, company: job.company, place: job.location, fit: fit ? `${fit.label}: ${fit.reasons[0]}` : null }; });
+      const cards = jobCards(page, seeker, 5);
       const said = [task.words && `"${task.words}"`, task.filters.type, task.filters.level === "entry" ? "entry level" : task.filters.level, task.filters.mode, task.filters.region === "lebanon" ? "in Lebanon" : task.filters.region === "mena" ? "in the region" : task.filters.region === "abroad" ? "abroad" : ""].filter(Boolean).join(", ").replace(/, (?=in |abroad)/g, " ");
       if (!cards.length) return { reply: `I found no open job for ${said || "that"} right now. Try fewer or simpler words, for example only the job title. New jobs arrive every day on /jobs.` };
       const total = page.total === 1 ? "one open job" : `${page.total.toLocaleString("en-US")} open jobs`;
-      return { reply: `I found ${total}${said ? ` for ${said}` : ""}${page.total > cards.length ? `. These ${cards.length} fit you best` : ""}. Press Save to keep one. All of them: /jobs\n${cards.map((card, i) => `${i + 1}. ${card.title}, ${card.company} (${card.place})${card.fit ? `. ${card.fit}` : ""}`).join("\n")}`, jobs: cards };
+      return { reply: `I found ${total}${said ? ` for ${said}` : ""}${page.total > cards.length ? `. These ${cards.length} fit you best` : ""}. Press Save to keep one. All of them: /jobs\n${jobLines(cards)}`, jobs: cards };
     }
     case "missing_skills": {
       let careerId: string | null = null;
@@ -190,9 +276,9 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
       return { reply: `${careerId ? `For ${title}` : `Your closest career is ${title}, and there`} you are at ${score}%. Learn these first, in this order:\n${gaps.slice(0, 5).map((gap, i) => `${i + 1}. ${gap.title}`).join("\n")}\nThe full list is on /career-analysis.${roadmap ? ` If you want, say "start the ${title} roadmap".` : ""}` };
     }
     case "compare_job": {
-      const saved = await tools.savedJobs(), wanted = plain(task.job).split(" ").filter(word => word.length > 1 && !/^(?:job|role|the|at|for|saved|my|position|description)$/.test(word));
+      const saved = await tools.savedJobs();
       if (!saved.length) return { reply: "You have no saved job yet. Save one on /jobs, or paste any job text on /cv-analysis, and I can compare it with your profile." };
-      const fits = wanted.length ? saved.filter(job => wanted.every(word => `${job.title} ${job.company}`.toLowerCase().includes(word))) : saved;
+      const fits = pickSaved(saved, task.job);
       if (fits.length !== 1) return { reply: `${fits.length ? "Which saved job do you mean?" : "I don't see that job among your saved ones. You saved:"}\n${(fits.length ? fits : saved).slice(0, 5).map(job => `- ${job.title}, ${job.company}`).join("\n")}\nSay "compare me with" and its name, or paste another job on /cv-analysis.` };
       const result = await tools.compare(fits[0].id);
       if (!result) return { reply: "That job is no longer available. Paste its text on /cv-analysis to compare it." };
@@ -208,6 +294,89 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
       if (!fresh.length) return { reply: `${quote(known)} ${known.length > 1 ? "are" : "is"} already on your profile. To prove it, see /skill-checks.` };
       if (have.length + fresh.length > 40) return { reply: "Your profile already has the most skills it can hold (40). Remove one on /account first." };
       return { reply: `${known.length ? `${quote(known)} ${known.length > 1 ? "are" : "is"} already there. ` : ""}Only add a skill you have really used. It will show as Self-declared until you prove it.`, proposals: fresh.map(skill => ({ do: "add_skill", skill, label: `Add ${skill} to your skills` })) };
+    }
+    case "remove_skill": {
+      const have = await tools.skills(), mine = task.skills.flatMap(skill => have.find(own => sameSkill(own, skill)) ?? []);
+      if (!mine.length) return { reply: `${quote(task.skills)} ${task.skills.length > 1 ? "are" : "is"} not on your profile.` };
+      return { reply: "It leaves your profile, your CV and your job matches. A passed skill check stays saved.", proposals: mine.map(skill => ({ do: "remove_skill", skill, label: `Remove ${skill} from your skills` })) };
+    }
+    case "set_field": {
+      const profile = await tools.profile(), name = fieldNames[task.field], before = profile[task.field];
+      if (!task.value) return { reply: `${before ? `Your ${name} is now "${before.slice(0, 200)}${before.length > 200 ? "…" : ""}".` : `Your ${name} is still empty.`} Tell me the new one, for example "change my ${name.replace(/ text$/, "")} to …"${task.field === "headline" || task.field === "bio" || task.field === "project" ? `, or say "write a better ${name.replace(/ you text$/, " me text")}"` : ""}.` };
+      let value = task.value, note = "";
+      if (task.ai) {
+        const said = place.said ?? "";
+        if (task.field === "location" || task.field === "name") { if (!new SourceText(said).hasPhrase(value)) return { reply: "" }; }
+        else {
+          const { text, leftOut } = keepTrue(task.field, value, await knownAbout(tools, profile, said), profile.skills);
+          if (!text) return { reply: `I wrote a text for your ${name}, but it said things your profile does not. Tell me one or two facts about you, and I will try again.` };
+          value = text; if (leftOut) note = ` I left out ${leftOut === 1 ? "a sentence" : `${leftOut} sentences`} your profile does not back up.`;
+        }
+      }
+      value = value.trim();
+      if (!validField(task.field, value)) return { reply: `That is too long for your ${name}. It can have up to ${fieldLimit[task.field].toLocaleString("en-US")} characters, and yours has ${value.length.toLocaleString("en-US")}.` };
+      if (value === before.trim()) return { reply: `Your ${name} already says that.` };
+      return { reply: `${task.ai ? "Read it first: it must be true and sound like you. You can edit it." : "Is this right? You can still edit it."}${note}`, proposals: [{ do: "set_field", field: task.field, value, before, label: before ? `Change your ${name}` : `Fill in your ${name}` }] };
+    }
+    case "add_record": {
+      const { record } = task, work = record.kind === "experience", said = new SourceText(place.said ?? "");
+      if (task.ai && !(said.hasPhrase(record.title) && said.hasPhrase(record.place))) return { reply: work ? "Tell me the job title, the company and the months, for example \"add my job as Barista at Cafe Younes from June 2023 to August 2024\"." : "Tell me the degree, the school and the months, for example \"add my degree BS Biology at Lebanese University from September 2022 to June 2025\"." };
+      const same = (a: string, b: string) => plain(a) === plain(b);
+      if ((await tools.history()).some(item => item.kind === record.kind && same(item.title, record.title) && same(item.place, record.place))) return { reply: `${record.title} at ${record.place} is already on your profile. Change it on /account/history.` };
+      // Dates the AI gives count only when the student wrote that year.
+      const dated = (date: string | null) => date && (!task.ai || said.hasNumber(date.slice(0, 4))) ? date : null;
+      const kept = { ...record, startDate: dated(record.startDate), endDate: dated(record.endDate) };
+      return { reply: kept.startDate && (kept.endDate || kept.isCurrent) ? "Is this right? You can still edit it." : `Press Edit to add the ${kept.startDate ? "end month" : kept.endDate || kept.isCurrent ? "start month" : "start and end month"}, or save it without.`,
+        proposals: [{ do: "add_record", requestId: crypto.randomUUID(), ...kept, label: recordLabel(kept) }] };
+    }
+    case "fill_profile": {
+      const profile = await tools.profile(), next = nextQuestion(profile, task.after);
+      let part: TaskReply = { reply: "" };
+      if (task.after && task.answer) {
+        const skills = task.after === "skills" ? skillsFrom(task.answer.replace(/[.!]+$/, "")) : null;
+        if (task.after === "skills" && !skills) return { reply: `Write up to five skills with commas between, for example "Excel, SQL, teamwork". ${GUIDED_HINT}` };
+        part = await perform(skills ? { do: "add_skill", skills } : { do: "set_field", field: task.after as ProfileField, value: task.answer }, tools, place);
+        if (part.proposals) part.reply = "Press Confirm to save it.";
+      }
+      if (next) return { ...part, reply: [part.reply, `${task.after ? "Next: " : "Let's do it together. I only ask for what is empty, and nothing is saved before you confirm. "}${next.ask} ${GUIDED_HINT}`].filter(Boolean).join("\n\n") };
+      return { ...part, reply: [part.reply, task.after ? "That was the last question. To add jobs or degrees with dates, say for example \"add my internship at Cedar Studio as web developer from June 2025 to August 2025\"." : "Every part of your profile has something in it. I can make it better: say \"write a better headline\" or \"improve my about me text\". Proof makes it stronger: /account/verification"].filter(Boolean).join("\n\n") };
+    }
+    case "set_status": {
+      const saved = await tools.savedJobs(), fits = pickSaved(saved, task.job);
+      if (fits.length !== 1) {
+        if (task.remark && !fits.length) return { reply: "" };
+        return { reply: saved.length ? `${fits.length ? "Which saved job do you mean?" : "I don't see that job in your tracker. It has:"}\n${(fits.length ? fits : saved).slice(0, 5).map(job => `- ${job.title}, ${job.company}`).join("\n")}` : "Your tracker is empty. Save the job on /jobs first, then I can keep its status." };
+      }
+      const [job] = fits, before = job.status ?? "Saved";
+      if (before === task.status) return { reply: `${job.title}, ${job.company} is already marked ${before}.` };
+      return { reply: { Saved: "This only changes your own tracker.", Applied: "This only changes your own tracker. It then reminds you when to follow up.", Interview: "Congratulations! Ask me for practice questions for this job, and I will help you prepare.", Offer: "Congratulations! Check the date you must answer by.", Rejected: "I'm sorry. It happens to everyone, and it says little about you. I can look for similar jobs if you want." }[task.status],
+        proposals: [{ do: "set_status", jobId: job.id, title: job.title, status: task.status, before, label: `Mark ${job.title}, ${job.company} as ${task.status}` }] };
+    }
+    case "prepare_job": {
+      const nth = /^(first|second|third|fourth|fifth|last)\b/.exec(task.job)?.[1], shown = nth ? place.shown.at(ORDER[nth] < 0 ? -1 : ORDER[nth] - 1) : /^(?:this|it|that)\b/.test(task.job) && place.shown.length === 1 ? place.shown[0] : undefined;
+      const saved = await tools.savedJobs(), fits = shown ? [] : pickSaved(saved, task.job), job = shown ? await tools.job(shown) : fits.length === 1 ? fits[0] : null;
+      if (!job) {
+        if (fits.length > 1) return { reply: `Which saved job do you mean?\n${fits.slice(0, 5).map(item => `- ${item.title}, ${item.company}`).join("\n")}` };
+        return { reply: `I don't see that job among your saved ones.${saved.length ? ` You saved:\n${saved.slice(0, 5).map(item => `- ${item.title}, ${item.company}`).join("\n")}\n` : " "}Ask me to find jobs, then say "prepare me for the first one".` };
+      }
+      const result = await tools.compare(job.id);
+      if (!result) return { reply: "That job is no longer open. Ask me to find similar ones." };
+      const have = result.skills.filter(skill => skill.matched).map(skill => skill.name), missing = result.skills.filter(skill => !skill.matched).map(skill => skill.name), isSaved = saved.some(item => item.id === job.id);
+      return { reply: [`${job.title}, ${job.company}: you match ${result.score}% (${result.label}).`, have.length ? `- Show these first: ${quote(have.slice(0, 6))}` : "", missing.length ? `- Not on your profile yet: ${quote(missing.slice(0, 6))}. Add one only if you have used it.` : "", result.steps[0] ? `- Best next step: ${result.steps[0].text}` : "", "- Then let the Application agent write the CV text and cover letter for this job. You read and approve them, and you send them yourself."].filter(Boolean).join("\n"),
+        ...(isSaved ? {} : { proposals: [{ do: "save_job" as const, jobId: job.id, title: job.title, label: `Save ${job.title}, ${job.company}` }] }), links: [{ href: `/application-agent?job=${encodeURIComponent(job.id)}`, label: "Write my CV text and letter" }, { href: `/cv-analysis?job=${encodeURIComponent(job.id)}`, label: "See the full comparison" }] };
+    }
+    case "plan_career": {
+      const added = await tools.addedCareer?.(task.career) ?? null, found = added ? null : findRoadmap(task.career);
+      if (Array.isArray(found)) return { reply: `Which one do you mean: ${quote(found.map(item => item.title))}?` };
+      if (!added && found?.kind !== "role") return { reply: "" }; // "I want to be happy": the AI can still help.
+      const [{ id, title, score, gaps }, { started }] = await Promise.all([tools.gaps(added ?? found!.id), tools.learning()]);
+      if (id !== (added ?? found!.id)) return { reply: "That career is not on the list right now. /career-analysis has all of them under \"Any career\"." };
+      const search = await tools.jobs({ search: title }).catch(() => null), cards = search ? jobCards(search.page, search.seeker, 3) : [], begin = found && !started.includes(found.id);
+      return { reply: [`Your plan to become ${/^[aeiou]/i.test(title) ? "an" : "a"} ${title}. You are at ${score}% today.`,
+        gaps.length ? `- Learn first: ${quote(gaps.slice(0, 4).map(gap => gap.title))}` : "- No important topic is missing. Now prove what you know.",
+        found ? `- ${begin ? "Follow the roadmap. It is free, and it can be split into months" : "You already started the roadmap. Continue there"}: /learning-roadmap` : "", "- Prove each skill with a short check: /skill-checks",
+        cards.length ? `- Aim at real jobs. ${search!.page.total === 1 ? "One is" : `${search!.page.total.toLocaleString("en-US")} are`} open now. Save the ones you like:\n${jobLines(cards)}` : "- No open job has this title today. New ones arrive every day on /jobs."].filter(Boolean).join("\n"),
+        ...(begin ? { proposals: [{ do: "start_roadmap" as const, courseId: found.id, goalId: defaultGoal(found), title: found.title, label: `Start the ${found.title} roadmap` }] } : {}), ...(cards.length ? { jobs: cards } : {}) };
     }
     case "start_roadmap": {
       const found = findRoadmap(task.name);
@@ -242,7 +411,7 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
 /** Does the look-ups and collects the changes to confirm. One failing part does not hide the others. */
 export async function runTasks(tasks: Task[], tools: TaskTools, place: TaskPlace): Promise<TaskReply> {
   const replies = await Promise.all(tasks.map(task => perform(task, tools, place).catch((): TaskReply => ({ reply: "I could not reach that part of your account. Please try again in a moment." }))));
-  const proposals = replies.flatMap(item => item.proposals ?? []).slice(0, MAX_PROPOSALS), jobs = replies.flatMap(item => item.jobs ?? []).slice(0, 5);
-  return { reply: replies.map(item => item.reply).filter(Boolean).join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}) };
+  const proposals = replies.flatMap(item => item.proposals ?? []).slice(0, MAX_PROPOSALS), jobs = replies.flatMap(item => item.jobs ?? []).slice(0, 5), links = replies.flatMap(item => item.links ?? []).slice(0, 2);
+  return { reply: replies.map(item => item.reply).filter(Boolean).join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}), ...(links.length ? { links } : {}) };
 }
 export const shownSchema = z.array(z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/)).max(5);

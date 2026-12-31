@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import { features, featureGroups, type FeatureIcon } from "@/lib/features";
 import { AppIcon, InlineIcon, type IconName } from "./app-icons";
 import { CommandPalette, type PaletteItem } from "./command-palette";
-import { Guide, openGuide } from "./guide";
+import { Guide, openGuide, useGuideHidden } from "./guide";
 import { forgetRobotChat } from "./robot-chat-store";
 import { canLeavePage } from "./unsaved-profile-guard";
 import { ThemeToggle } from "./theme-toggle";
@@ -89,6 +89,7 @@ function NavIcon({ name }: { name: IconName }) {
 /** Who is signed in, and what belongs to the account: the only place in the shell that says it. */
 function AccountMenu({ privateAccount, displayName, initials, admin, onNavigate, tipProps }: { privateAccount: boolean; displayName: string; initials: string; admin: boolean; onNavigate: () => void; tipProps: object }) {
   const trigger = useRef<HTMLButtonElement>(null);
+  const guideHidden = useGuideHidden();
   // In the phone drawer (a dialog) the menu has to open inside it: everything else is behind it.
   const [drawer, setDrawer] = useState<Element | null>(null);
   if (!privateAccount) return <Link className="app-sidebar-account" href="/login" onClick={onNavigate} {...tipProps}><span className="avatar"><AppIcon name="account" /></span><span className="app-account-label"><strong>Sign in</strong><small>Save jobs and your profile</small></span><AppIcon name="arrow" /></Link>;
@@ -96,7 +97,8 @@ function AccountMenu({ privateAccount, displayName, initials, admin, onNavigate,
     <DropdownMenuTrigger ref={trigger} className="app-sidebar-account" aria-label={`Account menu, ${displayName}`} {...tipProps}><span className="avatar" aria-hidden="true">{initials || <AppIcon name="account" />}</span><span className="app-account-label"><strong>{displayName}</strong></span><AppIcon name="chevron" /></DropdownMenuTrigger>
     <DropdownMenuContent side="top" align="start" container={drawer ?? undefined}>
       {!admin && <><DropdownMenuItem asChild><Link href="/account" onClick={onNavigate}><AppIcon name="profile" />My profile</Link></DropdownMenuItem>
-      <DropdownMenuItem asChild><Link href="/account/verification" onClick={onNavigate}><AppIcon name="shield" />Verify my profile</Link></DropdownMenuItem></>}
+      <DropdownMenuItem asChild><Link href="/account/verification" onClick={onNavigate}><AppIcon name="shield" />Verify my profile</Link></DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => { onNavigate(); openGuide(); }}><AppIcon name="compass" />{guideHidden ? "Show the guide" : "Open the guide"}</DropdownMenuItem></>}
       <DropdownMenuItem onSelect={toggleTheme}><AppIcon name="spark" />Switch dark and light</DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => void signOut()}><AppIcon name="return" />Sign out</DropdownMenuItem>

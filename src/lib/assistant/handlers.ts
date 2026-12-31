@@ -12,7 +12,9 @@ import { createAttemptLimit } from "../account/attempt-limit";
 import { helpAnswers } from "../help/answers";
 import { findHelp } from "../help/match";
 import { answerText, asksAboutPage, helpPassages, pageForAi, pageText } from "../help/reply";
-import { readTasks, runTasks, shownSchema, tasksFromAi, type TaskReply, type TaskTools } from "./tasks";
+import { asksToWrite } from "./fields";
+import { withProposals } from "./task-types";
+import { guidedTask, readTasks, runTasks, shownSchema, tasksFromAi, type TaskReply, type TaskTools } from "./tasks";
 
 const turn = z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }).strict();
 export const assistantRequestSchema = z.object({
@@ -39,6 +41,8 @@ export function passagesFor(messages: readonly { role: string; content: string }
   return found.length || !before ? found : search(`${before} ${question}`);
 }
 
+const saidBy = (messages: readonly { role: string; content: string }[]) => messages.filter(message => message.role === "user").map(message => message.content).join("\n");
+
 /** POST /api/v1/assistant: one reply, using CareerForge's content and only the context the user chose to share. */
 export function assistantHandlers(authorize: () => Promise<AssistantAccess | null>, provider: () => AiProviderInfo | null) {
   // Fixed answers and tasks cost nothing, so the daily limit does not count them; this only stops a program from flooding the site.
@@ -54,10 +58,15 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
     if (input.direct === "ai" || input.page === undefined) return null;
     const path = input.page, chosen = helpAnswers.find(answer => answer.id === input.answerId);
     if (chosen) return { kind: "help", reply: answerText(chosen) };
+    const place = { path, shown: input.shown ?? [], said: saidBy(input.messages) };
+    const guide = access.tasks ? guidedTask(question, input.messages.at(-2)?.content) : null;
+    if (guide === "stop") return { kind: "task", reply: "All right, we stop here. Say \"fill my profile with me\" to go on another time." };
+    if (guide) return { kind: "task", ...await runTasks([guide], access.tasks!, place) };
     const page = asksAboutPage(question) ? pageText(path) : null;
     if (page) return { kind: "page", reply: page };
     const tasks = access.tasks ? readTasks(question) : null;
-    if (tasks) { const done = await runTasks(tasks, access.tasks!, { path, shown: input.shown ?? [] }); if (done.reply) return { kind: "task", ...done }; }
+    if (tasks) { const done = await runTasks(tasks, access.tasks!, place); if (done.reply) return { kind: "task", ...done }; }
+    if (access.tasks && asksToWrite(question)) return null; // "Write a better headline" is a wish, not a question about the page.
     const help = findHelp(question, path);
     if (help.kind === "answer") return { kind: "help", reply: answerText(help.answer) };
     if (help.kind === "choose") return { kind: "choose", reply: help.answers.length > 1 ? "Which of these do you mean?" : "Do you mean this?", options: help.answers.map(answer => ({ id: answer.id, text: answer.ask[0] })) };
@@ -76,7 +85,7 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
     const ready = await withoutAi(access, input.data, question);
     if (ready) {
       const text = ready.options ? `${ready.reply}\n${ready.options.map(option => `- ${option.text}`).join("\n")}` : ready.reply;
-      return json({ ...ready, cached: false, remaining: null, service: null, saved: await save(access, input.data.chatId, input.data.messages, text, false) });
+      return json({ ...ready, cached: false, remaining: null, service: null, saved: await save(access, input.data.chatId, input.data.messages, withProposals(text, ready.proposals), false) });
     }
     if (!info) return failure("AI_NOT_CONFIGURED", "The assistant is not available right now.", 501);
     try {
@@ -94,15 +103,15 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
       const system = systemPrompt(context, passages, { here: place === undefined ? null : pageForAi(place), canAct });
       const run = await runAiText(access.runs, info.provider, {
         feature: "assistant_chat", promptVersion: ASSISTANT_PROMPT,
-        request: { system, user: messages[messages.length - 1].content, history: messages.slice(-11, -1), maxTokens: 600 },
+        request: { system, user: messages[messages.length - 1].content, history: messages.slice(-11, -1), maxTokens: 700 },
         cacheKey: [system, JSON.stringify(messages)]
       });
       // A task the AI names is checked like one the person typed; the text itself can never change anything.
-      const { text, tasks } = canAct ? tasksFromAi(run.text, question) : { text: run.text, tasks: [] };
-      const done = tasks.length ? await runTasks(tasks, access.tasks!, { path: place!, shown: input.data.shown ?? [] }) : null;
+      const { text, tasks } = canAct ? tasksFromAi(run.text, question, messages.filter(message => message.role === "user").slice(-3, -1).map(message => message.content).join(" ")) : { text: run.text, tasks: [] };
+      const done = tasks.length ? await runTasks(tasks, access.tasks!, { path: place!, shown: input.data.shown ?? [], said: saidBy(messages) }) : null;
       const reply = [addCitations(text, passages), done?.reply].filter(Boolean).join("\n\n");
-      const saved = await save(access, input.data.chatId, messages, reply, info.service === "fake");
-      return json({ kind: "ai" satisfies ReplyKind, reply, ...(done?.proposals ? { proposals: done.proposals } : {}), ...(done?.jobs ? { jobs: done.jobs } : {}), cached: run.cached, remaining: run.remaining, service: info.service, saved });
+      const saved = await save(access, input.data.chatId, messages, withProposals(reply, done?.proposals), info.service === "fake");
+      return json({ kind: "ai" satisfies ReplyKind, reply, ...(done?.proposals ? { proposals: done.proposals } : {}), ...(done?.jobs ? { jobs: done.jobs } : {}), ...(done?.links ? { links: done.links } : {}), cached: run.cached, remaining: run.remaining, service: info.service, saved });
     } catch (error) {
       if (error instanceof AiLimitError) {
         const response = failure(error.code, error.message, 429);

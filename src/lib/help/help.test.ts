@@ -24,7 +24,7 @@ test("every signed-in student page has help, and help is only about pages that e
 });
 test("the button names in the texts are on the pages", () => {
   // Words a browser or a person says, not CareerForge.
-  const elsewhere = new Set(["Save as PDF", "find marketing internships in Lebanon", "add React to my skills", "start the Frontend roadmap", "what am I missing?", "guide", "data", "React", "Junior web developer", "Business student looking for a finance internship"]);
+  const elsewhere = new Set(["Save as PDF", "find frontend internships in Lebanon", "add React to my skills", "start the Frontend roadmap", "what am I missing?", "guide", "data", "React", "Junior web developer", "Computer science student looking for a data internship"]);
   const texts = [...Object.values(helpPages).flatMap(page => [page.about, page.start, page.tip, ...page.parts.flatMap(part => [part.text, part.when ?? ""])]), ...helpAnswers.map(answer => answer.say)];
   for (const text of texts) for (const [, name] of text.matchAll(/"([^"]+?)[.,]?"/g)) if (!elsewhere.has(name)) assert.ok(source.includes(name) || more.includes(name), `"${name}" in: ${text}`);
   for (const part of helpParts.values()) if (!/^(\[|\.|#|main |h\d=)/.test(part.find)) assert.ok(source.includes(part.find) || more.includes(part.find), `${part.id}: ${part.find}`);

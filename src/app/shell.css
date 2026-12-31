@@ -4,6 +4,7 @@
 .app-breadcrumb { overflow: hidden; font-size: 14px; font-weight: 500; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .app-topbar-actions { gap: 10px; }
 .app-topbar-join { min-height: 40px; padding-block: 8px; }
+.app-shell .app-topbar-join.button { white-space: nowrap; }
 .app-shell .page-heading { margin: 26px 0 30px; }
 .app-shell .page-heading h1, .journey h1 { margin: 0 0 10px; font-size: clamp(30px, 3vw, 44px); }
 .app-shell .page-heading p { max-width: 68ch; text-wrap: pretty; }
@@ -40,7 +41,7 @@ body:has(.app-shell) .ambient canvas { opacity: .26; }
   .app-sidebar-brand { margin-bottom: 14px; }
 }
 @media (min-width: 761px) and (max-height: 860px) { .app-nav-group { margin-top: 8px; } .app-nav-item { min-height: 32px; } .app-nav-heading { margin-bottom: 1px; } }
-@media (max-width: 760px) { .app-topbar { height: 60px; } .app-shell .page-heading { margin: 14px 0 24px; } }
+@media (max-width: 760px) { .app-topbar { height: 60px; } .app-topbar-join { padding-inline: 14px; font-size: 13px; } .app-topbar-actions { gap: 6px; } .app-shell .page-heading { margin: 14px 0 24px; } }
 
 /* In a list the highlighted row already shows where the keyboard is; a ring around it would cover its neighbours. */
 [data-slot="select-item"]:focus-visible, [role="menu"] [role="menuitem"]:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; box-shadow: none; }
@@ -65,7 +66,7 @@ span.app-sidebar-account { min-height: 54px; background: transparent; }
 
 /* A link inside a sentence is underlined, so colour is never the only sign. */
 .app-shell p a:not(.button, .text-button, [class*="Button"]) { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 480px) { .app-shell .button { max-width: 100%; white-space: normal; } }
+@media (max-width: 480px) { .app-shell .button { max-width: 100%; white-space: normal; } .app-shell .app-topbar-join.button { white-space: nowrap; } }
 
 /* On a short laptop screen the assistant's first view gives up decoration before it gives up words. */
 @media (min-width: 761px) and (max-height: 940px) { .chat-welcome .ai-orb-large { zoom: .72; } .chat-welcome { gap: 6px; } .chat-starters button { min-height: 0; padding-block: 10px; } }

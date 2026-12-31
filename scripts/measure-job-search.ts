@@ -8,7 +8,7 @@ async function main() {
   loadEnvConfig(process.cwd());
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15_000 });
   await client.connect();
-  const words = process.argv.slice(2).length ? process.argv.slice(2) : ["nurse", "nurses", "doctor", "teacher", "chef", "waiter", "accountant", "graphic designer", "truck driver", "lawyer", "translator", "front end", "secretary", "recruiter", "human resources", "customer service", "electrician", "writer", "internship", "data analyst", "beirut", "careem", "qwertyzx"];
+  const words = process.argv.slice(2).length ? process.argv.slice(2) : ["software engineer", "programmer", "front end", "mobile developer", "web designer", "ux", "data analyst", "data scientist", "machine learning", "artificial intelligence", "cyber security", "devops", "tester", "it support", "network engineer", "system administrator", "scrum master", "internship", "beirut", "careem", "qwertyzx"];
   const search = async (terms: string[]) => (await client.query("select public.search_jobs(p_terms => $1, p_listing => 'live', p_limit => 48) r", [terms])).rows[0].r as { total: number; jobs: { id: string; title: string }[] };
   try {
     for (const word of words) {

@@ -15,7 +15,7 @@ import { careerInputSchema, courseInputSchema, priorityFrom, type CareerSetting 
 import { allCareers, coursesWith, learnSkill } from "./model";
 
 afterEach(() => setAddedSkills([]));
-const accountant: CareerSetting = { id: "accountant-1a2b3c", own: true, hidden: false, title: "Accountant", tagline: "Keeps the books of a company.", field: "finance", titles: ["accountant"], priorities: {},
+const accountant: CareerSetting = { id: "accountant-1a2b3c", own: true, hidden: false, title: "Accountant", tagline: "Keeps the books of a company.", field: "data", titles: ["accountant"], priorities: {},
   skills: [{ name: "Accounting", priority: "critical" }, { name: "Excel", priority: "critical" }, { name: "IFRS", priority: "important" }, { name: "Python", priority: "optional" }] };
 const change = (id: string, more: Partial<CareerSetting>): CareerSetting => ({ id, own: false, hidden: false, title: null, tagline: null, field: null, titles: [], skills: [], priorities: {}, ...more });
 const careers = (...settings: CareerSetting[]) => allCareers({ careers: settings, courses: [] });

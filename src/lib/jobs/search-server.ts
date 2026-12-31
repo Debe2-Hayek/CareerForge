@@ -6,9 +6,11 @@ import { sharedEmbeddings } from "../assistant/embeddings";
 import { experienceYears } from "../cv-analysis/score";
 import { historyAccess } from "../profile-history-server";
 import { retryOnce } from "../retry";
+import { sharedAnswers } from "../shared-answer";
 import { readTaxonomy } from "../taxonomy/server";
 import { catalogJob } from "../tracker/schemas";
 import { searchTerms } from "./search-words";
+import { isField } from "./fields";
 import { matchInput, type MatchInput } from "./match";
 import { noPreferences, PAGE, preferencesSchema, type JobFilters, type JobPage, type JobPreferences, type Seeker } from "./search";
 
@@ -27,13 +29,20 @@ export async function readMatcher(client: SupabaseClient, userId: string): Promi
   const about = profileFromRow(profile.data);
   if (!about.education && history?.education[0]) about.education = history.education.slice(0, 2).map(item => `${item.degree}, ${item.institution}`).join(". ");
   const input = matchInput(about, (history?.experience ?? []).slice(0, 3).map(item => item.role), history ? experienceYears(history.experience) : null, sharedEmbeddings());
-  const preferences = preferencesSchema.catch(noPreferences).parse(saved.data ?? noPreferences);
+  // A choice made before the site listed computer science only may name a field that is gone.
+  const preferences = preferencesSchema.catch(noPreferences).parse(saved.data ? { ...saved.data, fields: saved.data.fields.filter(isField) } : noPreferences);
   return { input, seeker: { goal: input.goal, field: input.field, preferences, known: input.skills.length > 0 || input.goal !== null } };
 }
 
 const pageSchema = z.object({ total: z.number(), live: z.number(), demo: z.number(), jobs: z.array(z.unknown()) });
+/** Jobs change three times a day, so visitors who ask for the same list share it for a minute: a whole class can open the page together. */
+const guestPages = sharedAnswers<JobPage>({ fresh: 60_000, usable: 15 * 60_000 });
 /** One page of current listings. Without a matcher (guests) the newest come first and nothing personal is used. */
-export async function searchJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit = PAGE): Promise<JobPage> {
+export function searchJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit = PAGE): Promise<JobPage> {
+  if (matcher) return readJobs(client, filters, matcher, limit);
+  return guestPages(JSON.stringify([limit, ...Object.entries(filters).filter(([, value]) => value !== undefined).sort(([a], [b]) => a.localeCompare(b))]), () => readJobs(client, filters, null, limit));
+}
+async function readJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit: number): Promise<JobPage> {
   const wanted = matcher?.seeker.preferences ?? noPreferences;
   const data = await retryOnce(() => client.rpc("search_jobs", {
     p_terms: searchTerms(filters.search ?? ""), p_region: filters.region ?? null, p_mode: filters.mode ?? null, p_type: filters.type ?? null, p_level: filters.level ?? null,

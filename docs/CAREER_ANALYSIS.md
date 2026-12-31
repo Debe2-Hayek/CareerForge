@@ -1,6 +1,6 @@
 # Career analysis (report M2, FR-2.1 to 2.3)
 
-`/career-analysis` scores every career roadmap (39 roles) for the signed-in user, ranks them,
+`/career-analysis` scores every career (39 with a roadmap, and those admins add; five were added on 31 December 2026) for the signed-in user, ranks them,
 and shows one career in detail (`?career=<id>`).
 
 ## The match is code

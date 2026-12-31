@@ -65,7 +65,7 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
   function jobTags(job: AnyJob) {
     const live = isLive(job);
     // A set: an internship's type and level are both "Internship".
-    return [...new Set([job.field && job.field !== "other" ? fieldLabels[job.field] : null, job.mode, job.type, live ? job.seniority : "Entry level", job.region ? regionLabels[job.region] : null]
+    return [...new Set([job.field ? fieldLabels[job.field] : null, job.mode, job.type, live ? job.seniority : "Entry level", job.region ? regionLabels[job.region] : null]
       .filter((tag): tag is string => !!tag && tag !== "Not specified"))];
   }
   /** The skills of a job this person has; the search also counts skills that a listed one shows (Next.js shows React). */

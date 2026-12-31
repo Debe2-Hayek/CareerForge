@@ -17,7 +17,7 @@ import { careerDemo, graduationDemo } from "@/lib/home-demos";
 
 const vars = (values: Record<string, string>) => values as unknown as CSSProperties;
 
-const jobFields = fieldKeys.length - 1;
+const jobFields = fieldKeys.length;
 
 const promises = [
   { title: "You press send", text: "The application agent writes a draft from your own facts. You read it, approve it and send it yourself." },

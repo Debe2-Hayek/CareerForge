@@ -20,7 +20,7 @@ const shots = "test-results/admin-pages-live";
 const make = (role, name) => { const id = randomUUID(); return { id, role, name, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` }; };
 const admin = make("admin", "Page Admin"), student = make("student", "Rana Haddad"), users = [admin, student];
 const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000, statement_timeout: 15000 });
-const mark = randomUUID().slice(0, 6), PRACTICE = `Practice analyst ${mark}`, REAL = `Junior accountant ${mark}`;
+const mark = randomUUID().slice(0, 6), PRACTICE = `Practice analyst ${mark}`, REAL = `Junior developer ${mark}`;
 let browser, stage = "setup", before = [], imported;
 const jobIds = [];
 async function createUser(user) {
@@ -78,7 +78,7 @@ try {
   for (const text of ["Job title is missing.", "Choose the level.", "Add at least one skill", "Paste the full link", "Choose the last day"]) await expect(page.getByText(text)).toBeVisible();
 
   stage = "add a real opening, with skills found in the text";
-  await fill(page, { title: REAL, company: "Cedar Foods", field: "finance", description: "Keep the books of a small food company in Excel, prepare monthly reports in Power BI and answer questions from the manager." });
+  await fill(page, { title: REAL, company: "Cedar Foods", field: "software", description: "Keep the books of a small food company in Excel, prepare monthly reports in Power BI and answer questions from the manager." });
   await page.getByRole("button", { name: "Excel", exact: true }).click();
   await page.locator("#job-skills").fill("Bookkeeping"); await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Remove Bookkeeping" })).toBeVisible();
@@ -168,7 +168,7 @@ try {
   const refused = await learner.evaluate(async id => { const answer = await fetch("/api/v1/application-agent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobId: id }) }); return { status: answer.status, text: await answer.text() }; }, jobIds[0]);
   assert.match(refused.text, /EMPLOYER_PAGE_ONLY|employer's own page/, JSON.stringify(refused));
   const lever = page.locator("main li", { hasText: "Lever" }).first();
-  await lever.locator("input[role=switch]").click({ force: true });
+  await lever.locator("input[role=switch]").press("Space");
   await expect(page.getByRole("alertdialog")).toContainText("Switch off Lever?");
   await page.getByRole("button", { name: "Keep it on" }).click();
   assert.equal((await db.query("select enabled from public.job_sources where source = 'lever'")).rows[0].enabled, true);

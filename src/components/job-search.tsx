@@ -15,17 +15,25 @@ import styles from "./job-search.module.css";
 type Filter = "field" | "region" | "level" | "type" | "mode" | "source";
 const selects: { name: Filter; label: string; short: string; all: string; options: [string, string][] }[] = [
   { name: "field", label: "Field of work", short: "Field", all: "All fields", options: Object.entries(fieldLabels) },
-  { name: "region", label: "Region", short: "Where", all: "All regions", options: Object.entries(regionLabels) },
+  { name: "region", label: "Region", short: "Where", all: "Lebanon, region and remote", options: Object.entries(regionLabels) },
   { name: "level", label: "Experience level", short: "Level", all: "All levels", options: [...Object.entries(levelLabels), ["unstated", "Level not stated"]] },
   { name: "type", label: "Job type", short: "Type", all: "All job types", options: jobTypes.map(item => [item, item]) },
   { name: "mode", label: "Work mode", short: "Remote or on-site", all: "All work modes", options: jobModes.map(item => [item, item]) },
   { name: "source", label: "Listing type", short: "Live and demo", all: "Live and demo", options: [["live", "Live listings"], ["demo", "Demo roles"]] }
 ];
 const groups: { name: keyof JobPreferences; title: string; options: [string, string][] }[] = [
-  { name: "fields", title: "Field of work", options: Object.entries(fieldLabels).filter(([key]) => key !== "other") },
+  { name: "fields", title: "Field of work", options: Object.entries(fieldLabels) },
   { name: "regions", title: "Where", options: Object.entries(regionLabels) },
   { name: "modes", title: "How", options: jobModes.map(item => [item, item]) },
   { name: "types", title: "Job type", options: jobTypes.map(item => [item, item]) }
+];
+
+/** Lebanese job sites that give no feed we may use, so we send the student there instead of copying their jobs. */
+const lebanese = [
+  { name: "DeveLeb", about: "Lebanon's tech community", href: "https://develeb.org/jobs" },
+  { name: "Bayt", about: "Software jobs in Lebanon", href: "https://www.bayt.com/en/lebanon/jobs/software-engineer-jobs/" },
+  { name: "HireLebanese", about: "IT jobs from Lebanese employers", href: "https://hirelebanese.com/searchresults.aspx?category=10" },
+  { name: "LinkedIn", about: "Software jobs in Lebanon", href: "https://www.linkedin.com/jobs/search/?keywords=software&location=Lebanon" }
 ];
 
 async function load(filters: JobFilters, signal: AbortSignal): Promise<JobPage> {
@@ -103,7 +111,7 @@ export function JobSearch({ initial, seeker: known, savedJobs, onSeeker, card }:
   const active = Object.entries(filters).some(([key, value]) => key !== "sort" && value) || savedOnly;
   const shown = savedOnly ? savedJobs : page.jobs, total = savedOnly ? savedJobs.length : page.total;
   return <>
-    <div className="page-heading"><div><h1>Find a job that fits</h1><p>{page.live > 0 && `${page.live.toLocaleString("en")} real openings today. `}Every field, in Lebanon, the region, abroad and remote.</p></div></div>
+    <div className="page-heading"><div><h1>Find a job that fits</h1><p>{page.live > 0 && `${page.live.toLocaleString("en")} real openings today. `}Computer science only: from web and AI to security and support, in Lebanon, the region and remote.</p></div></div>
     {!page.live && <div className="notice">No live listings are available right now. They appear after the next successful import from the job sources; only demo roles are shown meanwhile.</div>}
     {known ? <Preferences seeker={known} onSaved={preferences => { onSeeker({ ...known, preferences, known: known.known || preferences !== noPreferences }); change({ ...filters }); }} />
       : <div className={styles.guest}><p><strong>Everyone can browse.</strong> With a free account, jobs are sorted by how well they fit your profile, and you can save them.</p><div><Link className="button soft" href="/register">Create an account</Link><Link className="text-button" href="/login">Sign in</Link></div></div>}
@@ -118,6 +126,8 @@ export function JobSearch({ initial, seeker: known, savedJobs, onSeeker, card }:
     <div className="job-grid" data-guide="jobs" aria-busy={busy} data-loading={busy || undefined}>{busy && !shown.length ? [0, 1, 2, 3, 4, 5].map(item => <Skeleton key={item} className="h-36 rounded-[22px]" />) : shown.map(card)}</div>
     {total > shown.length && <div className="show-more"><button className="button" disabled={busy} onClick={() => void more()}>{busy ? "Loading…" : "Show more"}</button></div>}
     {!shown.length && !busy && <div className="empty-state"><h2>No opportunities found</h2><p>{savedOnly ? "Save a role to see it here." : "Try fewer words, or remove a filter."}</p>{active && <button className="button primary" onClick={() => { setSavedOnly(false); change({}); }}>Clear filters</button>}</div>}
+    <section className={styles.elsewhere} aria-labelledby="more-lebanon"><div><h2 id="more-lebanon">More tech jobs in Lebanon</h2><p>These sites do not share their jobs with others. Found one you like? {known ? <>Paste its text in <Link href="/cv-analysis">CV analysis</Link> to see how well you fit.</> : "With an account, you can paste its text and see how well you fit."}</p></div>
+      <ul>{lebanese.map(site => <li key={site.name}><a href={site.href} target="_blank" rel="noreferrer"><span><strong>{site.name}</strong><small>{site.about}</small></span><AppIcon name="external" /></a></li>)}</ul></section>
     <details className="workspace-data-note"><summary>Where these jobs come from</summary><p>{known && "A match compares your profile with the job: shared skills, similar meaning, your level and your choices above. It is a guide, not a hiring prediction. Skills, field and level are read from the posting by code and can be incomplete. "}Jobs come from Himalayas, Jobicy, Remotive, Arbeitnow and employers’ own job boards, and are refreshed several times a day. The same job on several sites is shown once. Remote jobs that exclude people in Lebanon are left out. Closed and expired jobs are removed. Always check the details on the original posting.</p></details>
   </>;
 }

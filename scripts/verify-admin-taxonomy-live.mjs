@@ -46,7 +46,7 @@ const direct = async user => {
 const noOverflow = async page => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scrolling");
 const row = (page, title) => page.locator("main li", { hasText: title });
 const send = (page, method, path, body) => page.evaluate(async ([method, path, body]) => { const answer = await fetch(`/api/v1/admin/${path}`, { method, headers: { "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }); return { status: answer.status, body: await answer.json().catch(() => null) }; }, [method, path, body]);
-const mark = randomUUID().slice(0, 5), CAREER = `Accountant ${mark}`, SKILL = `Ledgerly ${mark}`, COURSE = `Accounting basics ${mark}`, LINK = `https://example.com/${mark}`;
+const mark = randomUUID().slice(0, 5), CAREER = `Release Builder ${mark}`, SKILL = `Ledgerly ${mark}`, COURSE = `Packaging basics ${mark}`, LINK = `https://example.com/${mark}`;
 let browser, stage = "setup", kept, jobId;
 const tables = { career_settings: "id", skill_names: "name", course_settings: "url" };
 
@@ -62,7 +62,7 @@ try {
   kept = found;
   await mkdir(shots, { recursive: true });
   for (const user of users) await createUser(user);
-  await db.query("update public.profiles set self_reported_skills = array['MS Excel', 'Accounting'] where id = $1", [student.id]);
+  await db.query("update public.profiles set self_reported_skills = array['MS Excel', 'Kubernetes'] where id = $1", [student.id]);
   browser = await chromium.launch({ channel: "msedge" });
   const { page } = await signIn(admin), { page: learner } = await signIn(student);
 
@@ -71,16 +71,17 @@ try {
   await page.getByRole("button", { name: "Add career" }).click();
   await expect(page.getByText("The name is missing.")).toBeVisible();
   await page.getByLabel("Career", { exact: true }).fill(CAREER);
-  await page.getByLabel("What this person does").fill("Keeps the books of a company and explains its numbers.");
-  await choose(page.locator("#career-field"), "finance");
-  await page.locator("#career-titles").fill("accountant"); await page.keyboard.press("Enter");
+  await page.getByLabel("What this person does").fill("Builds and ships new versions of the software.");
+  await choose(page.locator("#career-field"), "cloud");
+  await page.locator("#career-titles").fill("devops engineer"); await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Look in the jobs" }).click();
   await expect(page.getByText(/open jobs from \d+ companies/)).toBeVisible({ timeout: 30000 });
   await page.getByRole("button", { name: /Add the \d+ most asked for/ }).click();
-  await expect(page.getByRole("button", { name: "Remove Accounting" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Kubernetes" })).toBeVisible();
   if (!await page.getByRole("button", { name: "Remove Excel" }).count()) { await page.locator("#career-skills").fill("ms excel"); await page.keyboard.press("Enter"); }
   await expect(page.getByRole("button", { name: "Remove Excel" })).toBeVisible();
   await choose(page.getByLabel("Importance of Excel"), "critical");
+  await page.locator("#career-skills").fill("Packaging"); await page.keyboard.press("Enter");
   await page.screenshot({ path: `${shots}/1-career-form.png`, fullPage: true });
   await page.getByRole("button", { name: "Add career" }).click();
   await expect(page.getByText("The career is added.")).toBeVisible({ timeout: 30000 });
@@ -133,7 +134,7 @@ try {
 
   stage = "courses";
   await page.goto("/admin/careers/courses");
-  await page.getByLabel("Course", { exact: true }).fill(COURSE); await page.getByLabel("Subject").fill("Accounting"); await page.getByLabel("Link", { exact: true }).fill("http://example.com");
+  await page.getByLabel("Course", { exact: true }).fill(COURSE); await page.getByLabel("Subject").fill("Packaging"); await page.getByLabel("Link", { exact: true }).fill("http://example.com");
   await page.getByRole("button", { name: "Add course" }).click();
   await expect(page.getByText("Paste the full link.")).toBeVisible();
   await page.getByLabel("Link", { exact: true }).fill(LINK); await page.getByRole("button", { name: "Add course" }).click();
@@ -149,13 +150,14 @@ try {
   stage = "the added course teaches the career's skill";
   await learner.goto(`/career-analysis?career=${id}`);
   await learner.getByRole("tab", { name: /^All/ }).click();
-  await expect(learner.locator(".career-topic").filter({ hasText: "Accounting" }).first().getByRole("link", { name: /Accounting/ })).toHaveAttribute("href", "/learning-roadmap/courses?q=Accounting");
+  for (const more of await learner.getByRole("button", { name: /^Show all/ }).all()) await more.click();
+  await expect(learner.locator(".career-topic").filter({ hasText: "Packaging" }).first().getByRole("link", { name: /Packaging/ })).toHaveAttribute("href", "/learning-roadmap/courses?q=Packaging");
 
   stage = "a student is refused everywhere";
   for (const path of ["careers", "careers/new", `careers/${id}`, "careers/skills", "careers/courses"]) { await learner.goto(`/admin/${path}`); await expect(learner.getByRole("heading", { name: /Careers & skills|Add a career|Edit a career/ })).toHaveCount(0); }
   for (const kind of ["careers", "skills", "courses"]) for (const method of ["PUT", "DELETE", "POST"]) assert.equal((await send(learner, method, `taxonomy/${kind}`, { id })).status, 403, `${method} ${kind}`);
   const client = await direct(student);
-  for (const [name, values] of [["save_career", { p_id: null, p: {}, p_title: null }], ["delete_career", { p_id: id, p_title: null }], ["career_suggestions", { p_titles: ["accountant"] }], ["skill_in_jobs", { p_words: ["Excel"] }], ["save_skill", { p_name: "Mine", p_spellings: [] }], ["delete_skill", { p_name: SKILL, p_everywhere: true }], ["save_course", { p_url: LINK, p: { own: true }, p_title: null }], ["delete_course", { p_url: LINK, p_title: null }]]) assert.equal((await client.rpc(name, values)).error?.code, "42501", name);
+  for (const [name, values] of [["save_career", { p_id: null, p: {}, p_title: null }], ["delete_career", { p_id: id, p_title: null }], ["career_suggestions", { p_titles: ["devops engineer"] }], ["skill_in_jobs", { p_words: ["Excel"] }], ["save_skill", { p_name: "Mine", p_spellings: [] }], ["delete_skill", { p_name: SKILL, p_everywhere: true }], ["save_course", { p_url: LINK, p: { own: true }, p_title: null }], ["delete_course", { p_url: LINK, p_title: null }]]) assert.equal((await client.rpc(name, values)).error?.code, "42501", name);
   for (const [table, key] of Object.entries(tables)) { assert.ok((await client.from(table).insert({ [key]: "x1" })).error, table); assert.equal((await client.from(table).delete().neq(key, "").select()).data?.length ?? 0, 0, table); }
 
   stage = "phone and light theme";

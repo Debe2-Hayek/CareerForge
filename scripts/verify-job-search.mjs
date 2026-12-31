@@ -51,10 +51,18 @@ export async function verifyJobSearch(client, asUser, denied) {
   assert.deepEqual(ids(await search({ ...person, p_level: "lead" })), ["senior"]);
   assert.deepEqual(ids(await search({ ...person, p_limit: 1, p_offset: 3 })).length, 1);
   assert.deepEqual(ids(await search({ p_terms: [tag, "greenhouse-does-not-exist"] })), []);
+  // A job in Europe needs a visa: only someone who asks for it sees it.
+  await client.query("reset role"); await client.query("update public.job_postings set region = 'abroad' where id = $1", [`${tag}-far`]); await asUser(a);
+  assert.ok(!ids(await search({ p_terms: [tag] })).includes("far"), "abroad is hidden by default");
+  assert.deepEqual(ids(await search({ p_terms: [tag], p_region: "abroad" })), ["far"], "the filter shows it");
+  assert.ok(ids(await search({ p_terms: [tag], p_regions: ["abroad"] })).includes("far"), "so does a saved choice");
+  await client.query("reset role"); await client.query("update public.job_postings set region = 'lebanon' where id = $1", [`${tag}-far`]); await asUser(a);
   // "typed|same meaning": a typed word may be anywhere, a word that means the same only in the title.
   assert.deepEqual(ids(await search({ p_terms: [tag, "zzz|role far"] })), ["far"]);
   assert.deepEqual(ids(await search({ p_terms: [tag, "zzz|beirut"] })), [], "a place is not a job word");
   assert.equal(ids(await search({ p_terms: [`${tag} lebanon role`] })).length, 4, "typed words need not stand together");
+  await client.query("reset role"); await client.query("update public.job_postings set title = title || ' Linux' where id = $1", [`${tag}-far`]); await asUser(a);
+  assert.deepEqual([ids(await search({ p_terms: [tag, "linux"] })), ids(await search({ p_terms: [tag, "ux"] }))], [["far"], []], "two letters are a word of their own");
   assert.ok((await search({ p_limit: 5000 })).jobs.length <= 48, "one call never returns the whole catalogue");
   assert.equal((await search({ p_terms: ["%"] })).jobs.every(job => `${job.title}${job.company}${job.location}${job.skills}`.includes("%")), true, "search text is not a pattern");
 

@@ -36,7 +36,7 @@ const jobRow = z.object({
   source_url: httpsUrl.nullish(), apply_url: httpsUrl.nullish(), seniority: z.string().nullish(),
   experience_level: z.enum(Object.keys(levelLabels) as [LevelKey, ...LevelKey[]]).nullish(), salary_text: z.string().nullish(),
   published_at: z.string().nullish(), expires_at: z.string().nullish(), fetched_at: z.string().nullish(),
-  field: z.enum(fieldKeys).optional(), matched: z.array(z.string()).optional(), closeness: z.number().nullish(), fit: z.number().optional()
+  /* A saved job from before the site listed computer science only has another field; it is shown without one. */ field: z.enum(fieldKeys).optional().catch(undefined), matched: z.array(z.string()).optional(), closeness: z.number().nullish(), fit: z.number().optional()
 });
 export function catalogJob(row: unknown): CatalogJob {
   const j = jobRow.parse(row);

@@ -5,10 +5,10 @@ import { ASSISTANT_PAGES } from "./citations";
  * Career assistant (report M9). The user chooses what the assistant may see; only those parts of
  * their own data are sent. Nothing else from the account reaches the AI.
  */
-export const ASSISTANT_PROMPT = "assistant.v4";
+export const ASSISTANT_PROMPT = "assistant.v5";
 export type ContextChoice = { profile: boolean; history: boolean; careers: boolean; jobs?: boolean };
 export type AssistantData = {
-  headline: string; location: string; bio: string;
+  headline: string; location: string; bio: string; project?: string; education_summary?: string;
   skills: { name: string; status: ClaimStatus }[];
   experience: { role: string; company: string; years: string }[];
   education: { degree: string; institution: string; years: string }[];
@@ -22,7 +22,7 @@ export function contextBlock(data: AssistantData, choice: ContextChoice): string
   const parts: string[] = [];
   if (choice.profile) parts.push([
     "## Profile and skills",
-    data.headline && `Headline: ${data.headline}`, data.location && `Location: ${data.location}`, data.bio && `About: ${data.bio.slice(0, 400)}`,
+    data.headline && `Headline: ${data.headline}`, data.location && `Location: ${data.location}`, data.bio && `About: ${data.bio.slice(0, 1000)}`, data.project && `Featured project: ${data.project.slice(0, 1000)}`, data.education_summary && `Education summary: ${data.education_summary}`,
     data.skills.length ? `Skills (trust level): ${data.skills.map(skill => `${skill.name} (${claimStatusInfo[skill.status].label})`).join(", ")}` : "Skills: none listed"
   ].filter(Boolean).join("\n"));
   if (choice.history) parts.push([
@@ -58,7 +58,7 @@ export function systemPrompt(context: string, passages: readonly { title: string
       "Numbered passages from CareerForge's own learning content are below. Use the ones that answer the question and ignore the rest. Write a passage's number in square brackets, like [1], after what you took from it; once per paragraph is enough. Never cite a number that is not listed, never cite a passage for facts about the user, and do not write web addresses or a source list. If you add general knowledge, leave it without a number.",
       "Passages show what CareerForge teaches; they do not show what the user knows or has done."
     ] : ["No CareerForge passage matches this message. Do not write numbered citations."]),
-    ...(canAct ? ["If the person clearly asks you to do one of the following, write one short sentence and then one line for each, exactly in this form and without comment (at most 3): TASK find_jobs: words of the search / TASK missing_skills: career name / TASK add_skill: skill name / TASK start_roadmap: roadmap name / TASK mark_topic: topic name. CareerForge does the look-up or shows a Confirm button under your sentence, so never say that you cannot do it, never explain how to do it by hand, and never say it is done. A question about a topic is not such a request: never add a line they did not ask for."] : []),
+    ...(canAct ? ["If the person clearly asks you to do one of the following, write one short sentence and then one line for each, exactly in this form and without comment (at most 3): TASK find_jobs: words of the search / TASK missing_skills: career name / TASK add_skill: skill name / TASK start_roadmap: roadmap name / TASK mark_topic: topic name / TASK remove_skill: skill name / TASK plan_career: career name / TASK prepare_job: saved job / TASK set_status: saved job | Applied, Interview, Offer or Rejected / TASK add_experience: job title | company | start month and year | end month and year, or now / TASK add_education: degree | school | start | end / TASK set_headline: new headline / TASK set_about: new text about them / TASK set_project: new project text / TASK set_location: city. When they ask you to write or improve their headline, about text or project, always use the set line and put the whole finished text on that one line; do not repeat the text above it. Use only facts from the shared context and their own messages: no new skills, numbers, employers, results or praise. A headline has at most 12 words. An about text has 2 to 4 short sentences in the first person. If there are too few facts to write from, ask for one or two instead of writing. CareerForge does the look-up or shows a Confirm button under your sentence, so never say that you cannot do it, never explain how to do it by hand, and never say it is done. A question about a topic is not such a request: never add a line they did not ask for."] : []),
     here ? `\nThe person has this CareerForge page open:\n${here}` : "",
     context ? `\nShared context:\n${context}` : "\nThe user shared nothing from their profile; answer generally and suggest sharing context for personal advice.",
     passages.length ? `\nPassages:\n${passages.map((passage, i) => `[${i + 1}] ${passage.title}: ${passage.text.slice(0, 700)}`).join("\n")}` : ""

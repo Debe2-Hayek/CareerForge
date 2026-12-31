@@ -11,11 +11,11 @@ import { changeRobotChat, useRobotChat } from "./robot-chat-store";
 import { canLeavePage } from "./unsaved-profile-guard";
 import { helpKey } from "@/lib/help/pages";
 
-// What this browser remembers: whether the tour was offered and whether the robot is hidden (localStorage), and the step
-// of a running tour (this tab only). Every page draws its own frame, so the tour's place has to outlive the component.
-const SEEN = "careerforge-guide", STEP = "careerforge-guide-step", CHANGED = "careerforge-guide", OPEN = "careerforge-guide-open", MOTION = "careerforge-motion";
+// What this browser remembers: whether the tour was offered (localStorage), and for this visit only (this tab) whether the
+// robot is hidden and the step of a running tour. A hidden robot is back at the next visit: nobody loses it for good. Every page draws its own frame, so the tour's place has to outlive the component.
+const SEEN = "careerforge-guide", HIDDEN = "careerforge-guide-hidden", STEP = "careerforge-guide-step", CHANGED = "careerforge-guide", OPEN = "careerforge-guide-open", MOTION = "careerforge-motion";
 const memory = new Map<string, string>();
-const area = (key: string) => key === STEP ? sessionStorage : localStorage;
+const area = (key: string) => key === STEP || key === HIDDEN ? sessionStorage : localStorage;
 function read(key: string): string | null { try { return area(key).getItem(key); } catch { return memory.get(key) ?? null; } }
 function write(key: string, value: string | null) {
   try { if (value === null) area(key).removeItem(key); else area(key).setItem(key, value); }
@@ -30,6 +30,9 @@ function subscribe(callback: () => void) {
   return () => { names.forEach(name => window.removeEventListener(name, callback)); still.removeEventListener("change", callback); };
 }
 const readSeen = () => read(SEEN);
+const readHidden = () => read(HIDDEN) === "yes";
+/** For the menu under the student's name. */
+export const useGuideHidden = () => useSyncExternalStore(subscribe, readHidden, () => false);
 const readStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || read(MOTION) === "off";
 function readStep(): number | null {
   const step = Number(read(STEP) ?? NaN);
@@ -41,7 +44,7 @@ const PATIENCE = 1500;
 let going: string | null = null;
 const endTour = () => { going = null; write(STEP, null); };
 /** Used by the search menu: shows the robot again if it was hidden, and opens its menu. */
-export function openGuide() { write(SEEN, "seen"); window.dispatchEvent(new Event(OPEN)); }
+export function openGuide() { write(HIDDEN, null); write(SEEN, "seen"); window.dispatchEvent(new Event(OPEN)); }
 
 const visible = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)].find(element => element.getClientRects().length > 0 && !element.closest("[inert]")) ?? null;
 const boxOf = (element: Element): Box => { const { left, top, width, height } = element.getBoundingClientRect(); return { left, top, width, height }; };
@@ -158,7 +161,8 @@ function Tour({ step, still }: { step: number; still: boolean }) {
 /** The small robot in the corner: a chat that explains the page, points at things and does small tasks, and the tour. */
 export function Guide() {
   const pathname = usePathname();
-  const seen = useSyncExternalStore(subscribe, readSeen, () => "hidden");
+  const seen = useSyncExternalStore(subscribe, readSeen, () => "seen"), hidden = useSyncExternalStore(subscribe, readHidden, () => true);
+  const [justHidden, setJustHidden] = useState(false), undo = useRef<HTMLButtonElement>(null);
   const step = useSyncExternalStore(subscribe, readStep, () => null);
   const still = useSyncExternalStore(subscribe, readStill, () => true);
   const { open, messages } = useRobotChat();
@@ -183,6 +187,7 @@ export function Guide() {
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [open, close]);
+  useEffect(() => { if (!justHidden) return; undo.current?.focus({ preventScroll: true }); const timer = setTimeout(() => setJustHidden(false), 12000); return () => clearTimeout(timer); }, [justHidden]);
   // On a phone the chat covers the page, so following a link closes it.
   const path = useRef(pathname);
   useEffect(() => { if (path.current !== pathname) { path.current = pathname; if (window.matchMedia("(max-width: 760px)").matches) show(false); } }, [pathname, show]);
@@ -191,7 +196,9 @@ export function Guide() {
   // The assistant's own page is the same chat, so the robot stays away there. "Show me" still works.
   if (pathname === "/career-assistant") return <PointAt onStart={stepAside} />;
   if (touring) return <Tour step={step} still={still} />;
-  if (seen === "hidden") return <PointAt onStart={stepAside} />;
+  if (hidden) return <><PointAt onStart={stepAside} />{justHidden && <div className="guide"><div className="guide-gone" role="status">
+    <p>The guide is hidden for this visit. You can also bring it back from the menu under your name.</p>
+    <button ref={undo} type="button" className="button soft" onClick={() => { setJustHidden(false); write(HIDDEN, null); requestAnimationFrame(() => button.current?.focus({ preventScroll: true })); }}>Undo</button></div></div>}</>;
   const start = () => { write(SEEN, "seen"); show(false); write(STEP, "0"); };
   const offer = seen === null && !open && (pathname === "/dashboard" || pathname === "/account");
 
@@ -204,8 +211,8 @@ export function Guide() {
           {helpKey(pathname) && <button type="button" onClick={() => ask("Explain this page")}><AppIcon name="eye" size={22} /><span><b>Explain this page</b><small>What it does and what each part is for</small></span></button>}
           <button type="button" onClick={start}><AppIcon name="compass" size={22} /><span><b>Show me around</b><small>6 stops, about 2 minutes</small></span></button>
         </div>
-        <button type="button" className="text-button guide-hide" onClick={() => { write(SEEN, "hidden"); show(false); document.querySelector<HTMLElement>(".cmdk-trigger")?.focus(); }}>Hide the guide</button>
-        <small className="guide-note">To bring it back, search for &quot;guide&quot; at the top.</small></>}</RobotChatPanel>
+        <button type="button" className="text-button guide-hide" onClick={() => { show(false); setJustHidden(true); write(HIDDEN, "yes"); }}>Hide the guide</button>
+        <small className="guide-note">Only for this visit. The menu under your name brings it back.</small></>}</RobotChatPanel>
     </div>}
     <button ref={button} type="button" className="guide-button" aria-label="Guide" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `${id}p` : undefined} data-talk={!open && messages.length > 0 || undefined}
       onClick={() => { if (!open) { write(SEEN, "seen"); show(true); } else close(); }}><GuideRobot still={still} watch /></button>

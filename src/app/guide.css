@@ -38,6 +38,9 @@
 .guide-offer { width: 250px; margin-bottom: 8px; padding: 16px 18px; } .guide-offer p { margin: 0 0 10px; font-size: 14px; font-weight: 500; line-height: 1.45; }
 .guide-offer div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .guide-offer .button { min-height: 40px; padding: 8px 16px; } .guide-offer .text-button { min-height: 40px; }
 
+.guide-gone { display: flex; align-items: center; gap: 14px; width: min(360px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 20px; background: light-dark(#ffffff, #20231f); color: var(--ink); box-shadow: 0 26px 70px -22px light-dark(#00000052, #000000d9), 0 0 0 1px light-dark(#0000000d, #ffffff0f); }
+.guide-gone p { flex: 1; margin: 0; font-size: 14px; line-height: 1.5; } .guide-gone .button { min-height: 42px; padding: 8px 18px; }
+
 /* The robot's chat. */
 .guide-panel.robot-chat { display: flex; flex-direction: column; width: min(400px, calc(100vw - 32px)); height: min(620px, calc(100dvh - 210px)); max-height: none; padding: 0; overflow: hidden; }
 .robot-bar { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 18px; } .robot-bar > div { flex: 1; min-width: 0; } .robot-bar .guide-robot { flex: none; width: 38px; margin-block: -4px -2px; }
@@ -58,6 +61,13 @@
 .robot-foot .form-error { margin: 0 0 8px; }
 .robot-foot details { margin-top: 6px; color: var(--muted); font-size: 13px; } .robot-foot summary { display: flex; justify-content: space-between; gap: 12px; min-height: 28px; align-items: center; cursor: pointer; } .robot-foot summary::-webkit-details-marker { display: none; }
 .guide-panel .robot-foot details p { margin: 4px 0 8px; font-size: 13px; } .robot-foot details label { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink); } .robot-foot details[open] { max-height: 190px; overflow-y: auto; }
+.robot-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.robot-do button { min-height: 40px; padding: 8px 15px; border: 0; border-radius: 99px; background: light-dark(#e2f0d1, #2c4119); color: light-dark(#2b4a10, #d5efb1); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .robot-do button:hover:not(:disabled) { background: light-dark(#d2e7ba, #38531f); }
+.robot-past { gap: 14px; outline: none; } .guide-panel .robot-past h3 { margin: 0 0 6px; color: var(--muted); font-size: 13px; font-weight: 500; } .robot-past ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.robot-past li { display: flex; align-items: center; min-height: 46px; padding-right: 4px; border-radius: 14px; } .robot-past li:hover, .robot-past li[data-current] { background: var(--plane); }
+.past-open { flex: 1; min-width: 0; min-height: 46px; padding: 8px 12px; overflow: hidden; border: 0; border-radius: 14px; background: none; color: var(--ink); font: inherit; font-size: 14.5px; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.robot-past li .icon-button { flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--muted); } .robot-past li .icon-button:hover { color: var(--field-danger); }
+.past-ask { display: flex; flex: 1; align-items: center; gap: 16px; padding-left: 12px; font-size: 14.5px; } .past-ask span { flex: 1; } .past-ask .text-button { min-height: 44px; } .past-ask .is-danger { color: var(--field-danger); }
 /* A dot on the robot while a conversation is waiting behind it. */
 .guide-button[data-talk]::after { content: ""; position: absolute; right: 6px; top: 8px; width: 12px; height: 12px; border: 2px solid var(--plane); border-radius: 50%; background: var(--green); } .guide-button { position: relative; }
 
@@ -68,6 +78,14 @@
 .answer-options button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 15px; border: 0; border-radius: 14px; background: var(--plane); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; } .answer-options button:hover:not(:disabled) { background: light-dark(#e6e6e3, #2f342c); } .answer-options button.is-other { background: none; color: var(--muted); } .answer-options button:disabled { opacity: .6; cursor: default; }
 .task-card { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: light-dark(#f1f7e9, #263019); } .task-card ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .task-card li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.5; } .task-card li small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; } .task-card li[data-failed] small { color: var(--field-danger); }
+.task-body, .task-line > span:first-child { min-width: 0; overflow-wrap: anywhere; } .task-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.task-tools { display: flex; flex: none; align-items: center; gap: 4px; margin-block: -8px; } .task-tools .text-button { min-height: 40px; } .task-tools .icon-button { width: 36px; height: 40px; border: 0; background: none; color: var(--muted); }
+.task-change { display: grid; gap: 6px; margin: 8px 0 0; } .task-change div { padding: 9px 12px; border-radius: 12px; background: light-dark(#ffffff99, #00000026); } .task-change [data-new] { background: light-dark(#ffffff, #1a2113); }
+.task-change dt { color: var(--muted); font-size: 12.5px; font-weight: 400; } .task-change dd { margin: 1px 0 0; font-size: 14px; font-weight: 400; line-height: 1.55; white-space: pre-wrap; } .task-change div:not([data-new]) dd { color: var(--muted); }
+.task-edit { display: grid; gap: 6px; margin-top: 10px; font-weight: 400; } .task-edit label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; } .task-edit > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.task-edit :is(input:not([type="checkbox"]), textarea) { width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1px solid var(--field-line); border-radius: 12px; background: var(--field-bg); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.5; } .task-edit textarea { resize: vertical; }
+.task-edit.is-record { gap: 10px; } .task-edit .task-now { display: flex; align-items: center; gap: 9px; min-height: 40px; color: var(--ink); font-size: 14px; }
+.next-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .next-links .button { min-height: 42px; }
 .task-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: light-dark(#d8e9c3, #3a5222); color: light-dark(#2b4a10, #d5efb1); font-size: 13px; font-weight: 600; } .task-card li[data-done] .task-mark { background: var(--green); color: light-dark(#fff, #10160c); }
 .task-actions { display: flex; align-items: center; gap: 14px; margin-top: 14px; } .task-actions .button { min-height: 42px; }
 .guide-panel .task-status, .task-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 10px 0 0; color: var(--muted); font-size: 13.5px; } .task-status:empty { display: none; } .task-status .text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }

@@ -7,7 +7,7 @@ import type { ContextChoice } from "@/lib/assistant/context";
 import { groupChats, titleFor, type ChatMessage } from "@/lib/assistant/chat-store";
 import type { ChatDetail, ChatSummary } from "@/lib/assistant/chats";
 import { AppIcon, type IconName } from "./app-icons";
-import { FoundJobs, Options, Reply, TaskCard, freshTask, type TaskState } from "./assistant-parts";
+import { FoundJobs, NextLinks, Options, Reply, TaskCard, freshTask, type TaskState } from "./assistant-parts";
 import { Clover } from "./clover";
 
 const STARTERS: { text: string; hint: string; icon: IconName }[] = [
@@ -17,7 +17,7 @@ const STARTERS: { text: string; hint: string; icon: IconName }[] = [
   { text: "Which of my skills should I prove first?", hint: "The checks that help you most", icon: "checks" }
 ];
 const CONTEXT_LABELS: Record<keyof ContextChoice, { label: string; detail: string }> = {
-  profile: { label: "Profile & skills", detail: "Headline, about you, skills and their trust badges" },
+  profile: { label: "Profile & skills", detail: "Headline, about you, featured project, skills and their trust badges" },
   history: { label: "Work & education", detail: "Your jobs and degrees with dates" },
   careers: { label: "Career matches", detail: "Your three closest careers, scores and next critical topics" },
   jobs: { label: "Saved jobs", detail: "Jobs in your tracker, their status and the skills they ask for" }
@@ -285,6 +285,7 @@ export function CareerAssistant({ service, firstName = "", initialChats, initial
               {message.role === "assistant" ? <Reply text={message.content} /> : <p>{message.content}</p>}
               {message.jobs && <FoundJobs jobs={message.jobs} saved={savedJobs} onSaved={(job, state) => setSavedJobs(now => { const copy = { ...now }; if (state) copy[job] = state; else delete copy[job]; return copy; })} />}
               {message.proposals && <TaskCard proposals={message.proposals} state={tasks[`${activeId}-${i}`] ?? freshTask(message.proposals)} onState={state => setTasks(now => ({ ...now, [`${activeId}-${i}`]: state }))} />}
+              {message.links && <NextLinks links={message.links} />}
               {message.options && i === messages.length - 1 && <Options options={message.options} disabled={busy} onPick={option => void send(option.text, { answerId: option.id })} onAi={() => void send(messages[i - 1].content, { direct: "ai" }, true)} />}
               {message.role === "assistant" && <div className="chat-actions"><CopyButton text={withoutCitations(message.content)} /></div>}
             </div>

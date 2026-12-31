@@ -40,6 +40,13 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
         demo: job.isFictional, applyUrl: job.applyUrl ?? job.sourceUrl, open: isCurrentListing(job), trackerStatus: saved.data?.status ?? null
       };
     },
+    async employerPageOnly(id) {
+      const job = await tracker.job!(id);
+      if (!job) return false;
+      const { data, error } = await client.from("job_sources").select("tier").eq("source", job.source).maybeSingle();
+      if (error) throw new Error("Job sources unavailable");
+      return data?.tier === 3;
+    },
     async applicant() {
       const [{ candidate }, history, languages, snapshot, about] = await Promise.all([
         readCandidate(client, userId), historyAccess(client, userId).readAll(),

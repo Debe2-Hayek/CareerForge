@@ -54,4 +54,4 @@ The agent still does the work: it checks the job, writes, verifies every sentenc
 Do not change these passages: they are planned work. The list is kept in `PROJECT_AUDIT.md`.
 
 - Phone app, and the token sign-in it needs (13, 17).
-- Admin: manage jobs, skills and careers, statistics, and one log of all admin actions (FR-A.1 to FR-A.5).
+- Admin: manage skills, careers, courses and levels (FR-A.2). Jobs, sources, statistics and the action log are built (`ADMIN.md`).

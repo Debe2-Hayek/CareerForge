@@ -71,6 +71,7 @@ export const blockedReasons = {
   in_progress: "This application is being sent right now. Wait half a minute and look again.",
   closed: "This job is no longer open.",
   not_practice: "Only practice jobs can be sent from CareerForge. For a real job, apply on the employer's own page.",
+  sending_off: "Sending from CareerForge is switched off right now. Your prepared text is saved, so you can use it yourself.",
   not_approved: "Approve this application first.",
   consent: "Allow sending in Your rules first.",
   excluded: "This company is on your list of companies to leave out.",

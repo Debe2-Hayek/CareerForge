@@ -14,6 +14,17 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Admin pages: jobs, sources, statistics and an action log
+- **What:** an admin can add a real opening or a practice job, edit, hide or delete it, and hide a bad imported job. They can switch a job source off, see how CareerForge is used, and read every admin action.
+- **Why:** the report requires it (FR-A.1, FR-A.3 to FR-A.5). Before this, a wrong or unsafe job could only be removed in the database.
+- **Safe:** the API and the database both check the role. A job that a student saved cannot be deleted, only hidden. Statistics never show names.
+- **Where:** sign in as admin; the four pages are in the menu.
+- **How to try it:** Jobs, "Add a job", paste a description. The skills found in it are offered as buttons.
+- **Also fixed:** list boxes were empty for a moment while a page loaded, on every page.
+- **Details:** [ADMIN.md](ADMIN.md).
+- **Remember:** needs a live database step. Managing skills and careers comes next.
+- **Status:** Ready.
+
 ## The robot is now a chat that explains everything and does small tasks
 - **What:** the robot answers in a small chat on every page. "Explain this page" tells what each part is for, and "Show me" goes there and puts a bright ring around it. It can also find jobs, show missing skills, add a skill, start a roadmap, mark a topic or save a job.
 - **Safe:** nothing changes before you press Confirm, and Undo takes it back. It never applies, publishes, deletes or gives a Verified badge.
@@ -22,7 +33,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Also fixed:** the profile and roadmap pages show a change made elsewhere at once, and never lose unsaved edits because of it.
 - **Details:** [GUIDE.md](GUIDE.md).
 - **Tested:** also with the real AI, 40 made-up student questions; the mistakes it showed are fixed.
-- **Status:** Ready.
+- **Status:** Live (PR #88, 31 December 2026).
 
 ## Earlier versions of your CV, and clean printing
 - **What:** CareerForge keeps earlier versions of the CV while a student works. They can open one, see what changed since, download it, restore it, name it or delete it. Marking a job as applied also keeps the CV of that moment.

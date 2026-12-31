@@ -72,6 +72,7 @@ read the same registry. Shared UI is not duplicated between modules.
 | Application insights | `/application-insights` | M7 / FR-7.8, 7.11 | Available: reply and interview counts, correctable days, chance-tested comparisons and next steps ([APPLICATION_INSIGHTS.md](APPLICATION_INSIGHTS.md)). |
 | Graduation simulator | `/graduation-simulator` | M8 / FR-8.1 | Available: prerequisite graph, failed or delayed courses and the effect on graduation. See [GRADUATION_SIMULATOR.md](GRADUATION_SIMULATOR.md). |
 | AI assistant | `/career-assistant` | M9 / FR-9.1 | Stretch: owner-scoped context, grounded conversations and service limits. |
+| Guide robot | Every signed-in student page | M9 / FR-9.1 | Available: explains every page, points at the exact place, answers site questions without AI, and does small tasks after Confirm, with Undo ([GUIDE.md](GUIDE.md)). |
 | Admin dashboard | Reserved `/admin` | Admin / FR-A.1–A.5 | Not implemented: role-restricted job CRUD, skill/career/course taxonomy, source tiers, real platform statistics and audited actions. |
 | Feature directory | `/features` | Navigation, owner design request | Available: grouped tools, truthful status and direct destinations. |
 

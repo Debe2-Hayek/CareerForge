@@ -87,10 +87,11 @@ try {
   stage = "explain this page, ask, hide and bring back";
   const m = await open("/skill-checks");
   await robot(m.page).click();
-  await expect(m.page.getByRole("button", { name: /Show me around/ })).toBeFocused();
-  await m.page.getByRole("button", { name: /Explain this page/ }).click();
-  await expect(m.page.getByRole("dialog", { name: "Skill checks" })).toContainText("Choose the skill you know best");
+  const panel = m.page.getByRole("dialog", { name: "Guide" });
+  await expect(panel.getByLabel("Your message")).toBeFocused();
+  await expect(panel.getByRole("button", { name: /Show me around/ })).toBeVisible();
   await m.page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
   await expect(robot(m.page)).toBeFocused();
   await robot(m.page).click();
   await m.page.getByRole("button", { name: "Hide the guide" }).click();
@@ -101,13 +102,11 @@ try {
   await expect(async () => { await m.page.keyboard.press("Control+k"); await expect(m.page.getByRole("combobox")).toBeFocused({ timeout: 1000 }); }).toPass();
   await m.page.keyboard.type("guide");
   await m.page.getByRole("option", { name: /Open the guide/ }).click();
-  await m.page.getByRole("link", { name: /Ask a question/ }).click();
-  await at(m.page, "/career-assistant");
+  await panel.getByRole("button", { name: /Explain this page/ }).click();
+  await expect(panel).toContainText("Choose the skill you know best", { timeout: 20000 });
+  await m.page.goto("/career-assistant");
   await expect(m.page.getByRole("heading").first()).toBeVisible();
   await expect(robot(m.page)).toHaveCount(0);
-  await m.page.goto("/workshops");
-  await robot(m.page).click();
-  await expect(m.page.getByRole("button", { name: /Explain this page/ })).toHaveCount(0);
   await m.context.close();
 
   stage = "still when the motion switch is off, and when the device asks for less motion";

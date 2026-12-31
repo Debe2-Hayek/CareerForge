@@ -1,15 +1,27 @@
 // Links and citations in the assistant's answers. Browser-safe: no search index is loaded here.
 
+import { helpParts, pageOfPart } from "../help/pages";
+
 /** CareerForge pages the assistant may point to; only these become links. */
 export const ASSISTANT_PAGES: Record<string, string> = {
   "/dashboard": "Overview", "/account": "My profile", "/account/verification": "Verify your profile", "/account/history": "Education & experience",
   "/account/projects": "Project interviews", "/skill-checks": "Skill checks", "/career-analysis": "Career analysis",
   "/cv-analysis": "CV analysis", "/learning-roadmap": "Learning roadmap", "/jobs": "Find opportunities",
-  "/documents": "CV & Portfolio", "/applications": "Applications", "/workshops": "Workshops"
+  "/documents": "CV & Portfolio", "/applications": "Applications", "/workshops": "Workshops",
+  "/academic-planner": "Academic planner", "/graduation-simulator": "Graduation simulator", "/learning-roadmap/projects": "Project ideas", "/learning-roadmap/courses": "Free courses",
+  "/documents/versions": "CV versions", "/application-agent": "Application agent", "/application-insights": "Application insights", "/account/certificates": "Workshops & certificates",
+  "/account/data": "Your data", "/account/delete": "Delete your account", "/career-assistant": "AI assistant", "/features": "All features", "/privacy": "Privacy", "/forgot-password": "Reset your password"
 };
 
+/** "/skill-checks?show=check-list" points at one part of a page: the robot goes there and highlights it. */
+export const showHref = (partId: string) => `${pageOfPart(partId)}?show=${partId}`;
+export function shownPart(href: string): string | null {
+  const id = /\?show=([a-z-]+)$/.exec(href)?.[1];
+  return id && helpParts.has(id) && href === showHref(id) ? id : null;
+}
+
 /** An address inside CareerForge that an answer may link to. */
-export const isAssistantHref = (href: string) => Object.hasOwn(ASSISTANT_PAGES, href) || /^\/learning-roadmap\/[a-z0-9-]+(\?(topic|project)=[a-z0-9-]+)?$/.test(href);
+export const isAssistantHref = (href: string) => Object.hasOwn(ASSISTANT_PAGES, href) || shownPart(href) !== null || /^\/learning-roadmap\/[a-z0-9-]+(\?(topic|project)=[a-z0-9-]+)?$/.test(href);
 
 const CITATION = /\[([^[\]\n]{1,160})\]\((\/[^()\s]{1,200})\)/g;
 const MAX_CITATIONS = 12;
@@ -40,7 +52,7 @@ export type Source = { title: string; href: string };
 /** The different sources of a saved or new answer, in order of first use. */
 export function sourcesOf(answer: string): Source[] {
   const found = new Map<string, Source>();
-  for (const [, title, href] of answer.matchAll(CITATION)) if (isAssistantHref(href) && !found.has(href)) found.set(href, { title, href });
+  for (const [, title, href] of answer.matchAll(CITATION)) if (isAssistantHref(href) && !shownPart(href) && !found.has(href)) found.set(href, { title, href });
   return [...found.values()];
 }
 /** The answer's words only, for copying and for sending earlier turns back to the AI. */

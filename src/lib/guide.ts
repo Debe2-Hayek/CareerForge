@@ -1,10 +1,9 @@
 /**
  * The guide's words and rules. Every text is fixed and was approved by the owner: the tour is not written by an AI, so it
- * cannot describe a button that does not exist. The same texts are searched by the AI assistant (lib/assistant/knowledge.ts).
+ * cannot describe a button that does not exist. What each page is for is in lib/help/pages.ts.
  * A stop points at the first visible element that matches `target`; without one the card is shown in the middle.
  */
 export type Stop = { href: string; title: string; text: string; target: string };
-export type PageHelp = { name: string; about: string; start: string; tip: string };
 
 export const intro = { title: "Hi, I'm your guide", text: "I'll show you the six main pages. It takes about two minutes, and you can stop any time." };
 export const outro = { title: "You're ready", text: "Start with your profile, because everything else uses it. I'm here in the corner if you need me." };
@@ -18,17 +17,6 @@ export const stops: Stop[] = [
 ];
 /** The tour is the welcome, the stops, and the goodbye. */
 export const LAST_STEP = stops.length + 1;
-
-const about = (href: string) => stops.find(stop => stop.href === href)!.text;
-export const pageHelp: Record<string, PageHelp> = {
-  "/dashboard": { name: "Overview", about: "See your progress and next steps at a glance.", start: "Do the \"Next step\" at the top.", tip: "Come back here whenever you're not sure what to do." },
-  "/account": { name: "My profile", about: about("/account"), start: "List three or more skills you've really used.", tip: "Send proof, such as a diploma, to have it reviewed." },
-  "/career-analysis": { name: "Career analysis", about: about("/career-analysis"), start: "Open your closest career and look at the Critical gaps.", tip: "\"Explain with AI\" puts the result in plain words." },
-  "/learning-roadmap": { name: "Learning roadmap", about: about("/learning-roadmap"), start: "Choose a career, or start from a job you like.", tip: "Each roadmap has projects you can add to your portfolio." },
-  "/skill-checks": { name: "Skill checks", about: about("/skill-checks"), start: "Choose the skill you know best. There's no time limit.", tip: "Not ready? Open the skill's free roadmap first." },
-  "/documents": { name: "CV & Portfolio", about: about("/documents"), start: "Replace the example notes with your own.", tip: "Read it before you share it, because AI can make mistakes." },
-  "/jobs": { name: "Find opportunities", about: about("/jobs"), start: "Search for a job title and look for \"Strong match\".", tip: "Save jobs you like so you can compare them later." }
-};
 
 export type Box = { left: number; top: number; width: number; height: number };
 type Size = { width: number; height: number };

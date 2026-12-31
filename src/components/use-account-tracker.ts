@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { onSavedChange } from "./unsaved-profile-guard";
 import type { TrackerData, TrackerEntry } from "@/lib/tracker/schemas";
 
 /** A change that did not go through stays on screen long enough to read. */
@@ -35,9 +36,10 @@ export function useAccountTracker(initial: TrackerData | undefined) {
     if (!enabled) return;
     const focus = () => { if (!document.hidden) void refresh(); };
     const invalidate = () => { generation.current++; };
+    const stop = onSavedChange(change => { if (change.kind === "jobs") void refresh(); });
     window.addEventListener("focus", focus);
     document.addEventListener("visibilitychange", focus);
-    return () => { window.removeEventListener("focus", focus); document.removeEventListener("visibilitychange", focus); invalidate(); };
+    return () => { stop(); window.removeEventListener("focus", focus); document.removeEventListener("visibilitychange", focus); invalidate(); };
   }, [enabled, refresh]);
 
   async function mutate(id: string, status?: TrackerEntry["status"]) {

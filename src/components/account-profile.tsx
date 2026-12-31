@@ -5,9 +5,9 @@ import { AppIcon, Tick } from "./app-icons";
 import { AppShell } from "./app-shell";
 import { ProfileCVStart } from "./profile-cv-start";
 import { ProfileOverview } from "./profile-overview";
-import { useUnsavedProfileGuard } from "./unsaved-profile-guard";
+import { onSavedChange, useUnsavedProfileGuard } from "./unsaved-profile-guard";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { profileSchema, type AccountProfile } from "@/lib/account/schemas";
 import { profileStrength, type StrengthCounts } from "@/lib/profile-strength";
 import type { ClaimStatus } from "@/lib/claims/model";
@@ -72,6 +72,8 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
   const [dirty, setDirty] = useState(false);
   useUnsavedProfileGuard(dirty);
   const [profile, setProfile] = useState(initialProfile);
+  // A skill added in the robot's chat shows here at once.
+  useEffect(() => onSavedChange(change => { if (change.kind === "profile") setProfile(change.profile); }), []);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");

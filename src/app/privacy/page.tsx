@@ -87,7 +87,7 @@ export default function PrivacyPage() {
             <p>AI tools send text to OpenRouter, a service in the United States, which passes it to a DeepSeek model. We ask OpenRouter to use only hosts that do not store or train on the data. That is their promise, and we cannot check it ourselves.</p>
             <ul>
               <li><b>CV reading:</b> the text of your CV, after you agree. The file itself is not kept.</li>
-              <li><b>Assistant:</b> your messages, and the parts of your profile you tick under the message box.</li>
+              <li><b>Assistant and guide robot:</b> the messages of that chat, the name and help text of the page you have open, and the parts of your profile you allow under the message box. Questions about the site itself are answered without AI.</li>
               <li><b>Letters, CV writing and explanations:</b> the job or career, and the profile facts needed for it.</li>
               <li><b>Project interviews:</b> code from the public project you linked, and your answers.</li>
             </ul>

@@ -1,7 +1,7 @@
 import { ALIASES } from "@/data/skill-relations";
 import { claimStatusInfo } from "@/lib/claims/model";
 import { features } from "@/lib/features";
-import { pageHelp } from "@/lib/guide";
+import { helpPages } from "@/lib/help/pages";
 import { roadmaps } from "@/lib/roadmaps/catalog";
 import { isAssistantHref } from "./citations";
 import { sharedEmbeddings, similarity, type Embed } from "./embeddings";
@@ -64,7 +64,7 @@ const ALSO: [RegExp, string][] = [
 ];
 
 /** The guide's words about a page. They are measured on their own, because one average of two texts is close to neither. */
-const helpFor = (href: string) => { const help = Object.hasOwn(pageHelp, href) ? pageHelp[href] : null; return help && `${help.about} ${help.start} ${help.tip}`; };
+const helpFor = (href: string) => { const help = Object.hasOwn(helpPages, href) ? helpPages[href] : null; return help && `${help.about} ${help.start} ${help.tip}`; };
 
 function passages(): Passage[] {
   const out: Passage[] = [];

@@ -14,6 +14,16 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Admin pages: careers, skills and free courses
+- **What:** an admin can add a career such as Accountant, and open jobs suggest its skills. They can also change how important a topic is, hide a career, add a skill or spelling, and add or hide free courses.
+- **Why:** the report requires it (FR-A.2). All 39 careers were about technology, while the jobs cover 17 fields, so an accounting or nursing student found nothing in Career analysis.
+- **Safe:** the API and the database both check the role, and every change is in the action log. A built-in career can always be put back to its standard.
+- **Where:** sign in as admin, "Careers & skills" in the menu.
+- **How to try it:** "Add a career", write the job title "accountant", press "Look in the jobs", then "Add the most asked for".
+- **Details:** [ADMIN.md](ADMIN.md).
+- **Remember:** needs a live database step. After that, add the careers your students want.
+- **Status:** Ready.
+
 ## Admin pages: jobs, sources, statistics and an action log
 - **What:** an admin can add a real opening or a practice job, edit, hide or delete it, and hide a bad imported job. They can switch a job source off, see how CareerForge is used, and read every admin action.
 - **Why:** the report requires it (FR-A.1, FR-A.3 to FR-A.5). Before this, a wrong or unsafe job could only be removed in the database.
@@ -22,8 +32,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How to try it:** Jobs, "Add a job", paste a description. The skills found in it are offered as buttons.
 - **Also fixed:** list boxes were empty for a moment while a page loaded, on every page.
 - **Details:** [ADMIN.md](ADMIN.md).
-- **Remember:** needs a live database step. Managing skills and careers comes next.
-- **Status:** Ready.
+- **Status:** Live (PR #89, 31 December 2026).
 
 ## The robot is now a chat that explains everything and does small tasks
 - **What:** the robot answers in a small chat on every page. "Explain this page" tells what each part is for, and "Show me" goes there and puts a bright ring around it. It can also find jobs, show missing skills, add a skill, start a roadmap, mark a topic or save a job.

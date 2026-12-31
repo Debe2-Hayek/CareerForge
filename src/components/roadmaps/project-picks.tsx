@@ -34,7 +34,7 @@ function Pick({ pick, careerId }: { pick: ProjectPick; careerId: string }) {
     <p>{project.summary}</p>
     <p className={styles.pickReason}>{pickReason(gaps)}</p>
     <ul className={styles.gapTags} aria-label={`Gaps ${project.title} practises`}>
-      {gaps.map(gap => <li key={gap.id}><Link href={gap.href} data-priority={gap.priority}>{gap.title}<span className="sr-only"> ({gap.priority})</span></Link></li>)}
+      {gaps.map(gap => <li key={gap.id}><Link href={gap.href ?? `/career-analysis?career=${careerId}`} data-priority={gap.priority}>{gap.title}<span className="sr-only"> ({gap.priority})</span></Link></li>)}
     </ul>
     <Link className="button soft" href={`/learning-roadmap/${roadmap.id}?project=${project.id}`}>{pick.building ? "Continue" : "See the brief"}<span className="sr-only">: {project.title}</span></Link>
   </article>;

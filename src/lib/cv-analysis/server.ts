@@ -8,6 +8,7 @@ import { catalogJob, jobColumns } from "../tracker/schemas";
 import { trackerAccess } from "../tracker/server";
 import { profileFromRow } from "../account/schemas";
 import type { CatalogJob } from "../tracker/schemas";
+import { readTaxonomy } from "../taxonomy/server";
 import type { CandidateInput, JobInput } from "./score";
 
 export type AnalysisJob = JobInput & { id: string | null; source: string; location: string };
@@ -24,7 +25,8 @@ export async function readCandidate(client: SupabaseClient, userId: string): Pro
   const [history, items, catalog] = await Promise.all([
     historyAccess(client, userId).readAll(),
     readClaimsOverview(client, userId, profile.skills),
-    client.rpc("skill_check_catalog")
+    client.rpc("skill_check_catalog"),
+    readTaxonomy(client).catch(() => null)
   ]);
   const statusOf = new Map(items.filter(item => item.kind === "skill").map(item => [item.title.toLowerCase(), item.status]));
   const checkable = catalog.error ? [] : z.array(z.object({ skill: z.string() }).loose()).catch([]).parse(catalog.data ?? []).map(bank => bank.skill);

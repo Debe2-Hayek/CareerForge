@@ -107,3 +107,21 @@
   .log ol > li { grid-template-columns: 40px minmax(0, 1fr); } .log time { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .switch span, .switch span::after { transition: none; } }
+
+/* Careers, skills and courses */
+.job h3 { margin: 0; font-size: 16.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .job h3 a { color: inherit; text-decoration: none; } .job h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.under { margin: 28px 0 12px; font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+.ranked { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ranked li { display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; align-items: center; gap: 10px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: 14px; background: var(--inset); font-size: 15px; }
+.ranked li > span:first-child { overflow-wrap: anywhere; line-height: 1.4; } .ranked small { display: block; color: var(--muted); font-size: 13.5px; }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; } .icon:hover { background: var(--raised); color: var(--ink); }
+.addLine { display: flex; gap: 8px; } .addLine input { flex: 1; min-width: 0; }
+.topics { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; } .topics legend { margin-bottom: 10px; padding: 0; font-size: 15px; font-weight: 600; } .topics li { padding-right: 6px; }
+.jobsAsk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; padding: 18px 20px; border-radius: 18px; background: var(--inset); }
+.jobsAsk p { margin: 0; font-size: 15px; line-height: 1.5; } .jobsAsk .hint { font-size: 14px; } .jobsAsk .found, .jobsAsk .wrong { grid-column: 1 / -1; }
+.jobsAsk .found button { background: var(--plane); } .found small { color: var(--muted); font-size: 13px; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; font-size: 14.5px; }
+.more { grid-column: 1 / -1; } .more .form { padding: 16px 0 0; background: none; }
+.more summary, .all summary { width: fit-content; padding: 8px 0; color: var(--muted); font-size: 14.5px; cursor: pointer; } .more summary:hover, .all summary:hover { color: var(--ink); }
+.all { margin-top: 24px; } .all p { max-width: 90ch; color: var(--muted); font-size: 15px; line-height: 1.7; }
+@media (max-width: 760px) { .ranked li { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 6px 6px 14px; } .ranked li > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; } .topics li { padding-right: 6px; } .jobsAsk { grid-template-columns: minmax(0, 1fr); } .jobsAsk > button { justify-self: start; } }

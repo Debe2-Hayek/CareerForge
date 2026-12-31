@@ -47,6 +47,7 @@ The agent still does the work: it checks the job, writes, verifies every sentenc
 | 3.3, 5.8 | Graduation simulator is a stretch goal | Built (`GRADUATION_SIMULATOR.md`) |
 | 3.3, 5.9 | AI assistant is a stretch goal | Built, answers with sources (`ASSISTANT.md`). It also explains every page and does small tasks after the student confirms, with Undo (`GUIDE.md`) |
 | 5.6, FR-6.6 | Versioned copies of the CV | Also says in plain words what changed, can restore and undo, and shows which CV was current for each application (`CV_VERSIONS.md`) |
+| FR-A.2 | Admins manage experience levels | Admins manage careers, skills and free courses, and open jobs suggest a career's skills. The five experience levels are fixed, because matching depends on their order (`ADMIN.md`) |
 | New | Not mentioned | Skill checks, reviewed proof with trust badges, project interviews, workshops with certificates, account export and deletion |
 
 ## 4. Not yet as the report says
@@ -54,4 +55,3 @@ The agent still does the work: it checks the job, writes, verifies every sentenc
 Do not change these passages: they are planned work. The list is kept in `PROJECT_AUDIT.md`.
 
 - Phone app, and the token sign-in it needs (13, 17).
-- Admin: manage skills, careers, courses and levels (FR-A.2). Jobs, sources, statistics and the action log are built (`ADMIN.md`).

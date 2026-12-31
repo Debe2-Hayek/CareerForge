@@ -29,7 +29,9 @@ export type TaskTools = {
   jobs(filters: JobFilters): Promise<{ page: JobPage; seeker: Seeker | null }>;
   savedJobs(): Promise<{ id: string; title: string; company: string }[]>;
   job(id: string): Promise<{ id: string; title: string; company: string } | null>;
-  gaps(careerId: string | null): Promise<{ id: string; title: string; score: number; gaps: { title: string; href: string }[] }>;
+  gaps(careerId: string | null): Promise<{ id: string; title: string; score: number; roadmap?: boolean; gaps: { title: string; href: string | null }[] }>;
+  /** A career an admin added ("Accountant"), which has no roadmap to find it by. */
+  addedCareer?(name: string): Promise<string | null>;
   compare(jobId: string): Promise<Analysis | null>;
   nextStep(): Promise<JourneyAction | null>;
   /** Roadmaps the person started, most recent first, and the topic states of each. */
@@ -175,15 +177,17 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
     case "missing_skills": {
       let careerId: string | null = null;
       if (task.career) {
-        const found = findRoadmap(task.career);
+        const added = await tools.addedCareer?.(task.career) ?? null, found = added ? null : findRoadmap(task.career);
         if (Array.isArray(found)) return { reply: `Which one do you mean: ${quote(found.map(item => item.title))}?` };
-        if (!found) return { reply: "" }; // Not a career of ours ("a chef"): the AI can still help.
-        if (found.kind !== "role") return { reply: `I have no career called "${clean(task.career).slice(0, 60)}". /career-analysis has the full list under "Any career".` };
-        careerId = found.id;
+        if (!found && !added) return { reply: "" }; // Not a career of ours ("a chef"): the AI can still help.
+        if (found && found.kind !== "role") return { reply: `I have no career called "${clean(task.career).slice(0, 60)}". /career-analysis has the full list under "Any career".` };
+        careerId = added ?? found!.id;
       }
-      const { title, score, gaps } = await tools.gaps(careerId);
+      const { id, title, score, roadmap = true, gaps } = await tools.gaps(careerId);
+      // An admin took this career off the list; the answer above is about another one.
+      if (careerId && id !== careerId) return { reply: "That career is not on the list right now. /career-analysis has all of them under \"Any career\"." };
       if (!gaps.length) return { reply: `For ${title} you are at ${score}%, and no important topic is missing. The best next step is proof: see /skill-checks.` };
-      return { reply: `${careerId ? `For ${title}` : `Your closest career is ${title}, and there`} you are at ${score}%. Learn these first, in this order:\n${gaps.slice(0, 5).map((gap, i) => `${i + 1}. ${gap.title}`).join("\n")}\nThe full list is on /career-analysis. If you want, say "start the ${title} roadmap".` };
+      return { reply: `${careerId ? `For ${title}` : `Your closest career is ${title}, and there`} you are at ${score}%. Learn these first, in this order:\n${gaps.slice(0, 5).map((gap, i) => `${i + 1}. ${gap.title}`).join("\n")}\nThe full list is on /career-analysis.${roadmap ? ` If you want, say "start the ${title} roadmap".` : ""}` };
     }
     case "compare_job": {
       const saved = await tools.savedJobs(), wanted = plain(task.job).split(" ").filter(word => word.length > 1 && !/^(?:job|role|the|at|for|saved|my|position|description)$/.test(word));

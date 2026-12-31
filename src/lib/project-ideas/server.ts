@@ -1,7 +1,7 @@
 import "server-only";
-import { analyseCareers, careerIds } from "@/lib/career-analysis/server";
+import { readTaxonomy } from "@/lib/taxonomy/server";
+import { analyseCareers } from "@/lib/career-analysis/server";
 import type { LearningAccount } from "@/lib/learning/page-data";
-import { roleRoadmaps } from "@/lib/roadmaps/catalog";
 import { chooseCareer, planProjects, type ProjectPlan, type TargetReason } from "./recommend";
 
 export type ProjectPicksView = {
@@ -12,9 +12,10 @@ export type ProjectPicksView = {
 };
 
 export async function readProjectPicks(account: Extract<LearningAccount, { status: "ready" }>, requested: string | undefined): Promise<ProjectPicksView> {
-  const careers = roleRoadmaps.map(({ id, title }) => ({ id, title })).sort((a, b) => a.title.localeCompare(b.title));
-  const chosen = chooseCareer(requested, account.snapshot, careerIds);
-  const { ranked, detail } = await analyseCareers(account.client, account.userId, account.profile, account.snapshot, chosen?.id ?? null);
+  const visible = (await readTaxonomy(account.client)).careers.filter(career => career.roadmap);
+  const careers = visible.map(({ id, title }) => ({ id, title })).sort((a, b) => a.title.localeCompare(b.title));
+  const chosen = chooseCareer(requested, account.snapshot, new Set(visible.map(career => career.id)));
+  const { ranked, detail } = await analyseCareers(account.client, account.userId, account.profile, account.snapshot, chosen?.id ?? null, true);
   if (!chosen && !(ranked[0].score > 0)) return { careers, target: null, plan: null };
   return {
     careers,

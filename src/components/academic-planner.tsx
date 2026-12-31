@@ -159,7 +159,7 @@ export function AcademicPlanner({ plan, courses, progress, career, careers, next
           {waitsFor.length > 0 && <p className={styles.wait}>First pass {waitsFor.join(", ")}.</p>}
         </li>)}</ol> : <p className={styles.note}>{progress.planned || progress.repeats.length ? `None of your remaining courses teaches a missing skill for ${career.title}. Check "What it teaches" in each course, or close the gaps below with free roadmaps.` : "Add the courses you still have to take, and the most useful ones appear here."}</p>}
         {next.closedByCourses > 0 && <p className={styles.note}>Courses you passed or are taking already cover {next.closedByCourses} of {next.gaps} missing topics.</p>}
-        {next.uncovered.length > 0 && <div className={styles.uncovered}><h3>Critical topics no course in your plan teaches</h3><ul className={styles.chips}>{next.uncovered.slice(0, 8).map(item => <li key={item.title}><Link href={item.href}>{item.title}</Link></li>)}</ul>{next.uncovered.length > 8 && <p className={styles.note}>And {next.uncovered.length - 8} more in <Link href={`/career-analysis?career=${career.id}`}>Career analysis</Link>.</p>}</div>}
+        {next.uncovered.length > 0 && <div className={styles.uncovered}><h3>Critical topics no course in your plan teaches</h3><ul className={styles.chips}>{next.uncovered.slice(0, 8).map(item => <li key={item.title}>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</li>)}</ul>{next.uncovered.length > 8 && <p className={styles.note}>And {next.uncovered.length - 8} more in <Link href={`/career-analysis?career=${career.id}`}>Career analysis</Link>.</p>}</div>}
       </section>
 
       <section className={styles.card} aria-labelledby="courses-title">

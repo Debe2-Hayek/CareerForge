@@ -1,4 +1,6 @@
 // Pure text signals from job postings: safe to import in the browser and on the server.
+import { detectAdded } from "../added-skills";
+import { knownSkill } from "../skill-match";
 
 /**
  * Deterministic skill detection. Only names that appear as whole words in the
@@ -44,9 +46,13 @@ const vocabulary: [string, RegExp][] = ([
 /** The skills job listings ask for, in a stable order (used for suggestions while typing skills). */
 export const JOB_SKILLS: readonly string[] = vocabulary.map(([name]) => name);
 
+/** The usual name of a skill the code itself knows, from the job words or from the skill relations; null for any other. */
+export const builtInSkill = (name: string) => knownSkill(name) ?? JOB_SKILLS.find(skill => skill.toLowerCase() === name.trim().toLowerCase()) ?? null;
+
 export function detectSkills(...texts: string[]): string[] {
   const text = texts.join(" \n ").slice(0, 50_000);
-  return vocabulary.filter(([, pattern]) => pattern.test(text)).map(([name]) => name).slice(0, 25);
+  // What the code knows first, then what admins added.
+  return [...new Set([...vocabulary.filter(([, pattern]) => pattern.test(text)).map(([name]) => name), ...detectAdded(text)])].slice(0, 25);
 }
 
 /**

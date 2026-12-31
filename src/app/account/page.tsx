@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { readTaxonomy } from "@/lib/taxonomy/server";
 import { redirect } from "next/navigation";
 import { AccountProfileEditor, type DocumentsStatus, type ProfileTrust } from "@/components/account-profile";
 import { siteStatusSchema } from "@/lib/portfolio-site";
@@ -50,12 +51,12 @@ export default async function AccountPage() {
             provable: items.filter(item => item.kind === "skill" && item.checkAvailable).map(item => item.title)
           };
         } catch { trust = null; }
-        result = { profile, email: user.email ?? "your account", trust, documents: await documents };
+        result = { profile, email: user.email ?? "your account", trust, documents: await documents, moreSkills: (await readTaxonomy(client).catch(() => null))?.skills.map(skill => skill.name) ?? [] };
       }
     }
   } catch { result = { unavailable: true as const }; }
   if (adminHome) redirect("/admin");
   if (!result) redirect("/login");
   if ("unavailable" in result) return <main className="account-content"><div className="empty-state"><h1>Your account is temporarily unavailable.</h1><p>We could not load your private profile. Your data has not been replaced with a demo.</p><Link className="button primary" href="/account">Try again</Link><Link className="text-button" href="/login">Back to sign in</Link></div></main>;
-  return <AccountProfileEditor profile={result.profile} email={result.email} trust={result.trust} documents={result.documents} />;
+  return <AccountProfileEditor profile={result.profile} email={result.email} trust={result.trust} documents={result.documents} moreSkills={result.moreSkills} />;
 }

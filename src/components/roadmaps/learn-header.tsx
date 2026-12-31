@@ -14,13 +14,14 @@ const tabs: { id: LearnTab; label: string; href: string; count: number }[] = [
   { id: "courses", label: "Free courses", href: "/learning-roadmap/courses", count: openCourses.length }
 ];
 
-export function LearnHeader({ active, title, text }: { active: LearnTab; title: string; text: string }) {
+/** `courseCount`: the length of the list with the admins' changes, when the page has read it. */
+export function LearnHeader({ active, title, text, courseCount }: { active: LearnTab; title: string; text: string; courseCount?: number }) {
   return <header className={styles.hero}>
     <h1>{title}</h1>
     <p>{text}</p>
     <nav className={styles.tabs} aria-label="Learning sections">
       {tabs.map(tab => <Link key={tab.id} href={tab.href} aria-current={tab.id === active ? "page" : undefined}>
-        {tab.label} <span className={styles.tabCount}>{format(tab.count)}</span>
+        {tab.label} <span className={styles.tabCount}>{format(tab.id === "courses" ? courseCount ?? tab.count : tab.count)}</span>
       </Link>)}
     </nav>
   </header>;

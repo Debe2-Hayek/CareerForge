@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useDeferredValue, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { jobErrors, jobModesToChoose, jobTypesToChoose, type JobDraft } from "@/lib/admin/jobs";
 import { levelLabels, regionLabels } from "@/lib/jobs/display";
 import { fieldLabels } from "@/lib/jobs/fields";
+import { detectAdded, type AddedSkill } from "@/lib/added-skills";
 import { detectSkills } from "@/lib/jobs/text-signals";
 import { sameSkill } from "@/lib/skill-match";
-import { AppIcon } from "../app-icons";
 import { Choice } from "../ui/select";
 import { adminRequest } from "./request";
+import { Tags } from "./tags";
 import styles from "./admin.module.css";
 
 type Name = keyof JobDraft;
@@ -19,30 +20,8 @@ function Field({ name, label, hint, error, wide, children }: { name: Name; label
     {error ? <p className={styles.wrong} id={`job-${name}-help`}>{error}</p> : hint && <p className={styles.hint} id={`job-${name}-help`}>{hint}</p>}</div>;
 }
 
-/** Skills as tags. The ones found in the description wait below as suggestions. */
-function Skills({ value, found, onChange }: { value: string[]; found: string[]; onChange: (skills: string[]) => void }) {
-  const [text, setText] = useState("");
-  const add = (raw: string) => {
-    const next = [...value];
-    for (const skill of raw.split(/[,;\n]/).map(part => part.trim().replace(/\s+/g, " ")).filter(Boolean)) if (!next.some(item => item.toLowerCase() === skill.toLowerCase())) next.push(skill.slice(0, 60));
-    onChange(next); setText("");
-  };
-  const key = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(text); }
-    else if (event.key === "Backspace" && !text && value.length) { event.preventDefault(); onChange(value.slice(0, -1)); }
-  };
-  const left = found.filter(skill => !value.some(item => sameSkill(item, skill)));
-  return <>
-    <div className={styles.tags}>
-      {value.map(skill => <span key={skill}>{skill}<button type="button" aria-label={`Remove ${skill}`} onClick={() => onChange(value.filter(item => item !== skill))}><AppIcon name="close" size={13} /></button></span>)}
-      <input id="job-skills" value={text} autoComplete="off" placeholder={value.length ? "Add another" : "Type a skill, then Enter"} aria-describedby="job-skills-help" onChange={event => /[,;]/.test(event.target.value) ? add(event.target.value) : setText(event.target.value)} onKeyDown={key} onBlur={() => text.trim() && add(text)} />
-    </div>
-    {left.length > 0 && <div className={styles.found}><span>Found in the description:</span>{left.slice(0, 12).map(skill => <button key={skill} type="button" onClick={() => add(skill)}><AppIcon name="plus" size={14} />{skill}</button>)}{left.length > 1 && <button type="button" onClick={() => add(left.join(","))}>Add all</button>}</div>}
-  </>;
-}
-
 /** Adds a job, or edits one of ours. */
-export function JobForm({ id, initial, hidden = false, today }: { id: string | null; initial: JobDraft; hidden?: boolean; today: string }) {
+export function JobForm({ id, initial, hidden = false, today, added }: { /** Skills admins added to the list. */ added: AddedSkill[]; id: string | null; initial: JobDraft; hidden?: boolean; today: string }) {
   const router = useRouter(), form = useRef<HTMLFormElement>(null);
   const [job, setJob] = useState(initial);
   const [tried, setTried] = useState(false);
@@ -50,7 +29,7 @@ export function JobForm({ id, initial, hidden = false, today }: { id: string | n
   const [asking, setAsking] = useState(false);
   const [message, setMessage] = useState<{ bad: boolean; text: string } | null>(null);
   const errors = tried ? jobErrors(job) : {};
-  const text = useDeferredValue(`${job.title}. ${job.description}`), found = useMemo(() => detectSkills(text), [text]);
+  const text = useDeferredValue(`${job.title}. ${job.description}`), found = useMemo(() => [...new Set([...detectSkills(text), ...detectAdded(text, added)])], [text, added]);
   const set = <K extends Name>(name: K, value: JobDraft[K]) => { setJob(current => ({ ...current, [name]: value })); setMessage(null); };
   const input = (name: "title" | "company" | "location" | "salary" | "applyUrl" | "expiresAt", more: object = {}) => <input id={`job-${name}`} value={job[name]} onChange={event => set(name, event.target.value)} aria-invalid={errors[name] ? true : undefined} aria-describedby={`job-${name}-help`} autoComplete="off" {...more} />;
 
@@ -87,7 +66,7 @@ export function JobForm({ id, initial, hidden = false, today }: { id: string | n
     <Field name="level" label="Level" error={errors.level}><Choice id="job-level" value={job.level} onValueChange={value => set("level", value)} placeholder="Choose a level" options={Object.entries(levelLabels)} /></Field>
     <Field name="field" label="Field" error={errors.field}><Choice id="job-field" value={job.field} onValueChange={value => set("field", value)} placeholder="Choose a field" options={Object.entries(fieldLabels)} /></Field>
     <Field name="description" label="Description" wide error={errors.description} hint={`${job.description.trim().length.toLocaleString("en")} of 4,000 characters`}><textarea id="job-description" rows={8} maxLength={4000} value={job.description} onChange={event => set("description", event.target.value)} aria-invalid={errors.description ? true : undefined} aria-describedby="job-description-help" /></Field>
-    <Field name="skills" label="Skills it asks for" wide error={errors.skills} hint="Students are matched by these skills."><Skills value={job.skills} found={found} onChange={skills => set("skills", skills)} /></Field>
+    <Field name="skills" label="Skills it asks for" wide error={errors.skills} hint="Students are matched by these skills."><Tags id="job-skills" help="job-skills-help" one="skill" value={job.skills} found={found} same={sameSkill} onChange={skills => set("skills", skills)} /></Field>
     <Field name="salary" label="Salary (optional)" error={errors.salary} hint="As the employer wrote it">{input("salary", { maxLength: 120 })}</Field>
     {!job.practice && <><Field name="expiresAt" label="Last day to apply" error={errors.expiresAt} hint="The job closes by itself after this day.">{input("expiresAt", { type: "date", min: today })}</Field>
       <Field name="applyUrl" label="Link to the employer's page" wide error={errors.applyUrl} hint="Check that the page is open to everyone and still accepts applications.">{input("applyUrl", { type: "url", inputMode: "url", placeholder: "https://" })}</Field></>}

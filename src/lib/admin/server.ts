@@ -8,8 +8,10 @@ import { isCurrentListing } from "../jobs/display";
 import { jobMeaning } from "../jobs/ingest";
 import { companyStyle } from "../jobs/normalize";
 import { AdminError, type AdminAccess } from "./handlers";
+import type { TaxonomyAccess } from "./taxonomy-handlers";
 import { JOBS_PER_PAGE, searchTerm, type AdminJob, type JobDraft, type JobFields, type JobList } from "./jobs";
 import { logEntrySchema } from "./log";
+import { taxonomyAccess } from "./taxonomy-server";
 import type { JobSource, Tier } from "./sources";
 import { statisticsSchema } from "./statistics";
 
@@ -17,6 +19,7 @@ function refused(error: { code?: string; message?: string }): never {
   const says = error.message ?? "";
   if (error.code === "42501") throw new AdminError("FORBIDDEN", "Admins only.", 403);
   if (error.code === "P0002") throw new AdminError("NOT_FOUND", "This no longer exists. Reload the page.", 404);
+  if (error.code === "23505") throw new AdminError("TAKEN", "One of these words already belongs to another skill in the list.", 409);
   if (error.code === "23503") throw new AdminError("IN_USE", "A student saved this job or prepared an application for it, so it cannot be deleted. Hide it instead: they keep it, marked as closed.", 409);
   if (error.code === "55000") throw new AdminError("IMPORTED", "This job comes from an import, so the next import would undo the change. You can hide it.", 409);
   if (error.code === "22023" && says.includes("past")) throw new AdminError("INVALID_INPUT", "The last day to apply is in the past.", 400);
@@ -27,14 +30,14 @@ function refused(error: { code?: string; message?: string }): never {
 const endOfDay = (day: string) => new Date(`${day}T23:59:59+02:00`).toISOString();
 
 /** Null for anyone who is not an admin. The database functions check the role again. */
-export const authorizeAdmin = cache(async (): Promise<(AdminAccess & { client: SupabaseClient }) | null> => {
+export const authorizeAdmin = cache(async (): Promise<(AdminAccess & { client: SupabaseClient; taxonomy: TaxonomyAccess }) | null> => {
   const access = await authorizeReview();
   if (!access) return null;
   const { client, userId } = access;
   const call = async (name: string, values: object = {}) => { const { data, error } = await client.rpc(name, values); if (error) refused(error); return data; };
   const statistics = async () => statisticsSchema.parse(await call("admin_statistics"));
   return {
-    client, userId, statistics,
+    client, userId, statistics, taxonomy: taxonomyAccess(call),
     async saveJob(id, fields: JobFields) {
       const embed = sharedEmbeddings(), meaning = embed && `[${[...embed(jobMeaning(fields))].map(value => value.toFixed(4)).join(",")}]`;
       return z.string().parse(await call("save_admin_job", { p_id: id, p: { ...fields, ...companyStyle(fields.company), meaning, expiresAt: fields.practice ? null : endOfDay(fields.expiresAt), applyUrl: fields.practice ? null : new URL(fields.applyUrl).href } }));

@@ -1,3 +1,4 @@
+import { addedSkills } from "./added-skills";
 import { ALIASES, RELATED, SHOWS } from "../data/skill-relations";
 
 /**
@@ -10,13 +11,16 @@ export type SkillLink = { relation: "exact" | "shows" | "related"; via: string }
 const norm = (value: string) => value.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^\p{L}\p{N}+#./ ]+/gu, " ").replace(/\s+/g, " ").trim();
 const key = (value: string) => norm(value).replace(/[ .]/g, "");
 const canonicalByKey = new Map<string, string>();
-for (const name of [...Object.keys(SHOWS), ...Object.values(SHOWS).flat(), ...RELATED.flat()]) canonicalByKey.set(key(name), name);
+for (const name of [...Object.keys(SHOWS), ...Object.values(SHOWS).flat(), ...RELATED.flat(), ...Object.values(ALIASES)]) canonicalByKey.set(key(name), name);
 for (const [alias, name] of Object.entries(ALIASES)) canonicalByKey.set(key(alias), name);
 
 /** The usual name for a skill as people type it ("postgres" → "PostgreSQL"); unknown names stay as typed. */
 export function canonicalSkill(name: string): string {
-  return canonicalByKey.get(key(name)) ?? name.trim();
+  const wanted = key(name);
+  return canonicalByKey.get(wanted) ?? addedSkills().find(skill => key(skill.name) === wanted || skill.spellings.some(word => key(word) === wanted))?.name ?? name.trim();
 }
+/** Whether the code itself knows this skill, by name or by another spelling. */
+export const knownSkill = (name: string): string | null => canonicalByKey.get(key(name)) ?? null;
 export const sameSkill = (a: string, b: string) => key(canonicalSkill(a)) === key(canonicalSkill(b));
 
 /** Everything a skill demonstrates, following SHOWS transitively ("Next.js" → React → JavaScript). */

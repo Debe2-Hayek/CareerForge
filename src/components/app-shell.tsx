@@ -23,6 +23,7 @@ const ADMIN_LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/workshops", label: "Workshops & certificates", icon: "workshops" },
   { href: "/admin/jobs", label: "Jobs", icon: "jobs" },
   { href: "/admin/sources", label: "Job sources", icon: "share" },
+  { href: "/admin/careers", label: "Careers & skills", icon: "compass" },
   { href: "/admin/statistics", label: "Statistics", icon: "outcomes" },
   { href: "/admin/log", label: "Action log", icon: "clock" }
 ];
@@ -184,7 +185,7 @@ function SidebarNav({ mobile, pathname, items, privateAccount, applicationCount,
         return <div className="app-nav-group" key={group}><p className="app-nav-heading">{group}</p>{ready.map(item => <Link key={item.href} href={item.href} aria-label={item.label} aria-current={isActivePath(pathname, item.href) ? "page" : undefined} title={nativeTitle(item.label)} className={`app-nav-item ${isActivePath(pathname, item.href) ? "selected" : ""}`} onClick={onNavigate} {...tipProps(item.label)}><NavIcon name={item.icon} /><span className="app-nav-label">{item.label}</span>{item.href === "/applications" && applicationCount > 0 && <span className="app-nav-count">{applicationCount}</span>}</Link>)}</div>;
       })}
       {admin && <div className="app-nav-group app-nav-admin"><p className="app-nav-heading">Admin</p>{ADMIN_LINKS.map(item => <Link key={item.href} href={item.href} aria-label={item.label}
-        aria-current={(item.href === "/admin" ? pathname === "/admin" : isActivePath(pathname, item.href)) ? "page" : undefined} title={nativeTitle(item.label)} className={`app-nav-item ${(item.href === "/admin" ? pathname === "/admin" : isActivePath(pathname, item.href)) ? "selected" : ""}`} onClick={onNavigate}>
+        aria-current={(pathname === item.href || item.href !== "/admin" && pathname.startsWith(`${item.href}/`)) ? "page" : undefined} title={nativeTitle(item.label)} className={`app-nav-item ${(pathname === item.href || item.href !== "/admin" && pathname.startsWith(`${item.href}/`)) ? "selected" : ""}`} onClick={onNavigate}>
         <NavIcon name={item.icon} /><span className="app-nav-label">{item.label}</span></Link>)}
         <button type="button" className="app-nav-item app-nav-signout" onClick={() => void signOut()} aria-label="Sign out" title={nativeTitle("Sign out")}><NavIcon name="return" /><span className="app-nav-label">Sign out</span></button></div>}
       {!admin && soon.length > 0 && <div className={`app-nav-soon ${soonOpen ? "is-open" : ""}`}>

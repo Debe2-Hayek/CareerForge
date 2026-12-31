@@ -65,6 +65,9 @@ export const careerTitles: Record<string, TitleRule> = {
 const compile = (pattern: string) => new RegExp(pattern.replace(/<(?![=!])/g, "(?<![\\p{L}\\p{N}])").replace(/>/g, "(?![\\p{L}\\p{N}])").replace(/\\w/g, "[\\p{L}\\p{N}]"), "iu");
 const compiled = Object.entries(careerTitles).map(([id, rule]) => ({ id, match: compile(rule.match), not: rule.not ? compile(rule.not) : null }));
 
+/** The rule for a career an admin added: one of its job titles, also in the plural. The database uses the same rule (career_suggestions). */
+export const titleRule = (titles: readonly string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${titles.map(title => title.trim().replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&").replace(/\s+/g, "\\s+")).join("|")})s?(?![\\p{L}\\p{N}])`, "iu");
+
 /** Every career a job title belongs to; most titles belong to none. */
 export function careersOf(title: string): string[] {
   return compiled.filter(rule => rule.match.test(title) && !rule.not?.test(title)).map(rule => rule.id);

@@ -2,7 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { profileFromRow, type AccountProfile } from "@/lib/account/schemas";
-import { analyseCareers, careerIds } from "@/lib/career-analysis/server";
+import { analyseCareers } from "@/lib/career-analysis/server";
+import { readTaxonomy } from "@/lib/taxonomy/server";
 import { signedInClient } from "@/lib/cv-analysis/server";
 import type { LearningSnapshot } from "@/lib/learning/api";
 import { readLearningSnapshot } from "@/lib/learning/server";
@@ -57,7 +58,7 @@ export function academicStore(client: SupabaseClient, userId: string): Omit<Acad
       if (!data?.length) throw changed();
     },
     async savePlan(plan, revision) {
-      if (plan.targetCareer && !careerIds.has(plan.targetCareer)) throw new AcademicError("INVALID_INPUT", "Choose a career from the list.", 400);
+      if (plan.targetCareer && !(await readTaxonomy(client)).careers.some(career => career.id === plan.targetCareer)) throw new AcademicError("INVALID_INPUT", "Choose a career from the list.", 400);
       const table = client.from("degree_plans");
       const { data, error } = revision
         ? await table.update(planRow(plan)).eq("user_id", userId).eq("revision", revision).select(planColumns).maybeSingle()
@@ -75,7 +76,7 @@ export async function readPlanner(client: SupabaseClient, userId: string, profil
   const [plan, courses] = await Promise.all([store.plan(), store.courses()]);
   if (!plan) return null;
   const { ranked, detail } = await analyseCareers(client, userId, profile, snapshot, plan.targetCareer);
-  return { plan, courses, progress: degreeProgress(courses, plan), career: { id: detail.id, title: detail.title, chosen: plan.targetCareer !== null }, careers: ranked.map(({ id, title }) => ({ id, title })), next: recommendCourses(courses, plan, detail.topics) };
+  return { plan, courses, progress: degreeProgress(courses, plan), career: { id: detail.id, title: detail.title, chosen: plan.targetCareer === detail.id }, careers: ranked.map(({ id, title }) => ({ id, title })), next: recommendCourses(courses, plan, detail.topics) };
 }
 export type Planner = NonNullable<Awaited<ReturnType<typeof readPlanner>>>;
 

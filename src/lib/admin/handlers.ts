@@ -19,11 +19,11 @@ export type AdminAccess = {
 };
 const jobId = /^[a-zA-Z0-9_-]{1,100}$/;
 
-/** Every admin endpoint: the role is checked here, and again by the database function that does the work. */
-export function adminHandlers(authorize: () => Promise<AdminAccess | null>, limit: typeof privateWriteLimit = privateWriteLimit) {
-  async function guarded(request: Request, writes: boolean, work: (access: AdminAccess) => Promise<Response>) {
+/** What every admin endpoint checks first: this site, an admin, and not too many changes. */
+export function adminGuard<Access extends { userId: string }>(authorize: () => Promise<Access | null>, limit: typeof privateWriteLimit) {
+  return async function guarded(request: Request, writes: boolean, work: (access: Access) => Promise<Response>) {
     if (writes && !isSameOrigin(request)) return failure("FORBIDDEN", "This request must come from CareerForge.", 403);
-    let access: AdminAccess | null;
+    let access: Access | null;
     try { access = await authorize(); } catch { return failure("AUTH_UNAVAILABLE", "Your session could not be verified. Please try again.", 503); }
     // The same answer for visitors and students: an admin address says nothing about itself.
     if (!access) return failure("FORBIDDEN", "Admins only.", 403);
@@ -31,6 +31,11 @@ export function adminHandlers(authorize: () => Promise<AdminAccess | null>, limi
     try { return await work(access); }
     catch (error) { return error instanceof AdminError ? failure(error.code, error.message, error.status) : failure("ADMIN_UNAVAILABLE", "This could not be done. Please try again.", 503); }
   }
+}
+
+/** Every admin endpoint: the role is checked here, and again by the database function that does the work. */
+export function adminHandlers(authorize: () => Promise<AdminAccess | null>, limit: typeof privateWriteLimit = privateWriteLimit) {
+  const guarded = adminGuard(authorize, limit);
   const save = (request: Request, id: string | null) => guarded(request, true, async access => {
     const input = jobFieldsSchema.safeParse(await readBoundedJson(request, 24000));
     if (!input.success) return failure("INVALID_INPUT", input.error.issues[0]?.message ?? "Check the fields.", 400);

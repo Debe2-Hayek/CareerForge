@@ -9,13 +9,13 @@ import { canonicalSkill, demonstrated } from "../skill-match";
  */
 export type Priority = "critical" | "important" | "optional";
 export type EvidenceLevel = "proven" | "profile" | "learned" | "learning" | "none";
-export type CareerTopic = { id: string; title: string; section: string; priority: Priority; evidence: EvidenceLevel; detail: string; href: string };
+export type CareerTopic = { id: string; title: string; section: string; priority: Priority; evidence: EvidenceLevel; detail: string; /** Null when CareerForge does not teach it yet. */ href: string | null };
 export type CareerSummary = { id: string; title: string; area: string; tagline: string; score: number; critical: { done: number; total: number }; important: { done: number; total: number } };
 /** `proven` and `unproven`: the skills on the profile that cover a Critical or Important topic, with and without proof. */
-export type CareerDetail = CareerSummary & { topics: CareerTopic[]; proven: string[]; unproven: string[] };
+export type CareerDetail = CareerSummary & { /** False for a career an admin added: it has skills, but no roadmap. */ roadmap: boolean; topics: CareerTopic[]; proven: string[]; unproven: string[] };
 export type SkillWithStatus = { name: string; status: ClaimStatus };
 
-type RoadmapLike = { id: string; title: string; area: string; tagline: string; sections: readonly { id: string; title: string; topics: readonly { id: string; title: string; kind: string }[] }[] };
+type RoadmapLike = { id: string; title: string; area: string; tagline: string; roadmap?: boolean; sections: readonly { id: string; title: string; topics: readonly { id: string; title: string; kind: string; /** Set by an admin, or worked out before. */ priority?: Priority; href?: string | null }[] }[] };
 
 const PRIORITY_WEIGHT: Record<Priority, number> = { critical: 3, important: 2, optional: 0 };
 export const EVIDENCE_VALUE: Record<EvidenceLevel, number> = { proven: 1, profile: 0.8, learned: 0.7, learning: 0.3, none: 0 };
@@ -45,7 +45,7 @@ export function topicPriority(kind: string, sectionIndex: number, sectionCount: 
 export function analyseCareer(roadmap: RoadmapLike, skills: SkillWithStatus[], marks: TopicMarks): CareerDetail {
   const proven = new Map<string, string>(), unproven = new Map<string, string>();
   const topics: CareerTopic[] = roadmap.sections.flatMap((section, index) => section.topics.map(topic => {
-    const priority = topicPriority(topic.kind, index, roadmap.sections.length);
+    const priority = topic.priority ?? topicPriority(topic.kind, index, roadmap.sections.length);
     const covering = skills.filter(item => coveringName(item.name, topic.title) !== null);
     // The best proof counts, whatever order the skills were typed in.
     const skill = covering.find(item => item.status === "verified" || item.status === "reviewed") ?? covering[0];
@@ -60,17 +60,17 @@ export function analyseCareer(roadmap: RoadmapLike, skills: SkillWithStatus[], m
     else if (skill) { evidence = "profile"; detail = `${name} is on your profile (self-declared)`; }
     else if (isDone(mark)) { evidence = "learned"; detail = mark?.via ? `Marked done in ${mark.via}` : mark?.state === "known" ? "Marked as already known" : "Completed on this roadmap"; }
     else if (mark?.state === "in_progress") { evidence = "learning"; detail = "In progress on your roadmap"; }
-    return { id: topic.id, title: topic.title, section: section.title, priority, evidence, detail, href: `/learning-roadmap/${roadmap.id}?topic=${topic.id}` };
+    return { id: topic.id, title: topic.title, section: section.title, priority, evidence, detail, href: topic.href === undefined ? `/learning-roadmap/${roadmap.id}?topic=${topic.id}` : topic.href };
   }));
   const counted = topics.filter(topic => topic.priority !== "optional");
   const possible = counted.reduce((sum, topic) => sum + PRIORITY_WEIGHT[topic.priority], 0);
   const earned = counted.reduce((sum, topic) => sum + PRIORITY_WEIGHT[topic.priority] * EVIDENCE_VALUE[topic.evidence], 0);
   const tally = (priority: Priority) => ({ done: topics.filter(topic => topic.priority === priority && topic.evidence !== "none" && topic.evidence !== "learning").length, total: topics.filter(topic => topic.priority === priority).length });
-  return { id: roadmap.id, title: roadmap.title, area: roadmap.area, tagline: roadmap.tagline, score: possible ? Math.round(earned / possible * 100) : 0, critical: tally("critical"), important: tally("important"), topics, proven: [...proven.values()], unproven: [...unproven].flatMap(([key, name]) => proven.has(key) ? [] : [name]) };
+  return { id: roadmap.id, title: roadmap.title, area: roadmap.area, tagline: roadmap.tagline, score: possible ? Math.round(earned / possible * 100) : 0, critical: tally("critical"), important: tally("important"), roadmap: roadmap.roadmap ?? true, topics, proven: [...proven.values()], unproven: [...unproven].flatMap(([key, name]) => proven.has(key) ? [] : [name]) };
 }
 
 export function rankCareers(details: CareerDetail[]): CareerSummary[] {
-  return details.map(({ topics: _topics, proven: _proven, unproven: _unproven, ...summary }) => summary).sort((a, b) => b.score - a.score || b.critical.done - a.critical.done || a.title.localeCompare(b.title));
+  return details.map(({ roadmap: _roadmap, topics: _topics, proven: _proven, unproven: _unproven, ...summary }) => summary).sort((a, b) => b.score - a.score || b.critical.done - a.critical.done || a.title.localeCompare(b.title));
 }
 
 /** "Ready to apply" is a promise about evidence, so a high score alone is not enough. */

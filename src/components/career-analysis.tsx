@@ -102,14 +102,15 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
       </div>
       <div className="career-coverage">
         {(["critical", "important"] as const).map(priority => { const tally = detail[priority]; const percent = tally.total ? Math.round(tally.done / tally.total * 100) : 0; return <div key={priority}>
-          <div className="fit-factor-head"><strong>{priorityLabel[priority]} topics</strong><span>{tally.done} of {tally.total}</span></div>
+          <div className="fit-factor-head"><strong>{priorityLabel[priority]} {detail.roadmap ? "topics" : "skills"}</strong><span>{tally.done} of {tally.total}</span></div>
           <div className={`fit-bar bar-${priority}`} aria-hidden="true"><span style={{ width: `${percent}%` }} /></div>
         </div>; })}
-        <p className="muted-note">Critical topics are the foundations in the first half of the roadmap; Important ones come after. Optional topics never lower your match.</p>
-        {detail.score < 50 && <p className="career-hint"><strong>Already know some of these?</strong> Mark them as known on the roadmap; they count as learned and raise this match right away. Proving a skill raises it most.</p>}
-        <Link href={`/learning-roadmap/${detail.id}`} className="button primary career-open">Open the {detail.title} roadmap<AppIcon name="arrow" /></Link>
+        <p className="muted-note">{detail.roadmap ? "Critical topics are the foundations in the first half of the roadmap; Important ones come after. Optional topics never lower your match." : "Critical skills are asked for most often; Important ones come after. Optional skills never lower your match."}</p>
+        {detail.roadmap && detail.score < 50 && <p className="career-hint"><strong>Already know some of these?</strong> Mark them as known on the roadmap; they count as learned and raise this match right away. Proving a skill raises it most.</p>}
+        {detail.roadmap ? <><Link href={`/learning-roadmap/${detail.id}`} className="button primary career-open">Open the {detail.title} roadmap<AppIcon name="arrow" /></Link>
         <Link href={`/learning-roadmap/${detail.id}?view=plan`} className="text-button">Plan these gaps by month<AppIcon name="arrow" /></Link>
-        <Link href={`/learning-roadmap/projects?career=${encodeURIComponent(detail.id)}`} className="text-button">Projects for these gaps<AppIcon name="arrow" /></Link>
+        <Link href={`/learning-roadmap/projects?career=${encodeURIComponent(detail.id)}`} className="text-button">Projects for these gaps<AppIcon name="arrow" /></Link></>
+          : <Link href={`/jobs?q=${encodeURIComponent(detail.title)}`} className="button primary career-open">Find {detail.title} jobs<AppIcon name="arrow" /></Link>}
       </div>
     </section>
 
@@ -119,19 +120,19 @@ export function CareerAnalysis({ ranked, detail, empty, checks = [] }: { ranked:
 
     <section className="panel career-gaps" aria-labelledby="career-gaps-title">
       <div className="fit-picker-head">
-        <h2 id="career-gaps-title">Topic by topic</h2>
+        <h2 id="career-gaps-title">{detail.roadmap ? "Topic by topic" : "Skill by skill"}</h2>
         <div className="fit-tabs" role="tablist" aria-label="Show topics">
           {(["gaps", "covered", "all"] as View[]).map(option => <button key={option} type="button" role="tab" aria-selected={view === option} onClick={() => setView(option)}>{option === "gaps" ? "Gaps" : option === "covered" ? "Covered" : "All"} ({counts[option]})</button>)}
         </div>
       </div>
-      {!groups.length ? <p className="fit-empty">{view === "gaps" ? "No Critical or Important gaps. Make sure your skills are proven." : "Nothing covered yet. Add skills to your profile or mark topics you know on the roadmap."}</p>
+      {!groups.length ? <p className="fit-empty">{view === "gaps" ? "No Critical or Important gaps. Make sure your skills are proven." : detail.roadmap ? "Nothing covered yet. Add skills to your profile or mark topics you know on the roadmap." : "Nothing covered yet. Add the skills you have to your profile."}</p>
         : groups.map(group => { const key = `${view}:${group.priority}`; const open = expanded.has(key); const list = open ? group.topics : group.topics.slice(0, PREVIEW); return <div key={group.priority} className="career-group">
-          <h3><span className={`priority-chip priority-${group.priority}`}>{priorityLabel[group.priority]}</span> {group.topics.length} {group.topics.length === 1 ? "topic" : "topics"}</h3>
+          <h3><span className={`priority-chip priority-${group.priority}`}>{priorityLabel[group.priority]}</span> {group.topics.length} {detail.roadmap ? "topic" : "skill"}{group.topics.length === 1 ? "" : "s"}</h3>
           <ul>{list.map(topic => <li key={topic.id} className={`career-topic evidence-${topic.evidence}`}>
             <span className="career-topic-main"><strong>{topic.title}</strong><small>{topic.evidence === "none" ? topic.section : `${topic.section} · ${topic.detail}`}</small></span>
             {topic.evidence !== "none" ? <span className={`evidence-chip evidence-${topic.evidence}`}>{evidenceLabel[topic.evidence]}</span> : null}
             {(() => { const check = topic.evidence !== "proven" ? findCheck(checks, topic.title) : null; return check ? <Link href={checkHref(check)} className="text-button career-prove">Prove it<span className="sr-only"> with the {check} check</span></Link> : null; })()}
-            <Link href={topic.href} className="text-button">{isGap(topic.evidence) ? "Learn" : "Review"}<span className="sr-only"> {topic.title}</span><AppIcon name="arrow" /></Link>
+            {topic.href && <Link href={topic.href} className="text-button">{isGap(topic.evidence) ? "Learn" : "Review"}<span className="sr-only"> {topic.title}</span><AppIcon name="arrow" /></Link>}
           </li>)}</ul>
           {group.topics.length > PREVIEW && <button type="button" className="text-button career-more" aria-expanded={open} onClick={() => setExpanded(current => { const next = new Set(current); if (open) next.delete(key); else next.add(key); return next; })}>{open ? "Show fewer" : `Show all ${group.topics.length}`}</button>}
         </div>; })}

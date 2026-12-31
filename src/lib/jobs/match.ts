@@ -1,4 +1,5 @@
 import type { Embed } from "../assistant/embeddings";
+import { addedSkills } from "../added-skills";
 import { linkSkill } from "../skill-match";
 import { fieldOf, type FieldKey } from "./fields";
 import type { AccountProfile } from "../account/schemas";
@@ -17,7 +18,7 @@ export function levelGoal(years: number, studying: boolean): number {
  * The profile text becomes 64 numbers on our own server; it is not stored and no outside service sees it.
  */
 export function matchInput(profile: AccountProfile, roles: string[], years: number | null, embed: Embed | null): MatchInput {
-  const shown = JOB_SKILLS.filter(skill => { const link = linkSkill(skill, profile.skills); return link && link.relation !== "related"; });
+  const shown = [...JOB_SKILLS, ...addedSkills().map(skill => skill.name)].filter(skill => { const link = linkSkill(skill, profile.skills); return link && link.relation !== "related"; });
   const skills = [...new Map([...profile.skills, ...shown].map(skill => [skill.toLowerCase(), skill])).values()];
   const about = [profile.headline, profile.headline, ...roles, profile.skills.join(", "), profile.education, profile.project].filter(text => text.trim()).join(". ");
   const studying = /\b(student|undergraduate|class of|expected|graduating)\b/i.test(`${profile.headline} ${profile.education}`);

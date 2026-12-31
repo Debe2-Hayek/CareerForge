@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { curatedWorkshops } from "@/data/workshops/curated";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
-import { coursesFor, hostOf } from "@/lib/roadmaps/open-catalog";
+import { coursesFor, hostOf, type OpenCourse } from "@/lib/roadmaps/open-catalog";
 import type { Roadmap } from "@/lib/roadmaps/schema";
 import { AreaIcon } from "./area-icon";
 import { checkHref } from "@/lib/skill-checks";
@@ -10,8 +10,8 @@ import styles from "./roadmaps.module.css";
 import { AppIcon, Tick } from "@/components/app-icons";
 
 /** Below the map: a few full courses, related roadmaps and attribution. */
-export function RoadmapExtras({ roadmap, check = null }: { roadmap: Roadmap; check?: string | null }) {
-  const courses = coursesFor(roadmap);
+export function RoadmapExtras({ roadmap, check = null, courseList }: { courseList?: readonly OpenCourse[]; roadmap: Roadmap; check?: string | null }) {
+  const courses = coursesFor(roadmap, 6, courseList);
   // Matched by stable roadmap id, never by text. Self-paced only, so nothing here can expire.
   const practice = curatedWorkshops.filter(workshop => workshop.format === "Self-Paced / Recorded" && workshop.relatedRoadmaps?.includes(roadmap.id)).sort((a, b) => (a.priority ?? 500) - (b.priority ?? 500)).slice(0, 3);
   const related = roadmap.related.flatMap(id => getRoadmap(id) ?? []);

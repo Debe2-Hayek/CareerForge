@@ -10,7 +10,8 @@ import { readAdaptations } from "@/lib/project-ideas/adapt-server";
 import { coveringName } from "@/lib/career-analysis/score";
 import { slugSchema } from "@/lib/learning/schema";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
-import { roadmapLookup } from "@/lib/roadmaps/lookup";
+import { lookupWith } from "@/lib/roadmaps/lookup";
+import { readTaxonomy } from "@/lib/taxonomy/server";
 import { marksFor, trackFor, trackShowing } from "@/lib/roadmaps/progress";
 import { readCheckableSkills } from "@/lib/skill-checks";
 import { checkForRoadmap } from "@/lib/skill-check-links";
@@ -40,12 +41,13 @@ export default async function RoadmapPage({ params, searchParams }: { params: Pa
   const plans = await readAdaptations(account.client, roadmap.id).catch(() => null);
   // The same rule as Career analysis: a profile skill covers the topics that carry its name.
   const covered = Object.fromEntries(roadmap.sections.flatMap(section => section.topics).flatMap(item => { const skill = account.profile.skills.find(name => coveringName(name, item.title) !== null); return skill ? [[item.id, skill]] : []; }));
+  const courses = (await readTaxonomy(account.client).catch(() => null))?.courses;
   const enrollment = account.snapshot?.enrollments.find(item => item.courseId === roadmap.id);
 
   return <AppShell pageTitle="Learning roadmap" privateAccount displayName={account.profile.name}>
     <RoadmapView
       key={roadmap.id}
-      roadmap={toViewRoadmap(roadmap, roadmapLookup)}
+      roadmap={toViewRoadmap(roadmap, lookupWith(courses))}
       initialMarks={marksFor(roadmap, account.snapshot)}
       initialProjects={account.snapshot?.progress[roadmap.id]?.projects ?? {}}
       initialTrack={trackShowing(roadmap, trackFor(roadmap, account.snapshot), topicId)}
@@ -59,7 +61,7 @@ export default async function RoadmapPage({ params, searchParams }: { params: Pa
       storageAvailable={account.snapshot !== null}
       initialOpen={topicId ? { kind: "topic", id: topicId } : projectId ? { kind: "project", id: projectId } : null}
     >
-      <RoadmapExtras roadmap={roadmap} check={checkForRoadmap(roadmap, await createClient().then(readCheckableSkills, () => []))} />
+      <RoadmapExtras courseList={courses} roadmap={roadmap} check={checkForRoadmap(roadmap, await createClient().then(readCheckableSkills, () => []))} />
     </RoadmapView>
   </AppShell>;
 }

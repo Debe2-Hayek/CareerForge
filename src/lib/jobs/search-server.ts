@@ -6,6 +6,7 @@ import { sharedEmbeddings } from "../assistant/embeddings";
 import { experienceYears } from "../cv-analysis/score";
 import { historyAccess } from "../profile-history-server";
 import { retryOnce } from "../retry";
+import { readTaxonomy } from "../taxonomy/server";
 import { catalogJob } from "../tracker/schemas";
 import { searchTerms } from "./search-words";
 import { matchInput, type MatchInput } from "./match";
@@ -15,6 +16,8 @@ export type Matcher = { input: MatchInput; seeker: Seeker };
 
 /** The person's profile, work history and preferences, ready for matching. Without history or preferences it still works. */
 export async function readMatcher(client: SupabaseClient, userId: string): Promise<Matcher> {
+  // Only makes the added skills known; without them the search still works.
+  await readTaxonomy(client).catch(() => null);
   const [profile, history, saved] = await Promise.all([
     client.from("profiles").select("full_name,headline,location,bio,education_summary,project_summary,self_reported_skills").eq("id", userId).single(),
     historyAccess(client, userId).readAll().catch(() => null),

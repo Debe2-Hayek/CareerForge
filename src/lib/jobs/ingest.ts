@@ -1,3 +1,4 @@
+import { setAddedSkills, type AddedSkill } from "../added-skills";
 import type { Embed } from "../assistant/embeddings";
 import { boundedFetchJson, SourceError, type FetchJson } from "./fetch";
 import { fieldOf } from "./fields";
@@ -32,6 +33,12 @@ export function readJoobleKeys(value: string | undefined): Record<string, string
 
 /** Hours a source asks us to leave between reads: Jobicy one an hour, Remotive four a day. */
 const hoursBetweenReads: Partial<Record<LiveSource, number>> = { jobicy: 1, remotive: 6 };
+/** The skills admins added, so new listings are searched for them too. */
+export async function readAddedSkills(db: Queryable) {
+  const { rows } = await db.query("select name, spellings from public.skill_names order by name");
+  setAddedSkills(rows as AddedSkill[]);
+  return rows.length;
+}
 /** Kept in the database, not in the schedule, so an import started by hand respects it too. */
 export async function readTooRecently(db: Queryable): Promise<Set<LiveSource>> {
   const { rows } = await db.query("select source from public.job_postings where source = any($1::text[]) group by source having max(fetched_at) > now() - make_interval(hours => ($2::jsonb ->> source)::int)",

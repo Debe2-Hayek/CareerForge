@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import pg from "pg";
 import { loadEmbeddings } from "../src/lib/assistant/embeddings";
 import { fieldOf } from "../src/lib/jobs/fields";
-import { collectLiveJobs, readJoobleKeys, readTooRecently, writeLiveJobs } from "../src/lib/jobs/ingest";
+import { collectLiveJobs, readAddedSkills, readJoobleKeys, readTooRecently, writeLiveJobs } from "../src/lib/jobs/ingest";
 
 /** Supabase signs its database servers with its own certificate, so the usual list of authorities does not know it. */
 function connection(connectionString: string) {
@@ -32,7 +32,7 @@ async function main() {
   let skip: Awaited<ReturnType<typeof readTooRecently>> = new Set();
   if (connectionString) {
     const first = connect();
-    try { await first.connect(); skip = await readTooRecently(first); }
+    try { await first.connect(); skip = await readTooRecently(first); console.log(`Skills added by admins: ${await readAddedSkills(first)}`); }
     catch (error) { console.error("The database could not be read:", error instanceof Error && "code" in error ? (error as { code: unknown }).code : "check the connection"); process.exitCode = 1; return; }
     finally { await first.end().catch(() => {}); }
   }

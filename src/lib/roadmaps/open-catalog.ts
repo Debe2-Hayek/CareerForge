@@ -32,7 +32,8 @@ const areaTopics: Partial<Record<RoadmapArea, string[]>> = {
 };
 const topicOrder = new Map(Object.values(areaTopics).flatMap(topics => topics.map((topic, index) => [topic, index] as const)));
 const areaByTopic = new Map(Object.entries(areaTopics).flatMap(([area, topics]) => topics.map(topic => [topic, area as RoadmapArea] as const)));
-export const courseArea = (topic: string): RoadmapArea => areaByTopic.get(topic) ?? "programming";
+/** "other": a subject an admin added that belongs to no area of the roadmaps, such as Accounting. */
+export const courseArea = (topic: string): RoadmapArea | "other" => areaByTopic.get(topic) ?? (courseTopicList.includes(topic) ? "programming" : "other");
 
 export const courseTopicList = [...new Set(openCourses.map(course => course.topic))].sort((a, b) => a.localeCompare(b));
 
@@ -49,10 +50,10 @@ function mix(courses: OpenCourse[]): OpenCourse[] {
   return result;
 }
 
-export function searchCourses({ query = "", area, topic }: { query?: string; area?: RoadmapArea; topic?: string }): OpenCourse[] {
+export function searchCourses({ query = "", area, topic, courses = openCourses, mixed = true }: { query?: string; area?: RoadmapArea | "other"; topic?: string; /** The list with the admins' changes (taxonomy/model.ts). */ courses?: readonly OpenCourse[]; mixed?: boolean }): OpenCourse[] {
   const wanted = terms(query);
-  const found = openCourses.filter(course => (!topic || course.topic === topic) && (!area || courseArea(course.topic) === area) && matches(`${course.title} ${course.by} ${course.topic}`, wanted));
-  return topic ? found : mix(found);
+  const found = courses.filter(course => (!topic || course.topic === topic) && (!area || courseArea(course.topic) === area) && matches(`${course.title} ${course.by} ${course.topic}`, wanted));
+  return topic || !mixed ? found : mix(found);
 }
 
 export function searchTutorials(query = ""): OpenTutorial[] {
@@ -61,8 +62,8 @@ export function searchTutorials(query = ""): OpenTutorial[] {
 }
 
 /** A short, varied list: courses are taken from the roadmap's topics in turn. */
-export function coursesFor(roadmap: Pick<Roadmap, "courseTopics">, limit = 6): OpenCourse[] {
-  const pools = roadmap.courseTopics.map(topic => openCourses.filter(course => course.topic === topic));
+export function coursesFor(roadmap: Pick<Roadmap, "courseTopics">, limit = 6, courses: readonly OpenCourse[] = openCourses): OpenCourse[] {
+  const pools = roadmap.courseTopics.map(topic => courses.filter(course => course.topic === topic));
   const result: OpenCourse[] = [];
   for (let index = 0; result.length < limit && pools.some(pool => index < pool.length); index++) {
     for (const pool of pools) if (pool[index] && result.length < limit) result.push(pool[index]);

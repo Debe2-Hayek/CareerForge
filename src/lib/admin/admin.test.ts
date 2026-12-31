@@ -34,9 +34,9 @@ test("only the practice employer can receive applications from CareerForge, and 
 });
 
 test("every action the database can write has words and an area", () => {
-  const sql = readFileSync("supabase/migrations/202612310001_admin_pages.sql", "utf8");
-  const written = new Set([...sql.matchAll(/'((?:job|source|proof|interview|check|workshop)\.[a-z_]+)'/g)].map(match => match[1]));
-  assert.ok(written.size > 5, String(written.size));
+  const sql = ["202612310001_admin_pages.sql", "202612310002_admin_taxonomy.sql"].map(name => readFileSync(`supabase/migrations/${name}`, "utf8")).join("\n");
+  const written = new Set([...sql.matchAll(/'((?:job|source|proof|interview|check|workshop|career|skill|course)\.[a-z_]+)'/g)].map(match => match[1]));
+  assert.ok(written.size > 18, String(written.size));
   for (const action of written) assert.ok(actions[action], action);
   for (const action of Object.keys(actions)) assert.ok(action.split(".")[0] in areas && areaIcons[action.split(".")[0] as keyof typeof areas], action);
 });

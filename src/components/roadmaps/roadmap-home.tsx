@@ -8,7 +8,7 @@ import { LearnFooter, LearnHeader } from "./learn-header";
 import { RoadmapFinder, type FinderItem } from "./roadmap-finder";
 import styles from "./roadmaps.module.css";
 
-export function RoadmapHome({ snapshot, profile }: { snapshot: LearningSnapshot | null; profile: { headline: string; skills: string[] } }) {
+export function RoadmapHome({ snapshot, profile, courseCount }: { courseCount?: number; snapshot: LearningSnapshot | null; profile: { headline: string; skills: string[] } }) {
   const active = activeRoadmaps(snapshot);
   const percentById = new Map(active.map(item => [item.roadmap.id, item.summary.percent]));
   const suggestions = suggestRoadmaps(profile, new Set(percentById.keys()));
@@ -25,7 +25,7 @@ export function RoadmapHome({ snapshot, profile }: { snapshot: LearningSnapshot 
   }));
 
   return <div className={styles.page}>
-    <LearnHeader active="roadmaps" title="Choose your path" text="Pick a roadmap, follow the boxes from top to bottom, and tick them off as you learn. Everything is free." />
+    <LearnHeader courseCount={courseCount} active="roadmaps" title="Choose your path" text="Pick a roadmap, follow the boxes from top to bottom, and tick them off as you learn. Everything is free." />
 
     {!snapshot && <p className={styles.notice} role="status">Saved progress is temporarily unavailable. You can still explore every roadmap; saving will work again once the connection recovers.</p>}
 

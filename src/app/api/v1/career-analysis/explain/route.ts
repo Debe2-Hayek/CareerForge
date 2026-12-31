@@ -1,5 +1,6 @@
 import { careerExplainHandlers } from "@/lib/career-analysis/handlers";
-import { analyseCareers, careerIds } from "@/lib/career-analysis/server";
+import { readTaxonomy } from "@/lib/taxonomy/server";
+import { analyseCareers } from "@/lib/career-analysis/server";
 import { signedInClient } from "@/lib/cv-analysis/server";
 import { readLearningSnapshot } from "@/lib/learning/server";
 import { profileFromRow } from "@/lib/account/schemas";
@@ -15,7 +16,7 @@ export const { POST } = careerExplainHandlers(async () => {
   return {
     runs: ai.runs,
     detail: async careerId => {
-      if (!careerIds.has(careerId)) return null;
+      if (!(await readTaxonomy(session.client)).careers.some(career => career.id === careerId)) return null;
       const [profileRow, snapshot] = await Promise.all([
         session.client.from("profiles").select("full_name,headline,location,bio,education_summary,project_summary,self_reported_skills").eq("id", session.userId).single(),
         readLearningSnapshot(session.client, session.userId).catch(() => null)

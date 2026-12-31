@@ -2,7 +2,7 @@ import { z } from "zod";
 import { jobModes, levelLabels, regionLabels, type LevelKey, type RegionKey } from "../jobs/display";
 import { canonicalSkill, linkSkill } from "../skill-match";
 import { ENOUGH, type SkillDemand } from "./demand-view";
-import { careersOf, careerTitles } from "./job-titles";
+import { careersOf, careerTitles, titleRule } from "./job-titles";
 import { skillCoversTopic, type CareerTopic } from "./score";
 
 /**
@@ -14,7 +14,7 @@ const SHOWN = 12;
 /** One employer with thirty similar adverts must not decide what a career asks for. */
 const PER_COMPANY = 5;
 /** Where a skill is taught when no roadmap has its name in the title. */
-const TAUGHT: Record<string, string> = { GCP: "google-cloud", "Machine Learning": "machine-learning", Cybersecurity: "cyber-security", "UI/UX": "ux-design", Figma: "ux-design", "Data Analysis": "data-analyst", "REST APIs": "api-design", "CI/CD": "devops", PostgreSQL: "postgresql-dba", MySQL: "sql", Compliance: "grc-analyst", Auditing: "grc-analyst" };
+export const TAUGHT: Record<string, string> = { GCP: "google-cloud", "Machine Learning": "machine-learning", Cybersecurity: "cyber-security", "UI/UX": "ux-design", Figma: "ux-design", "Data Analysis": "data-analyst", "REST APIs": "api-design", "CI/CD": "devops", PostgreSQL: "postgresql-dba", MySQL: "sql", Compliance: "grc-analyst", Auditing: "grc-analyst" };
 
 /**
  * Words found in many adverts because companies describe themselves with them ("our recruitment process", "the sales
@@ -28,11 +28,14 @@ export type ListingRow = { title: string; company: string; skills: string[]; reg
 type Listing = { role: string; company: string; skills: string[]; region: string | null; mode: string | null; level: string | null };
 export type ListingsByCareer = Record<string, Listing[]>;
 
+/** A career an admin added: the words of its job titles, and its skills, which always count. */
+export type AddedCareer = { id: string; titles: string[]; skills: string[] };
+
 /** Sorts listings into careers. Listings without any detected skill are left out: nothing is known about what they ask for. */
-export function groupListings(rows: ListingRow[]): ListingsByCareer {
-  const careers: ListingsByCareer = {};
-  for (const row of rows) if (row.skills.length) for (const career of careersOf(row.title)) {
-    const company = row.company.trim().toLowerCase(), keep = careerTitles[career].keep;
+export function groupListings(rows: ListingRow[], added: readonly AddedCareer[] = []): ListingsByCareer {
+  const careers: ListingsByCareer = {}, own = added.map(career => ({ ...career, match: titleRule(career.titles) }));
+  for (const row of rows) if (row.skills.length) for (const { id: career, keep } of [...careersOf(row.title).map(id => ({ id, keep: careerTitles[id].keep })), ...own.filter(item => item.match.test(row.title)).map(({ id, skills }) => ({ id, keep: skills }))]) {
+    const company = row.company.trim().toLowerCase();
     (careers[career] ??= []).push({ role: `${company}|${row.title.trim().toLowerCase()}`, company, skills: row.skills.filter(skill => !GENERAL.has(skill) || keep?.includes(skill)), region: row.region, mode: row.work_mode, level: row.experience_level });
   }
   return careers;
@@ -42,7 +45,7 @@ const regions = Object.keys(regionLabels) as [RegionKey, ...RegionKey[]], levels
 export const demandFiltersSchema = z.object({ region: z.enum(regions).optional(), mode: z.enum(jobModes).optional(), level: z.enum(levels).optional() }).strict();
 export type DemandFilters = z.infer<typeof demandFiltersSchema>;
 
-type Career = { id: string; topics: Pick<CareerTopic, "title" | "href">[] };
+type Career = { id: string; topics: Pick<CareerTopic, "title" | "href">[]; /** Where to learn a skill, for a career without a roadmap; the technology rules below do not fit it. */ learn?: (skill: string) => string | null };
 
 /**
  * The same job of one company, posted in ten cities, counts once, and a company counts at most five jobs. `roadmaps` are
@@ -68,6 +71,7 @@ export function skillDemand(listings: ListingsByCareer, career: Career, filters:
     // Only the skill's own name counts here: knowing React also shows JavaScript, but React is not learned in the JavaScript topic.
     const topic = career.topics.find(item => skillCoversTopic(skill, item.title) || skillCoversTopic(canonicalSkill(skill), item.title));
     if (topic) return topic.href;
+    if (career.learn) return career.learn(skill);
     // The shortest title is the roadmap about the skill itself.
     const own = roadmaps.filter(item => item.kind === "skill" && skillCoversTopic(skill, item.title)).sort((a, b) => a.title.length - b.title.length)[0]?.id ?? TAUGHT[skill];
     return own && own !== career.id ? `/learning-roadmap/${own}` : null;

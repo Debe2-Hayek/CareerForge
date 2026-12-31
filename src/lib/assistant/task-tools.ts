@@ -7,6 +7,7 @@ import { jobInputFrom, readCandidate } from "../cv-analysis/server";
 import { readMatcher, searchJobs } from "../jobs/search-server";
 import { readJourney } from "../journey-server";
 import { readLearningSnapshot } from "../learning/server";
+import { readTaxonomy } from "../taxonomy/server";
 import { trackerAccess } from "../tracker/server";
 import type { TaskTools } from "./tasks";
 
@@ -27,7 +28,11 @@ export function taskTools(client: SupabaseClient, userId: string): TaskTools {
     async gaps(careerId) {
       const [about, snapshot] = await Promise.all([profile(), readLearningSnapshot(client, userId).catch(() => null)]);
       const { detail } = await analyseCareers(client, userId, about, snapshot, careerId);
-      return { id: detail.id, title: detail.title, score: detail.score, gaps: detail.topics.filter(topic => topic.priority !== "optional" && topic.evidence === "none").sort((a, b) => Number(a.priority !== "critical") - Number(b.priority !== "critical")).map(({ title, href }) => ({ title, href })) };
+      return { id: detail.id, title: detail.title, roadmap: detail.roadmap, score: detail.score, gaps: detail.topics.filter(topic => topic.priority !== "optional" && topic.evidence === "none").sort((a, b) => Number(a.priority !== "critical") - Number(b.priority !== "critical")).map(({ title, href }) => ({ title, href })) };
+    },
+    async addedCareer(name) {
+      const { careers } = await readTaxonomy(client), wanted = name.trim().toLowerCase();
+      return careers.find(career => !career.roadmap && [career.title, ...career.titles].some(title => title.toLowerCase() === wanted))?.id ?? null;
     },
     async compare(jobId) {
       const [job, { candidate }] = await Promise.all([tracker.job!(jobId), readCandidate(client, userId)]);

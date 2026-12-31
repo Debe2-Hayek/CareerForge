@@ -73,7 +73,7 @@ read the same registry. Shared UI is not duplicated between modules.
 | Graduation simulator | `/graduation-simulator` | M8 / FR-8.1 | Available: prerequisite graph, failed or delayed courses and the effect on graduation. See [GRADUATION_SIMULATOR.md](GRADUATION_SIMULATOR.md). |
 | AI assistant | `/career-assistant` | M9 / FR-9.1 | Stretch: owner-scoped context, grounded conversations and service limits. |
 | Guide robot | Every signed-in student page | M9 / FR-9.1 | Available: explains every page, points at the exact place, answers site questions without AI, and does small tasks after Confirm, with Undo ([GUIDE.md](GUIDE.md)). |
-| Admin pages | `/admin`, `/admin/jobs`, `/admin/sources`, `/admin/statistics`, `/admin/log` | Admin / FR-A.1–A.5 | Built: jobs, source tiers, statistics, one action log, role checked by API and database (`ADMIN.md`). Not yet: skill, career and course taxonomy (FR-A.2). |
+| Admin pages | `/admin`, `/admin/jobs`, `/admin/sources`, `/admin/careers`, `/admin/statistics`, `/admin/log` | Admin / FR-A.1–A.5 | Built: jobs, source tiers, careers, skills, free courses, statistics, one action log, role checked by API and database (`ADMIN.md`). Experience levels are fixed on purpose. |
 | Feature directory | `/features` | Navigation, owner design request | Available: grouped tools, truthful status and direct destinations. |
 
 ## Design and acceptance boundary

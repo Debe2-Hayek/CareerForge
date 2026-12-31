@@ -66,7 +66,7 @@ function DocumentsCard({ status }: { status: NonNullable<DocumentsStatus> }) {
   </section>;
 }
 
-export function AccountProfileEditor({ profile: initialProfile, email, trust = null, documents = null }: { profile: AccountProfile; email: string; trust?: ProfileTrust; documents?: DocumentsStatus }) {
+export function AccountProfileEditor({ profile: initialProfile, email, trust = null, documents = null, moreSkills = [] }: { /** Skills an admin added to the list. */ moreSkills?: string[]; profile: AccountProfile; email: string; trust?: ProfileTrust; documents?: DocumentsStatus }) {
   const router = useRouter();
   const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
   const [dirty, setDirty] = useState(false);
@@ -141,7 +141,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
             <Section id="skills" title="Skills" intro={<>Tools you have really used. A <span className="tag-proof-inline" aria-hidden="true"><Tick /></span> means it is proven; <Link href="/skill-checks">take a skill check</Link> to earn one.</>}>
               <div className="full-field tag-field-wrap">
                 <span className="field-label-row"><label htmlFor="account-skills">Your skills</label><small className="field-counter">{profile.skills.length} saved · up to 40</small></span>
-                <SkillTags id="account-skills" name="skills" initial={profile.skills} statusOf={trust?.skillStatus} suggestions={JOB_SKILLS} describedBy="account-skills-help" />
+                <SkillTags id="account-skills" name="skills" initial={profile.skills} statusOf={trust?.skillStatus} suggestions={moreSkills.length ? [...JOB_SKILLS, ...moreSkills] : JOB_SKILLS} describedBy="account-skills-help" />
                 <small id="account-skills-help">Press Enter after each skill, or paste a list.</small>
                 {trust?.provable?.length ? <p className="tag-prove"><span className="tag-proof" aria-hidden="true"><Tick /></span>Prove {trust.provable.length === 1 ? "it" : "them"} with a short check, no time limit: {trust.provable.map((skill, i) => <span key={skill}>{i ? " · " : ""}<Link href={checkHref(skill)}>{skill} check</Link></span>)}</p> : null}
               </div>

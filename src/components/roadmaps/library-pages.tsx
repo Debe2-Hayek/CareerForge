@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { roadmaps } from "@/lib/roadmaps/catalog";
-import { catalogCredits, courseArea, courseTopicList, hostOf, searchCourses, searchTutorials, type OpenCourse, type OpenTutorial } from "@/lib/roadmaps/open-catalog";
+import { catalogCredits, courseArea, hostOf, openCourses, searchCourses, searchTutorials, type OpenCourse, type OpenTutorial } from "@/lib/roadmaps/open-catalog";
 import { areaLabels, areas, type RoadmapArea } from "@/lib/roadmaps/schema";
 import type { ProjectPicksView } from "@/lib/project-ideas/server";
 import { ProjectPicks } from "./project-picks";
@@ -54,7 +54,7 @@ function Pager({ base, query, page, total }: { base: string; query: Query; page:
 
 const clampPage = (value: string | undefined, total: number) => Math.min(Math.max(1, Math.floor(Number(value)) || 1), Math.max(1, Math.ceil(total / pageSize)));
 const slice = <T,>(items: T[], page: number) => items.slice((page - 1) * pageSize, page * pageSize);
-const areaOptions = (used: Set<RoadmapArea>) => areas.filter(area => used.has(area)).map(area => ({ id: area, label: areaLabels[area] }));
+const areaOptions = (used: ReadonlySet<RoadmapArea | "other">) => areas.filter(area => used.has(area)).map(area => ({ id: area, label: areaLabels[area] }));
 const parseArea = (value: string | undefined) => areas.find(area => area === value);
 
 function CourseCard({ course }: { course: OpenCourse }) {
@@ -66,19 +66,21 @@ function CourseCard({ course }: { course: OpenCourse }) {
   </a>;
 }
 
-export function CoursesPage({ search }: { search: Query }) {
+/** `courses`: the list with the admins' changes. */
+export function CoursesPage({ search, courses = openCourses }: { search: Query; courses?: readonly OpenCourse[] }) {
   const base = "/learning-roadmap/courses";
-  const topic = courseTopicList.find(item => item === search.topic);
-  const area = topic ? undefined : parseArea(search.area);
+  const topics = [...new Set(courses.map(course => course.topic))], used = new Set(topics.map(courseArea));
+  const topic = topics.find(item => item === search.topic);
+  const area = topic ? undefined : search.area === "other" ? "other" as const : parseArea(search.area);
   const query: Query = { q: search.q, area, topic };
-  const results = searchCourses({ query: search.q, area, topic });
+  const results = searchCourses({ query: search.q, area, topic, courses });
   const page = clampPage(search.page, results.length);
   const credit = catalogCredits.courses;
   return <div className={styles.page}>
-    <LearnHeader active="courses" title="Free courses" text="Full courses from universities, companies and great teachers. Pick a subject and start." />
+    <LearnHeader courseCount={courses.length} active="courses" title="Free courses" text="Full courses from universities, companies and great teachers. Pick a subject and start." />
     <div className={styles.filters}>
       <SearchForm base={base} query={query} label="Search courses" placeholder="Search courses, teachers or topics" />
-      <Chips label="Subject" base={base} query={{ q: search.q, area }} name="area" options={areaOptions(new Set(courseTopicList.map(courseArea)))} />
+      <Chips label="Subject" base={base} query={{ q: search.q, area }} name="area" options={[...areaOptions(used), ...(used.has("other") ? [{ id: "other", label: "Other professions" }] : [])]} />
     </div>
     <p className={styles.count} role="status">{results.length.toLocaleString("en-US")} free {results.length === 1 ? "course" : "courses"}{topic ? <> in {topic} · <Link href={href(base, { q: search.q })}>Show all subjects</Link></> : null}</p>
     {results.length
@@ -103,7 +105,7 @@ function TutorialCard({ item }: { item: OpenTutorial }) {
 }
 
 /** `picks`: undefined while searching or filtering, null when they could not be worked out. */
-export function ProjectsPage({ search, picks }: { search: Query; picks?: ProjectPicksView | null }) {
+export function ProjectsPage({ search, picks, courseCount }: { courseCount?: number; search: Query; picks?: ProjectPicksView | null }) {
   const base = "/learning-roadmap/projects";
   const tutorials = search.type === "tutorials";
   const level = levels.find(item => item === search.level);
@@ -116,7 +118,7 @@ export function ProjectsPage({ search, picks }: { search: Query; picks?: Project
   const total = tutorials ? tutorialResults.length : ideaResults.length;
   const page = clampPage(search.page, total);
   return <div className={styles.page}>
-    <LearnHeader active="projects" title="Build to learn" text="Choose a project that matches your level. Finished projects with a public link are your strongest evidence." />
+    <LearnHeader courseCount={courseCount} active="projects" title="Build to learn" text="Choose a project that matches your level. Finished projects with a public link are your strongest evidence." />
     {picks !== undefined && <ProjectPicks view={picks} />}
     {picks !== undefined && <h2 className={styles.libraryTitle}>All projects</h2>}
     <nav className={styles.switch} aria-label="Kind of project">

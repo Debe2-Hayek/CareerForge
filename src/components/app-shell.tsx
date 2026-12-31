@@ -20,7 +20,11 @@ const ADMIN_LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/claims", label: "Review proof", icon: "checks" },
   { href: "/admin/skill-checks", label: "Skill checks studio", icon: "spark" },
   { href: "/admin/interviews", label: "Project interviews", icon: "projects" },
-  { href: "/admin/workshops", label: "Workshops & certificates", icon: "workshops" }
+  { href: "/admin/workshops", label: "Workshops & certificates", icon: "workshops" },
+  { href: "/admin/jobs", label: "Jobs", icon: "jobs" },
+  { href: "/admin/sources", label: "Job sources", icon: "share" },
+  { href: "/admin/statistics", label: "Statistics", icon: "outcomes" },
+  { href: "/admin/log", label: "Action log", icon: "clock" }
 ];
 // Whether the signed-in person is an admin. Remembered for this tab (so the admin menu shows at once on the next
 // page) and confirmed by the server on every page (sign-in cookies are HttpOnly, so the server answers; admin

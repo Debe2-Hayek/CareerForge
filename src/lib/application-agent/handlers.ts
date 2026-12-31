@@ -9,6 +9,8 @@ import { decideSchema, removeSchema, startSchema, type AgentEvent, type AgentFac
 
 export type AgentAccess = {
   job(id: string): Promise<AgentJob | null>;
+  /** True when an admin decided that applications for this job's source happen on the employer's page alone. */
+  employerPageOnly?(jobId: string): Promise<boolean>;
   applicant(): Promise<{ candidate: CandidateInput; facts: Omit<AgentFact, "id">[] }>;
   read(jobId: string): Promise<AgentRun | null>;
   /** The student's own rules for the first step. */
@@ -43,11 +45,12 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
     const ai = provider();
     if (!ai) return failure("AI_NOT_CONFIGURED", "The Application agent is not available right now.", 501);
     const { jobId, anyway, resume } = input.data;
-    let job: AgentJob | null, applicant: Awaited<ReturnType<AgentAccess["applicant"]>>, before: AgentRun | null, rules: Awaited<ReturnType<AgentAccess["rules"]>>, locked: boolean;
-    try { [job, applicant, before, rules, locked] = await Promise.all([access.job(jobId), access.applicant(), access.read(jobId), access.rules(), access.locked(jobId)]); }
+    let job: AgentJob | null, applicant: Awaited<ReturnType<AgentAccess["applicant"]>>, before: AgentRun | null, rules: Awaited<ReturnType<AgentAccess["rules"]>>, locked: boolean, alone: boolean;
+    try { [job, applicant, before, rules, locked, alone] = await Promise.all([access.job(jobId), access.applicant(), access.read(jobId), access.rules(), access.locked(jobId), access.employerPageOnly?.(jobId) ?? false]); }
     catch { return unavailable(); }
     if (locked) return alreadySent();
     if (!job) return failure("NOT_FOUND", "This job is no longer available.", 404);
+    if (alone) return failure("EMPLOYER_PAGE_ONLY", "For this job you apply on the employer's own page. Open the job and press Apply.", 409);
     const found = job;
     const from = resume && before?.status === "running" ? before.state : initialState(found);
 

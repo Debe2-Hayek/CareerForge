@@ -22,10 +22,10 @@ import { useEffect, useState, useRef } from "react";
 import { matchSkills } from "@/lib/demo-workspace";
 
 type View = "overview" | "jobs" | "applications";
-const isCurrentFor = (job: AnyJob) => !isLive(job) || isCurrentListing({ isActive: job.isActive ?? false, isFictional: false, expiresAt: job.expiresAt, fetchedAt: job.fetchedAt });
+const isCurrentFor = (job: AnyJob) => !isLive(job) || isCurrentListing({ isActive: job.isActive ?? false, isFictional: false, expiresAt: job.expiresAt, fetchedAt: job.fetchedAt, source: job.source });
 function postedLabel(job: AnyJob) {
   const posted = relativeDays(job.publishedAt);
-  const refreshed = relativeDays(job.fetchedAt);
+  const refreshed = job.source === "careerforge" ? null : relativeDays(job.fetchedAt);
   return [posted && `Posted ${posted}`, refreshed && `checked ${refreshed}`].filter(Boolean).join(" · ");
 }
 

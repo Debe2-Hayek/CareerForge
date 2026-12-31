@@ -36,7 +36,9 @@ const hoursBetweenReads: Partial<Record<LiveSource, number>> = { jobicy: 1, remo
 export async function readTooRecently(db: Queryable): Promise<Set<LiveSource>> {
   const { rows } = await db.query("select source from public.job_postings where source = any($1::text[]) group by source having max(fetched_at) > now() - make_interval(hours => ($2::jsonb ->> source)::int)",
     [Object.keys(hoursBetweenReads), JSON.stringify(hoursBetweenReads)]);
-  return new Set(rows.map(row => row.source as LiveSource));
+  // Switched off by an admin (/admin/sources): not read at all.
+  const off = await db.query("select source from public.job_sources where not enabled");
+  return new Set([...rows, ...off.rows].map(row => row.source as LiveSource));
 }
 
 /** Himalayas lists about 2,000 jobs open to Lebanon, 20 a page; the cap only guards against an endless feed. */
@@ -143,7 +145,8 @@ export async function collectLiveJobs({ himalayasKey, joobleKeys = {}, skip = ne
     return results;
   }
   // Different companies' servers at the same time; one polite request after another within each.
-  return (await Promise.all([himalayas(), boards("greenhouse"), boards("workable"), boards("lever"), boards("ashby"), skip.has("jobicy") ? [] : jobicy(), skip.has("remotive") ? [] : remotive(), arbeitnow(), jooble()])).flat();
+  const reads: [LiveSource, () => Promise<SourceResult | SourceResult[]>][] = [["himalayas", himalayas], ["greenhouse", () => boards("greenhouse")], ["workable", () => boards("workable")], ["lever", () => boards("lever")], ["ashby", () => boards("ashby")], ["jobicy", jobicy], ["remotive", remotive], ["arbeitnow", arbeitnow], ["jooble", jooble]];
+  return (await Promise.all(reads.filter(([source]) => !skip.has(source)).map(([, read]) => read()))).flat();
 }
 
 const names: Record<string, string> = { dreamgames: "Dream Games", rws: "RWS", xm: "XM" };

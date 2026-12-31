@@ -47,11 +47,13 @@ export function Choice({ options, value, defaultValue = "", onValueChange, name,
   const current = value ?? own;
   const groups = options.length && "options" in options[0] ? options as readonly Group[] : [{ label: "", options: options as readonly Option[] }];
   const empty = groups.some(group => group.options.some(([key]) => key === ""));
+  // Written by us, so the choice is already in the page from the server; Radix alone fills it in only once its script runs.
+  const chosen = groups.flatMap(group => [...group.options]).find(([key]) => key === current)?.[1];
   const item = ([key, label]: Option) => <SelectItem key={key} value={key || NONE}>{label}</SelectItem>;
   return <span className={cn("relative block min-w-0", className)}>
     <Radix.Root value={current || (empty ? NONE : "")} disabled={disabled} onOpenChange={open => { if (open) setDialog(trigger.current?.closest("dialog, [role=dialog]") ?? null); }}
       onValueChange={next => { const real = next === NONE ? "" : next; setOwn(real); onValueChange?.(real); }}>
-      <SelectTrigger ref={trigger} id={id} {...aria} className={short ? cn("min-h-10 w-auto gap-1.5 rounded-full border-transparent bg-secondary pr-2.5 pl-4 hover:border-transparent hover:bg-accent pointer-coarse:min-h-11", current && "bg-primary text-primary-foreground hover:bg-primary [&_svg]:text-current") : undefined}>{short && !current ? short : <Radix.Value placeholder={placeholder ?? "Choose"} />}</SelectTrigger>
+      <SelectTrigger ref={trigger} id={id} {...aria} className={short ? cn("min-h-10 w-auto gap-1.5 rounded-full border-transparent bg-secondary pr-2.5 pl-4 hover:border-transparent hover:bg-accent pointer-coarse:min-h-11", current && "bg-primary text-primary-foreground hover:bg-primary [&_svg]:text-current") : undefined}>{short && !current ? short : <Radix.Value placeholder={placeholder ?? "Choose"}>{chosen}</Radix.Value>}</SelectTrigger>
       <SelectContent container={dialog ?? undefined}>{groups.map(group => group.label
         ? <Radix.Group key={group.label}><Radix.Label className="px-3 pt-3 pb-1.5 text-[12.5px] text-muted-foreground">{group.label}</Radix.Label>{group.options.map(item)}</Radix.Group>
         : group.options.map(item))}</SelectContent>

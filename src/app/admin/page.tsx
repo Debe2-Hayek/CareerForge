@@ -7,6 +7,8 @@ import { readDraftsOverview } from "@/lib/skill-check-drafts-server";
 import { readInterviewQueue } from "@/lib/project-interview/server";
 import { readWorkshops } from "@/lib/certified-workshops-server";
 import { AppIcon } from "@/components/app-icons";
+import { authorizeAdmin } from "@/lib/admin/server";
+import { logText } from "@/lib/admin/log";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin dashboard - CareerForge", robots: { index: false, follow: false } };
@@ -29,11 +31,12 @@ export default async function AdminDashboard() {
   if (!access) notFound();
   const client = access.client;
   // Each part loads on its own: if one fails, the rest of the dashboard still shows.
-  const [queue, interviews, checks, workshops] = await Promise.all([
+  const [queue, interviews, checks, workshops, actions] = await Promise.all([
     readReviewQueue(client).catch(() => null),
     readInterviewQueue(client).catch(() => null),
     readDraftsOverview(client).catch(() => null),
-    readWorkshops(client).catch(() => null)
+    readWorkshops(client).catch(() => null),
+    authorizeAdmin().then(admin => admin!.log(null, null, 5)).catch(() => null)
   ]);
   const now = requestTime();
   const proof = (queue ?? []).filter(item => !item.own);
@@ -114,6 +117,15 @@ export default async function AdminDashboard() {
               <span className="admin-kind">{workshop.mode === "online" ? "Online" : "In person"}</span>
               <span className="admin-item"><b>{workshop.title}</b><small>{day.format(new Date(workshop.startsAt))} · {workshop.trainerDisplay || "No trainer yet"} · {workshop.capacity} seats</small></span>
             </li>)}</ul>}
+        </section>
+
+        <section className="panel admin-panel" aria-labelledby="admin-actions-title">
+          <header><h2 id="admin-actions-title">Latest admin actions</h2><Link href="/admin/log" className="text-button">Action log <AppIcon name="arrow" /></Link></header>
+          {!actions ? <p className="admin-empty">The action log could not be loaded.</p>
+            : !actions.length ? <p className="admin-empty">Nothing yet. Every admin decision is written down here.</p>
+            : <ul className="admin-list">{actions.map(entry => { const { did, target } = logText(entry); return <li key={entry.id}>
+              <span className="admin-item"><b>{target}</b><small>{entry.actor || "A former admin"} {did} · {ago(entry.at, now)}</small></span>
+            </li>; })}</ul>}
         </section>
 
         <section className="panel admin-panel admin-rules" aria-labelledby="admin-rules-title">

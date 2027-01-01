@@ -4,6 +4,7 @@ import type { AccountProfile } from "../account/schemas";
 import { GUIDED_HINT, asTaskLines, asksToWrite, guided, readField, readMonth, readRecord } from "./fields";
 import { withProposals, type Proposal } from "./task-types";
 import { guidedTask, readTasks, runTasks, tasksFromAi, type Task, type TaskTools } from "./tasks";
+import { reviewText, saysTheSame } from "./review";
 import { assistantHandlers, type AssistantAccess } from "./handlers";
 import { profileStrength } from "../profile-strength";
 import { keepTrue } from "./writing";
@@ -149,4 +150,17 @@ test("the advice for a better profile comes from the profile, and the AI only wr
   const question = await ask("how can I make my profile better?", "x"); assert.equal(question.calls.length, 0, "a question costs nothing"); assert.match(question.body.reply, /40%/);
   const bare = await ask("make my profile better", "x", { about: { bio: "", skills: [], headline: "" } }); assert.match(bare.body.reply, /Add a headline/);
   const understood = await ask("my profile page looks so sad, do something", "Sure.\nTASK review_profile: all"); assert.match(understood.body.reply, /^Your profile is at 40%/); assert.equal(understood.calls.length, 2, "one to understand, one to write");
+});
+test("a new text must say something new, and a full score still names what is empty", async () => {
+  for (const [before, after, same] of [["Business student moving to web development", "Business student moving into web development", true], ["Web developer", "Web Developer.", true], ["Business student moving to web development", "Business student moving into web development | HTML, CSS, React", false], ["Student", "Nursing student", false], ["", "Nursing student", false], ["C developer", "C++ and C# developer", false]] as const) assert.equal(saysTheSame(before, after), same, after);
+  const about = { headline: "Business student building small websites" };
+  const twin = await ask("make my profile better", "TASK set_headline: Business student, building small websites\nTASK set_about: I like building small websites for local shops. I worked as a shop assistant at Cedar Books.", { about });
+  assert.deepEqual(twin.body.proposals?.map(item => item.do === "set_field" && item.field), ["bio"]); assert.match(twin.body.reply, /wrote a new text from/);
+  const none = await ask("make my profile better", "TASK set_headline: Business student, building small websites", { about });
+  assert.equal(none.body.proposals, undefined); assert.match(none.body.reply, /can stay as they are/);
+  const skills = await ask("make my profile better", "TASK set_headline: Business student moving into web development | HTML, React", { about: { headline: "Business student moving to web development" } });
+  assert.ok(skills.body.proposals?.[0].do === "set_field" && skills.body.proposals[0].value.endsWith("| HTML, React"), "listed skills pass the fact check");
+  const full = { ...profile, location: "Beirut", headline: "Aspiring web developer", skills: ["a", "b", "c"] }, score = (me: AccountProfile) => profileStrength(me, { education: 1, experience: 1, claims: { proofSent: 1, confirmed: 1 } });
+  assert.match(reviewText(full, score(full)), /^Your profile is at 100%\. One thing would still help:\n1\. Describe one project/);
+  const done = { ...full, project: "A shop site", education: "BBA" }; assert.match(reviewText(done, score(done)), /Every part is filled in/);
 });

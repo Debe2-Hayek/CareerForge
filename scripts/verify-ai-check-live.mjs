@@ -16,6 +16,9 @@ const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
 const connection = (process.env.DIRECT_URL || process.env.DATABASE_URL || "").trim();
 const shots = "test-results/ai-check-live";
 // The free text check (OCR) panel shares the ai-check styles; only the AI panels count here.
+/** Letters of this run only, so a claims test running elsewhere on the same database is never touched. */
+const RUN = randomUUID().replace(/[\d-]/g, sign => "ghjkmnpqrst"["0123456789-".indexOf(sign)]).slice(0, 6);
+const STUDENT = `Rana ${RUN[0].toUpperCase()}${RUN.slice(1)}`;
 const AI_PANEL = ".ai-check:not(.text-check)";
 const make = role => { const id = randomUUID(); return { id, role, email: `${id}@careerforge.invalid`, password: `Test-${randomUUID()}!` }; };
 const [student, admin] = [make("student"), make("admin")];
@@ -24,7 +27,7 @@ const db = liveDb({ connectionString: connection, connectionTimeoutMillis: 15000
 let browser;
 let stage = "setup";
 const DIPLOMA = `<!doctype html><html><body style="font-family:Georgia;text-align:center;padding:60px;border:12px double #333">
-<h1>Lebanese American University</h1><p>This is to certify that</p><h2>Rana Haddad</h2>
+<h1>Lebanese American University</h1><p>This is to certify that</p><h2>${STUDENT}</h2>
 <p>has been awarded the degree of</p><h2>Bachelor of Engineering in Computer Engineering</h2>
 <p>Conferred in Beirut, June 2020</p><p>Registration No. LAU-2020-04417</p><p>Verify at https://verify.example.edu/LAU-2020-04417</p></body></html>`;
 
@@ -55,7 +58,7 @@ try {
   if (!url.hostname.includes(expectedRef) && !decodeURIComponent(url.username).endsWith(`.${expectedRef}`)) throw new Error("DATABASE_PROJECT_MISMATCH");
   if (expectedRef === "gmrribyxcpcmqlqhdwea") throw new Error("Never run this against production.");
   await db.connect();
-  await createUser(student, "Rana Haddad");
+  await createUser(student, STUDENT);
   await createUser(admin, "Claims Reviewer");
   browser = await chromium.launch({ channel: process.platform === "win32" ? "msedge" : "chromium", headless: true });
   await mkdir(shots, { recursive: true });
@@ -80,7 +83,7 @@ try {
   stage = "admin runs the AI check on both files";
   const a = await signIn(admin);
   await a.page.goto("/admin/claims");
-  const card = a.page.locator(".review-card").first();
+  const card = a.page.locator(".review-card").filter({ has: a.page.locator(".eyebrow", { hasText: STUDENT }) });
   await expect(card.locator(AI_PANEL)).toHaveCount(2);
   for (const index of [0, 1]) {
     const panel = card.locator(AI_PANEL).nth(index);

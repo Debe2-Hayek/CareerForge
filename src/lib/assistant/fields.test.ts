@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AccountProfile } from "../account/schemas";
-import { GUIDED_HINT, asksToWrite, guided, readField, readMonth, readRecord } from "./fields";
+import { GUIDED_HINT, asTaskLines, asksToWrite, guided, readField, readMonth, readRecord } from "./fields";
 import { withProposals, type Proposal } from "./task-types";
 import { guidedTask, readTasks, runTasks, tasksFromAi, type Task, type TaskTools } from "./tasks";
 import { keepTrue } from "./writing";
@@ -28,11 +28,12 @@ test("a field and its new value are read from plain sentences", () => {
   for (const text of ["write me a better headline", "improve my about text", "Can you rewrite my bio?", "make my headline shorter"]) assert.ok(asksToWrite(text), text);
   for (const text of ["how do I write a good headline?", "What to write as headline", "write me a cover letter", "change my password", "where is my city shown", "give me a new project idea"]) assert.equal(asksToWrite(text), false, text);
 });
-test("two wishes in one sentence are never mixed up", () => {
+test("two wishes in one sentence are never mixed up", async () => {
   assert.deepEqual(readTasks("change my city to Tripoli and add SQL to my skills")?.map(task => task.do), ["set_field", "add_skill"]);
   assert.equal(readTasks("change my city to Tripoli and write a better headline"), null, "the AI gets the whole message");
   assert.equal((readTasks("change my about me to I design networks and set up servers") as Task[]).length, 1);
   assert.deepEqual(readTasks("change my headline to Nurse and my city to Saida"), [{ do: "set_field", field: "headline", value: "Nurse" }, { do: "set_field", field: "location", value: "Saida" }]);
+  assert.equal((await run("change my name to Lea and my city to Saida")).reply, "Is this right? You can still edit it.", "said once for both");
   const long = `change my about me to ${"I like clear work. ".repeat(20)}`;
   assert.equal(readTasks(long)?.[0].do, "set_field");
   assert.equal(readTasks("a long story ".repeat(20)), null);
@@ -46,6 +47,18 @@ test("jobs and degrees are read with their months", () => {
   for (const text of ["add my university degree to my profile", "add React to my skills", "I work hard", "add a photo to my profile"]) assert.equal(readRecord(text), null, text);
   assert.equal(readMonth("2023"), null, "a year alone has no month, and none is invented");
   assert.equal(readMonth("13/2023"), null);
+});
+test("wordings that failed with the real AI on 1 January 2027", async () => {
+  assert.deepEqual(readRecord("i study biology at the lebanese university since october 2024, add this"), { kind: "education", title: "Biology", place: "Lebanese university", startDate: "2024-10-01", endDate: null, isCurrent: true });
+  assert.equal(readRecord("I studied biology at LU since 2020 and then moved, add me"), null, "never a sentence inside a name");
+  assert.ok((await run("good news!! cedar wants to interview me")).proposals?.[0].do === "set_status"); assert.ok((await run("Quayo offered me the job")).proposals?.[0].do === "set_status");
+  assert.equal((await run("my dream is working as a data analyst, whats the way")).proposals?.[0].do, "start_roadmap");
+  assert.equal((await run("can you get my cv ready for cedar")).links?.length, 2);
+  const shorter = tasksFromAi('Here it is.\n- Prepared: Change your about you text: "I build small websites."', "make it shorter", "write my about me text");
+  assert.deepEqual(shorter.tasks, [{ do: "set_field", field: "bio", value: "I build small websites.", ai: true }], "the AI copied the form of the card");
+  assert.equal(asTaskLines('Ok\n- Prepared: Change your headline: "Nurse"\n- Prepared: Add SQL to your skills'), "Ok\nTASK set_headline: Nurse\n- Prepared: Add SQL to your skills");
+  assert.equal(tasksFromAi("I can't write that.\nHere's a headline from what's there:\nTASK set_headline: X", "what is a headline").text, "I can't write that.");
+  for (const text of ["Cedar wants to interview me, how do I prepare?", "nobody wants to interview me?", "my dream is to be happy"]) assert.ok(!(readTasks(text) ?? []).some(task => task.do === "set_status"), text);
 });
 test("a field is only prepared, with the old words beside the new ones", async () => {
   const city = await run("change my city to Tripoli");

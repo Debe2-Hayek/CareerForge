@@ -51,7 +51,7 @@ export function fitOf(job: CatalogJob, seeker: Seeker | null): Fit | null {
   const shown = matched.length || closeness >= 0.45;
   const reasons = [
     matched.length ? `${matched.length} of ${job.skills.length} skills: ${matched.slice(0, 3).join(", ")}${matched.length > 3 ? "…" : ""}` : job.skills.length ? job.skills.length === 1 ? `asks for ${job.skills[0]}` : `none of its ${job.skills.length} listed skills yet` : "no skills listed",
-    job.field && job.field !== "other" && wanted.includes(job.field) ? `${preferences.fields.length ? "a field you chose" : "your field"}: ${fieldLabels[job.field]}` : "",
+    job.field && wanted.includes(job.field) ? `${preferences.fields.length ? "a field you chose" : "your field"}: ${fieldLabels[job.field]}` : "",
     closeness >= 0.55 ? "close to your profile" : "",
     rank !== null && goal !== null ? rank === goal ? "your level" : rank > goal ? rank - goal > 1 ? "above your level" : "one level up" : "" : "",
     job.region && preferences.regions.includes(job.region) ? "a place you want" : "",

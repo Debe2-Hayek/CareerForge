@@ -34,9 +34,9 @@ export function NextStep({ journey, firstName }: { journey: Journey; firstName: 
 }
 
 /** A few matching jobs, short enough to compare at a glance. */
-export function JobsForYou({ jobs, match, onOpen, save }: { jobs: CatalogJob[]; match: (job: CatalogJob) => string | null; onOpen: (job: CatalogJob, trigger: HTMLButtonElement) => void; save: (job: CatalogJob) => ReactNode }) {
+export function JobsForYou({ late, jobs, match, onOpen, save }: { /** The newest jobs, because the matches were not ready in time. */ late?: boolean; jobs: CatalogJob[]; match: (job: CatalogJob) => string | null; onOpen: (job: CatalogJob, trigger: HTMLButtonElement) => void; save: (job: CatalogJob) => ReactNode }) {
   return <section className={styles.card} aria-labelledby="jobs-title">
-    <header><h2 id="jobs-title">Jobs for you</h2><Link href="/jobs">See all</Link></header>
+    <header><h2 id="jobs-title">{late ? "Newest jobs" : "Jobs for you"}</h2><Link href="/jobs">See all</Link></header>
     {jobs.length ? <ul className={styles.jobs}>{jobs.map(job => { const label = match(job); return <li key={job.id}>
       <span className={`company-mark ${job.color}`} aria-hidden="true">{job.initials}</span>
       <div><button type="button" onClick={event => onOpen(job, event.currentTarget)}>{job.title}</button><p>{job.company} · {job.location}</p></div>

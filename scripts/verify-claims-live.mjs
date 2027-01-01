@@ -10,6 +10,9 @@ import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
 import { chooseFile, expect } from "./live-expect.mjs";
 
+/** Letters of this run only, so a claims test running elsewhere on the same database is never touched. */
+const RUN = randomUUID().replace(/[\d-]/g, sign => "ghjkmnpqrst"["0123456789-".indexOf(sign)]).slice(0, 6);
+const ALICE = `Rana ${RUN}`, BOB = `Copy ${RUN}`;
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const expectedRef = process.env.EXPECTED_SUPABASE_PROJECT_REF;
 const connection = (process.env.DIRECT_URL || process.env.DATABASE_URL || "").trim();
@@ -53,8 +56,8 @@ try {
   if (!url.hostname.includes(expectedRef) && !decodeURIComponent(url.username).endsWith(`.${expectedRef}`)) throw new Error("DATABASE_PROJECT_MISMATCH");
   if (expectedRef === "gmrribyxcpcmqlqhdwea") throw new Error("Never run this against production.");
   await db.connect();
-  await createUser(alice, { name: "Rana Haddad", headline: "Backend developer", skills: ["React", "Java", "Docker"] });
-  await createUser(bob, { name: "Copy Cat", headline: "Developer", skills: ["Java"] });
+  await createUser(alice, { name: ALICE, headline: "Backend developer", skills: ["React", "Java", "Docker"] });
+  await createUser(bob, { name: BOB, headline: "Developer", skills: ["Java"] });
   await createUser(admin, { name: "Claims Reviewer", headline: "Reviewer", skills: [] });
   browser = await chromium.launch({ channel: process.platform === "win32" ? "msedge" : "chromium", headless: true });
   await mkdir(shots, { recursive: true });
@@ -101,18 +104,18 @@ try {
   stage = "admin: review queue";
   const r = await signIn(admin);
   await r.page.goto("/admin/claims");
-  const cards = r.page.locator(".review-card");
+  const cards = r.page.locator(".review-card").filter({ has: r.page.locator(".eyebrow", { hasText: RUN }) });
   await expect(cards).toHaveCount(2);
-  await expect(r.page.locator(".review-flag").first()).toContainText("Proof matches another account");
+  await expect(cards.locator(".review-flag").first()).toContainText("Proof matches another account");
   await settle(r.page); await noOverflow(r.page);
   await r.page.screenshot({ path: `${shots}/3-admin-queue-dark.png`, fullPage: true });
-  const fileLink = r.page.locator(".review-card").first().locator(".review-files > li > a.text-button").first();
+  const fileLink = cards.first().locator(".review-files > li > a.text-button").first();
   const href = await fileLink.getAttribute("href");
   const file = await r.page.request.get(href);
   assert.equal(file.status(), 200, "the signed link opens the private file");
-  await r.page.locator(".review-card").filter({ has: r.page.locator(".eyebrow", { hasText: "Rana Haddad" }) }).getByRole("button", { name: /Approve/ }).click();
+  await r.page.locator(".review-card").filter({ has: r.page.locator(".eyebrow", { hasText: ALICE }) }).getByRole("button", { name: /Approve/ }).click();
   await expect(r.page.getByText(/Approved:/)).toBeVisible({ timeout: 15000 });
-  const bobCard = r.page.locator(".review-card").filter({ has: r.page.locator(".eyebrow", { hasText: "Copy Cat" }) });
+  const bobCard = r.page.locator(".review-card").filter({ has: r.page.locator(".eyebrow", { hasText: BOB }) });
   await bobCard.getByRole("button", { name: "Reject…" }).click();
   await bobCard.getByRole("button", { name: "Reject with reason" }).click();
   await expect(bobCard.getByRole("alert")).toContainText("reason");

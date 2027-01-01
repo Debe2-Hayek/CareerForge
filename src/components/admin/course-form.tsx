@@ -23,7 +23,7 @@ export function CourseForm({ topics }: { topics: string[] }) {
   const field = (name: keyof typeof blank, label: string, more: object = {}, hint = "") => <div className={styles.field}><label htmlFor={`course-${name}`}>{label}</label><input id={`course-${name}`} value={course[name]} autoComplete="off" onChange={event => { setCourse({ ...course, [name]: event.target.value }); setMessage(null); }} {...more} />{hint && <p className={styles.hint}>{hint}</p>}</div>;
   return <form className={`form-grid ${styles.form}`} onSubmit={save} noValidate>
     {field("title", "Course", { maxLength: 160 })}{field("author", "Teacher or school (optional)", { maxLength: 120 })}
-    {field("topic", "Subject", { maxLength: 60, list: "course-topics" }, "Choose one from the list, or write a new one such as Accounting")}<datalist id="course-topics">{topics.map(topic => <option key={topic} value={topic} />)}</datalist>
+    {field("topic", "Subject", { maxLength: 60, list: "course-topics" }, "Choose one from the list, or write a new one such as Salesforce")}<datalist id="course-topics">{topics.map(topic => <option key={topic} value={topic} />)}</datalist>
     {field("url", "Link", { type: "url", inputMode: "url", placeholder: "https://", maxLength: 1000 }, "Open it first: it must be free and work without a paid account")}
     <div className={styles.end}><button type="submit" className="button primary" disabled={busy}>{busy ? "Saving…" : "Add course"}</button><p className={message?.bad ? styles.wrong : styles.good} role={message?.bad ? "alert" : "status"}>{message?.text}</p></div>
   </form>;

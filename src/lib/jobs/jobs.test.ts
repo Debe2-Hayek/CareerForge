@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { boundedFetchJson, SourceError } from "./fetch";
 import { fieldOf } from "./fields";
-import { collectLiveJobs, fingerprint, readJoobleKeys, readTooRecently, writeLiveJobs, type Queryable } from "./ingest";
+import { collectLiveJobs, fingerprint, readJoobleKeys, readTooRecently, sortStoredJobs, writeLiveJobs, type Queryable } from "./ingest";
 import { levelGoal, matchInput } from "./match";
 import { searchTerms } from "./search-words";
 import { fitOf, noPreferences, type Seeker } from "./search";
@@ -165,7 +165,7 @@ test("writer skips failed sources, closes absent board jobs and rolls back on wr
     { source: "greenhouse", board: "g", label: "failed", complete: false, ok: false, jobs: [], skipped: 0, error: "TIMEOUT: x", exclusions: [] },
     { source: "himalayas", board: null, label: "partial", complete: false, ok: true, jobs: [job], skipped: 0, exclusions: [] }
   ], new Date("2026-11-19T00:00:00Z"));
-  assert.deepEqual(summaries.map(s => s.error ?? "ok"), ["ok", "TIMEOUT: x", "WRITE_FAILED: 23514"]);
+  assert.deepEqual(summaries.map(s => s.error ?? "ok"), ["ok", "TIMEOUT: x", "WRITE_FAILED: 23514", "ok"]);
   assert.ok(log.includes("rollback"));
   assert.equal(log.filter(l => l === "begin").length, 2, "failed sources open no transaction");
   assert.ok(log.at(-1)?.startsWith("select public.finish_job_import()"), "duplicates and closed rows are handled once, at the end");
@@ -313,13 +313,44 @@ test("Jooble stays off without a valid key for a country in the region", () => {
   assert.deepEqual(jobs.map(job => [job.company, job.region, job.salaryText, job.description]), [["Company not stated", "mena", null, "This is a great opportunity..."]]);
 });
 
-test("professions follow the title; the source's category only helps when the title says nothing", () => {
-  for (const [title, field] of [["Registered Nurse", "health"], ["Commis Chef", "hospitality"], ["Senior Accountant", "finance"], ["Math Teacher", "education"], ["Pashto Language Specialist - AI Trainer", "data"], ["Civil Engineer", "engineering"], ["Linux Engineer", "software"],
-    ["Sales Engineer", "sales"], ["HR Business Partner", "hr"], ["Warehouse Supervisor", "logistics"], ["Pflegefachkraft (m/w/d)", "health"], ["Arabic Speaking Content Writer", "writing"], ["Customer Service Representative", "support"], ["Chef de projet digital", "product"]] as const) assert.equal(fieldOf(title), field, title);
-  assert.equal(fieldOf("Manager", "Customer Support"), "support");
-  assert.equal(fieldOf("Ninja"), "other");
+test("only computer science jobs have a field, and their title decides it", () => {
+  for (const [title, field] of [["Senior Backend Engineer", "software"], ["Python Engineering Manager, Commercial Systems", "product"], ["Developer Advocate (France)", "software"], ["Softwareentwickler (m/w/d)", "software"], ["Développeur Python R&D", "software"], ["Machine Learning Engineer", "ai"],
+    ["Data Analyst - Growth/Marketing", "data"], ["Senior DevOp's Engineer", "cloud"], ["Cloud Security Engineer", "security"], ["IT Support Specialist", "it"], ["Fachinformatiker Systemintegration (m/w/d)", "it"], ["SAP Basis Administrator", "it"], ["QA Automation Engineer", "testing"],
+    ["UI/UX Designer", "design"], ["Senior Product Manager", "product"], ["Technical Project Manager", "product"], ["Flight Simulation Software Engineer", "software"]] as const) assert.equal(fieldOf(title), field, title);
+  for (const title of ["Registered Nurse", "Senior Accountant", "Pashto Language Specialist - AI Trainer", "Kotlin Coding Specialist - AI Trainer", "Software Engineer, Networks (AI Task Creation)", "Civil Engineer", "Welding Engineer", "Senior Mechanical Design Engineer", "SPS-Programmierer (m/w/d)", "Sales Engineer",
+    "Graphic Designer", "Video Editor", "HR Business Partner", "Software Sales Manager", "Business Development Representative", "Learning & Development Manager", "Customer Service Representative", "Math Teacher", "Senior Projectleider Woningbouw", "Ninja"]) assert.equal(fieldOf(title), null, title);
+  // An unclear title needs its source's category, or two computer skills in its text.
+  assert.equal(fieldOf("Staff Engineer"), null);
+  assert.equal(fieldOf("Staff Engineer", "Software-Development"), "software");
+  assert.equal(fieldOf("Staff Engineer", "", ["Go", "Kubernetes"]), "software");
+  assert.equal(fieldOf("Staff Engineer", "", ["English", "Excel", "Python"]), null);
+  assert.equal(fieldOf("Accountant", "Software", ["Python", "SQL"]), null, "a clear title is never overruled");
   for (const title of ["Launch your own medical desk: monthly allowance + profit share", "Join the G2i Talent Pool", "Refer a Friend - Referral Program"]) assert.ok(notAnOpening(title), title);
   for (const title of ["Talent Acquisition Specialist", "Referral Marketing Manager", "Launch Manager"]) assert.ok(!notAnOpening(title), title);
+});
+
+test("other professions are left out of an import, and older ones are closed", async () => {
+  const board = (title: string, id: number, place = "Dubai") => ({ id, title, absolute_url: `https://boards.greenhouse.io/careem/jobs/${id}`, location: { name: place }, content: "Full-time role" });
+  const others = ["himalayas", "workable", "lever", "ashby", "jobicy", "remotive", "arbeitnow"] as const;
+  const results = await collectLiveJobs({ pause: async () => {}, skip: new Set(others), fetchers: { greenhouse: async url => ({ jobs: url.includes("/careem/") ? [board("Backend Engineer", 1), board("Accountant", 2)] : [] }) } });
+  const careem = results.find(item => item.board === "careem")!;
+  assert.deepEqual(careem.jobs.map(job => job.title), ["Backend Engineer"]);
+  assert.match(careem.exclusions[0].reason, /Accountant — not a computer science job/);
+  // A board named like a word of the language itself once made the whole board fail.
+  const ashby = await collectLiveJobs({ pause: async () => {}, skip: new Set(["himalayas", "greenhouse", "workable", "lever", "jobicy", "remotive", "arbeitnow"] as const), fetchers: { ashby: async url => ({ jobs: url.endsWith("/constructor") ? [{ id: "0a0f7d0e-9d5c-4d0a-8f0b-3f1f0c9b2a11", title: "Backend Engineer", jobUrl: "https://jobs.ashbyhq.com/constructor/1", location: "Remote - EMEA" }] : [] }) } });
+  assert.deepEqual(ashby.find(item => item.board === "constructor")!.jobs.map(job => [job.company, job.region]), [["Constructor", "international"]]);
+  const writes: unknown[][] = [];
+  const stored = [{ id: "a", title: "Registered Nurse", skills: [], field: "health" }, { id: "b", title: "DevOps Engineer", skills: [], field: "software" }, { id: "c", title: "Backend Developer", skills: [], field: "software" }];
+  const db: Queryable = { query: async (sql, params) => { if (sql.startsWith("select")) return { rowCount: 3, rows: stored }; writes.push(params!); return { rowCount: 1, rows: [] }; } };
+  assert.deepEqual(await sortStoredJobs(db, new Date()), { sorted: 1, closed: 1 });
+  assert.deepEqual([writes[0][0], writes[1][0]], [["a"], JSON.stringify([{ id: "b", field: "cloud" }])]);
+});
+
+test("an employer's remote jobs count when Lebanon is inside, and not when only another place is", () => {
+  const job = (id: number, name: string, content = "Full-time role") => ({ id, title: "Python Engineer", absolute_url: `https://boards.greenhouse.io/canonical/jobs/${id}`, location: { name }, content });
+  const { jobs, exclusions } = parseGreenhouse("canonical", { jobs: [job(1, "Home based - Worldwide"), job(2, "Home Based - Americas; Home based - EMEA"), job(3, "Remote, United States"), job(4, "Remote"), job(5, "EMEA", "Applicants residing in the United States only."), job(6, "Beirut; Home based - Worldwide")] });
+  assert.deepEqual(jobs.map(item => [item.externalId, item.region, item.location, item.workMode]), [["canonical:1", "worldwide", "Remote · Worldwide", "Remote"], ["canonical:2", "international", "Remote · EMEA", "Remote"], ["canonical:6", "lebanon", "Beirut; Home based - Worldwide", "Not specified"]]);
+  assert.deepEqual(exclusions.map(item => item.externalId), ["canonical:5"]);
 });
 
 test("one opening has the same fingerprint on every site, and different openings do not", () => {
@@ -348,13 +379,13 @@ test("matching knows a person's level, profession and the skills their skills sh
 test("a match is explained only with facts, and guests get none", () => {
   const seeker: Seeker = { goal: 1, field: "software", preferences: { ...noPreferences, regions: ["lebanon"] }, known: true };
   const job = { skills: ["React", "CSS"], matched: ["React"], closeness: 0.6, fit: 72, field: "software", level: "mid", region: "lebanon", mode: "Remote", type: "Full-time" } as unknown as CatalogJob;
-  assert.deepEqual(fitOf(job, seeker), { label: "Strong match", reasons: ["1 of 2 skills: React", "your field: Software & IT", "close to your profile", "one level up", "a place you want"] });
+  assert.deepEqual(fitOf(job, seeker), { label: "Strong match", reasons: ["1 of 2 skills: React", "your field: Web & software", "close to your profile", "one level up", "a place you want"] });
   assert.equal(fitOf({ ...job, fit: 20 }, seeker)?.label, "Weak match");
   assert.equal(fitOf(job, null), null);
   // Choosing a field moves its jobs up, but never says that someone fits them.
-  const chose: Seeker = { ...seeker, preferences: { ...noPreferences, fields: ["health"] } };
-  assert.deepEqual(fitOf({ ...job, field: "health", fit: 85, matched: [], closeness: 0.1 }, chose), { label: "Possible match", reasons: ["none of its 2 listed skills yet", "a field you chose: Health & care", "one level up"] });
-  assert.equal(fitOf({ ...job, field: "health", fit: 60, matched: [], skills: [] , closeness: 0.1 }, chose)?.label, "Weak match");
+  const chose: Seeker = { ...seeker, preferences: { ...noPreferences, fields: ["cloud"] } };
+  assert.deepEqual(fitOf({ ...job, field: "cloud", fit: 85, matched: [], closeness: 0.1 }, chose), { label: "Possible match", reasons: ["none of its 2 listed skills yet", "a field you chose: Cloud & DevOps", "one level up"] });
+  assert.equal(fitOf({ ...job, field: "cloud", fit: 60, matched: [], skills: [] , closeness: 0.1 }, chose)?.label, "Weak match");
   assert.equal(fitOf(job, { ...seeker, known: false }), null);
 });
 
@@ -375,11 +406,11 @@ test("a source read a short time ago is left alone", async () => {
 
 test("a search also accepts job words that mean the same", () => {
   const first = (typed: string) => searchTerms(typed).map(term => term.split("|")[0]);
-  assert.ok(searchTerms("Nurse")[0].startsWith("nurse|nursing|"));
-  assert.deepEqual(searchTerms("nurses"), searchTerms("nurse"));
-  assert.deepEqual(first("human resources Beirut"), ["human resources", "beirut"]);
+  assert.ok(searchTerms("Tester")[0].startsWith("tester|test engineer|"));
+  assert.deepEqual(searchTerms("testers"), searchTerms("tester"));
+  assert.deepEqual(first("it support Beirut"), ["it support", "beirut"]);
   assert.deepEqual(searchTerms("front end react"), [...searchTerms("frontend"), "react"]);
-  assert.ok(searchTerms("cook")[0].startsWith("cook|chef"), "what was typed stays first");
+  assert.ok(searchTerms("coder")[0].startsWith("coder|programmer"), "what was typed stays first");
   assert.deepEqual(searchTerms("careem"), ["careem"]);
   assert.deepEqual(searchTerms("  a|b  "), ["a", "b"], "the separator cannot be typed");
   assert.equal(searchTerms("a b c d e f g h i j").length, 8);

@@ -7,7 +7,7 @@ import { actions, areaIcons, areas, logText } from "./log";
 import { sourceSchema, tiersFor } from "./sources";
 import { share, topFields, usage, type Statistics } from "./statistics";
 
-const real: JobDraft = { ...blankJob, title: "Junior accountant", company: "Cedar Foods", location: "Beirut, Lebanon", level: "entry", field: "finance", skills: ["Excel"], description: "Keep the books of a small food company and prepare monthly reports.", applyUrl: "https://example.com/jobs/1", expiresAt: "2027-03-01" };
+const real: JobDraft = { ...blankJob, title: "Junior developer", company: "Cedar Foods", location: "Beirut, Lebanon", level: "entry", field: "software", skills: ["Excel"], description: "Keep the books of a small food company and prepare monthly reports.", applyUrl: "https://example.com/jobs/1", expiresAt: "2027-03-01" };
 const request = (method: string, body?: unknown, origin = "http://localhost:3000") => new Request("http://localhost:3000/api/v1/admin/jobs", { method, headers: { origin, host: "localhost:3000", "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 const free = (() => false) as unknown as Parameters<typeof adminHandlers>[1];
 const access = (calls: string[], change: Partial<AdminAccess> = {}): AdminAccess => ({
@@ -67,7 +67,7 @@ test("admin endpoints refuse everyone else, other sites, bad input and too many 
   assert.equal((await admin.createJob(request("POST", real))).status, 201);
   assert.equal((await admin.updateJob(request("PUT", real), "a")).status, 200);
   assert.equal((await admin.saveSource(request("PUT", { source: "greenhouse", enabled: false, tier: 2 }))).status, 200);
-  assert.deepEqual(calls, ["save null Junior accountant", "save a Junior accountant", "source greenhouse false 2"]);
+  assert.deepEqual(calls, ["save null Junior developer", "save a Junior developer", "source greenhouse false 2"]);
   const used = adminHandlers(async () => access([], { async deleteJob() { throw new AdminError("IN_USE", "Hide it instead", 409); } }), free);
   assert.equal((await used.deleteJob(request("DELETE"), "a")).status, 409);
   const down = await adminHandlers(async () => access([], { async statistics() { throw new Error("secret detail"); } }), free).readStatistics(request("GET"));

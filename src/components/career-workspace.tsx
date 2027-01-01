@@ -29,7 +29,7 @@ function postedLabel(job: AnyJob) {
   return [posted && `Posted ${posted}`, refreshed && `checked ${refreshed}`].filter(Boolean).join(" · ");
 }
 
-export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; dates?: StepDates; search?: JobPage; seeker?: Seeker } }) {
+export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; dates?: StepDates; search?: JobPage; /** The matches were not ready in time, so these are the newest jobs. */ late?: boolean; seeker?: Seeker } }) {
   const [seeker, setSeeker] = useState(account?.seeker ?? null);
   const remote = useAccountTracker(account?.tracker);
   const catalog = remote.data?.jobs ?? [];
@@ -65,7 +65,7 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
   function jobTags(job: AnyJob) {
     const live = isLive(job);
     // A set: an internship's type and level are both "Internship".
-    return [...new Set([job.field && job.field !== "other" ? fieldLabels[job.field] : null, job.mode, job.type, live ? job.seniority : "Entry level", job.region ? regionLabels[job.region] : null]
+    return [...new Set([job.field ? fieldLabels[job.field] : null, job.mode, job.type, live ? job.seniority : "Entry level", job.region ? regionLabels[job.region] : null]
       .filter((tag): tag is string => !!tag && tag !== "Not specified"))];
   }
   /** The skills of a job this person has; the search also counts skills that a listed one shows (Next.js shows React). */
@@ -89,12 +89,12 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
           {account?.journey ? <NextStep journey={account.journey} firstName={profile.name.trim().split(/\s+/)[0] ?? ""} />
             : <div className="page-heading"><div><h1>Welcome back</h1><p>Your jobs, applications and proof in one place.</p></div></div>}
           <div className={overview.pair}>
-            <JobsForYou jobs={catalog.slice(0, 4)} match={job => fitOf(job, seeker)?.label ?? null} onOpen={openRole} save={saveButton} />
+            <JobsForYou late={account?.late} jobs={catalog.slice(0, 4)} match={job => fitOf(job, seeker)?.label ?? null} onOpen={openRole} save={saveButton} />
             <RecentApplications entries={tracked} />
           </div>
           <CareerConstellation sky={account?.sky ?? skyOf([...(profile.education ? [{ kind: "degree" as const, title: profile.education, status: "self_declared" as const }] : []), ...profile.skills.map(skill => ({ kind: "skill" as const, title: skill, status: "self_declared" as const }))], completion)} />
         </>}
-        {view === "jobs" && (guest ?? account?.search) && <JobSearch initial={(guest ?? account?.search)!} seeker={account ? seeker : null} onSeeker={setSeeker} savedJobs={tracked.map(entry => entry.job)} card={jobCard} />}
+        {view === "jobs" && (guest ?? account?.search) && <JobSearch initial={(guest ?? account?.search)!} late={account?.late} seeker={account ? seeker : null} onSeeker={setSeeker} savedJobs={tracked.map(entry => entry.job)} card={jobCard} />}
         {view === "applications" && <>
           <Applications entries={tracked} dates={account?.dates ?? {}} name={profile.name} busy={busy} pending={remote.pending} onOpen={openRole} onStatus={(id, status) => void remote.mutate(id, status)} onRemove={id => void remote.mutate(id)} />
           <p className="muted-note">Only you see this tracker. Changing a status here never contacts an employer.</p>

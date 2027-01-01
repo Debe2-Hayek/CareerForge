@@ -22,7 +22,8 @@ try {
   const shown = "is_active and duplicate_of is null and (source = 'fictional' or (fetched_at > now() - interval '7 days' and (expires_at is null or expires_at > now())))";
   const count = async (where = "true", values = []) => (await db.query(`select count(*)::int n from public.job_postings where ${shown} and ${where}`, values)).rows[0].n;
   const comma = number => number.toLocaleString("en");
-  const live = await count("source <> 'fictional'");
+  // Jobs in Europe that need a visa are shown only to someone who asks for them.
+  const home = "region is distinct from 'abroad'", live = await count(`source <> 'fictional' and ${home}`);
   assert.ok(live > 0, "run `npm run jobs:ingest` first");
   await db.query(`insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
     created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
@@ -67,15 +68,15 @@ try {
     await expect(page.locator(".job-card").first().locator(".tag", { hasText: label })).toBeVisible();
   }
   await clear();
-  for (const [field, label] of [["health", "Health"], ["education", "Education"], ["software", "Software"]]) {
+  for (const [field, label] of [["ai", "AI & machine learning"], ["security", "Cyber security"], ["software", "Web & software"]]) {
     await choose("Field of work", field);
-    await total(await count("field = $1", [field]));
+    await total(await count(`field = $1 and ${home}`, [field]));
     await expect(page.locator(".job-card").first().locator(".tag").first()).toContainText(label);
   }
   await clear();
   for (const [level, label] of [["entry", "Entry level"], ["senior", "Senior"]]) {
     await choose("Experience level", level);
-    await total(await count("experience_level = $1", [level]));
+    await total(await count(`experience_level = $1 and ${home}`, [level]));
     await expect(page.locator(".job-card").first().locator(".tag", { hasText: label })).toBeVisible();
   }
   assert.equal(await count("source <> 'fictional' and title ~* '\\m(senior|sr|principal|director|head of)\\M' and experience_level in ('entry','internship')"), 0, "no senior-titled listing stored as entry level");
@@ -89,9 +90,14 @@ try {
   await total(live);
   await expect(page.locator(".job-card small", { hasText: "Fictional company" })).toHaveCount(0);
 
+  stage = "only computer science jobs, and where to find more in Lebanon";
+  assert.equal(await count("source <> 'fictional' and title ~* '\\m(nurse|accountant|recruiter|graphic designer|sales manager|AI trainer)\\M'"), 0, "no other professions");
+  assert.deepEqual((await db.query(`select distinct field from public.job_postings where source <> 'fictional' and ${shown} and field <> all($1)`, [["software", "ai", "data", "cloud", "security", "it", "testing", "design", "product"]])).rows, []);
+  await expect(page.getByRole("region", { name: "More tech jobs in Lebanon" }).getByRole("link", { name: /DeveLeb/ })).toHaveAttribute("href", "https://develeb.org/jobs");
+
   stage = "search";
-  await page.getByLabel("Search opportunities").fill("lawyers");
-  await expect(page.locator(".job-card").first().locator(".job-title")).toContainText(/lawyer|attorney|counsel/i, { timeout: 20000 });
+  await page.getByLabel("Search opportunities").fill("testers");
+  await expect(page.locator(".job-card").first().locator(".job-title")).toContainText(/test|qa|quality/i, { timeout: 20000 });
   await clear();
   await page.goto("/jobs?q=React");
   await expect(page.getByLabel("Search opportunities")).toHaveValue("React");
@@ -101,11 +107,11 @@ try {
   await page.goto("/jobs");
   await expect(page.locator(".job-card").first().locator(".job-fit")).toContainText(/Strong|Good/);
   await page.getByText("What are you looking for?").click();
-  await page.getByRole("checkbox", { name: "Health & care" }).check({ timeout: 5000 });
+  await page.getByRole("checkbox", { name: "Cyber security" }).check({ timeout: 5000 });
   await page.getByRole("button", { name: "Save choices" }).click();
   await expect(page.getByText("Saved. The list is sorted for you.")).toBeVisible();
-  assert.deepEqual((await db.query("select fields from public.job_preferences where user_id = $1", [user.id])).rows[0]?.fields, ["health"]);
-  await expect.poll(() => page.locator(".job-card").evaluateAll(cards => cards.slice(0, 5).filter(card => /Health/.test(card.querySelector(".tag")?.textContent ?? "")).length), { timeout: 20000 }).toBeGreaterThan(2);
+  assert.deepEqual((await db.query("select fields from public.job_preferences where user_id = $1", [user.id])).rows[0]?.fields, ["security"]);
+  await expect.poll(() => page.locator(".job-card").evaluateAll(cards => cards.slice(0, 5).filter(card => /Cyber security/.test(card.querySelector(".tag")?.textContent ?? "")).length), { timeout: 20000 }).toBeGreaterThan(2);
   await page.reload();
   await expect(page.getByText("1 choice saved")).toBeVisible();
 

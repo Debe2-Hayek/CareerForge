@@ -5,7 +5,7 @@ import { fieldOf, type FieldKey } from "./fields";
 import type { AccountProfile } from "../account/schemas";
 import { JOB_SKILLS } from "./text-signals";
 
-export type MatchInput = { skills: string[]; meaning: string | null; goal: number | null; /** The profession the profile itself shows; used until the person chooses. */ field: FieldKey | null };
+export type MatchInput = { skills: string[]; meaning: string | null; goal: number | null; /** The computer science field the profile itself shows; used until the person chooses. */ field: FieldKey | null };
 
 /** Level a person is ready for: 0 internship, 1 entry, 2 mid, 3 senior, 4 lead (the order used by the database). */
 export function levelGoal(years: number, studying: boolean): number {
@@ -22,6 +22,6 @@ export function matchInput(profile: AccountProfile, roles: string[], years: numb
   const skills = [...new Map([...profile.skills, ...shown].map(skill => [skill.toLowerCase(), skill])).values()];
   const about = [profile.headline, profile.headline, ...roles, profile.skills.join(", "), profile.education, profile.project].filter(text => text.trim()).join(". ");
   const studying = /\b(student|undergraduate|class of|expected|graduating)\b/i.test(`${profile.headline} ${profile.education}`);
-  const field = fieldOf([profile.headline, ...roles].join(". "), profile.education);
-  return { skills, field: field === "other" ? null : field, meaning: embed && about ? `[${[...embed(about.slice(0, 1500))].map(value => value.toFixed(4)).join(",")}]` : null, goal: about ? levelGoal(years ?? 0, studying) : null };
+  const field = fieldOf([profile.headline, ...roles].join(". ")) ?? fieldOf(profile.education);
+  return { skills, field, meaning: embed && about ? `[${[...embed(about.slice(0, 1500))].map(value => value.toFixed(4)).join(",")}]` : null, goal: about ? levelGoal(years ?? 0, studying) : null };
 }

@@ -34,17 +34,17 @@ export const sourceHosts = {
   jooble: ["jooble.org"]
 } as const;
 
-/** Employer boards that had roles in Lebanon or the wider MENA region when they were added; only those roles are kept. */
+/** Employer boards with computer science roles in Lebanon, the region, or remote and open to people in Lebanon; only those roles are kept. */
 export const employerBoards = [
   { source: "workable", board: "valsoft-corp" },
   { source: "workable", board: "infoquest" },
   { source: "workable", board: "lucidya" },
   { source: "workable", board: "foodics" },
   { source: "workable", board: "salla" },
-  ...["careem", "tamara", "bybit", "binance", "scaleai", "agoda", "ebury"].map(board => ({ source: "greenhouse", board }) as const),
-  ...["trendyol", "dreamgames", "aleph", "kpler", "rws"].map(board => ({ source: "lever", board }) as const),
+  ...["careem", "tamara", "bybit", "binance", "scaleai", "agoda", "ebury", "canonical", "okx"].map(board => ({ source: "greenhouse", board }) as const),
+  ...["trendyol", "dreamgames", "aleph", "kpler", "rws", "superside"].map(board => ({ source: "lever", board }) as const),
   { source: "lever", board: "xm", eu: true },
-  ...["thndr", "ziina", "cohere", "cambly"].map(board => ({ source: "ashby", board }) as const)
+  ...["thndr", "ziina", "cohere", "cambly", "supabase", "constructor", "clickhouse", "percona", "railway", "camunda", "qlub"].map(board => ({ source: "ashby", board }) as const)
 ] as const satisfies readonly { source: "workable" | "greenhouse" | "lever" | "ashby"; board: string; eu?: boolean }[];
 
 /** `skipped` = malformed or unsafe items; `excluded` = valid jobs not open to applicants in Lebanon (with reasons for the log). */
@@ -116,16 +116,17 @@ export function parseGreenhouse(board: string, payload: unknown): ParseResult {
     const url = job && safeHttpsUrl(job.absolute_url, sourceHosts.greenhouse);
     if (!job || !url) { skipped++; continue; }
     const place = clip(job.location?.name ?? "", 160);
-    const region = regionOfPlace(place);
-    if (!region) continue; // Outside the configured geography; not an error.
+    const found = regional([place]);
+    if (!found) continue; // Outside the configured geography; not an error.
+    const { region } = found;
     const company = clip(job.company_name || board, 160);
     const body = htmlToText(job.content ?? "", 20_000);
-    const restricted = nationalityRestriction(job.title, body);
+    const restricted = found.workMode ? lebanonRestriction(job.title, body) : nationalityRestriction(job.title, body);
     if (restricted) { exclusions.push({ externalId: `${board}:${job.id}`, reason: `${clip(job.title, 60)} — ${restricted}` }); continue; }
     jobs.push({
       id: liveJobId("greenhouse", `${board}:${job.id}`), source: "greenhouse", sourceBoard: board, externalId: `${board}:${job.id}`,
-      title: clip(job.title, 160), company, ...companyStyle(company), location: place || "Location not specified",
-      workMode: workModeFrom(`${place} ${job.title}`), employmentType: employmentType(/\bintern(ship)?\b/i.test(job.title) ? "intern" : body.match(/\b(full[- ]time|part[- ]time|internship|contract)\b/i)?.[0]),
+      title: clip(job.title, 160), company, ...companyStyle(company), location: found.location || "Location not specified",
+      workMode: found.workMode ?? workModeFrom(`${place} ${job.title}`), employmentType: employmentType(/\bintern(ship)?\b/i.test(job.title) ? "intern" : body.match(/\b(full[- ]time|part[- ]time|internship|contract)\b/i)?.[0]),
       region, skills: detectSkills(job.title, body), description: clip(body, 900) || clip(job.title, 900),
       sourceUrl: url, applyUrl: url, ...experienceFields(job.title, body), salaryText: null,
       publishedAt: dateOrNull(job.first_published) ?? dateOrNull(job.updated_at), expiresAt: dateOrNull(job.application_deadline),
@@ -216,10 +217,16 @@ function each<T>(items: unknown[], schema: z.ZodType<T>, read: (item: T) => Live
   return result;
 }
 /** The places of a role that are in Lebanon or the region, Lebanon first; null when there are none. */
-function regional(places: (string | null | undefined)[]): { region: "lebanon" | "mena"; location: string } | null {
-  const near = [...new Set(places.filter((place): place is string => !!place?.trim()).map(place => place.trim()))].filter(place => regionOfPlace(place));
-  if (!near.length) return null;
+function regional(places: (string | null | undefined)[]): { region: LiveJob["region"]; location: string; workMode?: "Remote" } | null {
+  const all = [...new Set(places.filter((place): place is string => !!place?.trim()).map(place => place.trim()))], near = all.filter(place => regionOfPlace(place));
   const region = near.some(place => regionOfPlace(place) === "lebanon") ? "lebanon" : "mena";
+  if (region !== "lebanon") {
+    // "Worldwide" or "EMEA" is no office: people work from home, and Lebanon is inside.
+    const open = all.map(place => remoteRegion(place));
+    if (open.includes("worldwide")) return { region: "worldwide", location: "Remote · Worldwide", workMode: "Remote" };
+    if (open.includes("international")) return { region: "international", location: `Remote · ${/\bEMEA\b/i.test(all.join(" ")) ? "EMEA" : "Middle East"}`, workMode: "Remote" };
+  }
+  if (!near.length) return null;
   return { region, location: near.filter(place => regionOfPlace(place) === region).join(" · ") };
 }
 
@@ -236,10 +243,10 @@ export function parseLever(board: string, company: string, payload: unknown): Pa
     const place = regional([job.categories?.location, ...(job.categories?.allLocations ?? [])]);
     if (!place) return undefined;
     const body = htmlToText([job.descriptionPlain, ...(job.lists ?? []).map(list => `${list.text ?? ""} ${list.content ?? ""}`)].join(" "), 20_000);
-    const restricted = nationalityRestriction(job.text, body);
+    const restricted = place.workMode ? lebanonRestriction(job.text, body) : nationalityRestriction(job.text, body);
     if (restricted) return { id: `${board}:${job.id}`, reason: `${clip(job.text, 60)} — ${restricted}` };
     return listing({ source: "lever", board, externalId: `${board}:${job.id}`, title: job.text, company, ...place, text: body, sourceUrl: url, applyUrl: safeHttpsUrl(job.applyUrl, sourceHosts.lever),
-      workMode: workModeFrom(job.workplaceType ?? ""), type: job.categories?.commitment, categories: `${job.categories?.department ?? ""} ${job.categories?.team ?? ""}`, published: job.createdAt ? job.createdAt / 1000 : null });
+      workMode: place.workMode ?? workModeFrom(job.workplaceType ?? ""), type: job.categories?.commitment, categories: `${job.categories?.department ?? ""} ${job.categories?.team ?? ""}`, published: job.createdAt ? job.createdAt / 1000 : null });
   });
 }
 
@@ -259,10 +266,10 @@ export function parseAshby(board: string, company: string, payload: unknown): Pa
     const place = regional([[job.location, regionOfPlace(job.location ?? "") ? null : address?.addressCountry].filter(Boolean).join(", "), ...(job.secondaryLocations ?? []).map(item => item.location)]);
     if (!place) return undefined;
     const body = htmlToText(job.descriptionPlain || job.descriptionHtml || "", 20_000);
-    const restricted = nationalityRestriction(job.title, body);
+    const restricted = place.workMode ? lebanonRestriction(job.title, body) : nationalityRestriction(job.title, body);
     if (restricted) return { id: `${board}:${job.id}`, reason: `${clip(job.title, 60)} — ${restricted}` };
     return listing({ source: "ashby", board, externalId: `${board}:${job.id}`, title: job.title, company, ...place, text: body, sourceUrl: url, applyUrl: safeHttpsUrl(job.applyUrl, sourceHosts.ashby),
-      workMode: workModeFrom(job.workplaceType === "OnSite" ? "on-site" : job.workplaceType ?? "", job.isRemote ?? false), type: job.employmentType?.replace(/([a-z])([A-Z])/g, "$1 $2"), categories: `${job.department ?? ""} ${job.team ?? ""}`, published: job.publishedAt });
+      workMode: place.workMode ?? workModeFrom(job.workplaceType === "OnSite" ? "on-site" : job.workplaceType ?? "", job.isRemote ?? false), type: job.employmentType?.replace(/([a-z])([A-Z])/g, "$1 $2"), categories: `${job.department ?? ""} ${job.team ?? ""}`, published: job.publishedAt });
   });
 }
 
@@ -327,7 +334,7 @@ export function parseArbeitnow(payload: unknown): ParseResult {
 
 /** Jooble gives one key per country site; only countries in the region are useful here. */
 export const joobleCountries: Record<string, string> = { ae: "United Arab Emirates", sa: "Saudi Arabia", eg: "Egypt", qa: "Qatar", kw: "Kuwait", bh: "Bahrain", om: "Oman", jo: "Jordan", ma: "Morocco", tr: "Turkey" };
-export const joobleKeywords = ["accountant", "nurse", "teacher", "sales", "customer service", "engineer", "chef", "driver", "marketing", "designer", "administrator", "developer", "logistics", "human resources", "intern"];
+export const joobleKeywords = ["software engineer", "developer", "frontend", "backend", "mobile developer", "data analyst", "data engineer", "artificial intelligence", "cyber security", "network engineer", "it support", "devops", "qa engineer", "ux designer", "product manager"];
 const joobleJob = z.object({
   id: z.union([z.string().max(40), z.number()]), title: text(300), location: z.string().max(300).nullish(), snippet: z.string().max(20_000).nullish(), salary: z.string().max(200).nullish(), type: z.string().max(60).nullish(),
   link: text(2000), company: z.string().max(200).nullish(), updated: z.string().max(40).nullish()

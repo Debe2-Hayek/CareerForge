@@ -9,7 +9,7 @@ import { CareerWorkspace } from "./career-workspace";
 import { readStepDates } from "@/lib/application-insights/server";
 import { trackerAccess } from "@/lib/tracker/server";
 import { readJourney } from "@/lib/journey-server";
-import { readMatcher, searchJobs } from "@/lib/jobs/search-server";
+import { firstJobs, readMatcher, searchJobs } from "@/lib/jobs/search-server";
 
 /** The job list without an account. Remotive's terms forbid asking for one before showing its jobs. */
 async function PublicJobs() {
@@ -39,14 +39,14 @@ export async function WorkspacePage({ view }: { view: "overview" | "jobs" | "app
     const tracker = trackerAccess(client, user.id);
     const profile = profileFromRow(data);
     // Only the pages that show jobs search for them: the best page of matches, not the whole catalogue.
-    const matching = view === "jobs" || view === "overview" ? readMatcher(client, user.id).then(async matcher => ({ seeker: matcher.seeker, page: await searchJobs(client, {}, matcher, view === "overview" ? 6 : undefined) })) : null;
+    const matching = view === "jobs" || view === "overview" ? readMatcher(client, user.id).then(async matcher => ({ seeker: matcher.seeker, ...await firstJobs(client, matcher, view === "overview" ? 6 : undefined) })) : null;
     matching?.catch(() => {}); // Awaited below; this only stops an early failure from being reported twice.
     const applications = await tracker.list();
     // The journey needs the applications; it loads while the jobs are still arriving.
     const [found, guide, checks, dates] = await Promise.all([matching, view === "overview" ? readJourney(client, user.id, profile, applications) : null, view === "jobs" || view === "applications" ? readCheckableSkills(client) : [],
       // An addition: without the history, the day of the last change is used.
       view === "applications" ? readStepDates(client, user.id, applications).catch(() => ({})) : {}]);
-    account = { id: user.id, profile, tracker: { jobs: found?.page.jobs ?? [], applications }, search: found?.page, seeker: found?.seeker, journey: guide?.path ?? null, sky: guide?.sky ?? null, checks, dates };
+    account = { id: user.id, profile, tracker: { jobs: found?.page.jobs ?? [], applications }, search: found?.page, late: found?.late, seeker: found?.seeker, journey: guide?.path ?? null, sky: guide?.sky ?? null, checks, dates };
   } catch {
     if (anonymous) {
       if (view === "jobs") return <PublicJobs />;

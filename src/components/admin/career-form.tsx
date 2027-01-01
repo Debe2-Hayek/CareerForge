@@ -64,10 +64,10 @@ export function CareerForm({ setting, topics = null }: { setting: CareerSetting;
   }
   return <form className={`form-grid ${styles.form}`} onSubmit={save} noValidate>
     {!topics && <>
-      <div className={styles.field}><label htmlFor="career-title">Career</label><input id="career-title" value={career.title} maxLength={80} autoComplete="off" onChange={event => set("title")(event.target.value)} /><p className={styles.hint}>For example: Accountant</p></div>
+      <div className={styles.field}><label htmlFor="career-title">Career</label><input id="career-title" value={career.title} maxLength={80} autoComplete="off" onChange={event => set("title")(event.target.value)} /><p className={styles.hint}>For example: Salesforce Developer</p></div>
       <div className={styles.field}><label htmlFor="career-field">Field</label><Choice id="career-field" value={career.field} placeholder="Choose a field" options={Object.entries(fieldLabels) as [FieldKey, string][]} onValueChange={set("field")} /></div>
       <div className={styles.field} data-wide><label htmlFor="career-tagline">What this person does</label><input id="career-tagline" value={career.tagline} maxLength={200} autoComplete="off" onChange={event => set("tagline")(event.target.value)} /><p className={styles.hint}>One short sentence for students.</p></div>
-      <div className={styles.field} data-wide><label htmlFor="career-titles">Job titles that belong to it</label><Tags id="career-titles" help="career-titles-help" one="job title" value={career.titles} onChange={set("titles")} /><p className={styles.hint} id="career-titles-help">Used to find its jobs. Write one form only: “accountant” also finds “Senior Accountants”.</p></div>
+      <div className={styles.field} data-wide><label htmlFor="career-titles">Job titles that belong to it</label><Tags id="career-titles" help="career-titles-help" one="job title" value={career.titles} onChange={set("titles")} /><p className={styles.hint} id="career-titles-help">Used to find its jobs. Write one form only: “robotics engineer” also finds “Senior Robotics Engineers”.</p></div>
       <div className={styles.field} data-wide><FromJobs titles={career.titles} skills={skills} add={add} /></div>
     </>}
     <div className={styles.field} data-wide><label htmlFor="career-skills">{topics ? "Extra skills" : "Skills"}</label>

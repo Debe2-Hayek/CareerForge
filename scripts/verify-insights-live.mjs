@@ -99,7 +99,8 @@ try {
   await page.getByText("Follow-up message").first().click();
   await expect(page.locator("pre", { hasText: remote[5].title }).or(page.locator("pre", { hasText: local[5].title })).first()).toBeVisible();
   await page.getByRole("button", { name: "Show all 14" }).click();
-  const row = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^(Correct days|Close) for/ }), hasText: local[0].title }).first();
+  // Another real job may contain the same words ("Senior Product Engineer"), so the whole name must match.
+  const row = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: `Correct days for ${local[0].title}`, exact: true }).or(page.getByRole("button", { name: `Close for ${local[0].title}`, exact: true })) }).first();
   await row.getByRole("button", { name: /^Correct days/ }).click();
   await row.getByLabel("Applied").fill(ago(10).slice(0, 10));
   await row.getByLabel("Said no").fill(ago(12).slice(0, 10));

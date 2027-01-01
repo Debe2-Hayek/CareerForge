@@ -121,9 +121,9 @@ test("anyone can search jobs, within a limit; everything personal still needs an
 test("job preferences accept only known choices and are saved once each", async () => {
   let saved: unknown;
   const h = trackerHandlers(async () => access({ savePreferences: async value => { saved = value; } }));
-  const good = { fields: ["health", "health"], regions: ["lebanon"], modes: ["Remote"], types: [] };
+  const good = { fields: ["cloud", "cloud"], regions: ["lebanon"], modes: ["Remote"], types: [] };
   assert.equal((await h.preferences(request("PUT", good))).status, 200);
-  assert.deepEqual(saved, { ...good, fields: ["health"] });
+  assert.deepEqual(saved, { ...good, fields: ["cloud"] });
   for (const bad of [{ ...good, fields: ["astronaut"] }, { ...good, user_id: "x" }, { fields: [] }]) assert.equal((await h.preferences(request("PUT", bad))).status, 400);
   assert.equal((await h.preferences(request("PUT", good, { Origin: "https://untrusted.example" }))).status, 403);
 });

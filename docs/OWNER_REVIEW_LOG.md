@@ -14,6 +14,20 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Computer science jobs only, and five new careers
+- **What:** Find opportunities now lists computer science jobs only, in nine fields from web and AI to security and IT support.
+  It starts with Lebanon, the region and remote jobs you can do from Lebanon. European on-site jobs are under "Abroad".
+- **New jobs:** more employers' own boards, such as Canonical and Supabase, mostly remote and open to Lebanon.
+- **New careers:** Software Engineer, Systems Engineer, Robotics Engineer, IT Project Manager and Data Architect. Many open
+  jobs had these titles, but Career analysis did not know them.
+- **On a busy day:** if sorting jobs for a profile takes over 5 seconds, the page opens with the newest jobs and sorts them as soon as it can.
+- **More in Lebanon:** links to DeveLeb, Bayt, HireLebanese and LinkedIn at the end of the jobs page.
+- **Where:** /jobs and /career-analysis.
+- **How to try it:** open the jobs page, choose a field such as "Cyber security", then "Lebanon" under Where.
+- **Details:** [LIVE_JOBS.md](LIVE_JOBS.md).
+- **Remember:** needs a live database step, then one import, which removes the other jobs. Saved jobs stay in the tracker.
+- **Status:** Ready.
+
 ## The robot works as an agent: it fills in the profile and more
 - **What:** tell the robot what you want and it prepares it: change or write a profile field, fill the whole profile step by step, add a job or degree, remove a skill, update an application, prepare for a job, or plan a career.
 - **Also:** past chats open inside the robot (clock button), and a hidden robot comes back by itself at the next visit.
@@ -25,14 +39,13 @@ called "CareerForge Preview" there: do not delete it.
 - **Status:** Live since 31 December 2026 (PR #91).
 
 ## Admin pages: careers, skills and free courses
-- **What:** an admin can add a career such as Accountant, and open jobs suggest its skills. They can also change how important a topic is, hide a career, add a skill or spelling, and add or hide free courses.
-- **Why:** the report requires it (FR-A.2). All 39 careers were about technology, while the jobs cover 17 fields, so an accounting or nursing student found nothing in Career analysis.
+- **What:** an admin can add a career such as Salesforce Developer, and open jobs suggest its skills. They can also change how important a topic is, hide a career, add a skill or spelling, and add or hide free courses.
+- **Why:** the report requires it (FR-A.2). All 39 careers were about technology, while the jobs cover 17 fields, so many open jobs had no career. Since then the site is for computer science only.
 - **Safe:** the API and the database both check the role, and every change is in the action log. A built-in career can always be put back to its standard.
 - **Where:** sign in as admin, "Careers & skills" in the menu.
-- **How to try it:** "Add a career", write the job title "accountant", press "Look in the jobs", then "Add the most asked for".
+- **How to try it:** "Add a career", write the job title "robotics engineer", press "Look in the jobs", then "Add the most asked for".
 - **Details:** [ADMIN.md](ADMIN.md).
-- **Remember:** needs a live database step. After that, add the careers your students want.
-- **Status:** Ready.
+- **Status:** Live (PR #90, 31 December 2026).
 
 ## Admin pages: jobs, sources, statistics and an action log
 - **What:** an admin can add a real opening or a practice job, edit, hide or delete it, and hide a bad imported job. They can switch a job source off, see how CareerForge is used, and read every admin action.

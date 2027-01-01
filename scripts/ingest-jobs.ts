@@ -46,13 +46,13 @@ async function main() {
     for (const result of results) {
       const regions = result.jobs.reduce<Record<string, number>>((counts, job) => ({ ...counts, [job.region]: (counts[job.region] ?? 0) + 1 }), {});
       const levels = result.jobs.reduce<Record<string, number>>((counts, job) => ({ ...counts, [job.experienceLevel ?? "unknown"]: (counts[job.experienceLevel ?? "unknown"] ?? 0) + 1 }), {});
-      console.log(`${result.ok ? "fetched" : "FAILED "} ${result.label}: ${result.jobs.length} jobs, ${result.skipped} skipped, ${result.exclusions.length} not open to Lebanon ${JSON.stringify(regions)} ${JSON.stringify(levels)}${result.error ? ` — ${result.error}` : ""}`);
+      console.log(`${result.ok ? "fetched" : "FAILED "} ${result.label}: ${result.jobs.length} jobs, ${result.skipped} skipped, ${result.exclusions.length} left out (not open to Lebanon, or not computer science) ${JSON.stringify(regions)} ${JSON.stringify(levels)}${result.error ? ` — ${result.error}` : ""}`);
       if (process.argv.includes("--verbose")) for (const item of result.exclusions) console.log(`        excluded: ${item.reason}`);
     }
     // Shown on the run's page in GitHub; one source being down does not stop the others.
     if (process.env.GITHUB_ACTIONS) for (const result of results.filter(item => !item.ok)) console.log(`::warning::${result.label} could not be read: ${result.error}`);
-    const fields = results.flatMap(result => result.jobs).reduce<Record<string, number>>((counts, job) => { const field = fieldOf(job.title, job.categories); return { ...counts, [field]: (counts[field] ?? 0) + 1 }; }, {});
-    console.log("Professions:", JSON.stringify(fields));
+    const fields = results.flatMap(result => result.jobs).reduce<Record<string, number>>((counts, job) => { const field = fieldOf(job.title, job.categories, job.skills) ?? "none"; return { ...counts, [field]: (counts[field] ?? 0) + 1 }; }, {});
+    console.log("Fields:", JSON.stringify(fields));
     if (results.every(result => !result.ok)) process.exitCode = 1;
     if (dryRun || !client) { console.log("Dry run: nothing written."); return; }
     const summaries = await writeLiveJobs(client, results, new Date(), loadEmbeddings());

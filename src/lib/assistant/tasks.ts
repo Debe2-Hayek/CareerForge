@@ -47,7 +47,7 @@ export type TaskTools = {
   savedJobs(): Promise<{ id: string; title: string; company: string; status?: ApplicationStatus }[]>;
   job(id: string): Promise<{ id: string; title: string; company: string } | null>;
   gaps(careerId: string | null): Promise<{ id: string; title: string; score: number; roadmap?: boolean; gaps: { title: string; href: string | null }[] }>;
-  /** A career an admin added ("Accountant"), which has no roadmap to find it by. */
+  /** A career an admin added ("Robotics Engineer"), which has no roadmap to find it by. */
   addedCareer?(name: string): Promise<string | null>;
   compare(jobId: string): Promise<Analysis | null>;
   nextStep(): Promise<JourneyAction | null>;

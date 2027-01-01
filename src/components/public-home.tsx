@@ -17,7 +17,7 @@ import { careerDemo, graduationDemo } from "@/lib/home-demos";
 
 const vars = (values: Record<string, string>) => values as unknown as CSSProperties;
 
-const jobFields = fieldKeys.length - 1;
+const jobFields = fieldKeys.length;
 
 const promises = [
   { title: "You press send", text: "The application agent writes a draft from your own facts. You read it, approve it and send it yourself." },
@@ -29,7 +29,7 @@ const promises = [
 export const questions = [
   { q: "Is it really free?", a: "Yes. Every tool is free and there is no card to enter." },
   { q: "Do I need an account to look for jobs?", a: "No. Search and read every opening without one. An account adds how well a job fits you, saved jobs and help with applying." },
-  { q: "Is it only for computer science students?", a: `No. The jobs, CV, portfolio, course planner and application tools work for any subject, and the jobs cover ${jobFields} fields. Career roadmaps, workshops and skill checks are about technology today.` },
+  { q: "Is it only for computer science students?", a: `It is made for them, and for anyone moving into technology from another subject. The jobs cover ${jobFields} computer science fields, and the roadmaps, workshops and skill checks teach the same skills. The CV, portfolio and course planner work for any subject.` },
   { q: "Where do the jobs come from?", a: "From employers' own public job boards and from job sites that allow it. Each opening names its source and links to the original, where you apply. We do not vet employers, so read an advert with the usual care." },
   { q: "What does “Verified” mean?", a: "That something was checked: you passed a skill check here, or a reviewer looked at the document you sent. The badge says which. It is not an official certification." },
   { q: "Can an employer see my profile?", a: "Only if you create a share link and give it to them. The link shows the parts you chose." }

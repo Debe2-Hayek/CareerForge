@@ -66,6 +66,7 @@ export async function collectLiveJobs({ himalayasKey, joobleKeys = {}, skip = ne
       if (seen.has(job.id)) continue;
       seen.add(job.id);
       if (notAnOpening(job.title)) result.exclusions.push({ externalId: job.externalId, reason: `${job.title.slice(0, 60)} — not one job opening` });
+      else if (!fieldOf(job.title, job.categories, job.skills)) result.exclusions.push({ externalId: job.externalId, reason: `${job.title.slice(0, 60)} — not a computer science job` });
       else result.jobs.push(job);
     }
   }
@@ -156,8 +157,8 @@ export async function collectLiveJobs({ himalayasKey, joobleKeys = {}, skip = ne
   return (await Promise.all(reads.filter(([source]) => !skip.has(source)).map(([, read]) => read()))).flat();
 }
 
-const names: Record<string, string> = { dreamgames: "Dream Games", rws: "RWS", xm: "XM" };
-const companyName = (board: string) => names[board] ?? board[0].toUpperCase() + board.slice(1);
+const names: Record<string, string> = { dreamgames: "Dream Games", clickhouse: "ClickHouse", rws: "RWS", xm: "XM" };
+const companyName = (board: string) => (Object.hasOwn(names, board) ? names[board] : null) ?? board[0].toUpperCase() + board.slice(1);
 
 const plain = (text: string) => text.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}+#]+/gu, " ").trim();
 /** The same for one opening however a site writes it: company without its legal form, title without "(m/f/d)", first place. */
@@ -179,7 +180,7 @@ on conflict (source, external_id) where external_id is not null do update set ${
 const BATCH = 200;
 
 function row(job: LiveJob, now: Date, embed: Embed | null) {
-  const field = fieldOf(job.title, job.categories);
+  const field = fieldOf(job.title, job.categories, job.skills) ?? "software";
   return {
     id: job.id, is_fictional: false, source: job.source, external_id: job.externalId, title: job.title, company: job.company, initials: job.initials, location: job.location, work_mode: job.workMode,
     employment_type: job.employmentType, skills: job.skills, description: job.description, color: job.color, is_active: true, source_board: job.sourceBoard, source_url: job.sourceUrl, apply_url: job.applyUrl,
@@ -189,6 +190,20 @@ function row(job: LiveJob, now: Date, embed: Embed | null) {
 }
 /** What a job is about, for meaning-based matching: the title counts most, then its skills, then the text. */
 export const jobMeaning = (job: Pick<LiveJob, "title" | "skills" | "description">) => `${job.title}. ${job.title}. ${job.skills.join(", ")}. ${job.description.slice(0, 500)}`;
+
+/**
+ * Sorts the stored listings this import did not read again with today's rules, and closes those that are not computer
+ * science jobs. So a change of the rules in fields.ts reaches every listing, not only the new ones.
+ */
+export async function sortStoredJobs(db: Queryable, now: Date): Promise<{ sorted: number; closed: number }> {
+  const { rows } = await db.query("select id, title, skills, field from public.job_postings where source not in ('fictional', 'careerforge') and is_active and fetched_at < $1", [now]);
+  const changed = (rows as { id: string; title: string; skills: string[]; field: string }[]).map(job => ({ id: job.id, was: job.field, field: fieldOf(job.title, "", job.skills) }))
+    .filter(job => job.field !== job.was);
+  const closed = changed.filter(job => job.field === null).map(job => job.id), sorted = changed.filter(job => job.field !== null);
+  if (closed.length) await db.query("update public.job_postings set is_active=false, updated_at=$2 where id = any($1::text[])", [closed, now]);
+  if (sorted.length) await db.query("update public.job_postings j set field=n.field, updated_at=$2 from jsonb_to_recordset($1::jsonb) as n(id text, field text) where j.id = n.id", [JSON.stringify(sorted.map(({ id, field }) => ({ id, field }))), now]);
+  return { sorted: sorted.length, closed: closed.length };
+}
 
 /**
  * Writes successful sources, each in its own transaction. Failed sources are left untouched; their rows stop being
@@ -214,6 +229,10 @@ export async function writeLiveJobs(db: Queryable, results: SourceResult[], now:
       summaries.push({ label: result.label, upserted: 0, closed: 0, error: `WRITE_FAILED: ${error instanceof Error && "code" in error ? String((error as { code: unknown }).code) : "database error"}` });
     }
   }
+  try {
+    const { closed } = await sortStoredJobs(db, now);
+    summaries.push({ label: "Older listings of other professions", upserted: 0, closed });
+  } catch (error) { summaries.push({ label: "Older listings of other professions", upserted: 0, closed: 0, error: `WRITE_FAILED: ${error instanceof Error && "code" in error ? String((error as { code: unknown }).code) : "database error"}` }); }
   await db.query("select public.finish_job_import()");
   return summaries;
 }

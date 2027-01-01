@@ -26,8 +26,9 @@ called "CareerForge Preview" there: do not delete it.
 - **Why:** before, the AI gave general tips and could get a detail wrong. Now the list comes from your profile itself, and the AI only writes the texts.
 - **Where:** the robot and the AI assistant. "Make my profile better" is also a button in the robot's first screen.
 - **How to try it:** say "make my profile better", or ask "is my profile good?" for the list only, which is free.
+- **Improved after a try with the real AI:** the headline names two or three of your real skills, a text that says the same as the old one is not offered, and a full score still names an empty featured project.
 - **Remember:** no database step. Writing the texts uses one of the day's AI answers.
-- **Status:** Ready, waiting for a yes to go live.
+- **Status:** Live since 1 January 2027 (PR #94); the improvements follow in a second pull request.
 
 ## Computer science jobs only, and five new careers
 - **What:** Find opportunities now lists computer science jobs only, in nine fields from web and AI to security and IT support.

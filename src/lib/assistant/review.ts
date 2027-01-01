@@ -34,6 +34,8 @@ const bareHeadline = (headline: string) => !!headline.trim() && headline.trim().
 export function reviewText(profile: AccountProfile, { percent, steps }: Strength): string {
   const open = steps.filter(step => !step.done), points = open.slice(0, 4).map(step => `${adviceFor(step, profile)} (+${step.points}%)`);
   if (bareHeadline(profile.headline)) points.unshift(`Your headline is only "${profile.headline.trim()}". Say which job you want and what you work with`);
+  // A job counts as work too, so the score can be full while the project is still empty.
+  if (!profile.project.trim() && !open.some(step => step.id === "work")) points.push("Describe one project you made: what it does, what you did and with which tools. Say \"change my featured project to …\"");
   if (!profile.location.trim()) points.push("Add your city. Say \"change my city to …\"");
   const score = `Your profile is at ${percent}%.`;
   if (!points.length) return `${score} Every part is filled in and something is confirmed. Keep it fresh: add new skills, and prove the ones your target job asks for on /skill-checks.`;
@@ -43,4 +45,12 @@ export function reviewText(profile: AccountProfile, { percent, steps }: Strength
 /** Enough facts to write from: with less, the AI could only invent. */
 export const canWriteFrom = (profile: AccountProfile, history: number) => history > 0 || profile.skills.length > 0 || [profile.bio, profile.project, profile.education].some(text => text.trim().length >= 15);
 /** What the AI is asked for. Only the texts are used from its answer; its own advice is thrown away. */
-export const REWRITE = "Write a better headline and a better about me text for my profile, from the facts you can see. Improve the wording only and keep everything that is true. Answer with exactly two lines: the set_headline line and the set_about line.";
+export const REWRITE = "Write a better headline and a better about me text for my profile, from the facts you can see. Keep everything that is true. The headline says who I am or which job I want, and then names two or three of my listed skills that fit that job, for example: Nursing student moving into health data | Excel, SQL. If no listed skill fits, leave skills out. The about text adds facts that the old one does not say. Write about a job or study as something in the past, unless its dates say Present or end in the future. Answer with exactly two lines: the set_headline line and the set_about line.";
+
+const SMALL = /^(?:a|an|the|and|or|of|to|into|in|on|at|for|with|as|by|from|towards?|i|am|is|are|my|me)$/;
+/** "Moving to web development" and "moving into web development" say the same: such a text is not worth a student's time. */
+export function saysTheSame(before: string, after: string): boolean {
+  const words = (text: string) => new Set((text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}+#]+/gu) ?? []).filter(word => !SMALL.test(word)));
+  const old = words(before), fresh = words(after);
+  return old.size > 0 && [...fresh].filter(word => !old.has(word)).length + [...old].filter(word => !fresh.has(word)).length === 0;
+}

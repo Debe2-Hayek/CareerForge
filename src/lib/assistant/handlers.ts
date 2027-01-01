@@ -13,7 +13,7 @@ import { helpAnswers } from "../help/answers";
 import { findHelp } from "../help/match";
 import { answerText, asksAboutPage, helpPassages, pageForAi, pageText } from "../help/reply";
 import { asTaskLines, asksToWrite } from "./fields";
-import { REWRITE } from "./review";
+import { REWRITE, saysTheSame } from "./review";
 import { MAX_PROPOSALS, withProposals } from "./task-types";
 import { guidedTask, readTasks, runTasks, shownSchema, tasksFromAi, type TaskReply, type TaskTools } from "./tasks";
 
@@ -82,7 +82,8 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
       const run = await runAiText(access.runs, info.provider, { feature: "assistant_chat", promptVersion: ASSISTANT_PROMPT, request: { system, user: REWRITE, history: [], maxTokens: 500 }, cacheKey: [system, REWRITE] });
       const texts = tasksFromAi(run.text, REWRITE).tasks.filter(task => task.do === "set_field" && (task.field === "headline" || task.field === "bio"));
       // A text that failed the check is simply not offered.
-      const { proposals } = await runTasks(texts, access.tasks!, { path: input.page!, shown: [], said: saidBy(input.messages) });
+      const written = (await runTasks(texts, access.tasks!, { path: input.page!, shown: [], said: saidBy(input.messages) })).proposals?.filter(item => item.do !== "set_field" || !saysTheSame(item.before, item.value));
+      const proposals = written?.length ? written : undefined;
       return { note: proposals ? `I also wrote ${proposals.length > 1 ? "new texts" : "a new text"} from your own facts. Read ${proposals.length > 1 ? "them" : "it"} first: you can edit or leave out anything.` : "Your texts can stay as they are: I found no better words that are also true.", proposals, remaining: run.remaining };
     } catch (error) {
       return { note: error instanceof AiLimitError ? `I did not write new texts this time. ${error.message}` : "I could not write new texts just now. Say \"write a better headline\" in a moment.", remaining: null };

@@ -114,6 +114,8 @@ test("anyone can search jobs, within a limit; everything personal still needs an
   const h = trackerHandlers(async () => null, undefined, async () => left-- > 0 ? page : null);
   assert.equal((await h.jobs(new Request("http://localhost/api/v1/jobs"))).status, 200);
   assert.equal((await h.jobs(new Request("http://localhost/api/v1/jobs"))).status, 429);
+  const expired = trackerHandlers(async () => null, undefined, async () => page);
+  assert.equal((await expired.jobs(new Request("http://localhost/api/v1/jobs", { headers: { Authorization: "Bearer a.b.c" } }))).status, 401, "an app hears that its token ran out");
   assert.equal((await h.GET(request("GET"))).status, 401);
   assert.equal((await h.preferences(request("PUT", { fields: [], regions: [], modes: [], types: [] }))).status, 401);
 });

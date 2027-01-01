@@ -2,6 +2,7 @@ import { failure, isSameOrigin, json } from "@/lib/account/http";
 import { readBoundedJson } from "@/lib/account/request-body";
 import { privateWriteLimit } from "@/lib/account/attempt-limit";
 import { filtersSchema, preferencesSchema, type JobFilters, type JobPage, type JobPreferences } from "@/lib/jobs/search";
+import { bearerToken } from "@/lib/supabase/bearer";
 import { jobIdSchema, revisionSchema, saveSchema, statusSchema, type CatalogJob, type TrackerEntry } from "./schemas";
 
 export class TrackerError extends Error {
@@ -50,7 +51,8 @@ export function trackerHandlers(authorize: () => Promise<TrackerAccess | null>, 
       try {
         const access = await authorize();
         if (access) return json(await access.jobs(parsed.data));
-        if (!guest) return failure("UNAUTHORIZED", "Sign in to access your saved opportunities.", 401);
+        // An app whose token ran out must hear it, not silently get a visitor's list without matches.
+        if (!guest || bearerToken(request.headers.get("authorization")) !== undefined) return failure("UNAUTHORIZED", "Sign in to access your saved opportunities.", 401);
         const page = await guest(parsed.data, request);
         return page ? json(page) : failure("RATE_LIMITED", "Too many searches. Please wait a minute.", 429);
       } catch { return failure("TRACKER_UNAVAILABLE", "The jobs could not be loaded. Please retry.", 503); }

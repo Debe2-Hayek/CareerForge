@@ -55,4 +55,4 @@ The agent still does the work: it checks the job, writes, verifies every sentenc
 
 Do not change these passages: they are planned work. The list is kept in `PROJECT_AUDIT.md`.
 
-- Phone app, and the token sign-in it needs (13, 17).
+- Phone app (17). The token sign-in it needs (13) is built, see `TOKEN_SIGN_IN.md`.

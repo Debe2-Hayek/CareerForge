@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { bearerClient, bearerToken } from "./bearer";
 
+/** Acts as whoever sent this request: the phone app by its token, a browser by its cookie. */
 export async function createClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -11,6 +13,8 @@ export async function createClient() {
     );
   }
 
+  const token = bearerToken((await headers()).get("authorization"));
+  if (token !== undefined) return bearerClient(url, publishableKey, token);
   const cookieStore = await cookies();
 
   return createServerClient(url, publishableKey, {

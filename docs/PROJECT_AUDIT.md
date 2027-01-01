@@ -42,7 +42,7 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 
 | | Improvement | Why it matters | How |
 |---|---|---|---|
-| P1 | Phone app | Required (sections 3.1 and 17) | First a token sign-in for the API, then an Expo app in small stages |
+| P1 | Phone app | Required (sections 3.1 and 17) | The token sign-in is built (`docs/TOKEN_SIGN_IN.md`); next an Expo app in small stages |
 | P1 | Test with five to eight real students | Everything so far was tested by its makers | The kit is ready, see `docs/STUDENT_TESTING.md`; the owner finds the students |
 | P2 | Styles in 19 global files (350 KB of source) | Later files override earlier ones, so small changes can surprise | Move each page's styles into its own module, page by page, and delete what is unused |
 | P2 | `PortfolioBuilder.jsx` is 1,131 lines without types | The largest hand-written component and the only one the type checker cannot see | Split it by step and convert it to TypeScript |

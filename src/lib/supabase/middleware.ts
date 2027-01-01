@@ -1,11 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { bearerToken } from "./bearer";
 
 export async function updateSession(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!url || !publishableKey) {
+  // The phone app renews its own token; there is no cookie session to refresh.
+  if (!url || !publishableKey || bearerToken(request.headers.get("authorization")) !== undefined) {
     return NextResponse.next({ request });
   }
 

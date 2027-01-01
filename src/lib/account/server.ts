@@ -5,7 +5,9 @@ import type { ProfileAccess } from "./profile-handlers";
 export async function authorizeProfile(): Promise<ProfileAccess | null> {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) return null;
+  // An outage must not look like "signed out": the phone app would ask for the password again.
+  if (error && ![400, 401, 403].includes(error.status ?? 0) && error.name !== "AuthSessionMissingError") throw new Error("Session verification unavailable");
+  if (!user) return null;
   // Use the authenticated Supabase client so Postgres RLS remains active.
   return {
     userId: user.id,

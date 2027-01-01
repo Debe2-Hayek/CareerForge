@@ -1,9 +1,11 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { freshnessWindowMs } from "../jobs/display";
 import { retryOnce } from "../retry";
+import { bearerToken } from "../supabase/bearer";
 import { groupListings, type AddedCareer, type ListingsByCareer } from "./demand";
 
 const PAGE = 1000, PAGES = 20;
@@ -24,7 +26,8 @@ async function readListings(client: SupabaseClient, added: AddedCareer[]): Promi
  * The token only opens the read; it is not part of what is kept.
  */
 export async function currentListings(client: SupabaseClient, added: AddedCareer[] = []): Promise<ListingsByCareer> {
-  const { data } = await client.auth.getSession(), token = data.session?.access_token;
+  const sent = bearerToken((await headers()).get("authorization"));
+  const token = sent === undefined ? (await client.auth.getSession()).data.session?.access_token : sent;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!token || !url || !key) throw new Error("Listings unavailable");
   return unstable_cache(() => readListings(createClient(url, key, {

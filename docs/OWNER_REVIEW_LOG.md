@@ -14,12 +14,21 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Token sign-in, the base for the phone app
+- **What:** an app can now sign in to CareerForge and use everything the website's server offers, as the same student with the same rights.
+- **Why:** the website remembers you with a browser cookie. A phone app has no such cookie, so it gets a short-lived key (a token) instead.
+- **Safe by design:** the key works for a limited time and is renewed in the background. Signing out of the app ends it at once and leaves the website signed in. Web pages cannot ask for a key.
+- **Where:** nothing changes on the website. Details and instructor questions: `docs/TOKEN_SIGN_IN.md`.
+- **How to try it:** the phone app comes next and uses it.
+- **Remember:** no database step.
+- **Status:** Ready.
+
 ## Stricter computer science filter
 - **What:** jobs that only borrow a computer word are left out too, such as "Cloud Kitchen Operations Lead" (a restaurant) or "Revenue Accounting Manager".
 - **How it was checked:** every one of the 1,815 live titles was read by the new rules; 34 listings are removed. A few were judgement calls, such as startup co-founder roles.
 - **Where:** /jobs.
 - **Remember:** no database step. The next job import removes them.
-- **Status:** Ready.
+- **Status:** Live since 1 January 2027 (PR #95).
 
 ## "Make my profile better" gives a real answer
 - **What:** the robot shows your profile score, lists what to do next in order, and writes a better headline and about text for you to confirm.

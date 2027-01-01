@@ -83,6 +83,9 @@ scored by a program. Answers took about 1 to 3 seconds. The first round showed m
 
 The 18 questions around these fixes were asked again and improved. It can still be imprecise: once it called a skill self-declared that is not on the profile.
 
+On 1 January 2027, 12 more questions tried the new tasks. Five gave the right card at once, one was refused correctly and one got advice. The rest are now tests in `fields.test.ts`: "add this" landed
+inside a school's name, "make it shorter" came back without a card, and "Cedar wants to interview me", "my dream is working as a data analyst" and "get my cv ready for Cedar" got advice instead of the task.
+
 ## Where things are
 
 | What | Where |

@@ -12,7 +12,7 @@ import { createAttemptLimit } from "../account/attempt-limit";
 import { helpAnswers } from "../help/answers";
 import { findHelp } from "../help/match";
 import { answerText, asksAboutPage, helpPassages, pageForAi, pageText } from "../help/reply";
-import { asksToWrite } from "./fields";
+import { asTaskLines, asksToWrite } from "./fields";
 import { withProposals } from "./task-types";
 import { guidedTask, readTasks, runTasks, shownSchema, tasksFromAi, type TaskReply, type TaskTools } from "./tasks";
 
@@ -91,7 +91,7 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
     try {
       // Context is read on the server from the user's own records, never taken from the browser.
       const context = contextBlock(await access.data(), input.data.context);
-      const messages = input.data.messages.map(message => message.role === "assistant" ? { ...message, content: withoutCitations(message.content) || "…" } : message);
+      const messages = input.data.messages.map(message => message.role === "assistant" ? { ...message, content: asTaskLines(withoutCitations(message.content)) || "…" } : message);
       let passages: Passage[] = [];
       try { passages = passagesFor(messages); } catch { /* the assistant still answers without sources */ }
       const place = input.data.page, canAct = place !== undefined && !!access.tasks;

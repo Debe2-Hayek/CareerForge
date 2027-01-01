@@ -39,6 +39,8 @@ export function readField(text: string): { field: ProfileField; value: string } 
 /** "Write me a better headline", "improve my about text": the AI writes it, so the fixed answers step aside. */
 export const asksToWrite = (text: string) => !/^(?:how|what|where|why|who|when|can i|should i|is|are|does)\b/i.test(text.trim())
   && new RegExp(`\\b(?:re-?write|write|improve|draft|suggest|polish|shorten|fix|change|update|make|give me|come up with|help me with|better|new)\\b[^.?!]*\\b(?:${ANY.replace("|place", "").replace("|title", "")})\\b`, "i").test(text) && !/\bproject ideas?\b|\bnew project\b/i.test(text);
+/** Shows the AI its own earlier card in the form it must use, so "make it shorter" comes back as a card again. */
+export const asTaskLines = (text: string) => text.replace(/^- Prepared: (?:Change|Fill in) your ([a-z ]+): "([\s\S]*?)"$/gm, (line, name: string, value: string) => { const key = Object.keys(WRITABLE).find(key => fieldNames[WRITABLE[key]] === name); return key ? `TASK ${key}: ${value.replace(/\s+/g, " ")}` : line; });
 export const WRITABLE: Record<string, ProfileField> = { set_headline: "headline", set_about: "bio", set_project: "project", set_location: "location", set_name: "name" };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -59,7 +61,7 @@ export function recordDraft(kind: RecordDraft["kind"], title: string, place: str
 }
 /** "Add my job as a barista at Cafe Younes from June 2023 to August 2024", "add my BS in Computer Science at LAU". */
 export function readRecord(text: string): RecordDraft | null {
-  const said = text.trim().replace(/[.!]+$/, ""), body = /^(?:add|include|put) (?:that )?(?:my |an? |the )?([\s\S]+)$/i.exec(said)?.[1] ?? /^(i (?:worked|work|am working|interned|studied|study|am studying) [\s\S]+)$/i.exec(said)?.[1];
+  const said = text.trim().replace(/[.!?]+$/, "").replace(/[,;.]? *(?:and |so )?(?:please |pls |can (?:yo)?u |could you )*(?:add|put|include|save|write) (?:this|it|that)(?: (?:to|in|on) (?:my )?(?:profile|cv|experience|education))?(?: please| pls)?$/i, ""), body = /^(?:add|include|put) (?:that )?(?:my |an? |the )?([\s\S]+)$/i.exec(said)?.[1] ?? /^(i (?:worked|work|am working|interned|studied|study|am studying) [\s\S]+)$/i.exec(said)?.[1];
   if (!body) return null;
   let rest = body.replace(/ (?:to|in|on|into) (?:my )?(?:profile|experience|education|cv|work history|history)$/i, ""), from = "", to = "";
   const period = /[, ]+(?:from |since |\()([a-z0-9 ./-]{4,16}?)(?: ?(?:to|until|till|–|-) ?([a-z0-9 ./]{3,16}))?\)?$/i.exec(rest);
@@ -70,9 +72,10 @@ export function readRecord(text: string): RecordDraft | null {
   const words = (work?.[1] ?? study?.[1] ?? rest).trim();
   const placeFirst = /^at (.+?) as (?:an? |the )?(.+)$/i.exec(words), titleFirst = /^(?:as )?(?:an? |the )?(.+?) (?:at|with|from) (.+)$/i.exec(words);
   const [title = "", place = ""] = placeFirst ? [placeFirst[2], placeFirst[1]] : titleFirst ? [titleFirst[1], titleFirst[2]] : /^(?:internship|i interned)/i.test(rest) && /^at .+/i.test(words) ? ["Intern", words.slice(3)] : [];
-  if (!title || !place || title.length > 100 || place.length > 100) return null;
+  // A year or a second sentence inside a name means this was not understood: the AI reads it instead.
+  if (!title || !place || title.length > 100 || place.length > 100 || [title, place].some(part => /\b(?:19|20)\d{2}\b|[,;!?]|\b(?:since|until|add|please)\b/i.test(part))) return null;
   if (/^i (?:work|am working|study|am studying)\b/i.test(said) && !to) to = "now";
-  return recordDraft(kind, title.charAt(0).toUpperCase() + title.slice(1), place, from, to);
+  return recordDraft(kind, title.charAt(0).toUpperCase() + title.slice(1), place.replace(/^the (?=.)/i, "").replace(/^[a-z]/, letter => letter.toUpperCase()), from, to);
 }
 
 export const recordLabel = (draft: RecordDraft) => `Add ${draft.title}, ${draft.place}${draft.startDate || draft.endDate || draft.isCurrent ? ` (${formatHistoryPeriod(draft)})` : ""}`;

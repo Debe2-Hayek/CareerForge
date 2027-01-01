@@ -21,8 +21,8 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** the robot on every student page. The AI assistant page can do the same.
 - **How to try it:** "fill my profile with me", "change my city to Tripoli", "help me become a data analyst".
 - **Details:** [GUIDE.md](GUIDE.md).
-- **Remember:** no database step.
-- **Status:** Ready.
+- **Remember:** no database step. Messy sentences that failed with the real AI on 1 January 2027 are fixed in a second pull request.
+- **Status:** Live since 31 December 2026 (PR #91).
 
 ## Admin pages: careers, skills and free courses
 - **What:** an admin can add a career such as Accountant, and open jobs suggest its skills. They can also change how important a topic is, hide a career, add a skill or spelling, and add or hide free courses.

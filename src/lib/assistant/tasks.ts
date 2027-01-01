@@ -9,7 +9,7 @@ import type { TopicState } from "../learning/schema";
 import type { AccountProfile } from "../account/schemas";
 import { SourceText } from "../ai/grounding";
 import { statuses, type ApplicationStatus } from "../demo-workspace";
-import { WRITABLE, answersGuide, askedField, asksToWrite, fieldLimit, fieldNames, guided, GUIDED_HINT, nextQuestion, readField, readRecord, recordDraft, recordLabel, splitChanges, validField } from "./fields";
+import { WRITABLE, asTaskLines, answersGuide, askedField, asksToWrite, fieldLimit, fieldNames, guided, GUIDED_HINT, nextQuestion, readField, readRecord, recordDraft, recordLabel, splitChanges, validField } from "./fields";
 import { keepTrue } from "./writing";
 import { MAX_PROPOSALS, type JobCard, type NextLink, type ProfileField, type Proposal, type RecordDraft } from "./task-types";
 
@@ -102,6 +102,9 @@ function readStatus(text: string): Task | null {
   const marked = /^(?:mark|set|move|change|update) (?:my |the )?(?:application|job|status)?(?: (?:to|at|for|of|with|status))* ?(?:the |my )?(.+?) (?:as|to) (saved|applied|interview(?:ing)?|offer|rejected)$/i.exec(said);
   if (marked && !/^(?:status|application|job|it|this|that)$/i.test(marked[1])) return { do: "set_status", job: marked[1], status: named(marked[2]) };
   const remark = (job: string | undefined, status: ApplicationStatus): Task | null => job && !/\b(?:many|some|several|lots?|jobs|companies|nothing|any|yet|online|\d+)\b/i.test(job) ? { do: "set_status", job, status, remark: true } : null;
+  const news = said.replace(/^(?:(?:good|great|big|amazing|bad|sad) news|guess what|yay|hey|hi|wow|omg|finally)\b[\s!,.:-]*/i, "");
+  const invited = /^(?:the )?(.+?) (?:(?:wants?|would like|asked|invited me) to (?:interview me|an? (?:job )?interview|(?:do |have )?an interview with me)|(?:invited|called) me (?:to|for) an? (?:job )?interview)$/i.exec(news)?.[1], offered = /^(?:the )?(.+?) (?:has )?offered me (?:the |a )?(?:job|position|role|internship)$/i.exec(news)?.[1];
+  if (invited || offered) return remark(invited ?? offered, invited ? "Interview" : "Offer");
   return remark(/^i (?:have |just |already )*(?:applied|sent my (?:cv|application)) (?:to|for|at) (?:the |a |an )?(.+)$/i.exec(said)?.[1], "Applied")
     ?? remark(/^i (?:have |just |already )*(?:got|have|received|was given) an? (?:job )?interview (?:at|from|with|for) (?:the )?(.+)$/i.exec(said)?.[1], "Interview")
     ?? remark(/^i (?:have |just |already )*(?:got|have|received|was given) an? (?:job )?offer (?:at|from|with|for) (?:the )?(.+)$/i.exec(said)?.[1], "Offer")
@@ -121,6 +124,10 @@ function one(raw: string): Task | null {
   if (compare) return { do: "compare_job", job: compare };
   if (/^(?:fill|complete|finish|set up|build)(?: in| out| up)? (?:my |the )?profile(?: with me| for me| together| step by step)?$|^what(?: is|'s) (?:still )?(?:missing|empty) (?:in|from|on) my profile$/.test(low)) return { do: "fill_profile", after: null };
   if (ASKING.test(low)) return null;
+  const dream = /^my (?:dream|goal|plan)(?: job)? is (?:to (?:become|be|work as|get a job as)|working as|becoming|being) (?:a |an )?([^,;]+?)(?:[,;].*)?$/.exec(low)?.[1];
+  if (dream) return { do: "plan_career", career: dream };
+  const tidy = /^(?:get|make) my (?:application|cv|resume|cover letter|letter) ready (?:for|to apply (?:to|for|at)) (?:the |a |an |my )?(.+)$/.exec(low)?.[1];
+  if (tidy) return { do: "prepare_job", job: tidy };
   const goal = /^(?:make (?:me )?a (?:career )?plan (?:for me )?(?:to (?:become|be|get a job as)|for)|plan my (?:way|path|career) (?:to(?: become| be)?|as)|become|be|work as|get (?:hired|a job|an internship) as|turn into) (?:a |an )?(.+)$/.exec(low)?.[1];
   if (goal) return { do: "plan_career", career: goal };
   const ready = /^(?:prepare|get ready|get me ready|tailor|adapt|write|make)(?: me| myself)?(?: (?:my |an? |the )?(?:application|cv|resume|cover letter|letter))? (?:for|to apply (?:to|for|at)) (?:the |a |an |my )?(.+)$/.exec(low)?.[1];
@@ -188,12 +195,12 @@ const WISHED: Record<string, RegExp> = {
   plan_career: /\b(?:become|plan|be an?|work as|career|path|goal|get (?:in)?to)\b/i, prepare_job: /\b(?:prepare|ready|tailor|adapt|application|cv|letter|apply)\b/i,
   start_roadmap: /\b(?:start|begin|open|follow|roadmap|path|want to (?:learn|become|be)|let'?s)\b/i, mark_topic: /\b(?:mark|tick|done|finish(?:ed)?|completed?|learned|learnt|know)\b/i
 };
-const WRITE = /\b(?:re-?write|write|change|update|set|fix|improve|make|better|shorter|longer|draft|fill|suggest|add|put|moved?|live)\b/i;
+const WRITE = /\b(?:re-?write|write|change|update|set|fix|improve|make|better|shorter|longer|draft|fill|suggest|add|put|say|mention|include|moved?|live)\b/i;
 const LATER = /\b(?:shorter|longer|simpler|again|another|other|more|less|different|instead|formal|friendl|not like|better|try|yes|ok)/i;
 /** Lines such as "TASK add_skill: React" that the AI may end its answer with. Anything else on such a line is dropped, and so is a task the person did not ask for. */
 export function tasksFromAi(answer: string, message: string, /** What the person wrote just before, for "make it shorter". */ earlier = ""): { text: string; tasks: Task[] } {
   const tasks: Task[] = [];
-  const text = answer.split("\n").filter(line => {
+  let text = asTaskLines(answer).split("\n").filter(line => {
     const found = /^\W*TASK\s+([a-z_]+)\s*:\s*(.*?)\W*$/i.exec(line);
     if (!found) return !/^\W*TASK\b|^\W*Prepared:/.test(line);
     const [, name, value] = found, short = value.slice(0, 120);
@@ -216,6 +223,8 @@ export function tasksFromAi(answer: string, message: string, /** What the person
     if (name === "mark_topic" && short) tasks.push({ do: "mark_topic", topic: short, state: "completed" });
     return false;
   }).join("\n").trim();
+  // "Here is a headline:" with nothing after it, when the line that followed was dropped.
+  if (!tasks.length) text = text.replace(/(?:^|\n+)[^\n]*:$/, "").trim() || text.replace(/:$/, ".");
   return { text, tasks: tasks.slice(0, MAX_PROPOSALS) };
 }
 
@@ -412,6 +421,6 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
 export async function runTasks(tasks: Task[], tools: TaskTools, place: TaskPlace): Promise<TaskReply> {
   const replies = await Promise.all(tasks.map(task => perform(task, tools, place).catch((): TaskReply => ({ reply: "I could not reach that part of your account. Please try again in a moment." }))));
   const proposals = replies.flatMap(item => item.proposals ?? []).slice(0, MAX_PROPOSALS), jobs = replies.flatMap(item => item.jobs ?? []).slice(0, 5), links = replies.flatMap(item => item.links ?? []).slice(0, 2);
-  return { reply: replies.map(item => item.reply).filter(Boolean).join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}), ...(links.length ? { links } : {}) };
+  return { reply: [...new Set(replies.map(item => item.reply).filter(Boolean))].join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}), ...(links.length ? { links } : {}) };
 }
 export const shownSchema = z.array(z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/)).max(5);

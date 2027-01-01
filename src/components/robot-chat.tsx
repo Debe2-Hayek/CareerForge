@@ -13,7 +13,7 @@ import { RobotPastChats } from "./robot-past-chats";
 import { changeRobotChat, newRobotChat, trimmed, useRobotChat, type RobotChat } from "./robot-chat-store";
 
 /** What the robot can do, one press away. The one with "…" is finished by the student. */
-const DO_FOR_ME = ["Fill my profile with me", "Write a better headline", "Find jobs that fit me", "Help me become a …"];
+const DO_FOR_ME = ["Fill my profile with me", "Make my profile better", "Find jobs that fit me", "Help me become a …"];
 const SHARE = "careerforge-robot-share";
 const readShare = () => { try { return localStorage.getItem(SHARE) !== "off"; } catch { return true; } };
 /** Up to three questions this page often raises. */

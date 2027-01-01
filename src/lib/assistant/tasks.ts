@@ -10,6 +10,7 @@ import type { AccountProfile } from "../account/schemas";
 import { SourceText } from "../ai/grounding";
 import { statuses, type ApplicationStatus } from "../demo-workspace";
 import { WRITABLE, asTaskLines, answersGuide, askedField, asksToWrite, fieldLimit, fieldNames, guided, GUIDED_HINT, nextQuestion, readField, readRecord, recordDraft, recordLabel, splitChanges, validField } from "./fields";
+import { canWriteFrom, readReview, reviewText, type Strength } from "./review";
 import { keepTrue } from "./writing";
 import { MAX_PROPOSALS, type JobCard, type NextLink, type ProfileField, type Proposal, type RecordDraft } from "./task-types";
 
@@ -31,6 +32,8 @@ export type Task =
   | { do: "add_record"; record: RecordDraft; ai?: true }
   /** The guided way through the empty fields: the answer to one question, then the next question. */
   | { do: "fill_profile"; after: (typeof guided)[number]["field"] | null; answer?: string }
+  /** What would make the profile stronger; `write` also asks the AI for better texts. */
+  | { do: "review_profile"; write: boolean }
   | { do: "set_status"; job: string; status: ApplicationStatus; /** "I applied to…" may be a remark about a job we do not know. */ remark?: true }
   | { do: "prepare_job"; job: string }
   | { do: "plan_career"; career: string }
@@ -42,6 +45,8 @@ export type TaskTools = {
   skills(): Promise<string[]>;
   jobs(filters: JobFilters): Promise<{ page: JobPage; seeker: Seeker | null }>;
   profile(): Promise<AccountProfile>;
+  /** The same score the profile page shows. */
+  strength(): Promise<Strength>;
   /** Work and studies in words, for checking what the AI writes. */
   history(): Promise<{ kind: RecordDraft["kind"]; title: string; place: string; text: string }[]>;
   savedJobs(): Promise<{ id: string; title: string; company: string; status?: ApplicationStatus }[]>;
@@ -54,7 +59,7 @@ export type TaskTools = {
   /** Roadmaps the person started, most recent first, and the topic states of each. */
   learning(): Promise<{ started: string[]; topics: Record<string, Record<string, TopicState>> }>;
 };
-export type TaskReply = { reply: string; proposals?: Proposal[]; jobs?: JobCard[]; links?: NextLink[] };
+export type TaskReply = { reply: string; proposals?: Proposal[]; jobs?: JobCard[]; links?: NextLink[]; /** The student also wants better profile texts, which only the AI can write. */ rewrite?: true };
 /** What the page knows: its address and the jobs the assistant just showed, for "save the second one". */
 export type TaskPlace = { path: string; shown: string[]; /** What the student wrote in this chat: facts the AI may use. */ said?: string };
 
@@ -123,6 +128,8 @@ function one(raw: string): Task | null {
   const compare = /^(?:compare|check|match|measure) (?:me|my (?:profile|cv|resume|skills)|the job)?\s*(?:with|to|against|for)\s+(?:the |my |a )?(.+)$/.exec(low)?.[1];
   if (compare) return { do: "compare_job", job: compare };
   if (/^(?:fill|complete|finish|set up|build)(?: in| out| up)? (?:my |the )?profile(?: with me| for me| together| step by step)?$|^what(?: is|'s) (?:still )?(?:missing|empty) (?:in|from|on) my profile$/.test(low)) return { do: "fill_profile", after: null };
+  const review = readReview(low);
+  if (review) return { do: "review_profile", ...review };
   if (ASKING.test(low)) return null;
   const dream = /^my (?:dream|goal|plan)(?: job)? is (?:to (?:become|be|work as|get a job as)|working as|becoming|being) (?:a |an )?([^,;]+?)(?:[,;].*)?$/.exec(low)?.[1];
   if (dream) return { do: "plan_career", career: dream };
@@ -191,6 +198,7 @@ export function guidedTask(message: string, assistant: string | undefined): Task
 const WISHED: Record<string, RegExp> = {
   find_jobs: /\b(?:jobs?|internships?|work|roles?|positions?|openings?|vacanc|look(?:ing)? for|find|search)/i, missing_skills: /\b(?:miss|skills?|gaps?|lack|need|learn)/i, add_skill: /\b(?:add|put|include|contain|have|list|write|skills?)\b/i,
   remove_skill: /\b(?:remove|delete|drop|take|no longer|forgot|don'?t (?:know|have))\b/i, set_status: /\b(?:applied|apply|sent|interview|offer|reject|mark|status|got)/i,
+  review_profile: /\bprofile\b/i,
   add_experience: /\b(?:add|put|include|work(?:ed|ing)?|job|intern|experience|fill)/i, add_education: /\b(?:add|put|include|stud(?:y|ied|ying)|degree|graduat|education|fill)/i,
   plan_career: /\b(?:become|plan|be an?|work as|career|path|goal|get (?:in)?to)\b/i, prepare_job: /\b(?:prepare|ready|tailor|adapt|application|cv|letter|apply)\b/i,
   start_roadmap: /\b(?:start|begin|open|follow|roadmap|path|want to (?:learn|become|be)|let'?s)\b/i, mark_topic: /\b(?:mark|tick|done|finish(?:ed)?|completed?|learned|learnt|know)\b/i
@@ -210,6 +218,7 @@ export function tasksFromAi(answer: string, message: string, /** What the person
       return false;
     }
     if (!Object.hasOwn(WISHED, name) || !WISHED[name].test(message) || /\b(?:don'?t|do not|never|not sure)\b/i.test(message) && name === "mark_topic") return false;
+    if (name === "review_profile") tasks.push({ do: "review_profile", write: !/\?\s*$|^(?:how|what|is|does)\b/i.test(message.trim()) });
     if (name === "find_jobs" && short) tasks.push({ do: "find_jobs", ...jobFilters(short) });
     if (name === "missing_skills") tasks.push({ do: "missing_skills", career: short || null });
     if (name === "add_skill") { const skills = skillsFrom(short); if (skills) tasks.push({ do: "add_skill", skills }); }
@@ -350,6 +359,10 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
       if (next) return { ...part, reply: [part.reply, `${task.after ? "Next: " : "Let's do it together. I only ask for what is empty, and nothing is saved before you confirm. "}${next.ask} ${GUIDED_HINT}`].filter(Boolean).join("\n\n") };
       return { ...part, reply: [part.reply, task.after ? "That was the last question. To add jobs or degrees with dates, say for example \"add my internship at Cedar Studio as web developer from June 2025 to August 2025\"." : "Every part of your profile has something in it. I can make it better: say \"write a better headline\" or \"improve my about me text\". Proof makes it stronger: /account/verification"].filter(Boolean).join("\n\n") };
     }
+    case "review_profile": {
+      const [profile, strength, history] = await Promise.all([tools.profile(), tools.strength(), tools.history()]);
+      return { reply: reviewText(profile, strength), ...(task.write && canWriteFrom(profile, history.length) ? { rewrite: true as const } : {}) };
+    }
     case "set_status": {
       const saved = await tools.savedJobs(), fits = pickSaved(saved, task.job);
       if (fits.length !== 1) {
@@ -421,6 +434,6 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
 export async function runTasks(tasks: Task[], tools: TaskTools, place: TaskPlace): Promise<TaskReply> {
   const replies = await Promise.all(tasks.map(task => perform(task, tools, place).catch((): TaskReply => ({ reply: "I could not reach that part of your account. Please try again in a moment." }))));
   const proposals = replies.flatMap(item => item.proposals ?? []).slice(0, MAX_PROPOSALS), jobs = replies.flatMap(item => item.jobs ?? []).slice(0, 5), links = replies.flatMap(item => item.links ?? []).slice(0, 2);
-  return { reply: [...new Set(replies.map(item => item.reply).filter(Boolean))].join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}), ...(links.length ? { links } : {}) };
+  return { reply: [...new Set(replies.map(item => item.reply).filter(Boolean))].join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}), ...(links.length ? { links } : {}), ...(replies.some(item => item.rewrite) ? { rewrite: true as const } : {}) };
 }
 export const shownSchema = z.array(z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/)).max(5);

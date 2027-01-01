@@ -96,6 +96,16 @@ try {
       await expect(await ask(v.page, "write a better headline about kubernetes")).toContainText("said things your profile does not");
       assert.equal(await last(v.page).locator(".task-card").count(), 0);
 
+      at = "a better profile: advice from the profile's own score, and a text to confirm";
+      await ask(v.page, "make my profile better");
+      await expect(last(v.page)).toContainText(/Your profile is at \d+%/); await expect(last(v.page)).toContainText("add 1 more that you have really used");
+      await expect(last(v.page).locator(".task-change [data-new]")).toContainText("building with HTML and CSS");
+      const said = Number(/at (\d+)%/.exec(await last(v.page).innerText())[1]);
+      assert.ok((await v.page.locator("main").innerText()).includes(`${said}%`), `the profile page shows the same score, ${said}%`);
+      await v.page.screenshot({ path: `${shots}/better-dark.png` });
+      await confirm(v.page); assert.match((await profile()).headline, /building with HTML and CSS/);
+      await undo(v.page); assert.equal((await profile()).headline, "Aspiring frontend developer");
+
       at = "words changed elsewhere are never overwritten";
       await ask(v.page, "change my about me to I like clear and simple websites.");
       await db.query("update public.profiles set bio = 'Written on another device' where id = $1", [user.id]);
@@ -188,6 +198,9 @@ try {
         await panel(v.page).getByRole("button", { name: "change my headline to Designer who codes", exact: true }).first().click();
         await expect(last(v.page)).toContainText('Prepared: Change your headline: "Designer who codes"', { timeout: 20000 });
         await expect(await ask(v.page, "is it free?")).toContainText("free");
+        await expect(await ask(v.page, "make my profile better")).toContainText("Your profile is at");
+        await v.page.screenshot({ path: `${shots}/${name}-better.png` });
+        assert.deepEqual(await violations(v.page), [], `${name}: better profile`);
         await panel(v.page).getByRole("button", { name: "Past chats" }).click();
         await panel(v.page).getByRole("button", { name: `Delete chat: ${first}` }).click();
         await panel(v.page).getByRole("button", { name: "Delete", exact: true }).click();

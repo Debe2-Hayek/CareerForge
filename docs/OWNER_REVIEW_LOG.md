@@ -16,10 +16,18 @@ called "CareerForge Preview" there: do not delete it.
 
 ## Stricter computer science filter
 - **What:** jobs that only borrow a computer word are left out too, such as "Cloud Kitchen Operations Lead" (a restaurant) or "Revenue Accounting Manager".
-- **How it was checked:** every one of the 1,815 live titles was read by the new rules; about 30 are removed, and no real computing job is.
+- **How it was checked:** every one of the 1,815 live titles was read by the new rules; 34 listings are removed. A few were judgement calls, such as startup co-founder roles.
 - **Where:** /jobs.
 - **Remember:** no database step. The next job import removes them.
 - **Status:** Ready.
+
+## "Make my profile better" gives a real answer
+- **What:** the robot shows your profile score, lists what to do next in order, and writes a better headline and about text for you to confirm.
+- **Why:** before, the AI gave general tips and could get a detail wrong. Now the list comes from your profile itself, and the AI only writes the texts.
+- **Where:** the robot and the AI assistant. "Make my profile better" is also a button in the robot's first screen.
+- **How to try it:** say "make my profile better", or ask "is my profile good?" for the list only, which is free.
+- **Remember:** no database step. Writing the texts uses one of the day's AI answers.
+- **Status:** Ready, waiting for a yes to go live.
 
 ## Computer science jobs only, and five new careers
 - **What:** Find opportunities now lists computer science jobs only, in nine fields from web and AI to security and IT support.
@@ -42,7 +50,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** the robot on every student page. The AI assistant page can do the same.
 - **How to try it:** "fill my profile with me", "change my city to Tripoli", "help me become a data analyst".
 - **Details:** [GUIDE.md](GUIDE.md).
-- **Remember:** no database step. Messy sentences that failed with the real AI on 1 January 2027 are fixed in a second pull request.
+- **Remember:** no database step. Messy sentences that failed with the real AI on 1 January 2027 are fixed since 1 January 2027 (PR #92).
 - **Status:** Live since 31 December 2026 (PR #91).
 
 ## Admin pages: careers, skills and free courses

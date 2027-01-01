@@ -14,6 +14,7 @@ It is the door to the [AI assistant](ASSISTANT.md), not a second one: same sourc
 |---|---|
 | "Change my city to Tripoli" | Shows the old and new text. **Edit** corrects it, **Confirm** saves it |
 | "Write a better headline", "improve my about text" | The AI writes it, code checks it, the student edits and confirms |
+| "Make my profile better" | The profile's own score, what to do next in order, and a better headline and about text to confirm. "Is my profile good?" gives the list without using AI |
 | "Fill my profile with me" | Asks for one empty field at a time. "Skip" and "stop" work at any time |
 | "Add my job as a barista at Cafe Younes from June 2023 to August 2024" | Prepares the record with its months, also for degrees |
 | "Add SQL to my skills", "remove Java from my skills" | Changes the skills |
@@ -50,6 +51,7 @@ name exists in the pages, and that numbers match the code. A browser test visits
 - **The AI cannot change anything.** It may name a task from a fixed list. That goes through the same checks and still needs Confirm.
 - **Not possible, on purpose:** applying, publishing, deleting, changing a password, marking a skill as verified. The robot says where the student can do it.
 - **Text by the AI is checked by code** (`src/lib/assistant/writing.ts`, the same fact check as the Application agent). A sentence with a skill, number, employer, praise or result that is in neither the profile nor the student's messages is left out, and the robot says so. A job, school, city or name must be in the student's own words.
+- **Advice about the profile is not guessed** (`src/lib/assistant/review.ts`). It comes from the same score as on My profile. The AI only writes the texts; its own advice is not shown.
 - **Nothing is overwritten unseen.** If a field changed on another device after the card was made, Confirm refuses and asks to start again.
 - **Undo is careful:** it keeps words or records the student edited since, and never removes learning progress made since, or a job whose status has moved on. It does not overwrite unsaved edits in the profile form.
 

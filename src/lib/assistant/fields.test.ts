@@ -4,11 +4,14 @@ import type { AccountProfile } from "../account/schemas";
 import { GUIDED_HINT, asTaskLines, asksToWrite, guided, readField, readMonth, readRecord } from "./fields";
 import { withProposals, type Proposal } from "./task-types";
 import { guidedTask, readTasks, runTasks, tasksFromAi, type Task, type TaskTools } from "./tasks";
+import { assistantHandlers, type AssistantAccess } from "./handlers";
+import { profileStrength } from "../profile-strength";
 import { keepTrue } from "./writing";
 
 const profile: AccountProfile = { name: "Rana Haddad", headline: "Student", location: "", bio: "I like building small websites for local shops.", education: "", project: "", skills: ["HTML", "React"] };
 const tools = (about: Partial<AccountProfile> = {}, more: Partial<TaskTools> = {}) => ({
   profile: async () => ({ ...profile, ...about }), skills: async () => ({ ...profile, ...about }).skills,
+  strength: async () => profileStrength({ ...profile, ...about }, { education: 0, experience: 1, claims: { proofSent: 0, confirmed: 0 } }),
   history: async () => [{ kind: "experience", title: "Shop assistant", place: "Cedar Books", text: "Shop assistant at Cedar Books, 2024" }],
   savedJobs: async () => [{ id: "a", title: "Web developer", company: "Cedar", status: "Saved" }, { id: "b", title: "Data analyst", company: "Quayo", status: "Applied" }],
   job: async (id: string) => ({ id, title: `Job ${id}`, company: "New" }), learning: async () => ({ started: [], topics: {} }),
@@ -117,4 +120,33 @@ test("skills can be taken off, a job prepared and a career planned", async () =>
   assert.match(plan.reply, /a Data Analyst. You are at 20%[\s\S]*Learn first: SQL/); assert.equal(plan.proposals?.[0].do, "start_roadmap");
   assert.equal((await run("I want to be happy")).reply, "");
   for (const text of ["prepare me for an interview", "help me prepare for my exam", "How do I become a data analyst without a degree?", "delete my account", "write me a cover letter"]) assert.equal(readTasks(text), null, text);
+});
+
+const ask = async (text: string, answer: string | Error, { about, share = true, limited = false }: { about?: Partial<AccountProfile>; share?: boolean; limited?: boolean } = {}) => {
+  const calls: { user: string }[] = [], me = { ...profile, ...about };
+  const access: AssistantAccess = { tasks: tools(about), runs: { reserve: async () => limited ? { status: "limited", retryAfter: 60 } : { status: "reserved", runId: "r", remaining: 7 }, finish: async () => {} } as AssistantAccess["runs"],
+    data: async () => ({ headline: me.headline, location: me.location, bio: me.bio, skills: [], experience: [], education: [], careers: [] }) };
+  const { POST } = assistantHandlers(async () => access, () => ({ service: "openrouter", provider: { complete: async request => { calls.push(request); if (answer instanceof Error) throw answer; return { model: "m", content: answer }; } } }));
+  const response = await POST(new Request("http://localhost/api", { method: "POST", headers: { Origin: "http://localhost", "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: text }], page: "/account", context: { profile: share, history: share, careers: share } }) }));
+  return { calls, status: response.status, body: await response.json() as { reply: string; remaining: number | null; proposals?: Proposal[] } };
+};
+test("a wish for a better profile is understood in many wordings", () => {
+  for (const text of ["make my profile better", "Can you improve my profile please?", "help me make my profile look more professional", "fix my profile", "my profile is weak, help", "make my profile stand out"]) assert.deepEqual(readTasks(text), [{ do: "review_profile", write: true }], text);
+  for (const text of ["how can I make my profile better?", "check my profile", "is my profile good enough?", "how good is my profile", "what should I improve in my profile?", "what's wrong with my profile?"]) assert.deepEqual(readTasks(text), [{ do: "review_profile", write: false }], text);
+  for (const text of ["who can see my profile", "is my profile private?", "fix my profile picture", "delete my profile", "fill my profile with me", "check my profile against the Cedar job", "why is my profile only 15 percent?", "make my cv better"]) assert.ok(!(readTasks(text) ?? []).some(task => task.do === "review_profile"), text);
+  assert.deepEqual(readTasks("make my profile better and add SQL to my skills")?.map(task => task.do), ["review_profile", "add_skill"]);
+});
+test("the advice for a better profile comes from the profile, and the AI only writes texts", async () => {
+  const good = await ask("make my profile better", "You should add your Google job!\nTASK set_headline: Aspiring frontend developer building with React\nTASK set_about: I like building small websites for local shops. I led 40 engineers.\nTASK set_location: Paris");
+  assert.match(good.body.reply, /^Your profile is at 40%\. Do these next, in this order:\n1\. Your headline is only "Student"[\s\S]*add 1 more that you have[\s\S]*Add your degree[\s\S]*fill my profile with me/);
+  assert.doesNotMatch(good.body.reply, /Google/, "the AI's own advice is not shown");
+  assert.deepEqual(good.body.proposals?.map(item => item.do === "set_field" && item.field), ["headline"], "the invented result is cut, which leaves the old text, and no city is added");
+  assert.equal(good.body.remaining, 7); assert.equal(good.calls.length, 1);
+  for (const [name, result] of Object.entries({ broken: await ask("make my profile better", new Error("down")), limit: await ask("improve my profile", "x", { limited: true }), private: await ask("improve my profile", "x", { share: false }), invented: await ask("improve my profile", "TASK set_headline: Certified Kubernetes expert") })) {
+    assert.equal(result.status, 200, name); assert.match(result.body.reply, /^Your profile is at 40%/, name); assert.equal(result.body.proposals, undefined, name);
+    if (name === "private" || name === "limit") assert.equal(result.calls.length, 0, name);
+  }
+  const question = await ask("how can I make my profile better?", "x"); assert.equal(question.calls.length, 0, "a question costs nothing"); assert.match(question.body.reply, /40%/);
+  const bare = await ask("make my profile better", "x", { about: { bio: "", skills: [], headline: "" } }); assert.match(bare.body.reply, /Add a headline/);
+  const understood = await ask("my profile page looks so sad, do something", "Sure.\nTASK review_profile: all"); assert.match(understood.body.reply, /^Your profile is at 40%/); assert.equal(understood.calls.length, 2, "one to understand, one to write");
 });

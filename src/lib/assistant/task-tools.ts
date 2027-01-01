@@ -5,7 +5,7 @@ import { analyseCareers } from "../career-analysis/server";
 import { analyseFit } from "../cv-analysis/score";
 import { jobInputFrom, readCandidate } from "../cv-analysis/server";
 import { readMatcher, searchJobs } from "../jobs/search-server";
-import { readJourney } from "../journey-server";
+import { readJourney, readStrength } from "../journey-server";
 import { formatHistoryPeriod } from "../profile-history-format";
 import { historyAccess } from "../profile-history-server";
 import { readLearningSnapshot } from "../learning/server";
@@ -30,6 +30,7 @@ export function taskTools(client: SupabaseClient, userId: string): TaskTools {
       return [...experience.map(item => ({ kind: "experience" as const, title: item.role, place: item.company, text: `${item.role} at ${item.company}, ${formatHistoryPeriod(item)}. ${item.description}` })),
         ...education.map(item => ({ kind: "education" as const, title: item.degree, place: item.institution, text: `${item.degree}, ${item.institution}, ${formatHistoryPeriod(item)}` }))];
     },
+    strength: async () => (await readStrength(client, userId, await profile())).strength,
     skills: async () => (await profile()).skills,
     async jobs(filters) { const matcher = await readMatcher(client, userId); return { page: await searchJobs(client, { ...filters, source: "live" }, matcher, 5), seeker: matcher.seeker }; },
     savedJobs: async () => (await tracker.list()).map(entry => ({ ...brief(entry.job), status: entry.status })),

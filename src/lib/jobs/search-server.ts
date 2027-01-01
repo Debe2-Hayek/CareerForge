@@ -5,7 +5,7 @@ import { profileFromRow } from "../account/schemas";
 import { sharedEmbeddings } from "../assistant/embeddings";
 import { experienceYears } from "../cv-analysis/score";
 import { historyAccess } from "../profile-history-server";
-import { retryOnce } from "../retry";
+import { orInstead, retryOnce } from "../retry";
 import { sharedAnswers } from "../shared-answer";
 import { readTaxonomy } from "../taxonomy/server";
 import { catalogJob } from "../tracker/schemas";
@@ -38,18 +38,27 @@ const pageSchema = z.object({ total: z.number(), live: z.number(), demo: z.numbe
 /** Jobs change three times a day, so visitors who ask for the same list share it for a minute: a whole class can open the page together. */
 const guestPages = sharedAnswers<JobPage>({ fresh: 60_000, usable: 15 * 60_000 });
 /** One page of current listings. Without a matcher (guests) the newest come first and nothing personal is used. */
-export function searchJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit = PAGE): Promise<JobPage> {
-  if (matcher) return readJobs(client, filters, matcher, limit);
+export function searchJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit = PAGE, signal?: AbortSignal): Promise<JobPage> {
+  if (matcher) return readJobs(client, filters, matcher, limit, signal);
   return guestPages(JSON.stringify([limit, ...Object.entries(filters).filter(([, value]) => value !== undefined).sort(([a], [b]) => a.localeCompare(b))]), () => readJobs(client, filters, null, limit));
 }
-async function readJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit: number): Promise<JobPage> {
+/** How long a page waits for the person's own matches before it opens with the newest jobs. */
+const PATIENCE = 5000;
+/** The first jobs of a page. On a busy day the newest jobs come first, marked `late`, without any match label, and the page then asks for the matches itself. */
+export function firstJobs(client: SupabaseClient, matcher: Matcher, limit = PAGE): Promise<{ page: JobPage; late: boolean }> {
+  return orInstead(async signal => ({ page: await searchJobs(client, {}, matcher, limit, signal), late: false }), PATIENCE, async () => {
+    const page = await searchJobs(client, {}, null, limit);
+    return { page: { ...page, jobs: page.jobs.map(job => ({ ...job, fit: undefined, matched: undefined, closeness: undefined })) }, late: true };
+  });
+}
+async function readJobs(client: SupabaseClient, filters: JobFilters, matcher: Matcher | null, limit: number, signal = new AbortController().signal): Promise<JobPage> {
   const wanted = matcher?.seeker.preferences ?? noPreferences;
   const data = await retryOnce(() => client.rpc("search_jobs", {
     p_terms: searchTerms(filters.search ?? ""), p_region: filters.region ?? null, p_mode: filters.mode ?? null, p_type: filters.type ?? null, p_level: filters.level ?? null,
     p_field: filters.field ?? null, p_listing: filters.source ?? null, p_skills: matcher?.input.skills ?? [], p_meaning: matcher?.input.meaning ?? null, p_goal: matcher?.input.goal ?? null,
     p_fields: wanted.fields.length ? wanted.fields : matcher?.input.field ? [matcher.input.field] : [], p_regions: wanted.regions, p_modes: wanted.modes, p_types: wanted.types, p_chosen: wanted.fields.length > 0,
     p_newest: !matcher || filters.sort === "newest", p_limit: limit, p_offset: filters.offset ?? 0
-  }).throwOnError().then(answer => answer.data));
+  }).abortSignal(signal).throwOnError().then(answer => answer.data));
   const page = pageSchema.parse(data);
   return { ...page, jobs: page.jobs.map(catalogJob) };
 }

@@ -154,3 +154,8 @@ By hand: `npm run jobs:ingest` (about two and a half minutes) or `npm run jobs:i
 - The search word list covers 24 common job words in English with some German and French; other words are searched as typed.
 - Field, level and country rules are read from text by code; unusual wording can slip through. The dialog asks
   students to check the original posting.
+
+## When the database is slow
+
+The jobs page and the Overview wait 5 seconds for the person's own matches (`firstJobs` in `src/lib/jobs/search-server.ts`). After that they open with
+the newest jobs, without match labels, and the jobs page asks for the matches again by itself. Before this, a slow database gave an error page.

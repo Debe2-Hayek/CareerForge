@@ -20,6 +20,7 @@ called "CareerForge Preview" there: do not delete it.
 - **New jobs:** more employers' own boards, such as Canonical and Supabase, mostly remote and open to Lebanon.
 - **New careers:** Software Engineer, Systems Engineer, Robotics Engineer, IT Project Manager and Data Architect. Many open
   jobs had these titles, but Career analysis did not know them.
+- **On a busy day:** if sorting jobs for a profile takes over 5 seconds, the page opens with the newest jobs and sorts them as soon as it can.
 - **More in Lebanon:** links to DeveLeb, Bayt, HireLebanese and LinkedIn at the end of the jobs page.
 - **Where:** /jobs and /career-analysis.
 - **How to try it:** open the jobs page, choose a field such as "Cyber security", then "Lebanon" under Where.

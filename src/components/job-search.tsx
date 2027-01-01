@@ -69,17 +69,18 @@ function Preferences({ seeker, onSaved }: { seeker: Seeker; onSaved: (preference
   </details>;
 }
 
-export function JobSearch({ initial, seeker: known, savedJobs, onSeeker, card }: {
-  initial: JobPage; /** Null for guests. */ seeker: Seeker | null; savedJobs: CatalogJob[]; onSeeker: (seeker: Seeker) => void; card: (job: CatalogJob) => ReactNode;
+export function JobSearch({ initial, late = false, seeker: known, savedJobs, onSeeker, card }: {
+  initial: JobPage; /** The first list is the newest jobs, because the matches were not ready; they are asked for at once. */ late?: boolean; /** Null for guests. */ seeker: Seeker | null; savedJobs: CatalogJob[]; onSeeker: (seeker: Seeker) => void; card: (job: CatalogJob) => ReactNode;
 }) {
   // A link such as /jobs?q=React (from a passed skill check) opens the list already searched.
   const asked = useSearchParams().get("q")?.slice(0, 80) ?? "";
   const [filters, setFilters] = useState<JobFilters>(asked ? { search: asked } : {});
   const [page, setPage] = useState(initial);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [busy, setBusy] = useState(!!asked);
+  const [busy, setBusy] = useState(!!asked || late);
   const [error, setError] = useState("");
-  const [round, setRound] = useState(asked ? 1 : 0);
+  const [round, setRound] = useState(asked || late ? 1 : 0);
+  const [waiting, setWaiting] = useState(late);
   const request = useRef<AbortController | null>(null);
   const latest = useRef(filters);
 
@@ -91,7 +92,7 @@ export function JobSearch({ initial, seeker: known, savedJobs, onSeeker, card }:
     request.current?.abort();
     request.current = controller;
     const timer = setTimeout(() => {
-      load(latest.current, controller.signal).then(found => { setPage(found); setError(""); }, (problem: Error) => { if (!controller.signal.aborted) setError(problem.name === "Error" ? problem.message : "The connection was interrupted. Please try again."); })
+      load(latest.current, controller.signal).then(found => { setPage(found); setError(""); setWaiting(false); }, (problem: Error) => { if (!controller.signal.aborted) setError(problem.name === "Error" ? problem.message : "The connection was interrupted. Please try again."); })
         .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
@@ -122,6 +123,7 @@ export function JobSearch({ initial, seeker: known, savedJobs, onSeeker, card }:
     <div className="results-heading"><span aria-live="polite" aria-atomic="true">{busy && !shown.length ? "Searching…" : `${total.toLocaleString("en")} ${total === 1 ? "opportunity" : "opportunities"}${total > shown.length ? ` · showing ${shown.length}` : ""}`}</span>
       <span className={styles.order}>{active && shown.length > 0 && <button type="button" className="text-button" onClick={() => { setSavedOnly(false); change({ sort: filters.sort }); }}>Clear filters</button>}{known && <label className="checkbox-label"><input type="checkbox" checked={savedOnly} onChange={event => setSavedOnly(event.target.checked)} />Saved only</label>}
         {known ? <Choice className="w-44" aria-label="Sort by" value={filters.sort ?? "match"} disabled={savedOnly} onValueChange={value => change({ ...filters, sort: value as "match" | "newest" })} options={[["match", "Best match first"], ["newest", "Newest first"]]} /> : "Newest first"}</span></div>
+    {waiting && <p className="muted-note" role="status">{busy ? "These are the newest jobs. Sorting them for your profile…" : "These are the newest jobs, not sorted for your profile yet."}</p>}
     {error && <div className="account-error" role="alert">{error} <button className="text-button" onClick={() => change({ ...filters })}>Try again</button></div>}
     <div className="job-grid" data-guide="jobs" aria-busy={busy} data-loading={busy || undefined}>{busy && !shown.length ? [0, 1, 2, 3, 4, 5].map(item => <Skeleton key={item} className="h-36 rounded-[22px]" />) : shown.map(card)}</div>
     {total > shown.length && <div className="show-more"><button className="button" disabled={busy} onClick={() => void more()}>{busy ? "Loading…" : "Show more"}</button></div>}

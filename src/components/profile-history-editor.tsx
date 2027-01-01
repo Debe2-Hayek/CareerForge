@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AppIcon } from "./app-icons";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { z } from "zod";
-import { useUnsavedProfileGuard } from "./unsaved-profile-guard";
+import { onSavedChange, useUnsavedProfileGuard } from "./unsaved-profile-guard";
 import {
   educationFieldsSchema, experienceFieldsSchema, educationRecordSchema, experienceRecordSchema,
   profileHistorySchema, type EducationRecord, type ExperienceRecord, type ProfileHistory
@@ -77,6 +77,11 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
       restoreFocus.current = null;
     }
   }, [editorSessionId]); // A new editor session restores keyboard context once.
+
+  // A job or degree added or taken back in the robot's chat shows here at once. An open draft is kept.
+  const refresh = useRef(reload);
+  useEffect(() => { refresh.current = reload; });
+  useEffect(() => onSavedChange(change => { if (change.kind === "history") void refresh.current(); }), []);
 
   function closeDraft() {
     if (dirty && !window.confirm("Discard your unsaved record changes?")) return;

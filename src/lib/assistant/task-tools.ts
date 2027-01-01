@@ -6,6 +6,8 @@ import { analyseFit } from "../cv-analysis/score";
 import { jobInputFrom, readCandidate } from "../cv-analysis/server";
 import { readMatcher, searchJobs } from "../jobs/search-server";
 import { readJourney } from "../journey-server";
+import { formatHistoryPeriod } from "../profile-history-format";
+import { historyAccess } from "../profile-history-server";
 import { readLearningSnapshot } from "../learning/server";
 import { readTaxonomy } from "../taxonomy/server";
 import { trackerAccess } from "../tracker/server";
@@ -19,11 +21,18 @@ export function taskTools(client: SupabaseClient, userId: string): TaskTools {
     if (error) throw new Error("Profile unavailable");
     return profileFromRow(data);
   }
+  const history = historyAccess(client, userId);
   const brief = ({ id, title, company }: { id: string; title: string; company: string }) => ({ id, title, company });
   return {
+    profile,
+    async history() {
+      const { experience, education } = await history.readAll();
+      return [...experience.map(item => ({ kind: "experience" as const, title: item.role, place: item.company, text: `${item.role} at ${item.company}, ${formatHistoryPeriod(item)}. ${item.description}` })),
+        ...education.map(item => ({ kind: "education" as const, title: item.degree, place: item.institution, text: `${item.degree}, ${item.institution}, ${formatHistoryPeriod(item)}` }))];
+    },
     skills: async () => (await profile()).skills,
     async jobs(filters) { const matcher = await readMatcher(client, userId); return { page: await searchJobs(client, { ...filters, source: "live" }, matcher, 5), seeker: matcher.seeker }; },
-    savedJobs: async () => (await tracker.list()).map(entry => brief(entry.job)),
+    savedJobs: async () => (await tracker.list()).map(entry => ({ ...brief(entry.job), status: entry.status })),
     async job(id) { const job = await tracker.job!(id); return job?.isActive ? brief(job) : null; },
     async gaps(careerId) {
       const [about, snapshot] = await Promise.all([profile(), readLearningSnapshot(client, userId).catch(() => null)]);

@@ -3,10 +3,26 @@
 A small robot in the corner of the signed-in pages. Its chat does three things:
 
 1. **Explains:** every student page and its parts, and answers questions about the site. "Show me" goes to the right page and puts a bright ring around the exact place.
-2. **Does small tasks:** finds jobs, shows missing skills, compares a saved job with the profile. After **Confirm** it adds a skill, starts a roadmap, marks a topic or saves a job, and **Undo** takes it back.
+2. **Does tasks:** looks things up at once, and prepares changes that are saved only after **Confirm**. **Undo** takes them back. The full list is below.
 3. **Shows around:** the tour with six stops.
 
 It is the door to the [AI assistant](ASSISTANT.md), not a second one: same sources, same saved chats, same daily limit.
+
+## What it can do
+
+| Say | What happens |
+|---|---|
+| "Change my city to Tripoli" | Shows the old and new text. **Edit** corrects it, **Confirm** saves it |
+| "Write a better headline", "improve my about text" | The AI writes it, code checks it, the student edits and confirms |
+| "Fill my profile with me" | Asks for one empty field at a time. "Skip" and "stop" work at any time |
+| "Add my job as a barista at Cafe Younes from June 2023 to August 2024" | Prepares the record with its months, also for degrees |
+| "Add SQL to my skills", "remove Java from my skills" | Changes the skills |
+| "I applied to the Cedar job", "I got an interview at Cedar" | Changes the status in the student's own tracker |
+| "Prepare me for the Cedar job" | Match, what to show, what is missing, then the Application agent for the CV text and letter |
+| "Help me become a data analyst" | One plan: score, first topics, roadmap, skill checks, real open jobs |
+| "Find marketing internships in Lebanon", "save the first one", "what am I missing?", "start the frontend roadmap", "mark HTML as done" | As before |
+
+The clock at the top of the chat lists the **past chats**: open one to go on with it, or delete it.
 
 ## How a message is answered
 
@@ -31,9 +47,11 @@ name exists in the pages, and that numbers match the code. A browser test visits
 
 - **A look-up happens at once. A change is only prepared.** The student reads it and presses Confirm.
 - **No new power.** Confirm calls the same function as the normal button on the page, with the student's own session. The same checks and database rules apply.
-- **The AI cannot change anything.** It may name a task from a list of five. That goes through the same checks and still needs Confirm.
+- **The AI cannot change anything.** It may name a task from a fixed list. That goes through the same checks and still needs Confirm.
 - **Not possible, on purpose:** applying, publishing, deleting, changing a password, marking a skill as verified. The robot says where the student can do it.
-- **Undo is careful:** it never removes learning progress made since, or a job whose status has moved on. It does not overwrite unsaved edits in the profile form.
+- **Text by the AI is checked by code** (`src/lib/assistant/writing.ts`, the same fact check as the Application agent). A sentence with a skill, number, employer, praise or result that is in neither the profile nor the student's messages is left out, and the robot says so. A job, school, city or name must be in the student's own words.
+- **Nothing is overwritten unseen.** If a field changed on another device after the card was made, Confirm refuses and asks to start again.
+- **Undo is careful:** it keeps words or records the student edited since, and never removes learning progress made since, or a job whose status has moved on. It does not overwrite unsaved edits in the profile form.
 
 ## Measured
 
@@ -73,6 +91,8 @@ The 18 questions around these fixes were asked again and improved. It can still 
 | Finding a part on the page, the ring | `src/lib/help/find-part.ts`, `src/components/guide-point.tsx` |
 | The chat, kept while the student changes page | `src/components/robot-chat.tsx`, `robot-chat-store.ts` |
 | Answers, Confirm card, found jobs (also used by the assistant's page) | `src/components/assistant-parts.tsx` |
+| Reading fields, jobs and degrees from a sentence, the guided questions | `src/lib/assistant/fields.ts` |
+| Past chats in the robot | `src/components/robot-past-chats.tsx` |
 | Saving and undoing a change | `src/components/task-run.ts` |
 | Tour texts and card position | `src/lib/guide.ts` |
 | Styles and motion | `src/app/guide.css` |
@@ -80,7 +100,7 @@ The 18 questions around these fixes were asked again and improved. It can still 
 ## How it behaves
 
 - It never opens by itself. The tour is offered once, on Overview or My profile.
-- A student can hide it. Searching for "guide" (Ctrl K) brings it back.
+- A student can hide it for this visit, with Undo right after. It is back at the next visit. The menu under the student's name ("Show the guide") and Ctrl K bring it back sooner.
 - The talk stays while the student changes page, for this browser tab. Signing out removes it from the browser. It is also saved to the account, like every chat.
 - "Show me" closes the chat, so the page is free. A dot on the robot shows that the talk is waiting.
 - If a part is not there yet, the robot says when it can be seen, for example "once you saved a job".
@@ -91,7 +111,7 @@ The 18 questions around these fixes were asked again and improved. It can still 
 
 1. **Is the robot an AI agent?** It works in steps like one: understands a request, looks things up, prepares changes, and reports. Every change needs the student's Confirm. Simple requests are understood by rules, other wordings by the AI.
 2. **Why not let the AI do everything?** Rules are exact, instant and free for clear requests. AI is used where rules cannot help.
-3. **What if someone hides an instruction in a job text?** The worst it can do is make the AI suggest one of five harmless tasks, which the student sees and must confirm.
+3. **What if someone hides an instruction in a job text?** The worst it can do is make the AI suggest one of the tasks above, which the student sees and must confirm.
 4. **How do you know the explanations stay correct?** The tests above fail when a page, a button name or a number changes.
 5. **Can someone use it with a keyboard or a screen reader?** Yes. New answers are announced, Escape closes the chat, and "Show me" moves the focus to the part it points at.
 

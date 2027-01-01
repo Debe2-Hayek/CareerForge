@@ -95,6 +95,20 @@ try {
   await expect(robot(m.page)).toBeFocused();
   await robot(m.page).click();
   await m.page.getByRole("button", { name: "Hide the guide" }).click();
+  await expect(robot(m.page)).toHaveCount(0);
+  await expect(m.page.getByRole("button", { name: "Undo" })).toBeFocused();
+  await m.page.getByRole("button", { name: "Undo" }).click();
+  await expect(robot(m.page)).toBeFocused();
+  await robot(m.page).click();
+  await m.page.getByRole("button", { name: "Hide the guide" }).click();
+  const visit = await m.context.newPage(); // a new visit in the same browser
+  await visit.goto("/skill-checks");
+  await expect(robot(visit)).toBeVisible();
+  await visit.close();
+  await m.page.reload();
+  await expect(robot(m.page)).toHaveCount(0);
+  await expect(async () => { await m.page.getByRole("button", { name: /Account menu/ }).click(); await m.page.getByRole("menuitem", { name: "Show the guide" }).click({ timeout: 1500 }); }).toPass();
+  await m.page.getByRole("button", { name: "Hide the guide" }).click();
   await m.page.reload();
   await expect(m.page.getByRole("button", { name: "Search pages and actions" })).toBeVisible();
   await expect(robot(m.page)).toHaveCount(0);

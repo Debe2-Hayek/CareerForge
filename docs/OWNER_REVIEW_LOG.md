@@ -27,6 +27,16 @@ called "CareerForge Preview" there: do not delete it.
 - **Remember:** needs a live database step, then one import, which removes the other jobs. Saved jobs stay in the tracker.
 - **Status:** Ready.
 
+## The robot works as an agent: it fills in the profile and more
+- **What:** tell the robot what you want and it prepares it: change or write a profile field, fill the whole profile step by step, add a job or degree, remove a skill, update an application, prepare for a job, or plan a career.
+- **Also:** past chats open inside the robot (clock button), and a hidden robot comes back by itself at the next visit.
+- **Safe:** you see the old and new text, can edit it, and nothing is saved before Confirm. Undo takes it back. Code removes skills, numbers or employers the AI invents. It never applies, publishes or deletes an account.
+- **Where:** the robot on every student page. The AI assistant page can do the same.
+- **How to try it:** "fill my profile with me", "change my city to Tripoli", "help me become a data analyst".
+- **Details:** [GUIDE.md](GUIDE.md).
+- **Remember:** no database step.
+- **Status:** Ready.
+
 ## Admin pages: careers, skills and free courses
 - **What:** an admin can add a career such as Salesforce Developer, and open jobs suggest its skills. They can also change how important a topic is, hide a career, add a skill or spelling, and add or hide free courses.
 - **Why:** the report requires it (FR-A.2). All 39 careers were about technology, while the jobs cover 17 fields, so many open jobs had no career. Since then the site is for computer science only.

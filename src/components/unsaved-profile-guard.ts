@@ -10,7 +10,7 @@ const leaveEvent = "careerforge:leave";
 export function canLeavePage() { return window.dispatchEvent(new Event(leaveEvent, { cancelable: true })); }
 
 /** A change saved from the robot's chat, so the open page can show it at once instead of old data. */
-export type SavedChange = { kind: "profile"; profile: AccountProfile } | { kind: "jobs" } | { kind: "learning"; courseId: string; itemId?: string; state?: TopicState | null };
+export type SavedChange = { kind: "profile"; profile: AccountProfile } | { kind: "jobs" } | { kind: "history" } | { kind: "learning"; courseId: string; itemId?: string; state?: TopicState | null };
 const changeEvent = "careerforge:change", profileEvent = "careerforge:profile-change";
 export function announceChange(change: SavedChange) { window.dispatchEvent(new CustomEvent(changeEvent, { detail: change })); }
 export function onSavedChange(show: (change: SavedChange) => void) {

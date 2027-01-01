@@ -1,10 +1,10 @@
 // Shared, browser-safe helpers for the assistant's chats: titles, sidebar groups and answer layout.
 // The chats themselves are saved to the account (see ./chats.ts and migration 202611260001).
 
-import type { JobCard, Proposal } from "./task-types";
+import type { JobCard, NextLink, Proposal } from "./task-types";
 
-/** `options`, `proposals` and `jobs` belong to the open conversation; only the words are saved to the account. */
-export type ChatMessage = { role: "user" | "assistant"; content: string; test?: boolean; kind?: "help" | "page" | "choose" | "task" | "ai"; options?: { id: string; text: string }[]; proposals?: Proposal[]; jobs?: JobCard[] };
+/** `options`, `proposals`, `jobs` and `links` belong to the open conversation; only the words are saved to the account. */
+export type ChatMessage = { role: "user" | "assistant"; content: string; test?: boolean; kind?: "help" | "page" | "choose" | "task" | "ai"; options?: { id: string; text: string }[]; proposals?: Proposal[]; jobs?: JobCard[]; links?: NextLink[] };
 
 /** A short title from the first question, cut on a word, like the sidebar of any chat app. */
 export function titleFor(messages: readonly ChatMessage[]): string {

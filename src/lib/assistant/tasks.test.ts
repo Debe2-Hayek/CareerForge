@@ -32,8 +32,9 @@ test("a roadmap is found by its everyday name", () => {
 
 const job = (id: string, title: string): CatalogJob => ({ id, title, company: "Cedar", initials: "C", location: "Beirut", mode: "Remote", type: "Full-time", skills: ["React", "SQL"], description: "", color: "", isActive: true, isFictional: false, source: "x", region: "lebanon", sourceUrl: null, applyUrl: null, seniority: null, level: "entry", salaryText: null, publishedAt: null, expiresAt: null, fetchedAt: null, matched: ["React"], closeness: 0.7, fit: 80 });
 const tools = (change: Partial<TaskTools> = {}): TaskTools => ({
+  profile: async () => ({ name: "Rana Haddad", headline: "Student", location: "", bio: "I like building small websites for local shops.", education: "", project: "", skills: ["React"] }), history: async () => [{ kind: "experience", title: "Shop assistant", place: "Cedar Books", text: "Shop assistant at Cedar Books, 2024" }],
   skills: async () => ["React"], jobs: async () => ({ page: { jobs: [job("a", "Web developer"), job("b", "Data analyst")], total: 2, live: 2, demo: 0 }, seeker: { goal: 1, field: null, preferences: { fields: [], regions: [], modes: [], types: [] }, known: true } }),
-  savedJobs: async () => [{ id: "a", title: "Web developer", company: "Cedar" }], job: async id => ({ id, title: `Job ${id}`, company: "Cedar" }),
+  savedJobs: async () => [{ id: "a", title: "Web developer", company: "Cedar", status: "Saved" }], job: async id => ({ id, title: `Job ${id}`, company: "Cedar" }),
   gaps: async id => ({ id: id ?? "frontend", title: "Frontend Developer", score: 20, gaps: [{ title: "HTTP", href: "/x" }] }), compare: async () => null, nextStep: async () => null, learning: async () => ({ started: [], topics: {} }), ...change
 });
 const run = (text: string, change?: Partial<TaskTools>, place = { path: "/dashboard", shown: ["a", "b"] }) => runTasks(readTasks(text) as Task[], tools(change), place);

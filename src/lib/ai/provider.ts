@@ -148,6 +148,8 @@ export function createFakeProvider(): AiProvider {
         return { model, content: JSON.stringify({ readable: true, documentType: "diploma", personName: "Rana Haddad", issuer: "Lebanese American University", title: "Bachelor of Engineering in Computer Engineering", issueDate: "June 2020", startDate: "", endDate: "2020", certificateId: "LAU-2020-04417", verificationUrl: "", notes: ["Test AI: this reading is invented for development."] }) };
       }
       if (/You are CareerForge's career assistant/i.test(system)) {
+        // Writes a headline when asked, once with an invented skill, so the check on AI text can be tried.
+        if (/headline/i.test(user) && /TASK set_headline/.test(system)) return { model, content: `Test AI: here is a headline.\nTASK set_headline: ${/kubernetes/i.test(user) ? "Certified Kubernetes expert" : "Aspiring frontend developer building with HTML and CSS"}` };
         const shared = [...system.matchAll(/^## (.+)$/gm)].map(match => match[1]);
         return { model, content: `Test AI: you asked "${user.slice(0, 80)}". I can see: ${shared.join(", ") || "nothing from your profile"}. A good next step is to prove a skill at /skill-checks.${/^\[1\] /m.test(system) ? " CareerForge covers this [1], with practice [2]. An unknown source is removed [99]." : ""}` };
       }

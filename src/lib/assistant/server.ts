@@ -26,7 +26,7 @@ export async function readAssistantData(client: SupabaseClient, userId: string):
   const statusOf = new Map(items.filter(item => item.kind === "skill").map(item => [item.title.toLowerCase(), item.status]));
   const { ranked, detail } = await analyseCareers(client, userId, profile, snapshot, null);
   return {
-    headline: profile.headline, location: profile.location, bio: profile.bio,
+    headline: profile.headline, location: profile.location, bio: profile.bio, project: profile.project, education_summary: profile.education,
     skills: profile.skills.map(name => ({ name, status: statusOf.get(name.toLowerCase()) ?? "self_declared" })),
     experience: history.experience.map(record => ({ role: record.role, company: record.company, years: formatHistoryPeriod(record) })),
     education: history.education.map(record => ({ degree: record.degree, institution: record.institution, years: formatHistoryPeriod(record) })),

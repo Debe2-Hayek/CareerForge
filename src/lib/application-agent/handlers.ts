@@ -5,13 +5,13 @@ import { AiLimitError, type AiRunStore } from "@/lib/ai/runner";
 import type { CandidateInput } from "@/lib/cv-analysis/score";
 import { problemWith, sentencesOf, type Section } from "./check";
 import { initialState, judgeSentences, runAgent, type AgentJob } from "./graph";
-import { decideSchema, removeSchema, startSchema, type AgentEvent, type AgentFact, type AgentRun, type AgentState, type EditWarning, type RunStatus } from "./model";
+import { decideSchema, removeSchema, startSchema, type AgentEvent, type AgentFact, type AgentRun, type AgentState, type CvData, type EditWarning, type RunStatus } from "./model";
 
 export type AgentAccess = {
   job(id: string): Promise<AgentJob | null>;
   /** True when an admin decided that applications for this job's source happen on the employer's page alone. */
   employerPageOnly?(jobId: string): Promise<boolean>;
-  applicant(): Promise<{ candidate: CandidateInput; facts: Omit<AgentFact, "id">[] }>;
+  applicant(): Promise<{ candidate: CandidateInput; facts: Omit<AgentFact, "id">[]; cv?: CvData | null }>;
   read(jobId: string): Promise<AgentRun | null>;
   /** The student's own rules for the first step. */
   rules(): Promise<{ minMatch: number; excluded: string[] }>;
@@ -101,7 +101,7 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
     if (access instanceof Response) return access;
     const input = decideSchema.safeParse(await readBoundedJson(request, 32768));
     if (!input.success) return failure("INVALID_INPUT", "Check the text and try again.", 400);
-    const { jobId, decision, headline, summary, letter, highlights, confirmed } = input.data;
+    const { jobId, decision, headline, summary, letter, highlights, own, confirmed } = input.data;
     try {
       const run = await access.read(jobId);
       if (!run?.state.result) return failure("NOT_FOUND", "There is no prepared application for this job.", 404);
@@ -114,7 +114,7 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
           [["summary", text.headline], ["summary", text.summary], ["highlights", text.highlights.join("\n")], ["letter", text.letter]]);
         if (warning.issues.length || !warning.meaningChecked) return json({ warning });
       }
-      const state: AgentState = decision === "approve" ? { ...run.state, result: { ...old, ...text, edited: old.edited || edited } } : run.state;
+      const state: AgentState = decision === "approve" ? { ...run.state, result: { ...old, ...text, edited: old.edited || edited }, tailored: run.state.tailored && { ...run.state.tailored, own: [...new Set(own ?? run.state.tailored.own)].filter(at => at < run.state.tailored!.changes.length) } } : run.state;
       const status = decision === "approve" ? "approved" as const : "declined" as const;
       await access.save(jobId, status, state);
       // The tracker is a convenience: approving still counts if the listing has just closed.

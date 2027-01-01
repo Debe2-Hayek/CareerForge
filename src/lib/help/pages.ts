@@ -139,7 +139,7 @@ export const helpPages: Record<string, HelpPage> = {
     part("tracker-status", "Status", "Change it to Applied, Interview, Offer or Rejected when something happens.", "main [aria-label^=\"Status for\"]", "once you saved a job"),
     part("tracker-insights", "See what works", "Shows how many employers reply.", "See what works", "once you saved a job")
   ]),
-  "/application-agent": page("Application agent", "Prepares CV text and a cover letter for one saved job, using only facts from your profile. You approve it before anything is sent.", "Save a job first, then choose it here.", "It can send only to practice employers. For a real job, copy the text and apply on the employer's site.", [
+  "/application-agent": page("Application agent", "Fits your whole CV to one saved job, writes a cover letter and lists what the job asks for, using only facts from your profile and CV. You approve it before anything is sent.", "Save a job first, then choose it here.", "It can send only to practice employers. For a real job, download the CV, copy the letter and apply on the employer's site.", [
     part("agent-choose", "Choose a job", "The jobs you saved.", "Choose a job", "once you saved a job"),
     part("agent-rules", "Your rules", "How many applications a day, and companies to leave out.", "h2=Your rules"),
     part("agent-history", "History", "Everything sent or changed, newest first.")

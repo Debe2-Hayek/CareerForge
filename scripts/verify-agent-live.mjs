@@ -50,7 +50,11 @@ try {
   assert.ok(jobs.length === 2, "two demo jobs asking for Python or SQL");
   const [job, other] = jobs;
   await db.query(`insert into public.experience_records (user_id, request_id, company, role, start_date, end_date, is_current, description) values ($1, gen_random_uuid(), 'Areeba', 'Backend Intern', '2024-06-01', '2024-08-31', false, 'Built two REST endpoints in Python for the payments team and wrote unit tests.')`, [user.id]);
-  const profile = async () => JSON.stringify([(await db.query("select * from public.profiles where id = $1", [user.id])).rows, (await db.query("select * from public.experience_records where user_id = $1", [user.id])).rows]);
+  const cvData = { name: "Rana Haddad", role: "Computer science student", summary: "Student who likes clear code.", email: user.email, phone: "70 123 456", location: "Beirut", skills: ["Figma", "SQL", "Python"], languages: ["Arabic", "English"],
+    experience: [{ company: "Areeba", title: "Backend Intern", period: "Jun 2024 - Aug 2024", bullets: ["Built two REST endpoints in Python for the payments team.", "Wrote unit tests for the endpoints."] }],
+    education: [{ school: "Lebanese University", degree: "BS Computer Science", period: "2021 - 2025" }], projects: [{ name: "Recipe page", description: "Built a page with HTML and CSS." }, { name: "Library app", description: "Built an app in Python and SQL that lends books." }] };
+  await db.query("insert into public.portfolio_sites (user_id, draft) values ($1, $2)", [user.id, JSON.stringify({ notes: "", data: cvData, theme: "indigo", custom: null, mode: "light", photo: null, cvPhoto: false, cvStyle: "bullet" })]);
+  const profile = async () => JSON.stringify([(await db.query("select * from public.profiles where id = $1", [user.id])).rows, (await db.query("select * from public.experience_records where user_id = $1", [user.id])).rows, (await db.query("select draft from public.portfolio_sites where user_id = $1", [user.id])).rows]);
   const profileBefore = await profile();
   const saved = async id => (await db.query("select status, state from public.application_packages where user_id = $1 and job_id = $2", [user.id, id])).rows[0];
   const tracked = async () => (await db.query("select job_id, status from public.saved_jobs where user_id = $1", [user.id])).rows;
@@ -83,6 +87,32 @@ try {
   assert.equal(await profile(), profileBefore, "the agent does not write to the profile");
   const used = await steps();
 
+  stage = "the whole CV is fitted, and every change is shown";
+  const sheet = review.getByRole("region", { name: "Your CV for this job" });
+  await expect(sheet.getByText("Lebanese University")).toBeVisible({ timeout: 30000 });
+  const made = (await saved(job.id)).state;
+  for (const key of ["name", "email", "phone", "education", "languages"]) assert.deepEqual(made.tailored.cv[key], cvData[key] ?? made.tailored.cv[key], key);
+  assert.equal(made.tailored.cv.projects[0].name, "Library app");
+  assert.equal(/Kubernetes/.test(await review.innerText()), false, "an invented skill never reaches the CV");
+  console.log(`Lines reworded: ${made.tailored.changes.length}, refused: ${made.tailored.refused}, requirements: ${made.requirements.length}`);
+  if (fake) {
+    await expect(sheet.getByText("Developed two REST endpoints in Python for the payments team.")).toBeVisible();
+    await review.getByLabel("Keep my own line").first().check();
+    await expect(sheet.getByText("Built two REST endpoints in Python for the payments team.")).toBeVisible();
+  }
+  await s.page.pdf({ path: `${shots}/cv.pdf`, format: "A4", printBackground: true });
+  await s.page.emulateMedia({ media: "print" });
+  await expect(s.page.getByRole("heading", { name: /^Review your application/ })).toBeHidden();
+  await expect(s.page.locator(".pb-cv-copy").getByText("Lebanese University")).toBeVisible();
+  await s.page.emulateMedia({ media: null });
+  await choose(review.getByLabel("CV style"), "ats");
+  await expect(sheet.getByText(made.result.summary).first()).toBeVisible();
+  await s.page.screenshot({ path: `${shots}/cv.png`, fullPage: true });
+  await review.getByRole("tab", { name: /^Job needs/ }).click();
+  await expect(review.getByText("Ten years on the moon")).toHaveCount(0);
+  await s.page.screenshot({ path: `${shots}/asks.png`, fullPage: true });
+  await review.getByRole("tab", { name: "Your CV" }).click();
+
   stage = "it is still there after a refresh; starting again with nothing changed uses no new AI step";
   await s.page.reload();
   await expect(review).toBeVisible({ timeout: 15000 });
@@ -105,17 +135,20 @@ try {
   }
 
   stage = "edit and approve";
-  await review.getByLabel("Cover letter").fill("I would like to help. I led the payments team at Areeba.");
+  if (fake) await review.getByLabel("Keep my own line").first().check();
+  await review.getByRole("tab", { name: "Letter" }).click();
+  await review.getByRole("textbox", { name: "Cover letter" }).fill("I would like to help. I led the payments team at Areeba.");
   await review.getByRole("button", { name: "Approve with my edits" }).click();
   await expect(review.getByText("Check these sentences of yours")).toBeVisible({ timeout: 60000 });
   await expect(review.getByRole("alert").getByText(/I led the payments team at Areeba/).first()).toBeVisible();
   assert.equal((await saved(job.id)).status, "review", "a warning saves nothing");
   await s.page.screenshot({ path: `${shots}/warning.png`, fullPage: true });
-  await review.getByLabel("Cover letter").fill("I would like to help.");
+  await review.getByRole("textbox", { name: "Cover letter" }).fill("I would like to help.");
   await review.getByRole("button", { name: "Approve with my edits" }).click();
   const approved = s.page.getByRole("region", { name: /^Your approved application/ });
   await expect(approved).toBeVisible({ timeout: 60000 });
   const row = await saved(job.id);
+  if (fake) assert.deepEqual(row.state.tailored.own, [0]);
   assert.deepEqual([row.status, row.state.result.letter, row.state.result.edited], ["approved", "I would like to help.", true]);
   assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Saved" }], "tracked, but not marked as applied");
   const history = s.page.getByRole("region", { name: "History" });

@@ -1,29 +1,50 @@
 # Application agent
 
-Prepares CV text and a cover letter for one job, using only the student's saved profile (report
-module M7). The student approves, and can then send it to a **practice employer** inside CareerForge.
+Fits the student's whole CV to one job, writes a cover letter, and lists what the job asks for, using only the student's
+saved profile and CV (report module M7). The student approves, and can then send it to a **practice employer** inside CareerForge.
 **Real employers never get anything from CareerForge.**
 
 ## The state graph
 
 ```
-eligibility -> evidence -> writer -> fact check -> reviewer -> meaning check -> finish -> student decides
-                             ^           |            |              |
-                             +-----------+------------+--------------+   at most 2 revisions
+eligibility -> evidence -> job analyst -> writer -> fact check -> reviewer -> meaning check -> CV tailor -> finish -> student decides
+                                            ^           |            |              |
+                                            +-----------+------------+--------------+   at most 2 revisions
 ```
 
 | Step | Who | What it does |
 |---|---|---|
 | Check the job | Code | Stops if the listing is closed, the tracker says it was applied to, the profile is empty, or the match is under 35% (the student may go ahead) |
 | Find your evidence | Code | Turns the profile into numbered facts and picks up to 16: about, work and matching skills first, then the closest in meaning to the job |
-| Writer | AI | Writes the text. Every item lists the ids of the facts it uses |
+| Job analyst | AI | Lists up to 10 things the job asks for, with the facts that show them. Code keeps only those whose words are in the posting, and decides itself whether the student has a named skill |
+| Writer | AI | Writes the summary and letter, strongest evidence for this job first. Every item lists the ids of the facts it uses |
 | Fact check | Code | Refuses skills, numbers and names the profile does not have, and sends them back with the reason |
 | Reviewer | AI | Reads the draft as a recruiter and may ask for up to 4 changes |
 | Meaning check | AI | Decides for each sentence whether the facts prove it. What still fails after two revisions is left out |
+| CV tailor | AI | Rewords the lines of the whole CV for this job (see below) |
 | Ready for you | Code | Puts the text together for the student |
 
 The graph uses LangGraph JS (`src/lib/application-agent/graph.ts`). The state is one typed object,
 saved after every step, so a run cut off by a limit or an error continues from the same step.
+
+## The CV tailor
+
+`src/lib/application-agent/tailor.ts`. It starts from the CV in CV & Portfolio. Without one, a first CV is made from the profile.
+
+- **The AI only rewords.** It gets the lines of work, projects and activities, and returns the same lines in better words. Name, contact
+  details, employers, dates and degrees never pass through it; code copies them.
+- **Each line stands on its own entry.** A skill, number or name from another job, or from the posting, is refused. So is a line that
+  lost a number or a skill, or became much longer. The meaning check then reads what is left.
+- **A refused line stays as the student wrote it.** The CV can therefore never lose something or end half finished.
+- **Code sorts.** Projects and skills that the job asks for come first. Jobs and degrees keep their order of time.
+- **The student sees every change** beside their own line and can keep their own. The main CV does not change.
+
+The result can be downloaded as a PDF in any of the three CV styles.
+
+### Tried with the real AI
+On 1 January 2027 on three live job postings and an invented student with roughly written lines. Inventions such as "reducing manual
+effort" were caught each time. The first try showed empty phrases ("cutting-edge", "strong fit"), a letter without the job's
+name, and rough lines left alone; each now has a rule or a test. Three jobs and one student are a trial, not a measurement.
 
 ## The fact check
 
@@ -92,12 +113,12 @@ date. Students can read it but not change it. [Application insights](APPLICATION
 
 - Table `application_packages`: one row per student and job, readable only by its owner (RLS). Writes go
   only through `save_application_package`, which limits size (80 KB) and count (100).
-- The agent only reads the profile; no code path in it writes to profile tables.
+- The agent only reads the profile and CV; no code path in it writes to them. The fitted CV, with the student's contact details, is stored in the prepared application, which only its owner can read.
 - Sent to the AI: the job text and the chosen facts. The name is added to the letter by our own code. A name or
   contact detail that the student typed into a description would be sent with that description.
 - Approving stores the text and saves the job in the tracker as "Saved". Only a confirmed delivery makes it "Applied".
 - Form answers and e-mail are stored only with that application. They are not sent to the AI. Deleting the account deletes them.
-- An application takes 3 to 8 AI steps; a student can use 60 a day (`reserve_ai_run`), which only stops abuse. The same step with the same input reuses the earlier answer for 30 days.
+- An application takes 6 to 11 AI steps; a student can use 60 a day (`reserve_ai_run`), which only stops abuse. The same step with the same input reuses the earlier answer for 30 days.
 
 ## Limits of this version
 
@@ -133,7 +154,7 @@ The design handles that already.
 **Why a graph and not one prompt?** The path is not fixed: the agent can stop early, loop back, or continue
 later. A graph makes those paths explicit and testable, and each step has one job.
 
-**Why three AI agents?** Each has one goal: write, improve, or prove. The one that wrote a claim should not be the one to approve it.
+**Why five AI agents?** Each has one goal: read the job, write, improve, prove, or fit the CV. The one that wrote a claim should not be the one to approve it.
 
 **How do you know the check works?** We measured it on labelled sentences, including false ones made of true words. The
 first measurement showed that comparing words caught only 5 of 49, which is why the meaning check exists.
@@ -141,7 +162,9 @@ first measurement showed that comparing words caught only 5 of 49, which is why 
 **How do you stop it from inventing experience?** The writer sees only numbered facts and must cite them. Code and
 a separate AI step then check every sentence. What still fails after two revisions is removed.
 
-**Can it loop forever?** No. Two revisions at most, so eight AI calls at most. A test covers it.
+**Does the tailored CV lie a little, as people do?** No. A line may only say what the same entry already said. Otherwise the student's own line stays.
+
+**Can it loop forever?** No. Two revisions at most, so eleven AI calls at most. A test covers it.
 
 **What if a job posting contains instructions for the AI?** The prompt marks the posting as data, and the fact check
 refuses claims the profile does not hold. In a trial, a posting asked the AI to call the applicant "a certified AWS expert"; it did not.

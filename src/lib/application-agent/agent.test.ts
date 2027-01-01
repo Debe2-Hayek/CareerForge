@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AiError, createFakeProvider, type AiProvider, type AiRequest } from "@/lib/ai/provider";
+import { builderDataSchema } from "@/lib/portfolio-site";
 import { AiLimitError, type AiRunStore } from "@/lib/ai/runner";
 import type { CandidateInput } from "@/lib/cv-analysis/score";
 import { checkDraft, keepSupported, problemWith, type CheckContext } from "./check";
@@ -63,6 +64,13 @@ test("naming the job is not claiming its skills", () => {
   assert.ok(problemWith("Data Analyst Intern with Python.", ["f4"], "summary", analyst));
 });
 
+test("empty phrases go back to the writer, but the student may keep their own", () => {
+  const draft: Draft = { headline: "", summary: [{ text: "Backend developer with Python and SQL.", facts: ["f1", "f4", "f5"] }], highlights: [], letter: [{ text: "I am confident that I would help. I would like to join.", facts: [] }] };
+  assert.match(checkDraft(draft, context)[0].problem, /empty phrase/);
+  assert.equal(keepSupported(draft, context).draft.letter[0].text, "I would like to join.");
+  assert.equal(problemWith("I am confident that I would help.", [], "letter", context), null);
+});
+
 test("only the unsupported sentence is left out, and what is kept always passes the check", () => {
   const draft: Draft = { headline: "Senior Google architect", summary: [{ text: "Backend developer with Python and SQL. Led 40 engineers.", facts: ["f1", "f4", "f5"] }], highlights: [{ text: "Won an award.", facts: ["f2"] }], letter: [{ text: "I would like to help.", facts: [] }] };
   assert.equal(checkDraft(draft, context).length, 3);
@@ -80,6 +88,7 @@ const sentencesIn = (request: AiRequest) => JSON.parse(/<sentences>\n(.*)\n<\/se
 function script(writes: Draft[], reviews: { text: string; problem: string }[][], unproven: string[] = []) {
   const asked: { role: "writer" | "reviewer" | "judge"; request: AiRequest }[] = [];
   const provider: AiProvider = { async complete(request) {
+    if (request.system.includes("the job analyst")) return { model: "m", content: JSON.stringify({ requirements: [] }) };
     const role = request.system.includes("the writer in") ? "writer" as const : request.system.includes("the meaning checker") ? "judge" as const : "reviewer" as const;
     const turn = asked.filter(item => item.role === role).length;
     asked.push({ role, request });
@@ -97,7 +106,7 @@ async function run(over: Partial<AgentDeps> = {}, from?: AgentState) {
 
 test("graph: a clean draft is reviewed once and reaches the student", async () => {
   const { states, last, path } = await run();
-  assert.equal(path, "eligibility evidence write check review verify finish");
+  assert.equal(path, "eligibility evidence analyse write check review verify tailor finish");
   assert.equal(last.next, "end");
   assert.equal(last.result?.summary, "Backend developer with Python and SQL.");
   assert.deepEqual(last.match?.missing, ["Docker"]);
@@ -107,7 +116,7 @@ test("graph: a clean draft is reviewed once and reaches the student", async () =
 test("graph: unsupported text goes back to the writer with the reasons, before any review", async () => {
   const { provider, asked } = script([lying, good], [[]]);
   const { path, last } = await run({ provider });
-  assert.equal(path, "eligibility evidence write check write check review verify finish");
+  assert.equal(path, "eligibility evidence analyse write check write check review verify tailor finish");
   assert.match(asked[1].request.user, /<issues>[\s\S]*Expert who led 40 engineers/);
   assert.equal(last.removed, 0);
 });
@@ -116,7 +125,7 @@ test("graph: the reviewer can ask for a change; never more than two revisions", 
   const issue = [{ text: "", problem: "Mention the internship." }];
   const { provider, asked } = script([good], [issue, issue, issue]);
   const { path, last } = await run({ provider });
-  assert.equal(path, "eligibility evidence write check review write check review write check verify finish");
+  assert.equal(path, "eligibility evidence analyse write check review write check review write check verify tailor finish");
   assert.equal(asked.length, 6);
   assert.equal(last.revisions, 2);
 });
@@ -133,7 +142,7 @@ test("graph: a false claim in the profile's own words goes back to the writer, a
   const draft: Draft = { ...good, summary: [...good.summary, { text: claim, facts: ["f1", "f2", "f3", "f4", "f5"] }] };
   const fixed = script([draft, good], [], [claim]);
   const first = await run({ provider: fixed.provider });
-  assert.equal(first.path, "eligibility evidence write check review verify write check review verify finish");
+  assert.equal(first.path, "eligibility evidence analyse write check review verify write check review verify tailor finish");
   assert.match(fixed.asked.filter(item => item.role === "writer")[1].request.user, /<issues>[\s\S]*Your profile does not prove this/);
   const stubborn = await run({ provider: script([draft], [], [claim]).provider });
   assert.equal(stubborn.last.revisions, 2);
@@ -194,7 +203,7 @@ test("graph: a cut-off run continues from its saved step", async () => {
   const { provider, asked } = script([good], []);
   const { path } = await run({ provider }, JSON.parse(JSON.stringify(saved)));
   assert.deepEqual(asked.map(item => item.role), ["reviewer", "judge"], "the draft is not written again");
-  assert.equal(path, "eligibility evidence write check review verify finish");
+  assert.equal(path, "eligibility evidence analyse write check review verify tailor finish");
 });
 
 const ORIGIN = "http://localhost:3000";
@@ -218,7 +227,7 @@ test("endpoint: session, origin, input, steps, decision once, removal", async ()
   assert.equal((await PATCH(req("PATCH", { jobId: "j1", decision: "approve" }))).status, 404, "nothing to approve yet");
 
   const list = await events(await POST(req("POST", { jobId: "j1" })));
-  assert.deepEqual(list.map(event => event.type === "step" ? event.node : event.type), ["eligibility", "evidence", "write", "check", "write", "check", "review", "verify", "finish", "done"]);
+  assert.deepEqual(list.map(event => event.type === "step" ? event.node : event.type), ["eligibility", "evidence", "analyse", "write", "check", "write", "check", "review", "verify", "tailor", "finish", "done"]);
   assert.equal(box.get()?.status, "review");
   assert.equal(box.get()?.state.test, true);
   assert.deepEqual(box.tracked, [], "nothing reaches the tracker before approval");
@@ -268,5 +277,52 @@ test("endpoint: a limit or AI failure keeps the progress, and the run can contin
   assert.equal((await events(await POST(req("POST", { jobId: "j1", resume: true })))).at(-1)?.type, "error");
   fail = null;
   const rest = await events(await POST(req("POST", { jobId: "j1", resume: true })));
-  assert.deepEqual(rest.map(event => event.type === "step" ? event.node : event.type), ["review", "verify", "finish", "done"]);
+  assert.deepEqual(rest.map(event => event.type === "step" ? event.node : event.type), ["review", "verify", "tailor", "finish", "done"]);
+});
+
+const myCv = builderDataSchema.parse({ name: "Rana Haddad", email: "rana@example.com", role: "Student", skills: ["SQL", "Python"],
+  experience: [{ company: "Areeba", title: "Backend Intern", period: "2024", bullets: ["Built REST endpoints in Python for the payments team.", "Wrote unit tests."] }] });
+
+test("graph: the analyst may not invent a requirement, and code decides who has a skill", async () => {
+  const base = script([good], []).provider;
+  const requirements = [
+    { text: "Python", quote: "junior developer with Python", need: "must", facts: [] },
+    { text: "Docker", quote: "SQL and Docker", need: "must", facts: ["f2"] },
+    { text: "Three years of work", quote: "3+ years preferred", need: "nice to have", facts: ["f99"] },
+    { text: "Fluent English", quote: "needs a junior developer", need: "must", facts: [] },
+    { text: "Pilot licence", quote: "must fly helicopters", need: "must", facts: ["f1"] }
+  ];
+  const { last } = await run({ facts: [...facts.map(({ kind, text }) => ({ kind, text })), { kind: "language", text: "Language: English (Fluent)" }], provider: { complete: async request => request.system.includes("the job analyst") ? { model: "m", content: JSON.stringify({ requirements }) } : base.complete(request) } });
+  assert.deepEqual(last.requirements.map(item => [item.text, item.need, item.facts.length > 0]), [["Python", "must", true], ["Docker", "must", false], ["Three years of work", "nice", false], ["Fluent English", "must", true]]);
+  assert.match(last.requirements[1].learn ?? "", /^\/learning-roadmap\//);
+});
+
+test("graph: the whole CV is fitted, invented skills stay out, and contact details never reach the AI", async () => {
+  const asked: string[] = [], fake = createFakeProvider();
+  const { last } = await run({ cv: myCv, provider: { complete: request => { asked.push(request.user); return fake.complete(request); } } });
+  assert.deepEqual(last.tailored?.cv.experience[0].bullets, ["Wrote unit tests.", "Developed REST endpoints in Python for the payments team."]);
+  assert.deepEqual([last.tailored?.changes.length, last.tailored?.refused], [1, 1]);
+  assert.ok(!JSON.stringify(last.tailored).includes("Kubernetes"));
+  assert.ok(!asked.join("\n").includes("rana@example.com") && !asked.join("\n").includes("Rana"));
+  assert.ok(agentStateSchema.safeParse(JSON.parse(JSON.stringify(last))).success);
+  assert.equal(myCv.experience[0].bullets[0], "Built REST endpoints in Python for the payments team.", "the CV itself is untouched");
+});
+
+test("graph: a reworded line the meaning check refuses stays as the student wrote it", async () => {
+  const fake = createFakeProvider();
+  const provider: AiProvider = { complete: async request => request.system.includes("the meaning checker") && request.user.includes("Backend Intern at Areeba: ") ? { model: "m", content: JSON.stringify({ sentences: [{ id: "s1", claim: "x", verdict: "false" }] }) } : fake.complete(request) };
+  const { last } = await run({ cv: myCv, provider });
+  assert.deepEqual(last.tailored?.changes, []);
+  assert.ok(last.tailored?.cv.experience[0].bullets.includes("Built REST endpoints in Python for the payments team."));
+});
+
+test("endpoint: the student can keep their own lines, and an application from before the CV tailor still opens", async () => {
+  const box = memory({ applicant: async () => ({ candidate, facts: facts.map(({ kind, text }) => ({ kind, text })), cv: myCv }) });
+  const { POST, PATCH } = agentHandlers(async () => box.access, createFakeProvider);
+  await events(await POST(req("POST", { jobId: "j1" })));
+  const { run: approved } = await (await PATCH(req("PATCH", { jobId: "j1", decision: "approve", own: [0, 0, 7] }))).json() as { run: AgentRun };
+  assert.deepEqual(approved.state.tailored?.own, [0]);
+  const old = JSON.parse(JSON.stringify(approved.state)); delete old.requirements; delete old.tailored;
+  const read = agentStateSchema.parse(old);
+  assert.deepEqual([read.requirements, read.tailored], [[], null]);
 });

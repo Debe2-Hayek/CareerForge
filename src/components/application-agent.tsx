@@ -5,9 +5,10 @@ import { AppIcon } from "./app-icons";
 import { EmptyStart } from "./empty-start";
 import { useRef, useState, type FormEvent } from "react";
 import { agentEventSchema, agentRunSchema, editWarningSchema, MAX_REVISIONS, NODES, nodeInfo, type AgentNode, type AgentRun, type EditWarning, type RunStatus } from "@/lib/application-agent/model";
-import type { AgentJobOption } from "@/lib/application-agent/server";
+import type { AgentJobOption, CvLook } from "@/lib/application-agent/server";
 import type { AgentHistoryEvent, AgentRules, FormProfile, Submission } from "@/lib/application-agent/sending";
 import { useRouter } from "next/navigation";
+import { ApplicationResult } from "./application-result";
 import { HistoryPanel, RulesPanel, SendPanel } from "./application-send";
 import styles from "./application-agent.module.css";
 
@@ -34,75 +35,7 @@ function Flow({ log, active }: { log: Log; active: AgentNode | null }) {
   </div>;
 }
 
-function Copy({ text, label }: { text: string; label: string }) {
-  const [state, setState] = useState<"" | "Copied" | "Could not copy">("");
-  return <button type="button" className={styles.quiet} onClick={async () => {
-    try { await navigator.clipboard.writeText(text); setState("Copied"); } catch { setState("Could not copy"); }
-    setTimeout(() => setState(""), 2000);
-  }}><span aria-live="polite">{state || label}</span></button>;
-}
-
-function Result({ run, name, busy, onDecide }: { run: AgentRun; name: string; busy: boolean; onDecide: (body: Record<string, unknown>) => Promise<EditWarning | null> }) {
-  const { state, status } = run;
-  const result = state.result!;
-  const [text, setText] = useState({ headline: result.headline, summary: result.summary, letter: result.letter, highlights: result.highlights.join("\n") });
-  const [warning, setWarning] = useState<EditWarning | null>(null);
-  const edit = (part: Partial<typeof text>) => { setText({ ...text, ...part }); setWarning(null); };
-  const points = text.highlights.split("\n").map(item => item.trim()).filter(Boolean).slice(0, 8);
-  const open = status === "review";
-  const greeting = `Dear ${state.job.company} hiring team,`;
-  const closing = `Kind regards,\n${name || "Your name"}`;
-  const letter = `${greeting}\n\n${text.letter}\n\n${closing}`;
-  const changed = text.headline !== result.headline || text.summary !== result.summary || text.letter !== result.letter || points.join("\n") !== result.highlights.join("\n");
-  const approve = async (confirmed: boolean) => setWarning(await onDecide({ decision: "approve", ...text, highlights: points, confirmed }));
-  const cited = new Set(state.draft ? [...state.draft.summary, ...state.draft.highlights, ...state.draft.letter].flatMap(item => item.facts) : []);
-  const used = state.facts.filter(fact => cited.has(fact.id));
-
-  return <section className={`panel ${styles.result}`} aria-labelledby="agent-result">
-    <div className={styles.head}>
-      <div><h2 id="agent-result">{open ? "Review your application" : status === "approved" ? "Your approved application" : "Declined application"}{state.test && <em> test AI, not real</em>}</h2>
-        <p>{open ? "Read it as if you wrote it, because it goes out under your name. You can edit everything." : status === "approved" ? state.job.demo ? "This is the text the practice employer gets. You can also use it in your CV." : "Copy it into the employer's form or your CV. CareerForge does not send it." : "Nothing was saved to your tracker."}</p></div>
-      <span className={styles.status} data-status={status}>{statusLabel[status]}</span>
-    </div>
-    {state.removed > 0 && <p className={styles.note}>{state.removed} {state.removed === 1 ? "sentence was" : "sentences were"} left out because your profile does not back {state.removed === 1 ? "it" : "them"} up.</p>}
-    <div className={styles.columns}>
-      <div className={styles.column}>
-        <h3>For your CV</h3>
-        <label>Headline<input value={text.headline} maxLength={200} readOnly={!open} onChange={event => edit({ headline: event.target.value })} /></label>
-        <label>Summary<textarea rows={5} value={text.summary} maxLength={3000} readOnly={!open} onChange={event => edit({ summary: event.target.value })} /></label>
-        {open ? <label>Lead with these points, one per line<textarea rows={5} value={text.highlights} maxLength={8000} onChange={event => edit({ highlights: event.target.value })} /></label>
-          : result.highlights.length > 0 && <div><h4>Lead with these points</h4><ul className={styles.points}>{result.highlights.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
-        {result.skills.length > 0 && <div><h4>Skills, best match first</h4><ul className={styles.tags}>{result.skills.map(skill => <li key={skill} data-match={state.match?.matched.some(name => name.toLowerCase() === skill.toLowerCase())}>{skill}</li>)}</ul></div>}
-        <Copy label="Copy CV text" text={[text.headline, text.summary, points.map(item => `• ${item}`).join("\n"), result.skills.length ? `Skills: ${result.skills.join(", ")}` : ""].filter(Boolean).join("\n\n")} />
-      </div>
-      <div className={styles.column}>
-        <h3>Cover letter</h3>
-        <div className={styles.paper}>
-          <p>{greeting}</p>
-          <textarea aria-label="Cover letter" rows={14} value={text.letter} maxLength={6000} readOnly={!open} onChange={event => edit({ letter: event.target.value })} />
-          <p>{closing}</p>
-        </div>
-        <Copy label="Copy letter" text={letter} />
-      </div>
-    </div>
-    {used.length > 0 && <details className={styles.facts}><summary>What it is based on ({used.length} {used.length === 1 ? "fact" : "facts"} from your profile)</summary><ul>{used.map(fact => <li key={fact.id}>{fact.text}</li>)}</ul></details>}
-    {result.edited && <p className={styles.note}>You edited this text.</p>}
-    {warning && <div className={styles.stopped} role="alert"><strong>{warning.issues.length ? "Check these sentences of yours" : "Your changes could not be fully checked"}</strong>
-      {warning.issues.length > 0 && <ul className={styles.warnings}>{warning.issues.map(issue => <li key={issue.text}>“{issue.text}”<small>{issue.problem}</small></li>)}</ul>}
-      <p>{warning.meaningChecked ? "If they are true, add them to your profile too, so the agent can use them next time." : "The AI check did not answer. Make sure what you wrote is true."}</p></div>}
-    {open && <div className={styles.actions}>
-      <button type="button" className="button primary" disabled={busy || !text.summary.trim() || !text.letter.trim()} onClick={() => void approve(warning !== null)}>{busy ? "Checking…" : warning ? "Approve anyway" : changed ? "Approve with my edits" : "Approve"}</button>
-      <button type="button" className={styles.quiet} disabled={busy} onClick={() => void onDecide({ decision: "decline" })}>Decline</button>
-      <small>Approving saves the text and keeps the job in your tracker. It is not sent yet.</small>
-    </div>}
-    {status === "approved" && !state.job.demo && <div className={styles.actions}>
-      {state.job.applyUrl && <a className="button primary" href={state.job.applyUrl} target="_blank" rel="noopener noreferrer">Open the job posting<span className="sr-only"> (opens in a new tab)</span></a>}
-      <Link className={styles.quiet} href="/applications">Mark it as Applied in your tracker</Link>
-    </div>}
-  </section>;
-}
-
-export function ApplicationAgent({ jobs: initial, name, rules: savedRules, history, form, initialJobId, available }: { jobs: AgentJobOption[]; name: string; rules: AgentRules; history: AgentHistoryEvent[]; form: FormProfile; initialJobId: string | null; available: boolean }) {
+export function ApplicationAgent({ jobs: initial, name, look, hasCv, rules: savedRules, history, form, initialJobId, available }: { jobs: AgentJobOption[]; name: string; look: CvLook; hasCv: boolean; rules: AgentRules; history: AgentHistoryEvent[]; form: FormProfile; initialJobId: string | null; available: boolean }) {
   const [jobs, setJobs] = useState(initial);
   const [rules, setRules] = useState(savedRules);
   const router = useRouter();
@@ -191,18 +124,25 @@ export function ApplicationAgent({ jobs: initial, name, rules: savedRules, histo
           {run && !running && !locked && <form onSubmit={remove}><button type="submit" className={styles.quiet} disabled={busy}>Delete</button></form>}
         </div>
       </div>
-      <Flow log={log} active={live && live.next !== "end" ? live.next : null} />
-      {log.length > 0 && (running || !run?.state.result ? steps : <details className={styles.facts}><summary>What the agent did ({log.length} steps)</summary>{steps}</details>)}
+      {running ? <><div className={styles.now}><strong>{live.next === "end" ? "Finishing" : nodeInfo[live.next].label}</strong><span>{live.next === "end" ? "Getting your application ready" : nodeInfo[live.next].does}</span></div><Flow log={log} active={live.next !== "end" ? live.next : null} />{steps}</>
+        : log.length > 0 && (run?.state.result ? <details className={styles.facts}><summary>What the agent did ({log.length} steps)</summary><Flow log={log} active={null} />{steps}</details> : steps)}
       {error && <p className="form-error" role="alert">{error}</p>}
       {!available && <p className={styles.note}>The AI is not connected right now, so new applications cannot be prepared.</p>}
-      {!run && !running && <p className={styles.note}>Usually takes under a minute. The AI gets the job text and the facts that fit it: your headline, about text, skills, work, education, projects and languages. It does not get your name, email or contact details, unless you wrote them in those texts.</p>}
+      {!run && !running && <>
+        <ul className={styles.get}>
+          <li><AppIcon name="cv" /><span><strong>Your CV for this job</strong>Your own CV, reworded and reordered. Every change is shown.</span></li>
+          <li><AppIcon name="pen" /><span><strong>A cover letter</strong>Short, and only with facts about you.</span></li>
+          <li><AppIcon name="checks" /><span><strong>What the job asks for</strong>What you can show, and what to learn next.</span></li>
+        </ul>
+        <p className={styles.note}>{hasCv ? "It uses the CV you made in CV & Portfolio, and your profile." : "You have no CV yet, so it makes one from your profile."} Takes one to two minutes. The AI gets the job text and your skills, work, education, projects and languages. It does not get your name, email or phone number, unless you wrote them in those texts.</p>
+      </>}
       {run?.state.stopped && !running && <div className={styles.stopped}><strong>The agent stopped before writing.</strong><p>{run.state.stopped.text}</p>
         {run.state.stopped.code === "empty_profile" && <Link href="/account" className={styles.quiet}>Complete my profile</Link>}
         {run.state.stopped.code === "low_match" && <Link href={`/cv-analysis?job=${encodeURIComponent(job.id)}`} className={styles.quiet}>See what is missing</Link>}</div>}
     </section>}
 
     <div ref={outcome} tabIndex={-1} className={styles.outcome}>
-      {run?.state.result && !running && job?.submission?.status !== "sent" && run.status !== "running" && run.status !== "stopped" && <Result key={`${run.jobId} ${run.updatedAt}`} run={run} name={name} busy={busy} onDecide={body => change("PATCH", body)} />}
+      {run?.state.result && !running && job?.submission?.status !== "sent" && run.status !== "running" && run.status !== "stopped" && <ApplicationResult key={`${run.jobId} ${run.updatedAt}`} run={run} name={name} look={look} hasCv={hasCv} busy={busy} label={statusLabel[run.status]} onDecide={body => change("PATCH", body)} />}
     </div>
     {job?.demo && !job.closed && run?.status === "approved" && !running && <SendPanel key={job.id} job={job} profile={form} consent={rules.consent} submission={job.submission} onSubmission={submission => setSubmission(job.id, submission)} />}
     {extras}

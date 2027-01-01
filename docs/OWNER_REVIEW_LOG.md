@@ -14,6 +14,14 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## "Make my profile better" gives a real answer
+- **What:** the robot shows your profile score, lists what to do next in order, and writes a better headline and about text for you to confirm.
+- **Why:** before, the AI gave general tips and could get a detail wrong. Now the list comes from your profile itself, and the AI only writes the texts.
+- **Where:** the robot and the AI assistant. "Make my profile better" is also a button in the robot's first screen.
+- **How to try it:** say "make my profile better", or ask "is my profile good?" for the list only, which is free.
+- **Remember:** no database step. Writing the texts uses one of the day's AI answers.
+- **Status:** Ready, waiting for a yes to go live.
+
 ## The robot works as an agent: it fills in the profile and more
 - **What:** tell the robot what you want and it prepares it: change or write a profile field, fill the whole profile step by step, add a job or degree, remove a skill, update an application, prepare for a job, or plan a career.
 - **Also:** past chats open inside the robot (clock button), and a hidden robot comes back by itself at the next visit.
@@ -21,7 +29,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** the robot on every student page. The AI assistant page can do the same.
 - **How to try it:** "fill my profile with me", "change my city to Tripoli", "help me become a data analyst".
 - **Details:** [GUIDE.md](GUIDE.md).
-- **Remember:** no database step. Messy sentences that failed with the real AI on 1 January 2027 are fixed in a second pull request.
+- **Remember:** no database step. Messy sentences that failed with the real AI on 1 January 2027 are fixed since 1 January 2027 (PR #92).
 - **Status:** Live since 31 December 2026 (PR #91).
 
 ## Admin pages: careers, skills and free courses

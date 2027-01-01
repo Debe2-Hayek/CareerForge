@@ -13,7 +13,8 @@ import { helpAnswers } from "../help/answers";
 import { findHelp } from "../help/match";
 import { answerText, asksAboutPage, helpPassages, pageForAi, pageText } from "../help/reply";
 import { asTaskLines, asksToWrite } from "./fields";
-import { withProposals } from "./task-types";
+import { REWRITE } from "./review";
+import { MAX_PROPOSALS, withProposals } from "./task-types";
 import { guidedTask, readTasks, runTasks, shownSchema, tasksFromAi, type TaskReply, type TaskTools } from "./tasks";
 
 const turn = z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }).strict();
@@ -72,6 +73,21 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
     if (help.kind === "choose") return { kind: "choose", reply: help.answers.length > 1 ? "Which of these do you mean?" : "Do you mean this?", options: help.answers.map(answer => ({ id: answer.id, text: answer.ask[0] })) };
     return null;
   }
+  /** Better profile texts as cards. Only the texts are taken from the AI, never its advice; without them the list of what helps still stands. */
+  async function rewrite(access: AssistantAccess, input: z.infer<typeof assistantRequestSchema>, info: AiProviderInfo | null): Promise<{ note: string; proposals?: TaskReply["proposals"]; remaining: number | null }> {
+    if (!input.context.profile) return { note: "I can also write a better headline and about me text if you let me use your profile in AI answers.", remaining: null };
+    if (!info) return { note: "", remaining: null };
+    try {
+      const system = systemPrompt(contextBlock(await access.data(), { ...input.context, jobs: false }), [], { canAct: true });
+      const run = await runAiText(access.runs, info.provider, { feature: "assistant_chat", promptVersion: ASSISTANT_PROMPT, request: { system, user: REWRITE, history: [], maxTokens: 500 }, cacheKey: [system, REWRITE] });
+      const texts = tasksFromAi(run.text, REWRITE).tasks.filter(task => task.do === "set_field" && (task.field === "headline" || task.field === "bio"));
+      // A text that failed the check is simply not offered.
+      const { proposals } = await runTasks(texts, access.tasks!, { path: input.page!, shown: [], said: saidBy(input.messages) });
+      return { note: proposals ? `I also wrote ${proposals.length > 1 ? "new texts" : "a new text"} from your own facts. Read ${proposals.length > 1 ? "them" : "it"} first: you can edit or leave out anything.` : "Your texts can stay as they are: I found no better words that are also true.", proposals, remaining: run.remaining };
+    } catch (error) {
+      return { note: error instanceof AiLimitError ? `I did not write new texts this time. ${error.message}` : "I could not write new texts just now. Say \"write a better headline\" in a moment.", remaining: null };
+    }
+  }
   async function POST(request: Request) {
     if (!isSameOrigin(request)) return failure("FORBIDDEN", "This request must come from CareerForge.", 403);
     let access: AssistantAccess | null;
@@ -82,10 +98,12 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
     if (!input.success) return failure("INVALID_INPUT", "Write a message of up to 2,000 characters. Conversations keep the last 12 messages.", 400);
     const info = provider(), question = input.data.messages[input.data.messages.length - 1].content;
     if (input.data.page !== undefined && free("assistant", access.userId ?? "", 40, 60000)) return failure("RATE_LIMITED", "That was a lot of messages. Please wait a minute.", 429);
-    const ready = await withoutAi(access, input.data, question);
-    if (ready) {
+    const found = await withoutAi(access, input.data, question);
+    if (found) {
+      const { rewrite: wanted, ...first } = found, extra = wanted ? await rewrite(access, input.data, info) : null;
+      const ready = extra ? { ...first, reply: [first.reply, extra.note].filter(Boolean).join("\n\n"), ...(first.proposals || extra.proposals ? { proposals: [...first.proposals ?? [], ...extra.proposals ?? []].slice(0, MAX_PROPOSALS) } : {}) } : first;
       const text = ready.options ? `${ready.reply}\n${ready.options.map(option => `- ${option.text}`).join("\n")}` : ready.reply;
-      return json({ ...ready, cached: false, remaining: null, service: null, saved: await save(access, input.data.chatId, input.data.messages, withProposals(text, ready.proposals), false) });
+      return json({ ...ready, cached: false, remaining: extra?.remaining ?? null, service: extra?.proposals ? info!.service : null, saved: await save(access, input.data.chatId, input.data.messages, withProposals(text, ready.proposals), !!extra?.proposals && info!.service === "fake") });
     }
     if (!info) return failure("AI_NOT_CONFIGURED", "The assistant is not available right now.", 501);
     try {
@@ -109,9 +127,12 @@ export function assistantHandlers(authorize: () => Promise<AssistantAccess | nul
       // A task the AI names is checked like one the person typed; the text itself can never change anything.
       const { text, tasks } = canAct ? tasksFromAi(run.text, question, messages.filter(message => message.role === "user").slice(-3, -1).map(message => message.content).join(" ")) : { text: run.text, tasks: [] };
       const done = tasks.length ? await runTasks(tasks, access.tasks!, { path: place!, shown: input.data.shown ?? [], said: saidBy(messages) }) : null;
-      const reply = [addCitations(text, passages), done?.reply].filter(Boolean).join("\n\n");
+      // "My page looks sad, help": the AI understood the wish. The list and the texts answer it, so its own words are left out.
+      const review = tasks.some(task => task.do === "review_profile"), extra = done?.rewrite && !done.proposals ? await rewrite(access, input.data, info) : null;
+      if (done && extra?.proposals) done.proposals = extra.proposals;
+      const reply = [review ? "" : addCitations(text, passages), done?.reply, extra?.note].filter(Boolean).join("\n\n");
       const saved = await save(access, input.data.chatId, messages, withProposals(reply, done?.proposals), info.service === "fake");
-      return json({ kind: "ai" satisfies ReplyKind, reply, ...(done?.proposals ? { proposals: done.proposals } : {}), ...(done?.jobs ? { jobs: done.jobs } : {}), ...(done?.links ? { links: done.links } : {}), cached: run.cached, remaining: run.remaining, service: info.service, saved });
+      return json({ kind: "ai" satisfies ReplyKind, reply, ...(done?.proposals ? { proposals: done.proposals } : {}), ...(done?.jobs ? { jobs: done.jobs } : {}), ...(done?.links ? { links: done.links } : {}), cached: run.cached, remaining: extra?.remaining ?? run.remaining, service: info.service, saved });
     } catch (error) {
       if (error instanceof AiLimitError) {
         const response = failure(error.code, error.message, 429);

@@ -14,6 +14,13 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Stricter computer science filter
+- **What:** jobs that only borrow a computer word are left out too, such as "Cloud Kitchen Operations Lead" (a restaurant) or "Revenue Accounting Manager".
+- **How it was checked:** every one of the 1,815 live titles was read by the new rules; about 30 are removed, and no real computing job is.
+- **Where:** /jobs.
+- **Remember:** no database step. The next job import removes them.
+- **Status:** Ready.
+
 ## Computer science jobs only, and five new careers
 - **What:** Find opportunities now lists computer science jobs only, in nine fields from web and AI to security and IT support.
   It starts with Lebanon, the region and remote jobs you can do from Lebanon. European on-site jobs are under "Abroad".
@@ -26,7 +33,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How to try it:** open the jobs page, choose a field such as "Cyber security", then "Lebanon" under Where.
 - **Details:** [LIVE_JOBS.md](LIVE_JOBS.md).
 - **Remember:** needs a live database step, then one import, which removes the other jobs. Saved jobs stay in the tracker.
-- **Status:** Ready.
+- **Status:** Live (1 January 2027, PR #93).
 
 ## The robot works as an agent: it fills in the profile and more
 - **What:** tell the robot what you want and it prepares it: change or write a profile field, fill the whole profile step by step, add a job or degree, remove a skill, update an application, prepare for a job, or plan a career.

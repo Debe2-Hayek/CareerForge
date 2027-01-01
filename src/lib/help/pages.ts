@@ -15,7 +15,7 @@ export const helpPages: Record<string, HelpPage> = {
   "/dashboard": page("Overview", "See your progress and next steps at a glance.", "Do the \"Next step\" at the top.", "Come back here whenever you're not sure what to do.", [
     part("home-next", "Next step", "The one thing that helps you most right now.", "[aria-labelledby=\"next-title\"]"),
     part("home-path", "Your path", "Four steps: build your profile, prove it, choose a direction, apply.", "main ol[aria-label^=\"Your path\"]"),
-    part("home-jobs", "Jobs for you", "The openings that fit your profile best today."),
+    part("home-jobs", "Jobs for you", "The openings that fit your profile best today.", "[aria-labelledby=\"jobs-title\"]"), // The title is "Newest jobs" when matching is slow.
     part("home-applications", "Your applications", "The jobs you saved or applied for, and what comes next.")
   ]),
   "/account": page("My profile", "Add your skills, studies and work. AI can fill this in from your CV, and you choose what to save.", "List three or more skills you've really used.", "Send proof, such as a diploma, to have it reviewed.", [

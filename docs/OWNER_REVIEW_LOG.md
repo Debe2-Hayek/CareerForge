@@ -31,7 +31,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** nothing changes on the website. Details and instructor questions: `docs/TOKEN_SIGN_IN.md`.
 - **How to try it:** the phone app comes next and uses it.
 - **Remember:** no database step.
-- **Status:** Ready.
+- **Status:** Live since 1 January 2027 (PR #97).
 
 ## Stricter computer science filter
 - **What:** jobs that only borrow a computer word are left out too, such as "Cloud Kitchen Operations Lead" (a restaurant) or "Revenue Accounting Manager".

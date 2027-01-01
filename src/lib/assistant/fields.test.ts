@@ -28,11 +28,12 @@ test("a field and its new value are read from plain sentences", () => {
   for (const text of ["write me a better headline", "improve my about text", "Can you rewrite my bio?", "make my headline shorter"]) assert.ok(asksToWrite(text), text);
   for (const text of ["how do I write a good headline?", "What to write as headline", "write me a cover letter", "change my password", "where is my city shown", "give me a new project idea"]) assert.equal(asksToWrite(text), false, text);
 });
-test("two wishes in one sentence are never mixed up", () => {
+test("two wishes in one sentence are never mixed up", async () => {
   assert.deepEqual(readTasks("change my city to Tripoli and add SQL to my skills")?.map(task => task.do), ["set_field", "add_skill"]);
   assert.equal(readTasks("change my city to Tripoli and write a better headline"), null, "the AI gets the whole message");
   assert.equal((readTasks("change my about me to I design networks and set up servers") as Task[]).length, 1);
   assert.deepEqual(readTasks("change my headline to Nurse and my city to Saida"), [{ do: "set_field", field: "headline", value: "Nurse" }, { do: "set_field", field: "location", value: "Saida" }]);
+  assert.equal((await run("change my name to Lea and my city to Saida")).reply, "Is this right? You can still edit it.", "said once for both");
   const long = `change my about me to ${"I like clear work. ".repeat(20)}`;
   assert.equal(readTasks(long)?.[0].do, "set_field");
   assert.equal(readTasks("a long story ".repeat(20)), null);

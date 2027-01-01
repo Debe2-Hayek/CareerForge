@@ -421,6 +421,6 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
 export async function runTasks(tasks: Task[], tools: TaskTools, place: TaskPlace): Promise<TaskReply> {
   const replies = await Promise.all(tasks.map(task => perform(task, tools, place).catch((): TaskReply => ({ reply: "I could not reach that part of your account. Please try again in a moment." }))));
   const proposals = replies.flatMap(item => item.proposals ?? []).slice(0, MAX_PROPOSALS), jobs = replies.flatMap(item => item.jobs ?? []).slice(0, 5), links = replies.flatMap(item => item.links ?? []).slice(0, 2);
-  return { reply: replies.map(item => item.reply).filter(Boolean).join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}), ...(links.length ? { links } : {}) };
+  return { reply: [...new Set(replies.map(item => item.reply).filter(Boolean))].join("\n\n"), ...(proposals.length ? { proposals } : {}), ...(jobs.length ? { jobs } : {}), ...(links.length ? { links } : {}) };
 }
 export const shownSchema = z.array(z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/)).max(5);

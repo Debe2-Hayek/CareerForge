@@ -14,6 +14,13 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Stricter computer science filter
+- **What:** jobs that only borrow a computer word are left out too, such as "Cloud Kitchen Operations Lead" (a restaurant) or "Revenue Accounting Manager".
+- **How it was checked:** every one of the 1,815 live titles was read by the new rules; 34 listings are removed. A few were judgement calls, such as startup co-founder roles.
+- **Where:** /jobs.
+- **Remember:** no database step. The next job import removes them.
+- **Status:** Ready.
+
 ## "Make my profile better" gives a real answer
 - **What:** the robot shows your profile score, lists what to do next in order, and writes a better headline and about text for you to confirm.
 - **Why:** before, the AI gave general tips and could get a detail wrong. Now the list comes from your profile itself, and the AI only writes the texts.
@@ -34,7 +41,7 @@ called "CareerForge Preview" there: do not delete it.
 - **How to try it:** open the jobs page, choose a field such as "Cyber security", then "Lebanon" under Where.
 - **Details:** [LIVE_JOBS.md](LIVE_JOBS.md).
 - **Remember:** needs a live database step, then one import, which removes the other jobs. Saved jobs stay in the tracker.
-- **Status:** Ready.
+- **Status:** Live (1 January 2027, PR #93).
 
 ## The robot works as an agent: it fills in the profile and more
 - **What:** tell the robot what you want and it prepares it: change or write a profile field, fill the whole profile step by step, add a job or degree, remove a skill, update an application, prepare for a job, or plan a career.

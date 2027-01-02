@@ -58,13 +58,17 @@ export function problemWith(sentence: string, factIds: readonly string[], sectio
   return null;
 }
 
+/** Phrases every recruiter has read a thousand times. Only the AI's own text is held to this; the student may write what they like. */
+const EMPTY = /\b(excited|thrilled|passionate|passion for|cutting[- ]edge|dynamic (team|company|environment)|(strong|perfect|great|ideal) (fit|match|candidate)|i am confident|fast[- ]paced|team player|hard[- ]working|eager to leverage|enthusiasm|collaborative environment)\b/i;
+const emptyPhrase = (sentence: string) => { const found = EMPTY.exec(sentence); return found ? `"${found[0]}" is an empty phrase. Say something concrete or leave it out.` : null; };
+
 /** Every unsupported sentence of a draft. */
 export function checkDraft(draft: Draft, context: CheckContext): Issue[] {
   const issues: Issue[] = [];
   const headline = headlineProblem(draft.headline, context);
   if (headline) issues.push({ by: "check", text: draft.headline.slice(0, 300), problem: headline });
   for (const section of ["summary", "highlights", "letter"] as const) for (const claim of draft[section]) for (const sentence of sentencesOf(claim.text)) {
-    const problem = problemWith(sentence, claim.facts, section, context);
+    const problem = problemWith(sentence, claim.facts, section, context) ?? emptyPhrase(sentence);
     if (problem) issues.push({ by: "check", text: sentence.slice(0, 300), problem: problem.slice(0, 300) });
   }
   return issues.slice(0, 12);
@@ -81,7 +85,7 @@ export const allSentences = (draft: Draft) => [...new Set([draft.headline, ...[.
 export function keepSupported(draft: Draft, context: CheckContext, refused: ReadonlySet<string> = new Set()): { draft: Draft; removed: number } {
   let removed = 0;
   const clean = (section: Section) => draft[section].flatMap(claim => {
-    const kept = sentencesOf(claim.text).filter(sentence => (!refused.has(sentence) && problemWith(sentence, claim.facts, section, context) === null) || (removed++, false));
+    const kept = sentencesOf(claim.text).filter(sentence => (!refused.has(sentence) && problemWith(sentence, claim.facts, section, context) === null && !emptyPhrase(sentence)) || (removed++, false));
     return kept.length ? [{ text: kept.join(" "), facts: claim.facts }] : [];
   });
   const headline = refused.has(draft.headline) || headlineProblem(draft.headline, context) ? (removed++, "") : draft.headline;

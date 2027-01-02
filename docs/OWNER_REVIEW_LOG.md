@@ -14,6 +14,16 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## The application agent writes your whole CV for a job
+- **What:** one button gives you your full CV fitted to the job, a cover letter, and a list of what the job asks for with your evidence.
+- **How it works:** a job analyst, a writer, a recruiter, two fact checkers and a CV tailor work one after the other. Each has one task.
+- **Honest by design:** it may only reword what your CV already says. A line that fails a check stays as you wrote it.
+- **You decide:** every change is shown beside your own line, with "Keep my own line". Your main CV does not change.
+- **Where:** Application agent, then "Prepare application".
+- **How to try it:** save a job, prepare it, compare the changes, choose a CV style and press "Download PDF".
+- **Remember:** no database step. A run uses 6 to 11 of the day's 60 AI steps.
+- **Status:** Ready.
+
 ## Token sign-in, the base for the phone app
 - **What:** an app can now sign in to CareerForge and use everything the website's server offers, as the same student with the same rights.
 - **Why:** the website remembers you with a browser cookie. A phone app has no such cookie, so it gets a short-lived key (a token) instead.
@@ -21,7 +31,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** nothing changes on the website. Details and instructor questions: `docs/TOKEN_SIGN_IN.md`.
 - **How to try it:** the phone app comes next and uses it.
 - **Remember:** no database step.
-- **Status:** Ready.
+- **Status:** Live since 1 January 2027 (PR #97).
 
 ## Stricter computer science filter
 - **What:** jobs that only borrow a computer word are left out too, such as "Cloud Kitchen Operations Lead" (a restaurant) or "Revenue Accounting Manager".

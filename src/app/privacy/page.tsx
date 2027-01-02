@@ -29,7 +29,7 @@ const kept: { what: string; detail: string; who: string; time: string }[] = [
   { what: "Profile", detail: "Name, headline, location, skills, work, education, languages.", who: "You. A reviewer sees the one record you ask to have checked, with your name", time: "Until you change or remove it" },
   { what: "Proof files and links", detail: "Certificates and diplomas you upload, and the text and digital fingerprint taken from them.", who: "You and CareerForge reviewers", time: "Until the account is deleted" },
   { what: "Skill checks and interviews", detail: "Results, and for project interviews your written answers.", who: "You. Reviewers see interview answers", time: "Until the account is deleted" },
-  { what: "Jobs and applications", detail: "Saved jobs, their status with dates, letters the agent prepared and what you sent to practice employers.", who: "You", time: "Until you remove them. The dated history stays until the account is deleted" },
+  { what: "Jobs and applications", detail: "Saved jobs, their status with dates, CVs and letters the agent prepared, and what you sent to practice employers.", who: "You", time: "Until you remove them. The dated history stays until the account is deleted" },
   { what: "Learning and courses", detail: "Roadmap progress, saved workshops, your course plan and grades.", who: "You. A workshop trainer sees who enrolled", time: "Until you remove them or the account is deleted" },
   { what: "Assistant chats", detail: "Your questions and the answers.", who: "You", time: "Until you delete them" },
   { what: "AI answers", detail: "The suggestion the AI returned, so the same text is not sent twice.", who: "Nobody else", time: "30 days, then removed the next time you use an AI tool" },

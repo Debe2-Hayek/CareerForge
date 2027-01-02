@@ -194,6 +194,17 @@ export function createFakeProvider(): AiProvider {
         }));
         return { model, content: JSON.stringify({ questions }) };
       }
+      if (/the job analyst in CareerForge's application agent/i.test(system)) {
+        const job = JSON.parse(user.split("<job>\n")[1].split("\n</job>")[0]) as { skills: string[] };
+        const facts = JSON.parse(user.split("<facts>\n")[1].split("\n</facts>")[0]) as { id: string }[];
+        // The last one is not in the posting, and every one claims a fact, so the checks can be seen working.
+        return { model, content: JSON.stringify({ requirements: [...job.skills.slice(0, 5), "Ten years on the moon"].map(skill => ({ text: skill, quote: skill, need: "must", facts: [facts[0]?.id] })) }) };
+      }
+      if (/the CV tailor in CareerForge's application agent/i.test(system)) {
+        const entries = JSON.parse(user.split("<cv>\n")[1].split("\n</cv>")[0]) as { id: string; lines: { line: number; text: string }[] }[];
+        // One honest rewording per entry; every second line gets an invented skill, which the check must refuse.
+        return { model, content: JSON.stringify({ entries: entries.map(({ id, lines }) => ({ id, lines: [...lines].reverse().map(({ line, text }) => ({ line, text: line % 2 ? text.replace(/^Built\b/, "Developed") : `${text.replace(/\.$/, "")} with Kubernetes.` })) })) }) };
+      }
       if (/the writer in CareerForge's application agent/i.test(system)) {
         const part = <T>(tag: string, fallback: T): T => { try { return JSON.parse(user.split(`<${tag}>\n`)[1].split(`\n</${tag}>`)[0]) as T; } catch { return fallback; } };
         const facts = part<{ id: string; kind: string; text: string }[]>("facts", []);

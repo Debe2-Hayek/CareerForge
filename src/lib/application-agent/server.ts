@@ -10,6 +10,8 @@ import { formatHistoryPeriod } from "@/lib/profile-history-format";
 import { historyAccess } from "@/lib/profile-history-server";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
 import { trackerAccess } from "@/lib/tracker/server";
+import { siteStatusSchema, type BuilderState } from "@/lib/portfolio-site";
+import { cvFromProfile, ownCv, withCv } from "./cv-source";
 import type { AgentAccess } from "./handlers";
 import type { AgentHistoryEvent, AgentRules, FormProfile, Submission } from "./sending";
 import { readFormProfile, readHistory, readRules, readSubmissions } from "./sending-server";
@@ -28,7 +30,15 @@ export async function readAgentRuns(client: SupabaseClient): Promise<AgentRun[]>
   return (data ?? []).flatMap(row => runFrom(row) ?? []);
 }
 
-/** Reads the owner's profile and never writes to it (helper/AGENTS.md). Name and contact details are not facts for the AI. */
+/** The CV as it is saved in CV & Portfolio. */
+async function readDraft(client: SupabaseClient): Promise<BuilderState | null> {
+  const { data, error } = await client.rpc("get_portfolio_site");
+  if (error) throw new Error("CV unavailable");
+  const site = siteStatusSchema.safeParse(data);
+  return site.success ? site.data.draft : null;
+}
+
+/** Reads the owner's profile and CV and never writes to it (helper/AGENTS.md). Name and contact details are not facts for the AI. */
 export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentAccess, "runs"> {
   const tracker = trackerAccess(client, userId);
   return {
@@ -48,11 +58,11 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
       return data?.tier === 3;
     },
     async applicant() {
-      const [{ candidate }, history, languages, snapshot, about] = await Promise.all([
+      const [{ candidate, name }, history, languages, snapshot, about, draft, user] = await Promise.all([
         readCandidate(client, userId), historyAccess(client, userId).readAll(),
         client.from("profile_languages").select("id,language,level,test,score,test_date,revision").eq("user_id", userId),
         readLearningSnapshot(client, userId).catch(() => null),
-        client.from("profiles").select("bio").eq("id", userId).single()
+        client.from("profiles").select("bio,location").eq("id", userId).single(), readDraft(client), client.auth.getUser()
       ]);
       const facts: Omit<AgentFact, "id">[] = [];
       const add = (kind: AgentFact["kind"], text: string) => { const value = text.replace(/\s+/g, " ").trim().slice(0, 900); if (value) facts.push({ kind, text: value }); };
@@ -69,7 +79,14 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
       }
       for (const skill of candidate.skills) add("skill", `Skill: ${skill.name} (${claimStatusInfo[skill.status].label})`);
       for (const row of languages.data ?? []) { const item = languageRowSchema.safeParse(row); if (item.success) add("language", `Language: ${item.data.language}, ${levelLabel(item.data.level)}`); }
-      return { candidate, facts };
+      const own = ownCv(draft);
+      if (own) return { ...withCv(own, { candidate, facts }), cv: own };
+      const spoken = (languages.data ?? []).flatMap(row => { const item = languageRowSchema.safeParse(row); return item.success ? [`${item.data.language} (${levelLabel(item.data.level)})`] : []; });
+      return { candidate, facts, cv: cvFromProfile({
+        name, email: user.data.user?.email ?? "", location: about.data?.location ?? "", headline: candidate.headline, bio, project: candidate.project, skills: candidate.skills.map(skill => skill.name), languages: spoken,
+        experience: history.experience.map(item => ({ role: item.role, company: item.company, period: formatHistoryPeriod(item), description: item.description })),
+        education: history.education.map(item => ({ degree: item.degree, institution: item.institution, period: formatHistoryPeriod(item) }))
+      }) };
     },
     async read(jobId) {
       const { data, error } = await client.from("application_packages").select(columns).eq("job_id", jobId).maybeSingle();
@@ -95,12 +112,15 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
 }
 
 export type AgentJobOption = { id: string; title: string; company: string; location: string; demo: boolean; closed: boolean; status: string | null; run: AgentRun | null; mode: string; type: string; submission: Submission | null };
-export type AgentPage = { name: string; jobs: AgentJobOption[]; rules: AgentRules; history: AgentHistoryEvent[]; form: FormProfile };
+/** How the student's CV looks; the text comes from the prepared application. */
+export type CvLook = Omit<BuilderState, "data" | "notes">;
+export type AgentPage = { name: string; look: CvLook; /** False when the CV was put together from the profile. */ hasCv: boolean; jobs: AgentJobOption[]; rules: AgentRules; history: AgentHistoryEvent[]; form: FormProfile };
 
 /** What the page shows: jobs saved in the tracker, the requested one, and every earlier run, even if its listing is gone. */
 export async function readAgentPage(client: SupabaseClient, userId: string, requested: string | null): Promise<AgentPage> {
   const tracker = trackerAccess(client, userId);
-  const [entries, runs, form, rules, history, submissions] = await Promise.all([tracker.list(), readAgentRuns(client), readFormProfile(client, userId), readRules(client), readHistory(client), readSubmissions(client)]);
+  const [entries, runs, form, rules, history, submissions, draft] = await Promise.all([tracker.list(), readAgentRuns(client), readFormProfile(client, userId), readRules(client), readHistory(client), readSubmissions(client), readDraft(client).catch(() => null)]);
+  const own = ownCv(draft) ? draft : null;
   const sentOf = new Map(submissions.map(item => [item.jobId, item]));
   const runOf = new Map(runs.map(run => [run.jobId, run]));
   const jobs: AgentJobOption[] = entries.filter(entry => entry.status === "Saved" || runOf.has(entry.job.id)).map(({ job, status }) => ({
@@ -113,5 +133,6 @@ export async function readAgentPage(client: SupabaseClient, userId: string, requ
   }
   const shown = listed();
   for (const run of runs) if (!shown.has(run.jobId)) jobs.push({ id: run.jobId, title: run.state.job.title, company: run.state.job.company, location: "", demo: run.state.job.demo, closed: true, status: null, run, mode: "", type: "", submission: sentOf.get(run.jobId) ?? null });
-  return { name: form.name, jobs, rules, history, form };
+  const look: CvLook = own ? { theme: own.theme, custom: own.custom, mode: own.mode, photo: own.photo, cvPhoto: own.cvPhoto, cvStyle: own.cvStyle } : { theme: "indigo", custom: null, mode: "light", photo: null, cvPhoto: false, cvStyle: "ats" };
+  return { name: form.name, look, hasCv: own !== null, jobs, rules, history, form };
 }

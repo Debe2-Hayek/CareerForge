@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { ApplicationAgent } from "@/components/application-agent";
+import { builderFonts } from "@/lib/builder-fonts";
 import { aiProvider } from "@/lib/ai/server";
 import { readAgentPage } from "@/lib/application-agent/server";
 import { signedInClient } from "@/lib/cv-analysis/server";
@@ -24,8 +25,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   if (signedOut) redirect("/login");
   if (!data) return <AppShell pageTitle="Application agent" privateAccount><div className="empty-state"><h1>The Application agent is temporarily unavailable.</h1><p>We could not load your profile or saved jobs.</p><Link href="/application-agent" className="button primary">Try again</Link></div></AppShell>;
   return <AppShell pageTitle="Application agent" privateAccount displayName={data.name}>
-    <div className="account-content">
-      <div className="page-heading"><div><h1>Prepare an application</h1><p>Pick a job. The agent writes CV text and a cover letter from your saved profile, and checks each sentence against it. Then practise sending it. Real employers never get anything from CareerForge.</p></div></div>
+    <div className={`account-content ${builderFonts}`}>
+      <div className="page-heading"><div><h1>Prepare an application</h1><p>Pick a job. You get your CV fitted to it, a cover letter, and what the job asks for. Every sentence is checked against your own facts. Nothing is sent without you.</p></div></div>
       <ApplicationAgent {...data} initialJobId={requested} available={aiProvider() !== null} />
     </div>
   </AppShell>;

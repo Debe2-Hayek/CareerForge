@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AppIcon, Tick } from "./app-icons";
 import { AppShell } from "./app-shell";
 import { ProfileCVStart } from "./profile-cv-start";
+import { ProfileTabs } from "./page-tabs";
 import { ProfileOverview } from "./profile-overview";
 import { onSavedChange, useUnsavedProfileGuard } from "./unsaved-profile-guard";
 import { useRouter } from "next/navigation";
@@ -104,19 +105,19 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
     finally { setPending(false); }
   }
   const autofill = <ProfileCVStart disabled={!ready || pending} profile={profile} dirty={dirty} onSaved={saved => { setProfile(saved); setDirty(false); router.refresh(); }} />;
-  const percentConfirmed = trust?.total ? Math.round((trust.confirmed / trust.total) * 100) : 0;
 
   return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount>
     <div className="account-content profile-page">
       <div className="page-heading profile-heading">
         <div><h1>Your profile</h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
       </div>
+      <ProfileTabs current="/account" proof={trust} />
       {message && <div className="notice" role="status"><span>{message}</span>{needsDocuments
         ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <AppIcon name="arrow" /></Link>
         : <Link className="text-button" href="/jobs">See updated matches</Link>}</div>}
       {error && <p className="form-error account-error" role="alert">{error}</p>}
 
-      <ProfileOverview profile={profile} counts={counts} />
+      <ProfileOverview profile={profile} counts={counts} proof={trust} />
       {established
         ? <details className="panel profile-ai-compact" data-guide="profile"><summary><span className="profile-ai-compact-icon" aria-hidden="true"><AppIcon name="spark" /></span><span><strong>Update your profile with AI</strong><small>Upload a newer CV or say what changed. You check every suggestion.</small></span></summary>{autofill}</details>
         : autofill}
@@ -158,15 +159,8 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
 
         <aside className="profile-aside">
           {documents?.hasDraft ? <DocumentsCard status={documents} /> : needsDocuments && <DocumentsNudge />}
-          <section className="panel profile-trust" aria-labelledby="profile-trust-title">
-                        <h2 id="profile-trust-title">{trust ? (trust.total ? `${trust.confirmed} of ${trust.total} facts confirmed` : "Add facts to verify") : "Verification"}</h2>
-            {trust && trust.total > 0 && <div className="trust-meter" aria-hidden="true"><span style={{ width: `${percentConfirmed}%` }} /></div>}
-            <p className="muted-note">{trust?.pending ? `${trust.pending} waiting for a reviewer. ` : ""}Proof turns what you say into what employers can trust.</p>
-            <Link href="/account/verification" className="button soft">Verify your profile</Link>
-          </section>
           <nav className="panel profile-links" aria-label="Profile shortcuts">
             <p className="profile-signin">Signed in as <strong>{email}</strong></p>
-            <Link href="/account/history"><span>Education &amp; experience<small>Degrees and jobs with dates</small></span><AppIcon name="arrow" /></Link>
             <Link href="/cv/saved"><span>Your simple CV<small>Built from this page</small></span><AppIcon name="arrow" /></Link>
             <Link href="/jobs"><span>Explore your matches<small>Jobs that fit your skills</small></span><AppIcon name="arrow" /></Link>
             <Link href="/account/data"><span>Download your data<small>Everything in one file</small></span><AppIcon name="arrow" /></Link>

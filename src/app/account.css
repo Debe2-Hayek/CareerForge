@@ -16,6 +16,14 @@
 .overview-next h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
 .overview-next p { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
 .overview-next .button svg, .claims-summary .button svg { width: 16px; height: 16px; }
+.overview-proof { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; margin-top: 8px; padding: 18px 22px; border-radius: 20px; background: var(--inset); }
+.overview-proof-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--plane); color: light-dark(#000000, #c5ed85); } .overview-proof-icon svg { width: 22px; height: 22px; }
+.overview-proof h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; } .overview-proof p { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.overview-proof .trust-meter { max-width: 340px; height: 6px; margin: 10px 0 2px; background: var(--plane); }
+@media (max-width: 760px) { .overview-proof { grid-template-columns: auto minmax(0, 1fr); padding: 18px; } .overview-proof .button { grid-column: 1 / -1; } }
+.claims-how { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: how; }
+.claims-how li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.45; counter-increment: how; } .claims-how li::before { content: counter(how); display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--inset); font-size: 13px; font-weight: 600; }
+.claims-start { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; } .claims-summary .claims-start .button { margin: 0; }
 .overview-steps { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 14px 0 0 -10px; padding: 0; list-style: none; }
 .overview-steps a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px 0 10px; border-radius: 99px; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; transition: background .15s; }
 .overview-steps a:hover { background: var(--inset); }

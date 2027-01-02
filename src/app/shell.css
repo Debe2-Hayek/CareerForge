@@ -40,7 +40,7 @@ body:has(.app-shell) .ambient canvas { opacity: .26; }
   .app-nav-item { min-height: 35px; margin: 0; padding-block: 3px; font-size: 13.5px; }
   .app-sidebar-brand { margin-bottom: 14px; }
 }
-@media (min-width: 761px) and (max-height: 860px) { .app-nav-group { margin-top: 8px; } .app-nav-item { min-height: 32px; } .app-nav-heading { margin-bottom: 1px; } }
+@media (min-width: 761px) and (max-height: 940px) { .app-nav-group { margin-top: 8px; } .app-nav-item { min-height: 32px; } .app-nav-heading { margin-bottom: 1px; } }
 @media (max-width: 760px) { .app-topbar { height: 60px; } .app-topbar-join { padding-inline: 14px; font-size: 13px; } .app-topbar-actions { gap: 6px; } .app-shell .page-heading { margin: 14px 0 24px; } }
 
 /* In a list the highlighted row already shows where the keyboard is; a ring around it would cover its neighbours. */

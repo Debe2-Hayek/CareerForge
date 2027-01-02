@@ -23,6 +23,7 @@ export const helpPages: Record<string, HelpPage> = {
     part("profile-basics", "Your details", "Your name, headline, place and a few lines about you."),
     part("profile-skills", "Your skills", "Write your skills here, with a comma between them."),
     part("profile-history", "Education & experience", "Your degrees and jobs, with dates."),
+    part("profile-verify", "Verify my profile", "Prove your skills, studies and jobs, and see how many are confirmed.", ".overview-proof"),
     part("profile-save", "Save profile", "Your changes count only after you press this.")
   ]),
   "/account/history": page("Education & experience", "Your degrees, jobs and languages, with dates. Your CV, matches and applications use them.", "Add your university first, then any job, internship or volunteering.", "After adding a record, send proof on the Verify page to get it confirmed.", [

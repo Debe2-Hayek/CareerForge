@@ -1,8 +1,5 @@
 /* Applications: two views, then every job under what it needs. */
-.views { display: flex; gap: 4px; width: fit-content; margin-bottom: 18px; padding: 4px; border-radius: 99px; background: var(--plane); }
-.views a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 99px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; }
-.views a:hover { color: var(--ink); } .views a[aria-current] { background: light-dark(#ffffff, #2b3028); color: var(--ink); }
-.views a:focus-visible, .stages button:focus-visible, .finished button:focus-visible, .settings summary:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.stages button:focus-visible, .finished button:focus-visible, .settings summary:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
 .stages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .stages button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--plane); color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; }
@@ -43,7 +40,6 @@
   .controls { grid-column: 2; grid-row: 2; margin-top: 8px; } .remove { grid-column: 3; grid-row: 1; margin: -6px -6px 0 0; }
 }
 @media (max-width: 760px) {
-  .views { width: 100%; } .views a { flex: 1; justify-content: center; }
   .list { padding: 4px; border-radius: 24px; }
   .row { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px 14px; padding: 16px 12px; } .row :global(.company-mark) { width: 44px; height: 44px; font-size: 16px; }
   .controls { grid-column: 2 / -1; flex-wrap: wrap; margin-top: 10px; } .controls :global(.button) { width: auto; min-height: 44px; padding: 0 14px; } .status { flex: 1 1 112px; width: auto; max-width: 150px; }

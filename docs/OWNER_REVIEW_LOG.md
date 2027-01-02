@@ -14,6 +14,13 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Verify your profile, easy to find
+- **What:** three ways that are always visible: "Verify my profile" in the menu under My profile, a "Verify" tab with its count (for example 1/5) on every profile page, and a card at the top of My profile.
+- **Before:** it was a small card beside the form, and on a phone at the very bottom of the page.
+- **Also:** Details, Education & experience, and Verify are now tabs, like in Applications. The verify page tells a new student what to do in three steps, with buttons. Before, it only said "Nothing to verify yet".
+- **How to try it:** sign in and look at the menu, then press Verify on My profile.
+- **Status:** Ready. No database step.
+
 ## How you applied, and this week
 - **What:** after "I applied", one question: how did you apply? Six answers: company website, job site, email or WhatsApp, someone I know, a recruiter, my university. One press.
 - **How it helps:** My results compares applying through someone with applying on your own, and says so only when the difference is unlikely to be chance.
@@ -24,7 +31,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** Applications, My jobs and My results, and the page of each job.
 - **How to try it:** open a job, press "I already applied", then press how.
 - **Remember:** one database step (`202701020002_how_you_applied.sql`) before the merge.
-- **Status:** Ready.
+- **Status:** Live since 2 January 2027 (PR #101).
 
 ## Add any job
 - **What:** keep a job you found anywhere: LinkedIn, DeveLeb, a WhatsApp group, a poster or a friend.

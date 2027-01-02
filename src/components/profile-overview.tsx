@@ -6,8 +6,21 @@ import { AppIcon } from "./app-icons";
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+/** What is confirmed so far, and the way to confirm more. Always in the same place, whatever the next step is. */
+function Proof({ proof }: { proof: { confirmed: number; pending: number; total: number } | null }) {
+  const { confirmed, pending, total } = proof ?? { confirmed: 0, pending: 0, total: 0 };
+  const title = !total ? "Verify your profile" : confirmed === total ? "Everything is confirmed" : confirmed ? `${confirmed} of ${total} facts confirmed` : "Nothing is confirmed yet";
+  const waiting = pending ? `${pending} ${pending === 1 ? "is" : "are"} waiting for a reviewer.` : "";
+  const text = !total ? "Add a skill, a degree or a job. Then prove it with a short check or a certificate." : confirmed === total ? "Share it with employers on one page." : waiting || "Pass a short check or send a certificate. Employers then see a badge.";
+  return <div className="overview-proof">
+    <span className="overview-proof-icon" aria-hidden="true"><AppIcon name="shield" /></span>
+    <div><h3>{title}</h3><p>{text}</p>{total > 0 && <div className="trust-meter" aria-hidden="true"><span style={{ width: `${Math.round(confirmed / total * 100)}%` }} /></div>}</div>
+    <Link href="/account/verification" className="button soft">{total > 0 && confirmed === total ? "See my proof" : "Verify my profile"}</Link>
+  </div>;
+}
+
 /** The profile's headline card: who you are, how strong the profile is, and the one next step. */
-export function ProfileOverview({ profile, counts }: { profile: AccountProfile; counts: StrengthCounts }) {
+export function ProfileOverview({ profile, counts, proof }: { profile: AccountProfile; counts: StrengthCounts; proof: { confirmed: number; pending: number; total: number } | null }) {
   const { percent, steps, next, level, done } = profileStrength(profile, counts);
   const initials = profile.name.split(" ").filter(Boolean).map(word => word[0]).slice(0, 2).join("").toUpperCase() || "CF";
   return <section className="profile-overview" aria-labelledby="profile-strength-title">
@@ -35,6 +48,8 @@ export function ProfileOverview({ profile, counts }: { profile: AccountProfile; 
       {next ? <Link href={next.href} className="button primary">{next.action} <AppIcon name="arrow" /></Link>
         : <Link href="/cv/saved" className="button primary">See your CV <AppIcon name="arrow" /></Link>}
     </div>
+
+    <Proof proof={proof} />
 
     <ol className="overview-steps" aria-label={`Profile steps: ${done} of ${steps.length} done`}>
       {steps.map(step => <li key={step.id} data-done={step.done || undefined}>

@@ -119,8 +119,10 @@ export function ClaimsBoard({ items, learnHrefs = {} }: { items: ClaimItem[]; le
     <section className="panel claims-summary" aria-label="Verification summary">
       <div>
         <h2>{summary.total ? `${summary.confirmed} of ${summary.total} facts confirmed` : "Nothing to verify yet"}</h2>
-        <p>{quick ? `The fastest one: pass the ${quick.title} check and it is confirmed at once.` : "Add proof to a fact. A CareerForge reviewer checks it, and it gets a badge on your CV."}</p>
+        <p>{!summary.total ? "First say what you know or did. Then you prove it on this page." : quick ? `The fastest one: pass the ${quick.title} check and it is confirmed at once.` : "Add proof to a fact. A CareerForge reviewer checks it, and it gets a badge on your CV."}</p>
         {quick && <button type="button" className="button primary" onClick={() => setChecking(quick.title)}>Take the {quick.title} check <AppIcon name="arrow" /></button>}
+        {!summary.total && <div className="claims-start"><Link href="/account#skills" className="button primary">Add my skills <AppIcon name="arrow" /></Link><Link href="/account/history" className="button soft">Add a degree or job</Link></div>}
+        {!summary.confirmed && <ol className="claims-how" aria-label="How it works"><li>Choose a skill, degree, job or language.</li><li>Pass a short check, or send a certificate.</li><li>Get a badge on your CV and portfolio.</li></ol>}
       </div>
       <div className="claims-meter" role="img" aria-label={`${percent}% of your facts are confirmed`}>
         <div className="claims-meter-bar"><span style={{ width: `${percent}%` }} /></div>

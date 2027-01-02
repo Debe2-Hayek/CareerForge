@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "../supabase/server";
 import { historyAccess } from "../profile-history-server";
 import { readSkillResults } from "../skill-checks";
-import { buildClaimItems, claimRowSchema, type ClaimItem } from "./model";
+import { buildClaimItems, claimRowSchema, trustSummary, type ClaimItem } from "./model";
 import { readLanguages } from "../languages-server";
 import { LEVELS, TEST_IDS, type LanguageTest } from "../languages";
 import { ClaimError, type ClaimsAccess, type ReviewAccess } from "./handlers";
@@ -90,6 +90,12 @@ export async function authorizeReview(): Promise<(ReviewAccess & { client: Supab
 }
 
 /** The owner's facts with their trust levels, for the verification page and profile ring. */
+/** How many facts are confirmed, for the profile pages that do not show the facts themselves. */
+export async function readProofCount(client: SupabaseClient, userId: string) {
+  const { data, error } = await client.from("profiles").select("self_reported_skills").eq("id", userId).single();
+  if (error) throw new Error("Profile unavailable");
+  return trustSummary(await readClaimsOverview(client, userId, data.self_reported_skills ?? []));
+}
 export async function readClaimsOverview(client: SupabaseClient, userId: string, skills: string[]): Promise<ClaimItem[]> {
   const [history, results, claims, evidence, catalog, links, languages] = await Promise.all([
     historyAccess(client, userId).readAll(),

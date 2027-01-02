@@ -43,7 +43,11 @@ async function addData(user) {
     select $1, 'React', 2, 'standard', t, t + interval '10 minutes', 'submitted', $2, t + interval '5 minutes' from (select now() - interval '1 hour' t) s`, [user.id, attempt]);
   await db.query("insert into public.assistant_chats (id, user_id, title, messages) values ($1, $2, 'Test chat', '[]')", [randomUUID(), user.id]);
   await db.query("insert into public.trust_pages (user_id, enabled) values ($1, true)", [user.id]);
-  await db.query("insert into public.saved_jobs (user_id, job_id) select $1, id from public.job_postings where is_active limit 1", [user.id]);
+  await db.query("insert into public.saved_jobs (user_id, job_id) select $1, id from public.job_postings where is_active and owner_id is null limit 1", [user.id]);
+  const own = `own-${randomUUID().replaceAll("-", "").slice(0, 24)}`;
+  await db.query(`insert into public.job_postings (id, owner_id, source, is_fictional, title, company, initials, color, location, work_mode, employment_type, field, skills, description)
+    values ($1, $2, 'own', false, 'Backend developer', 'Test company', 'TC', 'peach', 'Beirut', 'Remote', 'Full-time', 'other', '{React}', 'A job this student added for the account deletion test.')`, [own, user.id]);
+  await db.query("insert into public.saved_jobs (user_id, job_id) values ($1, $2)", [user.id, own]);
   await db.query("insert into public.project_interviews (user_id, repo_owner, repo_name, status, decided_by) values ($1, 'octocat', 'hello-world', 'rejected', $2)", [user.id, admin.id]);
 }
 async function signIn(user, options = {}, theme = "dark") {
@@ -94,7 +98,7 @@ try {
   stage = "every link to a user is removed or emptied with the user";
   const { rows: links } = await db.query(`select conrelid::regclass::text t, confdeltype::text d, a.attname c from pg_constraint k join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
     where contype = 'f' and confrelid in ('auth.users'::regclass, 'public.profiles'::regclass) and connamespace in ('public'::regnamespace, 'careerforge_internal'::regnamespace)`);
-  for (const link of links) assert.equal(link.d, ["user_id", "id"].includes(link.c) ? "c" : "n", `${link.t}.${link.c}`);
+  for (const link of links) assert.equal(link.d, ["user_id", "id", "owner_id"].includes(link.c) ? "c" : "n", `${link.t}.${link.c}`);
 
   stage = "the database asks for a recent password itself";
   const now = Math.floor(Date.now() / 1000);

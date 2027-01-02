@@ -134,12 +134,18 @@ export const helpPages: Record<string, HelpPage> = {
     part("jobs-saved", "Saved only", "Shows only the jobs you saved."),
     part("jobs-first", "A job", "Press the title for details, or the bookmark to save it.", "[data-guide=\"jobs\"] > :first-child")
   ]),
-  "/applications": page("My jobs", "Every job you saved or applied for, under what it needs, with one button for the next step.", "Save a job in Find opportunities. It appears here.", "Change the status yourself when something happens. Employers never see this page.", [
+  "/applications": page("My jobs", "Every job you saved or applied for, under what it needs, with one button for the next step.", "Save a job in Find opportunities, or press \"Add a job\" for one you found somewhere else.", "Change the status yourself when something happens. Employers never see this page.", [
+    part("tracker-add", "Add a job", "For a job you found somewhere else, such as LinkedIn, WhatsApp or a friend."),
     part("tracker-find", "Find a job", "Opens the job search."),
     part("tracker-job", "A job", "Press the title to open the job: its CV, letter and next step are there.", "main .tracker-row .job-title", "once you saved a job"),
     part("tracker-status", "Status", "Change it to Applied, Interview, Offer or Said no when something happens.", "main [aria-label^=\"Status for\"]", "once you saved a job"),
     part("tracker-insights", "My results", "Shows how many employers reply, and what would help most."),
     part("agent-rules", "Your rules and history", "How many practice applications a day, companies to leave out, and everything that was sent or changed.")
+  ]),
+  "/applications/add": page("Add a job", "Keep a job you found somewhere else. CareerForge reads the text or screenshot and fills in the form, so you only check it.", "Copy the whole text of the job and paste it in the box.", "Add the link on the first line, and the job page remembers where to apply.", [
+    part("add-text", "Paste the job here", "The whole text, or the link of a Greenhouse, Lever, Ashby or Workable page.", "#job-text"),
+    part("add-picture", "Use a screenshot", "Reads a screenshot, a photo of a poster or a PDF, in English, French or Arabic."),
+    part("add-hand", "I’ll type it myself", "Opens the empty form.")
   ]),
   "/applications/:id": page("One job", "Takes you from the first draft to the answer: write, apply, wait, answer. It fits your whole CV to the job and writes the letter, using only facts from your profile and CV. You approve everything.", "Do what the big box says. It always shows the next step.", "CareerForge sends only to practice employers. For a real job, download the CV, copy the letter and apply on the job page.", [
     part("agent-next", "The next step", "The one thing to do now, with its button.", "[aria-labelledby=\"job-next\"]", "unless a text is waiting for you to read it"),

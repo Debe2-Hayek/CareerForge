@@ -9,6 +9,7 @@ import { verifyAcademicPlanner } from "./verify-academic-planner.mjs";
 import { verifyApplicationInsights } from "./verify-application-insights.mjs";
 import { verifyJobSearch } from "./verify-job-search.mjs";
 import { verifyLiveJobsRls } from "./verify-live-jobs-rls.mjs";
+import { verifyOwnJobsRls } from "./verify-own-jobs-rls.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 const client = new Client({ connectionString: resolveAdminDatabaseUrl(), connectionTimeoutMillis: 15000, statement_timeout: 15000 });
@@ -106,6 +107,7 @@ try {
   await client.query("reset role");
   await verifyTrackerRls(client, asUser, denied, a, b);
   await verifyLiveJobsRls(client, asUser, denied);
+  await verifyOwnJobsRls(client, asUser, denied);
   await verifyJobSearch(client, asUser, denied);
 } catch (error) {
   console.error("RLS verification failed:", error.code ?? error.name);

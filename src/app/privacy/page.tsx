@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 // Every sentence here describes what the code does today. Change the page together with the code: docs/PRIVACY.md lists the proof.
-const updated = "28 December 2026";
+const updated = "2 January 2027";
 
 const short: { icon: IconName; title: string; text: string }[] = [
   { icon: "account", title: "Private from the start", text: "Your profile, plans, chats and applications are visible to you alone until you share something yourself." },
@@ -29,7 +29,7 @@ const kept: { what: string; detail: string; who: string; time: string }[] = [
   { what: "Profile", detail: "Name, headline, location, skills, work, education, languages.", who: "You. A reviewer sees the one record you ask to have checked, with your name", time: "Until you change or remove it" },
   { what: "Proof files and links", detail: "Certificates and diplomas you upload, and the text and digital fingerprint taken from them.", who: "You and CareerForge reviewers", time: "Until the account is deleted" },
   { what: "Skill checks and interviews", detail: "Results, and for project interviews your written answers.", who: "You. Reviewers see interview answers", time: "Until the account is deleted" },
-  { what: "Jobs and applications", detail: "Saved jobs, their status with dates, CVs and letters the agent prepared, and what you sent to practice employers.", who: "You", time: "Until you remove them. The dated history stays until the account is deleted" },
+  { what: "Jobs and applications", detail: "Saved jobs, jobs you added yourself, their status with dates, CVs and letters the agent prepared, and what you sent to practice employers.", who: "You. Jobs you add are not shown to other students or administrators", time: "Until you remove them. The dated history stays until the account is deleted" },
   { what: "Learning and courses", detail: "Roadmap progress, saved workshops, your course plan and grades.", who: "You. A workshop trainer sees who enrolled", time: "Until you remove them or the account is deleted" },
   { what: "Assistant chats", detail: "Your questions and the answers.", who: "You", time: "Until you delete them" },
   { what: "AI answers", detail: "The suggestion the AI returned, so the same text is not sent twice.", who: "Nobody else", time: "30 days, then removed the next time you use an AI tool" },
@@ -89,6 +89,7 @@ export default function PrivacyPage() {
               <li><b>CV reading:</b> the text of your CV, after you agree. The file itself is not kept.</li>
               <li><b>Assistant and guide robot:</b> the messages of that chat, the name and help text of the page you have open, and the parts of your profile you allow under the message box. Questions about the site itself are answered without AI.</li>
               <li><b>Letters, CV writing and explanations:</b> the job or career, and the profile facts needed for it.</li>
+              <li><b>Add a job:</b> the text of the job you paste. Pictures are read by CareerForge itself and are not kept; the text in them goes to the AI.</li>
               <li><b>Project interviews:</b> code from the public project you linked, and your answers.</li>
             </ul>
             <p>Please leave out ID numbers, health details and other people&apos;s private information. No AI tool needs them. The AI never gives a badge and never sends an application.</p>

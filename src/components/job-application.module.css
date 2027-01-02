@@ -46,3 +46,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .fold > summary::after { transition: none; } }
 @media print { .head, .path, .back, .fold > summary { display: none !important; } }
+.edit { float: inline-end; margin: 0 0 12px 12px; text-decoration: none; }
+.page :global(.role-description[data-own]), .fold :global(.role-description[data-own]) { white-space: pre-line; overflow-wrap: anywhere; }
+.todo li { overflow-wrap: anywhere; }

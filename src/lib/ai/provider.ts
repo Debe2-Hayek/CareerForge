@@ -153,6 +153,11 @@ export function createFakeProvider(): AiProvider {
         const shared = [...system.matchAll(/^## (.+)$/gm)].map(match => match[1]);
         return { model, content: `Test AI: you asked "${user.slice(0, 80)}". I can see: ${shared.join(", ") || "nothing from your profile"}. A good next step is to prove a skill at /skill-checks.${/^\[1\] /m.test(system) ? " CareerForge covers this [1], with practice [2]. An unknown source is removed [99]." : ""}` };
       }
+      if (/You read one job advert for CareerForge/i.test(system)) {
+        // Takes what stands behind "Title:" and so on, and invents a salary and a skill, so the check against the text can be seen.
+        const said = (name: string) => user.match(new RegExp(`\\b${name}\\s*:\\s*([^\\n]{2,100})`, "i"))?.[1].trim() ?? "";
+        return { model, content: JSON.stringify({ isJob: !/not a job/i.test(user), title: said("Title"), company: said("Company"), location: said("Place"), mode: "Not specified", type: "Not specified", level: "", salary: "9999 USD", lastDay: said("Last day"), skills: [...said("Skills").split(/,\s*/).filter(Boolean), "Time travel"] }) };
+      }
       if (/interview a student about a software project/i.test(system)) {
         const paths = [...user.matchAll(/<file path="([^"]+)">/g)].map(match => match[1]);
         const questions = [0, 1, 2, 3].map(n => ({ file: paths[n % Math.max(1, paths.length)] ?? "", startLine: 1 + n * 2, endLine: 4 + n * 2, question: `Test AI question ${n + 1}: why does this part of the code work the way it does?` }));

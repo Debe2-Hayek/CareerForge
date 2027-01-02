@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { onSavedChange } from "./unsaved-profile-guard";
+import { formOf } from "@/lib/jobs/own";
 import type { TrackerData, TrackerEntry } from "@/lib/tracker/schemas";
 
 /** A change that did not go through stays on screen long enough to read. */
@@ -77,7 +78,8 @@ export function useAccountTracker(initial: TrackerData | undefined) {
   async function restore(entry: TrackerEntry) {
     const send = (path: string, body: object) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000), body: JSON.stringify(body) });
     try {
-      if (!(await send("/api/v1/applications", { jobId: entry.jobId })).ok) throw new Error();
+      // A job the student added is gone from the database with its place in the list, so it is added again under its id.
+      if (!(await (entry.job.source === "own" ? send("/api/v1/jobs/own", { id: entry.jobId, job: formOf(entry.job) }) : send("/api/v1/applications", { jobId: entry.jobId }))).ok) throw new Error();
       if (entry.status !== "Saved" && !(await send("/api/v1/application-insights", { jobId: entry.jobId, status: entry.status, on: entry.updatedAt.slice(0, 10) })).ok) throw new Error();
       toast("Back in My jobs.");
     } catch { toast.error("It could not be put back completely. Check My jobs."); }

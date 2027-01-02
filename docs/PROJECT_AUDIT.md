@@ -48,7 +48,6 @@ P0 is critical, P1 high, P2 medium, P3 optional. No P0 item is open.
 | P2 | `PortfolioBuilder.jsx` is 1,131 lines without types | The largest hand-written component and the only one the type checker cannot see | Split it by step and convert it to TypeScript |
 | P2 | Safari and iPhone | Only tested in Chromium browsers | Add WebKit to the CI browser suite, then try a real phone |
 | P2 | Backups | Not confirmed that the live database has automatic backups | Check the plan; otherwise a scheduled export to private storage |
-| P3 | Add a job from outside to Applications | Insights only see jobs found inside CareerForge | A short form: title, company, link |
 | P3 | Real questions from Greenhouse job forms | The agent could prepare answers to the actual form | Read the public form; the student still sends it |
 | P3 | Arabic interface | Useful for the audience in Lebanon | Text files per language and right-to-left layout; large |
 

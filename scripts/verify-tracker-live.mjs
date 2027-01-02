@@ -43,7 +43,7 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   // A failed write must not display an optimistic success or lose confirmed state.
   await a.page.route("**/api/v1/applications/1", route => route.request().method() === "PATCH"
     ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "TEST_OUTAGE", message: "Temporary outage" } }) }) : route.continue());
-  await choose(desktopStatus, "Said no");
+  await choose(desktopStatus, { label: "Said no" });
   await expect(a.page.getByRole("region", { name: /Notifications/ })).toContainText("could not be confirmed");
   await expect(desktopStatus).toHaveText("Offer");
   await a.page.unroute("**/api/v1/applications/1");

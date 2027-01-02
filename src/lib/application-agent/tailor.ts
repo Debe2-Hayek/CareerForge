@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { closeSkills } from "@/lib/skill-fields";
 import { detectSkills } from "@/lib/jobs/text-signals";
 import { linkSkill } from "@/lib/skill-match";
 import { problemWith } from "./check";
@@ -90,8 +91,24 @@ const score = (text: string, wanted: readonly string[]) => { const own = detectS
 /** Highest score first; equal ones keep the student's order. */
 const ranked = <T,>(list: readonly T[], points: (item: T) => number) => list.map((item, i) => ({ item, i, p: points(item) })).sort((a, b) => b.p - a.p || a.i - b.i);
 
+/** A short skills list looks empty, so the applicant's own fill it up to this: first those their work and projects show. */
+export const MIN_SKILLS = 5;
+const words = (text: string) => ` ${text.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, " ").trim()} `;
+/** Skills this job does not ask for are left out of its CV. What is close to an asked skill stays. Without clear skills in the posting nothing is left out. */
+export function fitSkills(skills: readonly string[], wanted: readonly string[], job: { title: string; description: string } = { title: "", description: "" }, shown = ""): { kept: string[]; leftOut: string[] } {
+  if (!wanted.length) return { kept: [...skills], leftOut: [] };
+  const text = words(`${job.title} ${job.description}`), close = closeSkills(job.title, wanted, skills), work = words(shown), within = (item: string, all: string) => words(item).trim() !== "" && all.includes(words(item));
+  const fits = new Set(skills.filter(item => wanted.some(skill => linkSkill(skill, [item]) || linkSkill(item, [skill])) || close.includes(item) || within(item, text)));
+  for (const item of [...skills.filter(skill => within(skill, work)), ...skills]) if (fits.size < MIN_SKILLS) fits.add(item);
+  return { kept: skills.filter(item => fits.has(item)), leftOut: skills.filter(item => !fits.has(item)) };
+}
+
+/** Confirmed skills the job asks for that the CV does not name. */
+export const provenExtras = (skills: readonly { name: string; status: string }[], cv: Pick<CvData, "skills">, wanted: readonly string[]) =>
+  skills.filter(({ name, status }) => (status === "verified" || status === "reviewed") && !cv.skills.some(own => linkSkill(name, [own])?.relation === "exact") && wanted.some(skill => linkSkill(skill, [name]))).map(({ name }) => name).slice(0, 25);
+
 /** Puts the accepted lines into a copy of the CV. Jobs and degrees stay in their order of time; projects, lines and skills are sorted by what the job asks for. */
-export function buildCv(cv: CvData, entries: readonly CvEntry[], answer: Tailoring, accepted: readonly Candidate[], wanted: readonly string[]): Pick<TailoredCv, "cv" | "changes" | "moved"> {
+export function buildCv(cv: CvData, entries: readonly CvEntry[], answer: Tailoring, accepted: readonly Candidate[], wanted: readonly string[], job: { title: string; description: string } = { title: "", description: "" }): Pick<TailoredCv, "cv" | "changes" | "moved" | "leftOut"> {
   const changes: CvChange[] = [];
   const copy: CvData = structuredClone(cv);
   const moved: string[] = [];
@@ -117,7 +134,13 @@ export function buildCv(cv: CvData, entries: readonly CvEntry[], answer: Tailori
   }
   if (reordered) moved.push("Work: the most important line first in each job");
   const skills = ranked(cv.skills, item => wanted.some(skill => { const link = linkSkill(skill, [item]); return link && link.relation !== "related"; }) ? 1 : 0);
-  copy.skills = skills.map(({ item }) => item);
-  if (skills.some(({ i }, place) => i !== place)) moved.push("Skills: what the job asks for first");
-  return { cv: copy, changes, moved };
+  const { kept, leftOut } = fitSkills(skills.map(({ item }) => item), wanted, job, [...cv.projects.map(item => `${item.name} ${item.description}`), ...cv.experience.flatMap(item => item.bullets)].join(" "));
+  copy.skills = kept;
+  const places = kept.map(skill => cv.skills.indexOf(skill));
+  if (places.some((at, place) => place > 0 && at < places[place - 1])) moved.push("Skills: what the job asks for first");
+  // Notes typed in a hurry start with a small letter; on a CV a line starts with a capital.
+  const capital = (text: string) => text.replace(/^\p{Ll}(?=\p{Ll}*(\s|$))/u, letter => letter.toUpperCase());
+  for (const item of [...copy.experience, ...copy.activities]) item.bullets = item.bullets.map(capital);
+  for (const item of copy.projects) item.description = capital(item.description);
+  return { cv: copy, changes, moved, leftOut };
 }

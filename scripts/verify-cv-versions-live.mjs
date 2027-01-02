@@ -63,7 +63,7 @@ try {
   const errors = []; page.on("pageerror", error => errors.push(error.message));
   await page.goto("/documents", { waitUntil: "networkidle" });
   await page.getByRole("tab", { name: "CV", exact: true }).click();
-  await page.getByRole("tab", { name: "ATS-safe" }).click();
+  await page.getByRole("tab", { name: "International" }).click();
   const summary = page.locator(".cv.ats h2:has-text('Summary') + p");
   await summary.fill("Second summary"); await summary.blur();
   await page.getByRole("button", { name: "Earlier versions" }).click(); // saves the last edit by itself
@@ -75,7 +75,7 @@ try {
   stage = "open the earlier version";
   await list.nth(1).click();
   await expect(page.getByText("What you changed since then")).toBeVisible();
-  await expect(page.getByText("Changed the CV style to ATS-safe")).toBeVisible();
+  await expect(page.getByText("Changed the CV style to International")).toBeVisible();
   const paper = page.getByRole("region", { name: "The CV" });
   await expect(paper).toContainText("Study planner");
   assert.equal(await paper.locator("button:visible, [contenteditable]").count(), 0, "an old version cannot be edited");
@@ -93,7 +93,7 @@ try {
   await page.emulateMedia({ media: null });
   await page.goto("/documents", { waitUntil: "networkidle" });
   await page.getByRole("tab", { name: "CV", exact: true }).click();
-  for (const style of ["Professional bullet", "Modern", "ATS-safe"]) {
+  for (const style of ["Professional bullet", "Modern", "International"]) {
     await page.getByRole("tab", { name: style }).click();
     assert.equal(await pages(`${shots}/${style}.pdf`), 1, `${style} prints one page`);
     await page.emulateMedia({ media: "print" });

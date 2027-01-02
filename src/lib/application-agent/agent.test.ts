@@ -178,7 +178,8 @@ test("graph: code stops a job that should not be written for, without any AI cal
     [{ job: { ...job, open: false } }, "closed"], [{ job: { ...job, trackerStatus: "Applied" } }, "applied"],
     [{ excluded: [" cedar APPS "] }, "excluded"], [{ minMatch: 100 }, "low_match"],
     [{ candidate: { ...candidate, skills: [], experience: [], project: "" } }, "empty_profile"],
-    [{ job: { ...job, title: "Head Chef", skills: ["Kotlin", "Swift"], description: "8+ years. Degree not needed.", experienceLevel: "senior" } }, "low_match"]
+    [{ job: { ...job, title: "Head Chef", skills: ["Kotlin", "Swift"], description: "8+ years. Degree not needed.", experienceLevel: "senior" } }, "no_match"],
+    [{ job: { ...job, title: "Head Chef", skills: [], description: "Cook for guests. 8+ years.", experienceLevel: "senior" } }, "low_match"]
   ] as const) {
     const runs = store();
     const { last, path } = await run({ ...over, runs } as Partial<AgentDeps>);

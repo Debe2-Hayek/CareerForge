@@ -14,20 +14,29 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## A modern CV, fitted to each job
+- **What:** the CV written for a job now uses the International style: one column, one page where possible, the most important first. It shows only the skills that matter for that job. The others are listed under "Left out for this job", and one press puts any of them back. The main CV never changes.
+- **When the job does not fit:** CareerForge says so before writing: "This job is not a good fit yet", what the job asks for, a button for jobs that fit, and free ways to learn. "Write it anyway" stays possible.
+- **Calmer page:** one sentence says how much of the job you meet, then the CV. Editing and the list of changes are folded away. It says what comes next: download the CV and apply on the employer's page.
+- **Stronger, if you want:** add your portfolio link, or skills CareerForge confirmed, with a link where an employer can check them.
+- **Also fixed:** some programs lost the letters "fi" and "fl" when reading our PDFs. Company words such as "recruitment" no longer count as skills a computing job asks for, so match scores can change a little.
+- **How to try it:** Applications, open a job, "Start writing". Then try a job far from your skills.
+- **Status:** Ready. No database step.
+
 ## Make my CV from My profile
 - **What:** a student writes about themselves once, in My profile. "Make my CV" then opens CV & Portfolio with their own name, studies, jobs, project and skills in place. They choose a style, change any word and download it. No AI is needed.
 - **Before:** the two pages did not know each other. A student with no CV described themselves in My profile and then again in the notes of the CV page, next to an example person.
 - **Nobody gets lost:** with an empty profile, the CV page says where to start. After the CV is made, it says what would make it stronger, each with a link. A date that was not given is left out, never printed as "not provided".
 - **Nothing is lost:** a CV that exists is replaced only after a question, and is kept under Versions first. If it cannot be kept, nothing changes. The live site changes only when the student updates it.
 - **How to try it:** My profile, "Make my CV". With a CV already: CV & Portfolio, "...", "Make it again from My profile".
-- **Status:** Ready. No database step.
+- **Status:** Live (2 January 2027, PR #102). No database step.
 
 ## From your CV to My profile, and a clearer start
 - **Your CV fills your profile, when you agree:** once a CV is saved in CV & Portfolio, that page and My profile both ask "Add your CV to My profile?". You see each new detail, tick what you want, and press Save. Nothing is saved before that. "Add this CV to My profile" is also in the "..." menu of the CV page.
 - **Safe:** details the profile already has are not offered again, and your own words are replaced only if you tick it. Email, phone, links and photo stay in the CV. The example person of the builder can never end up in a profile. No AI is used for this.
 - **"Fill in your profile" is new:** one question with three answers (I have a CV, I have no CV yet, I'll type it myself), then three numbered steps. Before, there were two cards side by side with grey buttons that did not say what they were waiting for. The button now always answers, and a line under it says what comes next.
 - **How to try it:** open CV & Portfolio with a CV of your own, press "Look and choose". For the other part, open My profile with a new account.
-- **Status:** Ready. No database step.
+- **Status:** Live (2 January 2027, PR #102). No database step.
 
 ## Verify your profile, easy to find
 - **What:** three ways that are always visible: "Verify my profile" in the menu under My profile, a "Verify" tab with its count (for example 1/5) on every profile page, and a card at the top of My profile.
@@ -35,7 +44,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Then to the CV:** the same card leads on to CV & Portfolio and says where it stands: not made yet, draft, or live. "Continue to my CV" also stands at the end of the form.
 - **Also:** Details, Education & experience, and Verify are now tabs, like in Applications. The verify page tells a new student what to do in three steps, with buttons. Before, it only said "Nothing to verify yet".
 - **How to try it:** sign in and look at the menu, then press Verify on My profile.
-- **Status:** Ready. No database step.
+- **Status:** Live (2 January 2027, PR #102). No database step.
 
 ## How you applied, and this week
 - **What:** after "I applied", one question: how did you apply? Six answers: company website, job site, email or WhatsApp, someone I know, a recruiter, my university. One press.

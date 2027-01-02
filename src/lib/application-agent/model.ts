@@ -33,7 +33,14 @@ export type CvData = z.infer<typeof builderDataSchema>;
 const changeSchema = z.object({ part: z.enum(["experience", "activities", "projects"]), index: z.number().int().min(0).max(30), line: z.number().int().min(0).max(12), title: line(410), before: z.string().max(4000), after: line(900) }).strict();
 export type CvChange = z.infer<typeof changeSchema>;
 /** The applicant's whole CV, fitted to the job. `changes` point into `cv`; `own` lists the ones where the applicant kept their own line. */
-export const tailoredSchema = z.object({ cv: builderDataSchema, changes: z.array(changeSchema).max(40), moved: z.array(line(120)).max(5), own: z.array(z.number().int().min(0).max(39)).max(40), refused: z.number().int().min(0) }).strict();
+export const tailoredSchema = z.object({ cv: builderDataSchema, changes: z.array(changeSchema).max(40), moved: z.array(line(120)).max(5), own: z.array(z.number().int().min(0).max(39)).max(40), refused: z.number().int().min(0),
+  /** Skills this job does not ask for. They are on the main CV only, unless the applicant put them back. */
+  leftOut: z.array(line(200)).max(60).default([]), back: z.array(line(200)).max(60).default([]),
+  /** Skills the job asks for that CareerForge confirmed, but the CV does not name. The applicant may add them. */
+  proven: z.array(line(200)).max(25).default([]),
+  style: z.enum(["ats", "modern", "bullet"]).default("ats"),
+  /** Chosen by the applicant at the decision, written by the server from its own records. */
+  website: line(200).default(""), proof: line(600).default("") }).strict();
 export type TailoredCv = z.infer<typeof tailoredSchema>;
 
 export const agentStateSchema = z.object({
@@ -41,7 +48,7 @@ export const agentStateSchema = z.object({
   next: z.enum([...NODES, "end"]),
   match: z.object({ score: z.number(), label: z.string(), matched: z.array(z.string()), missing: z.array(z.string()) }).strict().nullable(),
   /** Why the agent stopped before writing, or null. */
-  stopped: z.object({ code: z.enum(["closed", "applied", "empty_profile", "low_match", "excluded"]), text: line(400) }).strict().nullable(),
+  stopped: z.object({ code: z.enum(["closed", "applied", "empty_profile", "no_match", "low_match", "excluded"]), text: line(400) }).strict().nullable(),
   facts: z.array(factSchema).max(40),
   requirements: z.array(requirementSchema).max(10).default([]),
   draft: draftSchema.nullable(),
@@ -75,14 +82,14 @@ export type AgentEvent = z.infer<typeof agentEventSchema>;
 
 const jobId = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
 export const startSchema = z.object({ jobId, anyway: z.boolean().default(false), resume: z.boolean().default(false) }).strict();
-export const decideSchema = z.object({ jobId, decision: z.enum(["approve", "decline"]), headline: line(200).optional(), summary: line(3000).optional(), letter: line(6000).optional(), highlights: z.array(line(1000)).max(8).optional(), own: z.array(z.number().int().min(0).max(39)).max(40).optional(), confirmed: z.boolean().default(false) }).strict();
+export const decideSchema = z.object({ jobId, decision: z.enum(["approve", "decline"]), headline: line(200).optional(), summary: line(3000).optional(), letter: line(6000).optional(), highlights: z.array(line(1000)).max(8).optional(), own: z.array(z.number().int().min(0).max(39)).max(40).optional(), back: z.array(line(200)).max(60).optional(), addPortfolio: z.boolean().default(false), addProof: z.boolean().default(false), style: z.enum(["ats", "modern", "bullet"]).optional(), confirmed: z.boolean().default(false) }).strict();
 /** What the checks say about sentences the student wrote. A warning, never a block: it is their application. */
 export const editWarningSchema = z.object({ issues: z.array(z.object({ text: z.string(), problem: z.string() })), meaningChecked: z.boolean() });
 export type EditWarning = z.infer<typeof editWarningSchema>;
 export const removeSchema = z.object({ jobId }).strict();
 
-/** The CV as the student decided: their headline and summary, and their own line wherever they kept it. */
-export function finalCv(tailored: TailoredCv, text: { headline: string; summary: string }, own: readonly number[] = tailored.own): CvData {
+/** The CV as the student decided: their headline and summary, and their own line wherever they kept it, the skills they put back, and their proof. */
+export function finalCv(tailored: TailoredCv, text: { headline: string; summary: string }, own: readonly number[] = tailored.own, extra: Pick<TailoredCv, "back" | "website" | "proof"> = tailored): CvData & { proof?: string } {
   const cv = structuredClone(tailored.cv);
   for (const at of own) {
     const change = tailored.changes[at];
@@ -90,5 +97,14 @@ export function finalCv(tailored: TailoredCv, text: { headline: string; summary:
     if (change.part === "projects") { if (cv.projects[change.index]) cv.projects[change.index].description = change.before; }
     else if (cv[change.part][change.index]) cv[change.part][change.index].bullets[change.line] = change.before;
   }
-  return { ...cv, role: text.headline.trim() || cv.role, summary: text.summary.trim() || cv.summary };
+  const skills = [...cv.skills, ...extra.back.filter(skill => tailored.leftOut.includes(skill) || tailored.proven.includes(skill))];
+  return { ...cv, skills, website: cv.website || extra.website, ...(extra.proof && { proof: extra.proof }), role: text.headline.trim() || cv.role, summary: text.summary.trim() || cv.summary };
+}
+
+/** What the applicant can add as proof: their live portfolio, and skills CareerForge confirmed. */
+export type CvProof = { portfolio: string | null; skills: string[]; /** The page where an employer can check them, when it is on. */ page: string | null };
+/** Only skills that stand on this CV, with the address where an employer can check them. */
+export function proofLine(proof: CvProof, skills: readonly string[]): string {
+  const shown = proof.skills.filter(skill => skills.some(own => own.trim().toLowerCase() === skill.trim().toLowerCase())).slice(0, 12);
+  return shown.length && proof.page ? `Confirmed by CareerForge: ${shown.join(", ")}. Check it at ${proof.page}`.slice(0, 600) : "";
 }

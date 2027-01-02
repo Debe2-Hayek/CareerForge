@@ -4,13 +4,15 @@ import { runAi, type AiRunStore } from "@/lib/ai/runner";
 import { sharedEmbeddings, similarity } from "@/lib/assistant/embeddings";
 import { analyseFit, type CandidateInput, type JobInput } from "@/lib/cv-analysis/score";
 import { SourceText } from "@/lib/ai/grounding";
+import { closeSkills } from "@/lib/skill-fields";
+import { askedSkills } from "@/lib/jobs/asked-skills";
 import { detectSkills } from "@/lib/jobs/text-signals";
-import { linkSkill } from "@/lib/skill-match";
+import { linkSkill, sameSkill } from "@/lib/skill-match";
 import { learnSkill } from "@/lib/taxonomy/model";
 import { analystRequest, analystSchema, ANALYST_PROMPT, judgeRequest, judgeSchema, JUDGE_PROMPT, reviewerRequest, reviewerSchema, REVIEWER_PROMPT, writerRequest, writerSchema, WRITER_PROMPT, type JobBrief } from "./agents";
 import { allSentences, checkDraft, keepSupported, type CheckContext } from "./check";
 import { MAX_REVISIONS, type AgentFact, type AgentNode, type AgentState, type CvData, type Requirement } from "./model";
-import { buildCv, candidateChanges, entriesOf, entryFact, MAX_CV_BYTES, tailorRequest, tailorSchema, TAILOR_PROMPT } from "./tailor";
+import { buildCv, provenExtras, candidateChanges, entriesOf, entryFact, MAX_CV_BYTES, tailorRequest, tailorSchema, TAILOR_PROMPT } from "./tailor";
 
 /**
  * The Application agent as a state graph (report M7):
@@ -70,7 +72,9 @@ function buildGraph(deps: AgentDeps) {
     if (job.trackerStatus && job.trackerStatus !== "Saved") return stop("applied", `My jobs already says "${job.trackerStatus}" for this job.`);
     if (deps.excluded?.some(name => name.trim().toLowerCase() === job.company.trim().toLowerCase())) return stop("excluded", `${job.company} is on your list of companies to leave out.`);
     if (!skills.length && !candidate.experience.length && !candidate.project) return stop("empty_profile", "Your profile has no skills, work or projects yet, so there is nothing true to write from.");
-    if (fit.score < (deps.minMatch ?? LOW_MATCH) && !deps.anyway) return stop("low_match", `Your match is ${fit.score}%. ${match.missing.length ? `The job also asks for ${match.missing.slice(0, 4).join(", ")}.` : "The job asks for more than your profile shows."}`);
+    const asks = match.matched.length + match.missing.length, missing = match.missing.slice(0, 5).join(", "), close = closeSkills(job.title, match.missing, skills).filter(skill => !sameSkill(skill, "Git"));
+    if (asks && !match.matched.length && !close.length && !deps.anyway) return stop("no_match", `None of your skills match what it asks for: ${missing}.`);
+    if (fit.score < (deps.minMatch ?? LOW_MATCH) && !deps.anyway) return stop("low_match", asks ? !match.matched.length ? `It asks for ${missing}, which your profile does not show. You are close: you have ${close.slice(0, 4).join(", ")}.` : match.missing.length ? `You have ${match.matched.length} of the ${asks} skills it asks for. Missing: ${missing}.` : "You have the skills it asks for, but it wants more experience than your profile shows." : "The posting names no clear skills, so CareerForge cannot tell how well you fit. Read it again and decide.");
     return step("eligibility", `Open, not applied to yet, ${fit.score}% match.`, { match, stopped: null, next: "evidence" });
   }
 
@@ -152,7 +156,7 @@ function buildGraph(deps: AgentDeps) {
     const cv = deps.cv;
     if (!cv) return step("tailor", "There is no CV to fit yet.", { next: "finish" });
     if (new TextEncoder().encode(JSON.stringify(cv)).length > MAX_CV_BYTES) return step("tailor", "Your CV is too long to fit automatically. The summary and letter are ready.", { next: "finish" });
-    const entries = entriesOf(cv), wanted = [...new Set([...job.skills, ...state.requirements.flatMap(item => detectSkills(item.text))])];
+    const entries = entriesOf(cv), wanted = [...new Set([...askedSkills(job.skills, job.title), ...state.requirements.flatMap(item => detectSkills(item.text))])];
     let answer = { entries: [] } as typeof tailorSchema._output, accepted: ReturnType<typeof candidateChanges>["changes"] = [], refused = 0;
     if (entries.length) {
       const request = tailorRequest(job, state.requirements, entries);
@@ -165,8 +169,8 @@ function buildGraph(deps: AgentDeps) {
         refused += accepted.length - proven.length; accepted = proven;
       }
     }
-    const tailored = { ...buildCv(cv, entries, answer, accepted, wanted), own: [], refused };
-    return step("tailor", `Reworded ${plural(tailored.changes.length, "line")} for this job.${refused ? ` Kept your own words in ${refused}, where the new ones were not proven.` : ""}`, { tailored, test: state.test, next: "finish" });
+    const tailored = { ...buildCv(cv, entries, answer, accepted, wanted, job), own: [], back: [], proven: provenExtras(candidate.skills, cv, wanted), style: "ats" as const, website: "", proof: "", refused };
+    return step("tailor", `Reworded ${plural(tailored.changes.length, "line")} for this job.${refused ? ` Kept your own words in ${refused}, where the new ones were not proven.` : ""}${tailored.leftOut.length ? ` Left out ${plural(tailored.leftOut.length, "skill")} this job does not ask for.` : ""}`, { tailored, test: state.test, next: "finish" });
   }
 
   function finish(state: AgentState) {

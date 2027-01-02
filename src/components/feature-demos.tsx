@@ -46,7 +46,7 @@ export function DemoCv() {
       <p className="r-cv-skills">React <InlineIcon name="check" /> · SQL <InlineIcon name="check" /> · TypeScript · Node.js · Git · Docker</p>
     </div>
     <span className="r-sat r-pill r-sat-a" style={at(0.8)}><InlineIcon name="download" /> PDF ready</span>
-    <span className="r-sat r-chip r-sat-b" style={at(1)}>ATS-safe style</span>
+    <span className="r-sat r-chip r-sat-b" style={at(1)}>International CV</span>
   </Scene>;
 }
 

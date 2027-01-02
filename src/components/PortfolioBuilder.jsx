@@ -2,6 +2,7 @@
 // components/PortfolioBuilder.jsx
 // app/page.jsx ->  import PortfolioBuilder from "@/components/PortfolioBuilder"; export default () => <PortfolioBuilder />;
 
+import { cvOrder } from "@/lib/cv-order";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 /* ---------- Themes: add a line to add a theme ---------- */
@@ -78,7 +79,7 @@ function tidyCase(data) {
 const CV_NOTES = {
   bullet: "Professional bullet: one column, no photo, based on the Word template.",
   modern: "Modern: two columns with your colour and an optional photo.",
-  ats: "ATS-safe: plain and single-column, best for online application forms.",
+  ats: "International: one column, the most important first. It fits most countries and online application forms.",
 };
 
 async function structureWithAI(text) {
@@ -131,19 +132,20 @@ export default function PortfolioBuilder({ initialState, onStateChange, notesCol
   const [mode, setMode] = useState(() => initialState?.mode ?? "dark");
   const [photo, setPhoto] = useState(() => initialState?.photo ?? null);
   const [cvPhoto, setCvPhoto] = useState(() => initialState?.cvPhoto ?? true);
+  const [plainPhoto, setPlainPhoto] = useState(() => initialState?.plainPhoto ?? false);
   const [cvStyle, setCvStyle] = useState(() => initialState?.cvStyle ?? "bullet");
 
   const report = useRef(onStateChange);
   useEffect(() => { report.current = onStateChange; });
   // Report only real edits: compare with the values last seen (a remount or a
   // repeated effect with unchanged state, e.g. React Strict Mode, is ignored).
-  const seen = useRef([input, data, theme, custom, mode, photo, cvPhoto, cvStyle]);
+  const seen = useRef([input, data, theme, custom, mode, photo, cvPhoto, plainPhoto, cvStyle]);
   useEffect(() => {
-    const now = [input, data, theme, custom, mode, photo, cvPhoto, cvStyle];
+    const now = [input, data, theme, custom, mode, photo, cvPhoto, plainPhoto, cvStyle];
     if (now.every((value, i) => value === seen.current[i])) return;
     seen.current = now;
-    report.current?.({ notes: input, data, theme, custom, mode, photo, cvPhoto, cvStyle });
-  }, [input, data, theme, custom, mode, photo, cvPhoto, cvStyle]);
+    report.current?.({ notes: input, data, theme, custom, mode, photo, cvPhoto, plainPhoto, cvStyle });
+  }, [input, data, theme, custom, mode, photo, cvPhoto, plainPhoto, cvStyle]);
 
   useEffect(() => {
     if (!busy) return;
@@ -226,7 +228,7 @@ export default function PortfolioBuilder({ initialState, onStateChange, notesCol
               <div className="seg" role="tablist" aria-label="CV style">
                 <button role="tab" aria-selected={cvStyle === "bullet"} className={cvStyle === "bullet" ? "on" : ""} onClick={() => setCvStyle("bullet")} title={CV_NOTES.bullet}>Professional bullet</button>
                 <button role="tab" aria-selected={cvStyle === "modern"} className={cvStyle === "modern" ? "on" : ""} onClick={() => setCvStyle("modern")} title={CV_NOTES.modern}>Modern</button>
-                <button role="tab" aria-selected={cvStyle === "ats"} className={cvStyle === "ats" ? "on" : ""} onClick={() => setCvStyle("ats")} title={CV_NOTES.ats}>ATS-safe</button>
+                <button role="tab" aria-selected={cvStyle === "ats"} className={cvStyle === "ats" ? "on" : ""} onClick={() => setCvStyle("ats")} title={CV_NOTES.ats}>International</button>
               </div>
             )}
             {(view === "portfolio" || cvStyle === "modern") && (
@@ -247,12 +249,13 @@ export default function PortfolioBuilder({ initialState, onStateChange, notesCol
               </button>
             )}
             {view === "cv" && cvStyle === "modern" && <label className="chk"><input type="checkbox" checked={cvPhoto} disabled={!photo} onChange={(e) => setCvPhoto(e.target.checked)} /> Photo on CV</label>}
+            {view === "cv" && cvStyle === "ats" && photo && <label className="chk" title="Employers in the Gulf often expect a photo. In the US and UK, leave it out."><input type="checkbox" checked={plainPhoto} onChange={(e) => setPlainPhoto(e.target.checked)} /> Photo on CV</label>}
             {view === "cv" && <button className="btn sm tb-main" onClick={() => window.print()}>Download PDF</button>}
           </div>
           <p className="hint no-print">{data.email === DEMO_CONTACT.email && <><b>This is an example person.</b> Write your own notes and generate, or click any text to change it. </>}{view === "cv" ? <><b>{CV_NOTES[cvStyle]}</b> Click any text to edit it; the PDF is saved from the print dialog.</> : data.email !== DEMO_CONTACT.email && "Click any text in the preview to edit it."}</p>
 
           <div className={"preview" + (busy ? " busy" : "")}>
-            {view === "portfolio" ? <Portfolio d={data} photo={photo} setPhoto={setPhoto} onCV={() => { setView("cv"); setTimeout(() => window.print(), 450); }} /> : <CV d={data} photo={cvPhoto ? photo : null} variant={cvStyle} />}
+            {view === "portfolio" ? <Portfolio d={data} photo={photo} setPhoto={setPhoto} onCV={() => { setView("cv"); setTimeout(() => window.print(), 450); }} /> : <CV d={data} photo={(cvStyle === "ats" ? plainPhoto : cvPhoto) ? photo : null} variant={cvStyle} />}
           </div>
           {busy && <div className="status" role="status"><span className="spin dark" />{STEPS[step]}</div>}
         </section>
@@ -288,7 +291,7 @@ export function SavedCV({ state }) {
     <ReadOnlyCtx.Provider value={true}>
       <div className="pb pb-cv-copy" style={themeVars(state.theme, state.custom, state.mode)}>
         <style dangerouslySetInnerHTML={{ __html: CSS }} />
-        <CV d={state.data} photo={state.cvPhoto ? state.photo : null} variant={state.cvStyle} />
+        <CV d={state.data} photo={(state.cvStyle === "ats" ? state.plainPhoto : state.cvPhoto) ? state.photo : null} variant={state.cvStyle} />
       </div>
     </ReadOnlyCtx.Provider>
   );
@@ -547,47 +550,91 @@ function Avatar({ photo, setPhoto, name }) {
   );
 }
 
-/* ---------- View B: ATS-friendly CV (single column, semantic, no icons or tables) ---------- */
-/* CareerForge: real margins on every printed page of the text styles. It comes after the general page rule, so it wins. */
+/* ---------- View B: the CV, in three styles ---------- */
 const PageMargins = () => <style dangerouslySetInnerHTML={{ __html: "@page{size:A4;margin:13mm 12mm}" }} />;
 function CV({ d, photo, variant }) {
-  const { addSkill, add } = useContext(ListCtx);
   if (variant === "bullet") return <CVBullet d={d} />;
   if (variant === "modern") return <CVModern d={d} photo={photo} />;
+  return <CVInternational d={d} photo={photo} />;
+}
+
+/* A web address on paper: a real link in the PDF, and text that can be edited on the screen. */
+function LinkText({ k, v, p, ph }) {
+  const readOnly = useContext(ReadOnlyCtx);
+  const shown = (v || "").replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  return <>{!readOnly && <span className="no-print"><Ed v={v} p={p} ph={ph} /></span>}{v && <a className={readOnly ? "cv-link" : "cv-link print-only"} href={linkFor(k, v)}>{shown}</a>}</>;
+}
+
+/* Skills CareerForge confirmed, on a CV fitted to a job (application-agent/model proofLine). */
+const Proof = ({ text }) => text ? <p className="cv-proof">{text.split(/(https?:\/\/\S+)/).map((part, i) => i % 2 ? <a key={i} className="cv-link" href={part}>{part.replace(/^https?:\/\//, "")}</a> : part)}</p> : null;
+
+/* International: one column, plain headings, most important first. The order follows the person (lib/cv-order). */
+function CVInternational({ d, photo }) {
+  const readOnly = useContext(ReadOnlyCtx);
+  const [showControls, setShowControls] = useState(!readOnly);
+  const { add, remove, addSkill } = useContext(ListCtx);
+  const set = useContext(EditCtx);
+  const list = (key) => d[key] || [];
+  const hide = (empty) => (empty ? "no-print" : undefined);
+  const control = (label, onClick, name) => <button className="bullet-control no-print" onClick={onClick} aria-label={name}>{label}</button>;
+  const cross = (key, i, name) => <button className="bullet-remove no-print" onClick={() => remove(key, i)} aria-label={`Remove ${name} ${i + 1}`}>×</button>;
+  const words = (key, name, ph) => list(key).map((s, i) => <span key={i}><Ed v={s} p={[key, i]} ph={ph} />{i < list(key).length - 1 ? ", " : ""}{cross(key, i, name)}</span>);
+  const work = (key, title, name) => <section key={key} className={hide(!list(key).length)}>
+    <h2>{title}</h2>
+    {list(key).map((x, i) => <div key={i} className="cv-entry">
+      <p className="cv-row"><span><strong><Ed v={x.title} p={[key, i, "title"]} ph="Your role" /></strong>{(x.company || !readOnly) && <>, <Ed v={x.company} p={[key, i, "company"]} ph="Company" /></>}{x.location && <>, <Ed v={x.location} p={[key, i, "location"]} /></>}</span><Ed v={x.period} p={[key, i, "period"]} ph="Month Year – Month Year" /></p>
+      <ul>{(x.bullets || []).map((text, j) => <li key={j}><Ed multi v={text} p={[key, i, "bullets", j]} ph="What you did, and with which tools" /><button className="bullet-remove no-print" onClick={() => set([key, i, "bullets"], x.bullets.filter((_, at) => at !== j))} aria-label={`Remove line ${j + 1} from ${name} ${i + 1}`}>×</button></li>)}</ul>
+      <div className="bullet-actions no-print">{control("+ Add line", () => set([key, i, "bullets"], [...(x.bullets || []), ""]))}{control(`Remove ${name}`, () => remove(key, i), `Remove ${name} ${i + 1}`)}</div>
+    </div>)}
+    {control(`+ Add ${name}`, () => add(key, { company: "", title: "", location: "", period: "", bullets: [""] }))}
+  </section>;
+  const parts = {
+    education: () => <section key="education" className={hide(!list("education").length)}>
+      <h2>Education</h2>
+      {list("education").map((e, i) => <div key={i} className="cv-entry">
+        <p className="cv-row"><span><strong><Ed v={e.degree} p={["education", i, "degree"]} ph="Degree" /></strong>{(e.school || !readOnly) && <>, <Ed v={e.school} p={["education", i, "school"]} ph="University" /></>}{e.location && <>, <Ed v={e.location} p={["education", i, "location"]} /></>}</span><Ed v={e.period} p={["education", i, "period"]} ph="Years" /></p>
+        <p className={hide(!e.details)}><Ed multi v={e.details} p={["education", i, "details"]} ph="Optional: GPA, honors, thesis or courses that matter for the job" /></p>
+        {control("Remove education", () => remove("education", i), `Remove education ${i + 1}`)}
+      </div>)}
+      {control("+ Add education", () => add("education", { school: "", degree: "", period: "", location: "", details: "" }))}
+    </section>,
+    skills: () => <section key="skills" className={hide(!list("skills").length)}>
+      <h2>Technical skills</h2>
+      <p>{words("skills", "skill", "Skill")} {control("+ Add skill", addSkill)}</p>
+      <Proof text={d.proof} />
+    </section>,
+    experience: () => work("experience", "Experience", "experience"),
+    projects: () => <section key="projects" className={hide(!list("projects").length)}>
+      <h2>Projects</h2>
+      {list("projects").map((x, i) => <div key={i} className="cv-entry">
+        <p className="cv-row"><strong><Ed v={x.name} p={["projects", i, "name"]} ph="Project name" /></strong><LinkText k="website" v={x.link} p={["projects", i, "link"]} ph="Add a link, such as GitHub" /></p>
+        <p><Ed multi v={x.description} p={["projects", i, "description"]} ph="What it does, your part, and the tools" /></p>
+        {control("Remove project", () => remove("projects", i), `Remove project ${i + 1}`)}
+      </div>)}
+      {control("+ Add project", () => add("projects", { name: "", description: "", link: "" }))}
+    </section>,
+    activities: () => work("activities", "Activities", "activity"),
+    languages: () => <section key="languages" className={hide(!list("languages").length)}>
+      <h2>Languages</h2>
+      <p>{words("languages", "language", "Language and level")} {control("+ Add language", () => add("languages", ""))}</p>
+    </section>,
+  };
   return (
     <div className="cv-wrap">
       <PageMargins />
-      <article className="cv ats">
+      {!readOnly && <button className="btn sm no-print bullet-preview-toggle" aria-pressed={!showControls} onClick={() => setShowControls((show) => !show)}>{showControls ? "Preview layout" : "Show editing controls"}</button>}
+      <article className="cv ats" data-editing={showControls} aria-label="International CV">
         {photo && <img className="cv-photo" src={photo} alt="" />}
-        <Ed as="h1" v={d.name} p={["name"]} />
-        <p className="cv-role"><Ed v={d.role} p={["role"]} /></p>
+        <Ed as="h1" v={d.name} p={["name"]} ph="Your name" />
+        <p className={d.role ? "cv-role" : "cv-role no-print"}><Ed v={d.role} p={["role"]} ph="The role you want" /></p>
         <p className="contact-line">
-          {FIELDS.filter(([k]) => d[k]).map(([k, ic], i) => (
-            <span key={k} className="cl">{i > 0 && <span className="sep"> | </span>}<Icon n={ic} s={13} /><Ed v={d[k]} p={[k]} /></span>
-          ))}
+          {["email", "phone", "location", "linkedin", "github", "website"].map((k) => <span key={k} className={d[k] ? "cl" : "cl no-print"}>
+            {k === "location" || k === "phone" || k === "email" ? <Ed v={d[k]} p={[k]} ph={FIELDS.find(([key]) => key === k)[3]} /> : <LinkText k={k} v={d[k]} p={[k]} ph={FIELDS.find(([key]) => key === k)[3]} />}
+          </span>)}
         </p>
-        <h2>Summary</h2>
-        <Ed as="p" multi v={d.summary} p={["summary"]} />
-        <h2>Experience</h2>
-        {d.experience.map((x, i) => (
-          <div key={i} className="cv-job">
-            <p className="cv-row"><strong><Ed v={x.title} p={["experience", i, "title"]} />, <Ed v={x.company} p={["experience", i, "company"]} /></strong><Ed v={x.period} p={["experience", i, "period"]} /></p>
-            <ul>{x.bullets.map((b, j) => <li key={j}><Ed multi v={b} p={["experience", i, "bullets", j]} /></li>)}</ul>
-          </div>
-        ))}
-        {d.education?.length > 0 && <><h2>Education</h2>{d.education.map((e, i) => <p key={i} className="cv-row"><span><strong><Ed v={e.degree} p={["education", i, "degree"]} ph="Degree" /></strong>, <Ed v={e.school} p={["education", i, "school"]} ph="School" /></span><Ed v={e.period} p={["education", i, "period"]} ph="Years" /></p>)}</>}
-        <button className="sk-add ats no-print" onClick={() => add("education", { school: "School", degree: "Degree", period: "Years" })}>+ Add education</button>
-        <h2>Skills</h2>
-        <p>
-          {d.skills.map((s, i) => ({ s, i })).filter((x) => x.s).map(({ s, i }, n, arr) => (
-            <span key={i}><Ed v={s} p={["skills", i]} />{n < arr.length - 1 ? ", " : ""}</span>
-          ))}
-          <button className="sk-add ats no-print" onClick={addSkill}>+ Add</button>
-        </p>
-        {d.languages?.length > 0 && <><h2>Languages</h2><p>{d.languages.map((s, i) => <span key={i}><Ed v={s} p={["languages", i]} />{i < d.languages.length - 1 ? ", " : ""}</span>)}</p></>}
-        <button className="sk-add ats no-print" onClick={() => add("languages", "Language")}>+ Add language</button>
-        <h2>Projects</h2>
-        {d.projects.map((p, i) => <p key={i}><strong><Ed v={p.name} p={["projects", i, "name"]} />.</strong> <Ed multi v={p.description} p={["projects", i, "description"]} /></p>)}
+        <h2 className={hide(!d.summary)}>Summary</h2>
+        <Ed as="p" multi v={d.summary} p={["summary"]} cls={d.summary ? "" : "no-print"} ph="Two or three lines: who you are and what you want to do" />
+        {cvOrder({ experience: list("experience"), education: list("education") }).map((key) => parts[key]())}
       </article>
     </div>
   );
@@ -634,6 +681,7 @@ function CVBullet({ d }) {
       <section className={!(d.skills?.length || d.languages?.length || d.interests) ? "no-print" : ""}>
         <h2>Skills &amp; Interests</h2>
         <p className={!d.skills?.length ? "no-print" : ""}><strong>Technical: </strong>{(d.skills || []).map((s, i) => <span key={i}><Ed v={s} p={["skills", i]} ph="Skill" />{i < d.skills.length - 1 ? ", " : ""}<button className="bullet-remove no-print" onClick={() => remove("skills", i)} aria-label={`Remove skill ${i + 1}`}>×</button></span>)} <button className="bullet-control no-print" onClick={addSkill}>+ Add skill</button></p>
+        <Proof text={d.proof} />
         <p className={!d.languages?.length ? "no-print" : ""}><strong>Language: </strong>{(d.languages || []).map((s, i) => <span key={i}><Ed v={s} p={["languages", i]} ph="Language and proficiency" />{i < d.languages.length - 1 ? ", " : ""}<button className="bullet-remove no-print" onClick={() => remove("languages", i)} aria-label={`Remove language ${i + 1}`}>×</button></span>)} <button className="bullet-control no-print" onClick={() => add("languages", "")}>+ Add language</button></p>
         <p className={!d.interests ? "no-print" : ""}><strong>Interests: </strong><Ed multi v={d.interests} p={["interests"]} ph="Optional interests you want to share" />{d.interests && <button className="bullet-control no-print" onClick={() => set(["interests"], "")}>Clear interests</button>}</p>
       </section>
@@ -741,6 +789,7 @@ function CVModern({ d, photo }) {
             {d.skills.map((s, i) => <Skill key={i} s={s} i={i} />)}
             <button className="sk-add no-print" onClick={addSkill}>+ Add skill</button>
           </div>
+          <Proof text={d.proof} />
           <h3 className={d.languages?.length ? "" : "no-print"}>Languages</h3>
           <div className="mx-skills">
             {(d.languages || []).map((s, i) => <Skill key={i} s={s} i={i} k="languages" />)}

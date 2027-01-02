@@ -81,7 +81,7 @@ try {
 
   stage = "a change stays, also after a reload";
   await ready.getByRole("button", { name: "OK" }).click();
-  await page.getByRole("tab", { name: "ATS-safe" }).click();
+  await page.getByRole("tab", { name: "International" }).click();
   const summary = page.locator(".cv.ats h2:has-text('Summary') + p");
   await summary.fill("My own new words."); await summary.blur();
   await expect.poll(async () => (await site(rana)).data.summary).toBe("My own new words.");

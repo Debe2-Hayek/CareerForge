@@ -247,7 +247,7 @@ export async function verifySuppliedBuilderLive(context) {
     // can sit on top of a chip near the edge, which makes hovering unreliable.
     await languages.getByRole("button", { name: "Remove French draft", exact: true }).press("Enter");
     await expect(languages.locator(".mx-skill")).toHaveCount(1);
-    await builder.getByRole("tab", { name: "ATS-safe", exact: true }).click();
+    await builder.getByRole("tab", { name: "International", exact: true }).click();
     await expect(builder.locator(".cv.ats h1")).toHaveText("Local Draft Person");
     for (const text of ["Local Test University", "Local Degree Draft", "Arabic - working proficiency", "local-draft@careerforge.invalid"]) {
       await expect(builder.locator(".cv.ats")).toContainText(text);

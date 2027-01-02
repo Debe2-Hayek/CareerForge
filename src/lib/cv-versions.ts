@@ -54,7 +54,7 @@ function words(word: string, before: readonly string[], after: readonly string[]
     ...(!added.length && !removed.length && !same(a, b) ? [`Reordered ${word}`] : [])];
 }
 
-const STYLE = { bullet: "Professional bullet", modern: "Modern", ats: "ATS-safe" } as const;
+const STYLE = { bullet: "Professional bullet", modern: "Modern", ats: "International" } as const;
 
 /** What changed from one CV to a later one, most important first. */
 export function cvChanges(before: CvContent, after: CvContent): string[] {

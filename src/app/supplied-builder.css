@@ -112,7 +112,7 @@
 }
 
 /* Professional bullet CV, adapted from the owner's 2025 Word template. */
-.pb .bullet-preview-toggle { display: block; margin: 0 auto 16px; }.pb .cv.bullet[data-editing="false"] .no-print, .pb .cv.bullet[data-editing="false"] .ed:empty { display: none; }.pb .cv.bullet { max-width: 816px; min-height: 1056px; padding: 48px 40px; font: 11pt/1.25 Calibri, Arial, sans-serif; color: #111; border-radius: 0; overflow-wrap: anywhere; }
+.pb .bullet-preview-toggle { display: block; margin: 0 auto 16px; }.pb .cv:is(.bullet, .ats)[data-editing="false"] .no-print, .pb .cv:is(.bullet, .ats)[data-editing="false"] .ed:empty { display: none; }.pb .cv.bullet { max-width: 816px; min-height: 1056px; padding: 48px 40px; font: 11pt/1.25 Calibri, Arial, sans-serif; color: #111; border-radius: 0; overflow-wrap: anywhere; }
 .pb .cv.bullet .bullet-header { text-align: center; margin-bottom: 20px; }
 .pb .cv.bullet h1 { font: 700 18pt/1.2 Calibri, Arial, sans-serif; letter-spacing: 0; margin: 0 0 10px; }
 .pb .cv.bullet .bullet-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 0; font-size: 10pt; }
@@ -128,10 +128,10 @@
 .pb .cv.bullet .ed { border-radius: 2px; }
 .pb .cv.bullet .ed:hover, .pb .cv.bullet .ed:focus { background: #edf1f6; color: #111; }
 .pb .cv.bullet .ed:empty::before { color: #626262; }
-.pb .cv.bullet .bullet-control, .pb .cv.bullet .bullet-remove { background: #f1f3f5; border: 1px solid #c3c8cf; border-radius: 4px; color: #344256; padding: 5px 8px; min-height: 32px; font: 12px/1.4 Arial, sans-serif; margin: 3px 4px 3px 0; }
-.pb .cv.bullet .bullet-remove { min-width: 32px; margin-left: 5px; }
-.pb .cv.bullet .bullet-control:hover, .pb .cv.bullet .bullet-remove:hover { background: #e1e7ed; }
-.pb .cv.bullet .bullet-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.pb .cv:is(.bullet, .ats) .bullet-control, .pb .cv:is(.bullet, .ats) .bullet-remove { background: #f1f3f5; border: 1px solid #c3c8cf; border-radius: 4px; color: #344256; padding: 5px 8px; min-height: 32px; font: 12px/1.4 Arial, sans-serif; margin: 3px 4px 3px 0; }
+.pb .cv:is(.bullet, .ats) .bullet-remove { min-width: 32px; margin-left: 5px; }
+.pb .cv:is(.bullet, .ats) .bullet-control:hover, .pb .cv:is(.bullet, .ats) .bullet-remove:hover { background: #e1e7ed; }
+.pb .cv:is(.bullet, .ats) .bullet-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 @media screen and (max-width: 700px) {
   .pb .cv.bullet { min-height: 0; padding: 28px 20px; font-size: 13px; }
   .pb .cv.bullet h1 { font-size: 20px; }
@@ -139,11 +139,30 @@
   .pb .cv.bullet h2 { font-size: 13px; }
   .pb .cv.bullet .bullet-row { flex-wrap: wrap; gap: 2px 12px; }
   .pb .cv.bullet .bullet-row > :last-child { max-width: 100%; text-align: left; }
-  .pb .cv.bullet .bullet-control, .pb .cv.bullet .bullet-remove { min-height: 44px; }
+  .pb .cv:is(.bullet, .ats) .bullet-control, .pb .cv:is(.bullet, .ats) .bullet-remove { min-height: 44px; }
 }
 /* Printing. The sheet is always white, whatever the theme. The page margins of the two text
    styles come with the CV itself (PortfolioBuilder.jsx, PageMargins); the Modern style fills the sheet. */
-.pb .cv.ats ul { list-style: disc outside; }
+/* International: one column in one plain font, dense enough for one page. */
+.pb .cv.ats { max-width: 794px; padding: 48px 54px; font: 14px/1.45 Calibri, Carlito, Arial, sans-serif; color: #111; }
+.pb .cv.ats h1 { font: 700 27px/1.15 Calibri, Carlito, Arial, sans-serif; letter-spacing: 0; }
+.pb .cv.ats .cv-role { margin: 2px 0 4px; font-size: 16px; color: #333; }
+.pb .cv.ats .contact-line { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; font-size: 13.5px; color: #333; }
+.pb .cv.ats .contact-line .cl { display: inline; overflow-wrap: anywhere; } .pb .cv.ats .contact-line .cl::before { content: none; } .pb .cv.ats .contact-line .cl:not(.no-print):has(~ .cl:not(.no-print))::after { content: " | "; color: #767676; white-space: pre; }
+.pb .cv.ats h2 { margin: 15px 0 6px; padding: 0 0 2px; border: 0; border-bottom: 1px solid #b9b9b9; font: 700 14.5px/1.3 Calibri, Carlito, Arial, sans-serif; letter-spacing: 0; color: #111; break-after: avoid; }
+.pb .cv.ats p { margin: 0 0 3px; } .pb .cv.ats .cv-entry { margin-bottom: 8px; }
+.pb .cv.ats .cv-row { align-items: baseline; } .pb .cv.ats .cv-row > :last-child:not(:first-child) { flex: none; max-width: 50%; text-align: right; overflow-wrap: anywhere; color: #333; }
+.pb .cv.ats ul { list-style: disc outside; margin: 2px 0 2px; padding-left: 20px; } .pb .cv.ats li { margin: 0 0 2px; }
+.pb .cv.ats .cv-link { color: inherit; text-decoration: none; } .pb .cv.ats .cv-proof { font-size: 13px; color: #333; overflow-wrap: anywhere; }
+.pb .cv.ats .ed { border-radius: 2px; } .pb .cv.ats[data-editing="true"] .ed:is(:hover, :focus) { background: #edf1f6; color: #111; } .pb .cv.ats .ed:empty::before { color: #626262; opacity: 1; }
+.pb .cv.ats .cv-photo { width: 92px; height: 112px; border-radius: 4px; }
+.pb .cv.ats[data-editing="true"] .print-only { display: none; }
+@media (max-width: 620px) { .pb .cv.ats { padding: 26px 20px; } .pb .cv.ats .cv-row { flex-direction: row; flex-wrap: wrap; gap: 0 12px; } .pb .cv.ats .cv-row > :last-child:not(:first-child) { max-width: 100%; text-align: left; } }
+@media print {
+  .pb .cv.ats { font-size: 10.5pt; } .pb .cv.ats[data-editing="true"] .print-only { display: inline; }
+  .pb .cv.ats .cv-entry { break-inside: avoid; } .pb .cv.ats .ed { background: transparent; outline: 0; } .pb .cv.ats .cv-row { flex-direction: row; flex-wrap: nowrap; }
+  .pb .cv.ats .cv-row > :last-child:not(:first-child) { max-width: 50%; text-align: right; }
+}
 @media print {
   :root:has(.pb .cv, .cv-page), body:has(.pb .cv, .cv-page) { min-height: 0 !important; background: #fff !important; color-scheme: light; }
   body:has(.pb .cv) :is(.app-shell, .app-main, .app-content, main) { min-height: 0 !important; background: #fff !important; }
@@ -158,7 +177,7 @@
   .pb .cprint { list-style: none !important; padding: 0 !important; }
   .pb .cv.bullet { position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; font-size: 11pt; }
   .pb .cv.bullet .bullet-entry { break-inside: avoid; }
-  .pb .cv.bullet .bullet-control, .pb .cv.bullet .bullet-remove { display: none !important; }
+  .pb .cv:is(.bullet, .ats) .bullet-control, .pb .cv:is(.bullet, .ats) .bullet-remove { display: none !important; }
   .pb .cv.bullet .ed { background: transparent; outline: 0; }
 }
 
@@ -271,3 +290,8 @@
 .docbar { border-bottom-color: transparent; } .docbar-icon { background: var(--plane); box-shadow: none; } .docbar-button { border-color: transparent; background: light-dark(#e9e9e7, #262a24); } .docbar-publish { background: var(--workspace-accent); box-shadow: none; }
 .builder-publish { border-color: transparent; border-radius: 24px; background: var(--plane); } .builder-publish p, .builder-publish label { font-size: 14px; }
 .document-workspace .supplied-builder-page .pb .toolbar label { margin: 0; }
+
+/* Joined letters (fi, fl) get lost when some company software reads the PDF, so a CV never uses them. */
+.pb .cv, .pb .cv * { font-variant-ligatures: none; }
+/* A page printed while it still fades in must not come out pale. */
+@media print { body:has(.pb .cv) * { animation: none !important; transition: none !important; } }

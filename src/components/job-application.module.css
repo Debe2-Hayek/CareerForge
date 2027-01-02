@@ -49,3 +49,8 @@
 .edit { float: inline-end; margin: 0 0 12px 12px; text-decoration: none; }
 .page :global(.role-description[data-own]), .fold :global(.role-description[data-own]) { white-space: pre-line; overflow-wrap: anywhere; }
 .todo li { overflow-wrap: anywhere; }
+
+.learn { display: grid; gap: 12px; } .learn h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.learn ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.learn a { display: grid; gap: 2px; padding: 14px 18px; border-radius: 18px; background: var(--inset); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; } .learn a:hover span { text-decoration: underline; text-underline-offset: 3px; } .learn small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.learn a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

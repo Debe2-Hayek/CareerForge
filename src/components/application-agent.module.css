@@ -183,3 +183,21 @@
 }
 .column > .look { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 @media (max-width: 560px) { .tabs button { padding: 0 12px; } }
+
+/* The result, kept calm: what matters is open, the rest is one press away. */
+.gaps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; }
+.gap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 36px; padding: 4px 14px; border-radius: 18px; background: var(--inset); color: var(--ink); overflow-wrap: anywhere; }
+.gap a { color: inherit; font-weight: 600; }
+.safe { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; } .safe svg { flex: none; width: 18px; height: 18px; color: var(--green); }
+.skills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.skills :is(button, span) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--muted); font-size: 14px; font-weight: 500; } .skills svg { width: 16px; height: 16px; }
+.skills button { cursor: pointer; } .skills button:hover { color: var(--ink); background: var(--inset); } .skills button[aria-pressed="true"] { border-color: var(--green); color: var(--ink); } .skills small { color: var(--muted); font-size: 13px; }
+.skills button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.column .tick { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 12px 14px; border-radius: 14px; background: var(--inset); cursor: pointer; }
+.column .tick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green); } .tick span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .tick small { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.column > .more { width: 100%; border-radius: 18px; background: var(--inset); }
+.more > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 18px; border-radius: 18px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; } .more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; } .more[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.more > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.more > :not(summary) { margin: 0 18px 16px; } .more > label { display: grid; } .more > p { color: var(--muted); font-size: 13px; line-height: 1.6; } .more > .changes { width: auto; } .more .changes > li { background: var(--plane); }
+@media print { .gaps, .safe { display: none !important; } }

@@ -14,6 +14,7 @@ import { SendPanel } from "./application-send";
 import { Made, useApplicationWriter, Writing } from "./application-writer";
 import { JobAbout } from "./job-view";
 import { Choice } from "./ui/select";
+import { HowApplied } from "./how-applied";
 import { useAccountTracker } from "./use-account-tracker";
 import writer from "./application-agent.module.css";
 import styles from "./job-application.module.css";
@@ -37,7 +38,7 @@ function Next({ title, text, children, actions, after }: { title: string; text: 
 }
 
 /** One job from the first draft to the answer. The page always says what comes next and gives the button for it. */
-export function JobApplication({ name, look, hasCv, job, listing, owned, checks, entry: saved, dates, run: savedRun, submission: savedSubmission, history, rules, form, employerOnly, available }: JobPageData & { available: boolean }) {
+export function JobApplication({ name, look, hasCv, job, listing, owned, checks, entry: saved, dates, channel, run: savedRun, submission: savedSubmission, history, rules, form, employerOnly, available }: JobPageData & { available: boolean }) {
   const router = useRouter();
   const tracker = useAccountTracker({ jobs: [], applications: saved ? [saved] : [] });
   const entry = tracker.data?.applications.find(item => item.jobId === job.id) ?? null;
@@ -134,6 +135,7 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
 
     <div ref={main} tabIndex={-1} className={styles.main}>
       {next()}
+      {!before && !job.demo && <HowApplied jobId={job.id} title={job.title} channel={channel} />}
       {error && <p className="form-error" role="alert">{error}</p>}
       {send}
       {!live && before && result(false)}

@@ -24,7 +24,7 @@ export default async function Page() {
   return <AppShell pageTitle="Applications" privateAccount displayName={data.name}>
     <div className="account-content">
       <ApplicationsHeading view="results" text="Who replies to you, and what would help most. Counted from your own jobs." />
-      <ApplicationInsights {...data} />
+      <ApplicationInsights name={data.name} today={data.today} real={data.real} practice={data.practice} />
     </div>
   </AppShell>;
 }

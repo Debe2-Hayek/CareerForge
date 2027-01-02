@@ -140,6 +140,7 @@ export const helpPages: Record<string, HelpPage> = {
     part("tracker-job", "A job", "Press the title to open the job: its CV, letter and next step are there.", "main .tracker-row .job-title", "once you saved a job"),
     part("tracker-status", "Status", "Change it to Applied, Interview, Offer or Said no when something happens.", "main [aria-label^=\"Status for\"]", "once you saved a job"),
     part("tracker-insights", "My results", "Shows how many employers reply, and what would help most."),
+    part("tracker-week", "This week", "What you sent and heard since Monday, and one thing your results teach.", "[aria-label=\"This week\"]", "once you applied for a job"),
     part("agent-rules", "Your rules and history", "How many practice applications a day, companies to leave out, and everything that was sent or changed.")
   ]),
   "/applications/add": page("Add a job", "Keep a job you found somewhere else. CareerForge reads the text or screenshot and fills in the form, so you only check it.", "Copy the whole text of the job and paste it in the box.", "Add the link on the first line, and the job page remembers where to apply.", [
@@ -150,6 +151,7 @@ export const helpPages: Record<string, HelpPage> = {
   "/applications/:id": page("One job", "Takes you from the first draft to the answer: write, apply, wait, answer. It fits your whole CV to the job and writes the letter, using only facts from your profile and CV. You approve everything.", "Do what the big box says. It always shows the next step.", "CareerForge sends only to practice employers. For a real job, download the CV, copy the letter and apply on the job page.", [
     part("agent-next", "The next step", "The one thing to do now, with its button.", "[aria-labelledby=\"job-next\"]", "unless a text is waiting for you to read it"),
     part("agent-path", "Write, Apply, Wait, Answer", "Shows how far this application has come.", "main ol[aria-label^=\"Where this\"]"),
+    part("agent-how", "How did you apply?", "One press after you applied. My results then compares the ways.", "main [aria-label^=\"How did you apply\"]", "after you press \"I applied\", until you answer"),
     part("agent-about", "About this job", "What the posting says and the skills it asks for.")
   ]),
   "/applications/results": page("My results", "Who replies, where your applications stop and what to do next, counted from your own jobs.", "Mark the jobs you applied for as Applied in My jobs.", "With only a few applications the numbers say little. Give it time.", [

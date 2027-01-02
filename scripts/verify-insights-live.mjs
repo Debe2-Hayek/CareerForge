@@ -105,8 +105,8 @@ try {
   await expect(page.locator("pre", { hasText: remote[5].title }).or(page.locator("pre", { hasText: local[5].title })).first()).toBeVisible();
   await page.getByRole("button", { name: "Show all 14" }).click();
   // Another real job may contain the same words ("Senior Product Engineer"), so the whole name must match.
-  const row = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: `Correct days for ${local[0].title}`, exact: true }).or(page.getByRole("button", { name: `Close for ${local[0].title}`, exact: true })) }).first();
-  await row.getByRole("button", { name: /^Correct days/ }).click();
+  const row = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: `Correct for ${local[0].title}`, exact: true }).or(page.getByRole("button", { name: `Close for ${local[0].title}`, exact: true })) }).first();
+  await row.getByRole("button", { name: /^Correct for/ }).click();
   await row.getByLabel("Applied").fill(ago(10).slice(0, 10));
   await row.getByLabel("Said no").fill(ago(12).slice(0, 10));
   await row.getByRole("button", { name: "Save days" }).click();
@@ -121,6 +121,61 @@ try {
   await page.getByRole("button", { name: /^Leave out/ }).click();
   await expect(page.getByRole("heading", { name: "10 of 12 employers replied." })).toBeVisible({ timeout: 15000 });
 
+  stage = "how I applied: asked here, answered with one press, compared";
+  const ask = page.getByRole("region", { name: "How did you apply?" });
+  await expect(ask).toContainText("13 jobs to go");
+  const question = ask.getByRole("group").first(), asked = await question.getAttribute("aria-label");
+  await question.getByRole("button", { name: "My university" }).click();
+  await expect(ask).toContainText("12 jobs to go", { timeout: 15000 });
+  assert.equal((await db.query("select channel from public.application_channels where user_id = $1", [user.id])).rows[0].channel, "university", asked);
+  const say = (jobs, channel) => db.query("insert into public.application_channels (user_id, job_id, channel) select $1, unnest($2::text[]), $3 on conflict (user_id, job_id) do update set channel = excluded.channel", [user.id, jobs.map(item => item.id), channel]);
+  await say(remote.slice(0, 5), "person"); await say([...remote.slice(5, 7), ...local.slice(0, 6)], "board");
+  await page.reload();
+  await expect(ask).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Follow up with 2 employers" })).toBeVisible();
+  await details();
+  await expect(page.getByRole("heading", { name: "Keep going through people" })).toBeVisible();
+  const card = page.locator("div", { has: page.getByRole("heading", { level: 3, name: "How you applied" }) }).last();
+  await expect(card).toContainText("Through someone"); await expect(card).toContainText("5 of 5"); await expect(card).toContainText("0 of 7"); await expect(card).toContainText("A clear difference");
+  await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${shots}/how-compared.png` });
+
+  stage = "this week, above my jobs";
+  await track(remote[7].id, [["Applied", 0]]);
+  await page.goto("/applications");
+  const week = page.getByRole("region", { name: "This week" });
+  await expect(week).toContainText("You sent ");
+  await week.getByText("Keep going through people").click();
+  await expect(week).toContainText("5 of 5 led to an interview");
+  for (const theme of ["dark", "light"]) for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scrolling");
+    await page.screenshot({ path: `${shots}/week-${theme}-${width}.png` });
+  }
+
+  stage = "the page of one job asks once";
+  await page.goto(`/applications/${encodeURIComponent(remote[7].id)}`);
+  await expect(page.getByRole("heading", { name: "How did you apply?" })).toBeVisible();
+  for (const theme of ["dark", "light"]) for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scrolling");
+    if (width === 1280) { await page.evaluate(axe); assert.deepEqual(await page.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa"] }).then(result => result.violations.map(item => `${item.id} ${item.nodes[0].target}`))), []); }
+    await page.getByRole("heading", { name: "How did you apply?" }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${shots}/ask-${theme}-${width}.png`, fullPage: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Email or WhatsApp" }).click();
+  await expect(page.getByText("How you applied: Email or WhatsApp")).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: /^Change how you applied/ }).click();
+  await page.getByRole("button", { name: "A recruiter" }).click();
+  await expect(page.getByText("How you applied: A recruiter")).toBeVisible({ timeout: 15000 });
+  await page.reload();
+  await expect(page.getByText("How you applied: A recruiter")).toBeVisible();
+  await page.goto("/applications/results");
+
   stage = "practice stays separate, and the tracker links here";
   await page.getByRole("button", { name: /^Practice/ }).click();
   await expect(page.getByText("never mixed with your real results")).toBeVisible();
@@ -129,7 +184,7 @@ try {
   await page.getByRole("link", { name: "My results" }).click();
   await expect(page).toHaveURL(/\/applications\/results$/);
   assert.deepEqual(errors, []);
-  console.log("PASS: Application insights: empty page, counts, chance test, follow-up, corrected days, leaving out, practice apart, contrast, 390/1280 in both themes");
+  console.log("PASS: Application insights: empty page, counts, chance test, follow-up, corrected days, leaving out, how you applied, this week, practice apart, contrast, 390/1280 in both themes");
 } catch (error) {
   console.error(`FAIL during: ${stage}\n${error.stack}`);
   process.exitCode = 1;

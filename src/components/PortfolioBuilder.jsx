@@ -119,10 +119,10 @@ function themeVars(theme, custom, mode) {
 
 // CareerForge additions (all optional; without them the builder behaves as supplied):
 // initialState restores a saved draft; onStateChange reports edits so they can be saved.
-export default function PortfolioBuilder({ initialState, onStateChange, notesCollapsed = false } = {}) {
+export default function PortfolioBuilder({ initialState, onStateChange, notesCollapsed = false, initialView = "portfolio" } = {}) {
   const [input, setInput] = useState(() => initialState?.notes ?? SAMPLE);
   const [data, setData] = useState(() => initialState?.data ?? ({ ...mockStructure(SAMPLE), ...DEMO_CONTACT }));
-  const [view, setView] = useState("portfolio");
+  const [view, setView] = useState(initialView);
   const [theme, setTheme] = useState(() => initialState?.theme ?? "indigo");
   const [custom, setCustom] = useState(() => initialState?.custom ?? null);
   const [busy, setBusy] = useState(false);

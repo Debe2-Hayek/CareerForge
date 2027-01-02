@@ -107,7 +107,7 @@ export const helpPages: Record<string, HelpPage> = {
     part("workshops-search", "Search workshops", "Type a subject, or use Filters for the level and dates.", "main input[type=\"search\"]"),
     part("workshops-submit", "Submit workshop", "Add a workshop you know about.")
   ]),
-  "/documents": page("CV & Portfolio", "Write rough notes and AI turns them into a CV and a portfolio. You can edit every word.", "Replace the example notes with your own.", "Read it before you share it, because AI can make mistakes.", [
+  "/documents": page("CV & Portfolio", "Your CV and portfolio, made from My profile or from rough notes. You can edit every word.", "Press \"Make my CV\" to use what My profile says, or write notes.", "Read it before you share it, because AI can make mistakes.", [
     part("documents-notes", "Your notes", "Write about yourself in your own words. The AI uses only facts from here.", "[data-guide=\"notes\"]"),
     part("documents-generate", "Generate with AI", "Turns your notes into a CV and a portfolio."),
     part("documents-colour", "Colours", "The coloured dots change the colour of your portfolio and of the Modern CV. The last one lets you choose your own.", "[aria-label=\"Accent color\"]"),

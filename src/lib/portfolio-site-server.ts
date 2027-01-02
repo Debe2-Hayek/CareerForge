@@ -2,8 +2,11 @@ import "server-only";
 import { createClient } from "./supabase/server";
 import { publishedStateSchema, siteStatusSchema, type PublishedState, type SiteStatus } from "./portfolio-site";
 import type { PortfolioSiteAccess } from "./portfolio-site-handlers";
+import { ownCv } from "./application-agent/cv-source";
+import type { ProfileCv } from "./cv-from-profile";
+import { readProfileCv } from "./cv-from-profile-server";
 
-export async function authorizePortfolioSite(): Promise<PortfolioSiteAccess | null> {
+export async function authorizePortfolioSite(): Promise<(PortfolioSiteAccess & { fromProfile: () => Promise<ProfileCv> }) | null> {
   const client = await createClient();
   const { data: { user }, error } = await client.auth.getUser();
   if (error) {
@@ -18,6 +21,7 @@ export async function authorizePortfolioSite(): Promise<PortfolioSiteAccess | nu
   }
   return {
     userId: user.id,
+    fromProfile: () => readProfileCv(client, user),
     read: () => rpc("get_portfolio_site"),
     save: (state, revision) => rpc("save_portfolio_site", { p_draft: state, p_revision: revision }),
     publish: (slug, revision) => rpc("publish_portfolio_site", { p_slug: slug, p_revision: revision }),
@@ -30,13 +34,14 @@ export async function authorizePortfolioSite(): Promise<PortfolioSiteAccess | nu
  * a session check that cannot run throws; a draft that cannot be read gives site: null (the builder
  * then works as a local sandbox, as before).
  */
-export async function openOwnPortfolioSite(): Promise<{ signedIn: false } | { signedIn: true; site: SiteStatus | null }> {
+export async function openOwnPortfolioSite(): Promise<{ signedIn: false } | { signedIn: true; site: SiteStatus | null; /** Only for a student without a CV of their own. */ fromProfile: ProfileCv | null }> {
   const access = await authorizePortfolioSite();
   if (!access) return { signedIn: false };
   try {
     const parsed = siteStatusSchema.safeParse(await access.read());
-    return { signedIn: true, site: parsed.success ? parsed.data : null };
-  } catch { return { signedIn: true, site: null }; }
+    const site = parsed.success ? parsed.data : null;
+    return { signedIn: true, site, fromProfile: site && !ownCv(site.draft) ? await access.fromProfile().catch(() => null) : null };
+  } catch { return { signedIn: true, site: null, fromProfile: null }; }
 }
 
 /** A published site by address. Invalid or unpublished content is treated as not found. */

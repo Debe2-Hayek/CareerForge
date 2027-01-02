@@ -25,12 +25,17 @@ function ProofRow({ proof }: { proof: { confirmed: number; pending: number; tota
   return <Row icon="shield" title={title} text={text} percent={total ? Math.round(confirmed / total * 100) : undefined} href="/account/verification" action={all ? "See my proof" : "Verify my profile"} />;
 }
 
+/** The same rule as on the CV page: a name, and something to put under it. */
+export const enoughForCv = (profile: AccountProfile, counts: StrengthCounts) => !!profile.name.trim() && (counts.education + counts.experience > 0 || !!profile.education.trim() || !!profile.project.trim() || profile.skills.length >= 3);
+
 /** Where the profile leads: the CV and portfolio. `documents` is null when their state could not be read. */
-function CvRow({ documents, main }: { documents: DocumentsStatus; main: boolean }) {
-  const [title, text, action] = !documents?.hasDraft ? ["Make your CV and portfolio", "AI writes them from your notes. You can edit every word, then download or publish.", "Create my CV"]
+function CvRow({ documents, main, ready }: { documents: DocumentsStatus; main: boolean; ready: boolean }) {
+  const [title, text, action] = documents && !documents.hasDraft ? ready ? ["Your profile is enough for a CV", "One press makes it from this page. Then you choose a style and change any word.", "Make my CV"]
+      : ["Your CV comes from this page", "Write about yourself here once. Then one press makes your CV.", "See an example"]
+    : !documents ? ["CV and portfolio", "Made from your profile. You can edit every word, then download or publish.", "Open my CV"]
     : !documents.isPublic ? ["Your CV draft is saved", "Finish it, then download it or publish it at your own link.", "Continue my CV"]
     : ["Your portfolio is live", documents.hasUnpublishedChanges ? "You have edits that are not on the live site yet." : "Keep your CV and portfolio up to date.", "Edit my CV"];
-  return <Row icon="cv" title={title} text={text} href="/documents" action={action} main={main} />;
+  return <Row icon="cv" title={title} text={text} href={documents && !documents.hasDraft && ready ? "/documents?from=profile" : "/documents"} action={action} main={main} />;
 }
 
 /** The profile's headline card: who you are, how strong the profile is, and the one next step. */
@@ -63,7 +68,7 @@ export function ProfileOverview({ profile, counts, proof, documents }: { profile
     </div>
 
     <ProofRow proof={proof} />
-    <CvRow documents={documents} main={!next} />
+    <CvRow documents={documents} main={!next} ready={enoughForCv(profile, counts)} />
 
     <ol className="overview-steps" aria-label={`Profile steps: ${done} of ${steps.length} done`}>
       {steps.map(step => <li key={step.id} data-done={step.done || undefined}>

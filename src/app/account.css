@@ -74,7 +74,7 @@
 .profile-aside > .panel { padding: 24px; } .profile-aside h2 { font-size: 19px; }
 .profile-aside .panel > p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; } .profile-aside .panel > .button { width: 100%; margin-top: 18px; }
 .profile-live { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; } .profile-live strong, .profile-live small { display: block; overflow-wrap: anywhere; } .profile-live small { margin-top: 2px; color: var(--muted); font-size: 14px; } .profile-live svg { flex: none; width: 18px; height: 18px; }
-.profile-save-state .text-button { min-height: 44px; margin-left: 6px; } .profile-save-state svg { width: 16px; height: 16px; }
+.profile-save-actions .text-button { min-height: 44px; } .profile-save-actions .text-button svg { width: 16px; height: 16px; }
 .trust-meter { height: 8px; margin: 14px 0 12px; border-radius: 99px; background: var(--inset); overflow: hidden; } .trust-meter span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .6s; }
 .profile-aside > .profile-links { display: grid; padding: 12px; }
 .profile-aside .profile-links > .profile-signin { margin: 6px 12px 10px; color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; } .profile-signin strong { color: var(--ink); font-weight: 500; }

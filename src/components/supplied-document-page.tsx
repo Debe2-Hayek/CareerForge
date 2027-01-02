@@ -14,7 +14,7 @@ async function publicOrigin() {
   return host && /^[a-z0-9.:-]+$/i.test(host) ? `http://${host}` : siteOrigin;
 }
 
-export async function SuppliedDocumentPage() {
+export async function SuppliedDocumentPage({ make = false }: { /** The student pressed "Make my CV" in My profile. */ make?: boolean }) {
   if (!(await cookies()).getAll().some(cookie => cookie.name.startsWith("sb-"))) redirect("/login");
   // One session check (it used to be two in a row), then the draft and the site address together.
   const name = displayName();
@@ -30,6 +30,6 @@ export async function SuppliedDocumentPage() {
   const site = opened.site;
   const origin = await publicOrigin();
   return <AppShell pageTitle="CV & Portfolio" privateAccount displayName={await name} contentClassName="document-workspace">
-    <SuppliedDocumentBuilder initial={site} origin={origin} />
+    <SuppliedDocumentBuilder initial={site} origin={origin} fromProfile={opened.fromProfile} make={make} />
   </AppShell>;
 }

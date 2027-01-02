@@ -2,6 +2,7 @@ import Link from "next/link";
 import { readTaxonomy } from "@/lib/taxonomy/server";
 import { redirect } from "next/navigation";
 import { AccountProfileEditor, type DocumentsStatus, type ProfileTrust } from "@/components/account-profile";
+import { ownCv } from "@/lib/application-agent/cv-source";
 import { siteStatusSchema, type BuilderState } from "@/lib/portfolio-site";
 import { createClient } from "@/lib/supabase/server";
 import { profileFromRow } from "@/lib/account/schemas";
@@ -35,8 +36,8 @@ export default async function AccountPage() {
           if (siteError) return null;
           const site = siteStatusSchema.safeParse(data);
           if (!site.success) return null;
-          cv = site.data.draft?.data ?? null;
-          return { hasDraft: site.data.draft !== null, isPublic: site.data.isPublic, slug: site.data.slug, hasUnpublishedChanges: site.data.hasUnpublishedChanges };
+          cv = ownCv(site.data.draft);
+          return { hasDraft: cv !== null, isPublic: site.data.isPublic, slug: site.data.slug, hasUnpublishedChanges: site.data.hasUnpublishedChanges };
         }, () => null);
         try {
           const items = await readClaimsOverview(client, user.id, profile.skills);

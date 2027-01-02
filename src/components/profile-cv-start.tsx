@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from "react";
 import { autofillResponseSchema, type ProfileAutofill } from "@/lib/ai/profile-autofill";
 import type { AccountProfile } from "@/lib/account/schemas";
 import { AppIcon, InlineIcon, Tick, type IconName } from "./app-icons";
@@ -28,7 +28,7 @@ function fileProblem(file: File) {
 const sizeOf = (bytes: number) => bytes < 100 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 /** Three ways to fill in the profile, one at a time. The button always answers: it starts, or says what is missing. */
-export function ProfileCVStart({ disabled = false, profile, dirty = false, onSaved }: { disabled?: boolean; profile: AccountProfile; dirty?: boolean; onSaved: (profile: AccountProfile) => void }) {
+export function ProfileCVStart({ disabled = false, profile, dirty = false, after, onSaved }: { /** Where to go once the details are saved. */ after?: ReactNode; disabled?: boolean; profile: AccountProfile; dirty?: boolean; onSaved: (profile: AccountProfile) => void }) {
   const input = useRef<HTMLInputElement>(null), text = useRef<HTMLTextAreaElement>(null), agree = useRef<HTMLInputElement>(null);
   const [way, setWay] = useState<Way>("cv");
   const [file, setFile] = useState<File | null>(null);
@@ -157,7 +157,7 @@ export function ProfileCVStart({ disabled = false, profile, dirty = false, onSav
       </li>
     </ol>
 
-    {way === "notes" && <p className={styles.instead}>Want a CV too? <Link href="/documents">Make one in CV &amp; Portfolio</Link>. You can add it to your profile afterwards.</p>}
-    {reply && <ProfileAutofillReview key={JSON.stringify(reply.result)} result={reply.result} cached={reply.cached} remaining={reply.remaining} profile={profile} dirty={dirty} onSaved={onSaved} onDiscard={() => setReply(null)} />}
+    {way === "notes" && <p className={styles.instead}>Want a CV too? You write this only once: after you save, one press makes your CV from it.</p>}
+    {reply && <ProfileAutofillReview key={JSON.stringify(reply.result)} result={reply.result} cached={reply.cached} remaining={reply.remaining} profile={profile} dirty={dirty} after={after} onSaved={onSaved} onDiscard={() => setReply(null)} />}
   </section>;
 }

@@ -29,7 +29,7 @@
 
 .finish :global(.button) { gap: 9px; min-height: 52px; } .finish :global(.button svg) { width: 18px; height: 18px; }
 .next p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; } .next p:not(:global(.form-error)) { color: var(--muted); }
-.instead { margin: 24px 0 0; color: var(--muted); font-size: 15px; } .instead a { text-decoration: underline; text-underline-offset: 3px; }
+.instead { margin: 24px 0 0; color: var(--muted); font-size: 15px; }
 
 @media (max-width: 860px) {
   .ways, .steps { grid-template-columns: minmax(0, 1fr); } .steps { gap: 26px; } .give { grid-row: auto; } .way { min-height: 68px; }

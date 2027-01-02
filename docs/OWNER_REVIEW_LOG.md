@@ -14,6 +14,14 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Make my CV from My profile
+- **What:** a student writes about themselves once, in My profile. "Make my CV" then opens CV & Portfolio with their own name, studies, jobs, project and skills in place. They choose a style, change any word and download it. No AI is needed.
+- **Before:** the two pages did not know each other. A student with no CV described themselves in My profile and then again in the notes of the CV page, next to an example person.
+- **Nobody gets lost:** with an empty profile, the CV page says where to start. After the CV is made, it says what would make it stronger, each with a link. A date that was not given is left out, never printed as "not provided".
+- **Nothing is lost:** a CV that exists is replaced only after a question, and is kept under Versions first. If it cannot be kept, nothing changes. The live site changes only when the student updates it.
+- **How to try it:** My profile, "Make my CV". With a CV already: CV & Portfolio, "...", "Make it again from My profile".
+- **Status:** Ready. No database step.
+
 ## From your CV to My profile, and a clearer start
 - **Your CV fills your profile, when you agree:** once a CV is saved in CV & Portfolio, that page and My profile both ask "Add your CV to My profile?". You see each new detail, tick what you want, and press Save. Nothing is saved before that. "Add this CV to My profile" is also in the "..." menu of the CV page.
 - **Safe:** details the profile already has are not offered again, and your own words are replaced only if you tick it. Email, phone, links and photo stay in the CV. The example person of the builder can never end up in a profile. No AI is used for this.

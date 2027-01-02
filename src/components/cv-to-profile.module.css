@@ -8,3 +8,9 @@
 .note { display: grid; justify-items: start; gap: 12px; } .note h2 { margin: 0; font-size: 22px; } .note p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
 @media (max-width: 760px) { .offer { grid-template-columns: auto minmax(0, 1fr); } .actions { grid-column: 1 / -1; } .actions :global(.button) { flex: 1 1 auto; } .dialog { border-radius: 22px; } }
 .dialog :global(.profile-ai-review) { margin: 0; padding: 0; background: none; } .dialog :global(.profile-ai-actions) { bottom: calc(-1 * var(--pad)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: 14px var(--pad); border: 0; border-radius: 0; background: var(--plane); box-shadow: 0 -1px 0 var(--field-line); }
+.small { width: min(520px, calc(100% - 24px)); } .offer p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* Never on the paper of the CV. */
+@media print { .offer, .dialog { display: none; } }
+/* On the CV page it lines up with the panels under it. */
+:global(.supplied-builder-page) > .offer { margin: 16px 18px 0; border-radius: 28px; }
+@media (max-width: 760px) { :global(.supplied-builder-page) > .offer { margin: 12px 12px 0; } }

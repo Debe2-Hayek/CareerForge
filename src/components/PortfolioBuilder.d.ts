@@ -6,6 +6,8 @@ declare const PortfolioBuilder: ComponentType<{
   initialState?: BuilderState;
   onStateChange?: (state: BuilderState) => void;
   notesCollapsed?: boolean;
+  /** Which side is open first. */
+  initialView?: "portfolio" | "cv";
 }>;
 export default PortfolioBuilder;
 

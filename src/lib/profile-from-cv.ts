@@ -57,7 +57,8 @@ export function fromCv(cv: CvData, known: KnownProfile): ProfileAutofill | null 
     if (!company || !role || known.experience.some(have => alike(have.company, company) && alike(have.role, role))) return [];
     return [{ company, role, description: whole(item.bullets.map(line => real(line, 2000)).filter(Boolean).join("\n"), 2000), ...readPeriod(item.period) }];
   });
-  const first = cv.education.find(item => real(item.school, 160) && real(item.degree, 160));
+  // A one-line summary is not news when the same degree is in the profile already, with its dates.
+  const first = cv.education.find(item => real(item.school, 160) && real(item.degree, 160) && !known.education.some(have => alike(have.institution, item.school) && alike(have.degree, item.degree)));
   const project = cv.projects.find(item => real(item.name, 120) && !EXAMPLE.projects.includes(item.name as never));
   const location = real(cv.location, 120);
   const unique = [...new Map(skills.map(skill => real(skill, 60)).filter(Boolean).map(skill => [skill.toLowerCase(), skill])).values()];

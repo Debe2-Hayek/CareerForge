@@ -7,7 +7,7 @@ import type { BuilderState } from "@/lib/portfolio-site";
 import { CvToProfile } from "./cv-to-profile";
 import { ProfileCVStart } from "./profile-cv-start";
 import { ProfileTabs } from "./page-tabs";
-import { ProfileOverview } from "./profile-overview";
+import { enoughForCv, ProfileOverview } from "./profile-overview";
 import { onSavedChange, useUnsavedProfileGuard } from "./unsaved-profile-guard";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
@@ -60,6 +60,8 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
   // opens, not on every save: folding it mid-save would close the AI review before "Saved" can show.
   const [established] = useState(() => profileStrength(profile, counts).percent >= 50);
   const live = documents?.isPublic ? documents.slug : null;
+  // One press from a filled profile to a CV; until then the CV page shows how it will look.
+  const cvHref = documents && !documents.hasDraft && enoughForCv(profile, counts) ? "/documents?from=profile" : "/documents";
   const needsDocuments = documents !== null && !documents.hasDraft;
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -82,7 +84,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
     } catch { setError("Unable to save. Check your connection and try again. Your form has not been cleared."); }
     finally { setPending(false); }
   }
-  const autofill = <ProfileCVStart disabled={!ready || pending} profile={profile} dirty={dirty} onSaved={saved => { setProfile(saved); setDirty(false); router.refresh(); }} />;
+  const autofill = <ProfileCVStart disabled={!ready || pending} profile={profile} dirty={dirty} after={needsDocuments && <Link href="/documents?from=profile" className="button primary">Make my CV</Link>} onSaved={saved => { setProfile(saved); setDirty(false); router.refresh(); }} />;
 
   return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount>
     <div className="account-content profile-page">
@@ -91,7 +93,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
       </div>
       <ProfileTabs current="/account" proof={trust} />
       {message && <div className="notice" role="status"><span>{message}</span>{needsDocuments
-        ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <AppIcon name="arrow" /></Link>
+        ? <Link className="text-button" href={cvHref}>Next: make your CV &amp; portfolio <AppIcon name="arrow" /></Link>
         : <Link className="text-button" href="/jobs">See updated matches</Link>}</div>}
       {error && <p className="form-error account-error" role="alert">{error}</p>}
 
@@ -128,8 +130,9 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
             </Section>
           </fieldset>
           <div className="form-footer profile-save-bar" data-dirty={dirty || undefined}>
-            <span className="profile-save-state" aria-live="polite">{dirty ? <><i aria-hidden="true" />Unsaved changes</> : <>All changes saved<Link href="/documents" className="text-button">Continue to my CV <AppIcon name="arrow" /></Link></>}</span>
+            <span className="profile-save-state" aria-live="polite">{dirty ? <><i aria-hidden="true" />Unsaved changes</> : "All changes saved"}</span>
             <div className="profile-save-actions">
+              {!dirty && <Link href={cvHref} className="text-button">{needsDocuments ? "Make my CV" : "Continue to my CV"} <AppIcon name="arrow" /></Link>}
               {dirty && <button className="button ghost" type="reset" disabled={pending}>Discard</button>}
               <button className="button primary" type="submit" disabled={!ready || pending || !dirty}>{pending ? "Saving…" : "Save profile"}</button>
             </div>

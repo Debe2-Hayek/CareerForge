@@ -66,10 +66,10 @@ name, and rough lines left alone; each now has a rule or a test. Three jobs and 
 
 On 2 January 2027 with ten invented computer science students and ten live postings:
 
-- **All 100 pairs through the first step (code only):** 19 were stopped because no skill matches and none is close. In a first try it was 53,
+- **All 100 pairs through the first step (code only):** 21 were stopped because no skill matches and none is close. In a first try it was 53,
   because a security student with networking and Linux was told that nothing matched a security job. The fields of work were added for this.
 - **One whole application for each student, written by the real AI:** every job and degree was still there, no skill was invented, and every
-  CV was one page with its parts in the intended order. Each took 9 to 15 seconds.
+  CV was one page with its parts in the intended order. Each took 9 to 17 seconds.
 - **The text of the ten PDFs was read back by a program.** This showed that joined letters got lost ("fixing" became "xing"). CVs no longer use them.
 
 The students are invented, so this shows that the rules work, not how employers answer.

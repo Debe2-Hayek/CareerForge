@@ -2,7 +2,7 @@
 
 import { AppIcon } from "./app-icons";
 import Link from "next/link";
-import { Applications, type ApplicationExtras, type StepDates } from "./applications";
+import { Applications, type ApplicationExtras, type StepDates, type Week } from "./applications";
 import { useAccountTracker } from "./use-account-tracker";
 import type { CatalogJob, TrackerData } from "@/lib/tracker/schemas";
 import { isCurrentListing, regionLabels, relativeDays } from "@/lib/jobs/display";
@@ -18,6 +18,7 @@ import overview from "./overview.module.css";
 import { CareerConstellation } from "./career-constellation";
 import { sky as skyOf, type Sky } from "@/lib/constellation";
 import type { Journey } from "@/lib/journey";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { matchSkills } from "@/lib/demo-workspace";
 
@@ -29,8 +30,9 @@ function postedLabel(job: AnyJob) {
   return [posted && `Posted ${posted}`, refreshed && `checked ${refreshed}`].filter(Boolean).join(" · ");
 }
 
-export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; dates?: StepDates; extras?: ApplicationExtras; search?: JobPage; /** The matches were not ready in time, so these are the newest jobs. */ late?: boolean; seeker?: Seeker } }) {
+export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; dates?: StepDates; extras?: ApplicationExtras; week?: Week; search?: JobPage; /** The matches were not ready in time, so these are the newest jobs. */ late?: boolean; seeker?: Seeker } }) {
   const [seeker, setSeeker] = useState(account?.seeker ?? null);
+  const router = useRouter();
   const remote = useAccountTracker(account?.tracker);
   const catalog = remote.data?.jobs ?? [];
   const tracked = remote.data?.applications ?? [];
@@ -96,7 +98,7 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
         </>}
         {view === "jobs" && (guest ?? account?.search) && <JobSearch initial={(guest ?? account?.search)!} late={account?.late} seeker={account ? seeker : null} onSeeker={setSeeker} savedJobs={tracked.map(entry => entry.job)} card={jobCard} />}
         {view === "applications" && <>
-          <Applications entries={tracked} dates={account?.dates ?? {}} extras={account?.extras ?? null} name={profile.name} busy={busy} pending={remote.pending} onStatus={(id, status) => void remote.mutate(id, status)} onRemove={id => void remote.mutate(id)} />
+          <Applications entries={tracked} dates={account?.dates ?? {}} extras={account?.extras ?? null} week={account?.week ?? null} name={profile.name} busy={busy} pending={remote.pending} onStatus={(id, status) => void remote.mutate(id, status).then(done => { if (done) router.refresh(); })} onRemove={id => void remote.mutate(id)} />
           <p className="muted-note">Only you see this page. Changing a status here never contacts an employer.</p>
         </>}
         {account && view !== "jobs" && (view !== "overview" || account.journey) && <details className="workspace-data-note"><summary>About your data</summary><p>Matches use your saved account profile. Live listings come from public job sites and employers’ own job boards; demo roles are fictional and labeled. Your jobs are the same on every device; CareerForge never submits applications to real employers.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></details>}

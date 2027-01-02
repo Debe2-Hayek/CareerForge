@@ -62,6 +62,8 @@
 /* Too few results to mean anything yet: the bars stay grey. */
 .compare [data-early] .barTrack i { background: light-dark(#b9b9b5, #5b6156); }
 .compare p { margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.compare .parts { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); gap: 8px; } .compare .parts li { color: var(--muted); } .compare .parts strong { color: var(--ink); }
+.unsaid { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .unsaid:focus { outline: none; } .unsaid li { padding: 18px; border-radius: 20px; background: var(--inset); } .unsaid button[aria-pressed] { background: var(--plane); }
 .card > .note { margin-top: 14px; }
 .card > .title + .note { margin: -8px 0 16px; }
 .gaps { margin-top: 24px; }

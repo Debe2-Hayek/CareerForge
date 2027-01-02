@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { dayOf, followUpMessage } from "@/lib/application-insights/model";
+import { dayOf, followUpMessage, type Tip } from "@/lib/application-insights/model";
 import type { AgentHistoryEvent, AgentRules } from "@/lib/application-agent/sending";
 import type { Written } from "@/lib/application-agent/server";
 import { statuses, type ApplicationStatus } from "@/lib/demo-workspace";
@@ -14,6 +14,7 @@ import { AppIcon } from "./app-icons";
 import { HistoryPanel, RulesPanel } from "./application-send";
 import { ApplicationsHeading } from "./applications-heading";
 import { EmptyStart } from "./empty-start";
+import { ThisWeek } from "./this-week";
 import { MotionHeading, MotionList, MotionRow } from "./ui/motion";
 import { Choice } from "./ui/select";
 import styles from "./applications.module.css";
@@ -23,8 +24,11 @@ export type StepDates = Record<string, { revision: string; on: string | null }>;
 /** What belongs to this page besides the jobs themselves. Null when it could not be read. */
 export type ApplicationExtras = { written: Written[]; rules: AgentRules; history: AgentHistoryEvent[] } | null;
 
+/** This week in one sentence, and one thing the results teach. Null before the first application. */
+export type Week = { text: string; lesson: Tip | null } | null;
+
 type Props = {
-  entries: TrackerEntry[]; dates: StepDates; extras: ApplicationExtras; name: string; /** Nothing can be changed right now. */ busy: boolean; /** Jobs whose change is being saved. */ pending: string[];
+  entries: TrackerEntry[]; dates: StepDates; extras: ApplicationExtras; week: Week; name: string; /** Nothing can be changed right now. */ busy: boolean; /** Jobs whose change is being saved. */ pending: string[];
   onStatus: (id: string, status: ApplicationStatus) => void; onRemove: (id: string) => void;
 };
 /** Fewer jobs than this are read at a glance; a filter would only be in the way. */
@@ -40,7 +44,7 @@ async function copyFollowUp(entry: TrackerEntry, on: string | null, name: string
 }
 
 /** My jobs: every job once, under what it needs, with one button. */
-export function Applications({ entries, dates, extras, name, busy, pending, onStatus, onRemove }: Props) {
+export function Applications({ entries, dates, extras, week, name, busy, pending, onStatus, onRemove }: Props) {
   const [stage, setStage] = useState<ApplicationStatus | "All">("All");
   const [finished, setFinished] = useState(false);
   const list = useRef<HTMLElement>(null);
@@ -91,6 +95,7 @@ export function Applications({ entries, dates, extras, name, busy, pending, onSt
 
   return <>
     <ApplicationsHeading view="jobs" text={summary(all.map(item => item.next))} />
+    {week && <ThisWeek {...week} />}
     {filter}
     {/* A removed row takes the focus with it; keep the place in the list. */}
     <section ref={list} tabIndex={-1} className={styles.list} aria-label="My jobs">

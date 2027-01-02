@@ -11,7 +11,8 @@ import { historyAccess } from "@/lib/profile-history-server";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
 import { trackerAccess } from "@/lib/tracker/server";
 import type { CatalogJob, TrackerEntry } from "@/lib/tracker/schemas";
-import { readStepDates } from "@/lib/application-insights/server";
+import type { Channel } from "@/lib/application-insights/channels";
+import { readChannels, readStepDates } from "@/lib/application-insights/server";
 import { matchSkills } from "@/lib/demo-workspace";
 import { readCheckableSkills } from "@/lib/skill-checks";
 import { siteStatusSchema, type BuilderState } from "@/lib/portfolio-site";
@@ -124,6 +125,7 @@ export type JobPageData = {
   job: ApplicationJob; /** The listing with its text; null when it is gone and only the written application is left. */ listing: CatalogJob | null; /** Skills of this job the person has. */ owned: string[];
   /** Skills with a check. */ checks: string[];
   entry: TrackerEntry | null; /** The day the application reached its present status. */ dates: Awaited<ReturnType<typeof readStepDates>>;
+  /** How the student applied, when they said so. */ channel: Channel | null;
   run: AgentRun | null; submission: Submission | null; /** Only this job's history. */ history: AgentHistoryEvent[]; rules: AgentRules; form: FormProfile;
   /** An admin decided that applications for this job's source happen on the employer's page alone. */ employerOnly: boolean;
 };
@@ -131,9 +133,9 @@ export type JobPageData = {
 /** Everything about one job of this person. Null when neither the job nor anything written for it exists. */
 export async function readJobPage(client: SupabaseClient, userId: string, jobId: string): Promise<JobPageData | null> {
   const tracker = trackerAccess(client, userId), agent = agentAccess(client, userId);
-  const [listing, entries, run, form, rules, history, submissions, draft, employerOnly, profile, checks] = await Promise.all([
+  const [listing, entries, run, form, rules, history, submissions, draft, employerOnly, profile, checks, ways] = await Promise.all([
     tracker.job!(jobId), tracker.list(), agent.read(jobId), readFormProfile(client, userId), readRules(client), readHistory(client, jobId), readSubmissions(client, jobId),
-    readDraft(client).catch(() => null), agent.employerPageOnly!(jobId), client.from("profiles").select("self_reported_skills").eq("id", userId).single(), readCheckableSkills(client).catch(() => [])
+    readDraft(client).catch(() => null), agent.employerPageOnly!(jobId), client.from("profiles").select("self_reported_skills").eq("id", userId).single(), readCheckableSkills(client).catch(() => []), readChannels(client, userId, jobId)
   ]);
   if (!listing && !run) return null;
   const entry = entries.find(item => item.jobId === jobId) ?? null, own = ownCv(draft) ? draft : null, skills: string[] = profile.data?.self_reported_skills ?? [];
@@ -142,6 +144,6 @@ export async function readJobPage(client: SupabaseClient, userId: string, jobId:
   const look: CvLook = own ? { theme: own.theme, custom: own.custom, mode: own.mode, photo: own.photo, cvPhoto: own.cvPhoto, cvStyle: own.cvStyle } : { theme: "indigo", custom: null, mode: "light", photo: null, cvPhoto: false, cvStyle: "ats" };
   return {
     name: form.name, look, hasCv: own !== null, job, listing, owned: listing?.skills.filter(skill => matchSkills(skills, [skill]).score) ?? [], checks, entry,
-    dates: entry ? await readStepDates(client, userId, [entry]).catch(() => ({})) : {}, run, submission: submissions[0] ?? null, history, rules, form, employerOnly
+    dates: entry ? await readStepDates(client, userId, [entry]).catch(() => ({})) : {}, channel: ways.get(jobId) ?? null, run, submission: submissions[0] ?? null, history, rules, form, employerOnly
   };
 }

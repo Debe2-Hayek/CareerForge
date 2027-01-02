@@ -66,7 +66,10 @@ export function useAccountTracker(initial: TrackerData | undefined) {
         else problem("The change could not be confirmed. Look at the list again and retry.");
       } else {
         done = true;
-        if (status) toast("Application status saved to your account.");
+        const job = entry?.job ?? data.jobs.find(item => item.id === id);
+        // The job's own page asks this by itself.
+        if (status === "Applied" && job && !job.isFictional && !location.pathname.startsWith("/applications/")) toast("Marked as applied.", { duration: 10000, action: { label: "Say how", onClick: () => router.push(`/applications/${encodeURIComponent(id)}`) } });
+        else if (status) toast("Application status saved to your account.");
         else if (entry) toast("Removed from My jobs.", { duration: 8000, action: { label: "Undo", onClick: () => void restore(entry) } });
         else toast("Saved to My jobs, in Applications.");
       }

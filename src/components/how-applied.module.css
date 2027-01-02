@@ -1,0 +1,25 @@
+/* How did you apply? Six answers to press, then one quiet line. */
+.ask { display: grid; gap: 16px; }
+.card { padding: clamp(20px, 2.6vw, 30px) clamp(22px, 3vw, 36px); border-radius: 28px; background: var(--plane); }
+.ask h2 { font-size: 20px; letter-spacing: -.02em; line-height: 1.25; }
+.ask h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ask h2 + p { margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.ways { display: flex; flex-wrap: wrap; gap: 8px; }
+.ways button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--inset); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s; }
+.ways button:hover { background: light-dark(#dcdcd8, #343a31); }
+.ways button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.ways button:disabled { cursor: progress; opacity: .6; }
+.ways button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.done { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--muted); font-size: 15px; }
+.done strong { color: var(--ink); font-weight: 600; } .done svg { width: 18px; height: 18px; } .done button { min-height: 44px; }
+
+@media (max-width: 760px) { .card { border-radius: 24px; } .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways button { padding: 8px 10px; line-height: 1.25; } }
+@media (prefers-reduced-motion: reduce) { .ways button { transition: none; } }
+
+/* This week: a quiet line above the jobs. The advice opens in place. */
+.week { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0 28px; margin-bottom: 14px; padding: 6px 22px; border-radius: 22px; background: var(--plane); }
+.week p { margin: 0; padding: 11px 0; color: var(--muted); font-size: 15px; line-height: 1.5; } .week strong { margin-right: 8px; color: var(--ink); font-weight: 600; }
+.week summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; } .week summary::-webkit-details-marker { display: none; }
+.week summary svg { width: 16px; height: 16px; transition: rotate .15s; } .week details[open] summary svg { rotate: 180deg; }
+.week summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.week details[open] { flex: 1 0 100%; max-width: 68ch; padding-bottom: 8px; } .week details p { padding: 0 0 4px; } .week a { min-height: 44px; }

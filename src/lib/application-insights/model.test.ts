@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { ApplicationStatus } from "@/lib/demo-workspace";
 import { insightsHandlers, type InsightsAccess } from "./handlers";
-import { applyStatus, buildApplications, chance, eventRowSchema, followUpMessage, likelyRange, stepsBeforeRemoval, summarise, type InsightJob, type StatusEvent, type Step, type TrackedJob } from "./model";
+import { channelKeys, type Channel } from "./channels";
+import { applyStatus, buildApplications, chance, eventRowSchema, followUpMessage, likelyRange, stepsBeforeRemoval, summarise, weekStart, weekText, type InsightJob, type StatusEvent, type Step, type TrackedJob } from "./model";
 
 const today = "2027-02-01";
 const job = (over: Partial<InsightJob> = {}): InsightJob => ({ title: "Backend Developer", company: "Cedar", practice: false, mode: "Remote", region: "lebanon", skills: ["Python", "Docker"], open: true, expiresAt: null, ...over });
@@ -95,7 +96,7 @@ test("history rows from before and after the change are both read; unknown ones 
 
 test("the API needs a signed-in owner, CareerForge's own page and valid days", async () => {
   const calls: unknown[] = [];
-  const access = (over: Partial<InsightsAccess> = {}): InsightsAccess => ({ userId: crypto.randomUUID(), async setDates(...args) { calls.push(args); return true; }, async leaveOut() { return true; }, async putBack() { return true; }, ...over });
+  const access = (over: Partial<InsightsAccess> = {}): InsightsAccess => ({ userId: crypto.randomUUID(), async setDates(...args) { calls.push(args); return true; }, async setChannel(...args) { calls.push(args); return true; }, async leaveOut() { return true; }, async putBack() { return true; }, ...over });
   const request = (method: string, body: unknown, origin = "http://localhost") => new Request("http://localhost/api/v1/application-insights", { method, headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const good = { jobId: "a", dates: [{ id: 1, on: "2027-01-01" }] };
   assert.equal((await insightsHandlers(async () => null).PUT(request("PUT", good))).status, 401);
@@ -105,6 +106,13 @@ test("the API needs a signed-in owner, CareerForge's own page and valid days", a
   assert.equal((await api.PUT(request("PUT", good))).status, 200);
   assert.deepEqual(calls, [["a", good.dates]]);
   assert.equal((await insightsHandlers(async () => access({ setDates: async () => false })).PUT(request("PUT", good))).status, 409);
+  const say = { jobId: "a", channel: "person" };
+  assert.equal((await api.PATCH(request("PATCH", say))).status, 200);
+  assert.equal((await api.PATCH(request("PATCH", { ...say, channel: null }))).status, 200, "an answer can be taken back");
+  assert.deepEqual(calls.slice(1), [["a", "person"], ["a", null]]);
+  assert.equal((await api.PATCH(request("PATCH", say, "https://evil.example"))).status, 403);
+  for (const bad of [{ jobId: "a" }, { ...say, channel: "telepathy" }, { ...say, extra: 1 }]) assert.equal((await api.PATCH(request("PATCH", bad))).status, 400);
+  assert.equal((await insightsHandlers(async () => access({ setChannel: async () => false })).PATCH(request("PATCH", say))).status, 409);
   const back = { jobId: "a", status: "Applied", on: "2026-12-07" };
   assert.equal((await api.POST(request("POST", back))).status, 200);
   assert.equal((await api.POST(request("POST", back, "https://evil.example"))).status, 403);
@@ -112,6 +120,51 @@ test("the API needs a signed-in owner, CareerForge's own page and valid days", a
   assert.equal((await insightsHandlers(async () => access({ putBack: async () => false })).POST(request("POST", back))).status, 409);
   assert.equal((await insightsHandlers(async () => access({ leaveOut: async () => false })).DELETE(request("DELETE", { jobId: "a" }))).status, 409);
   assert.equal((await insightsHandlers(async () => access({ leaveOut: async () => { throw new Error("x"); } })).DELETE(request("DELETE", { jobId: "a" }))).status, 503);
+});
+
+/** Applications sent the same way, the first `hits` of them with an interview. */
+const sent = (channel: Channel, n: number, hits: number) => Array.from({ length: n }, (_, i) => ({ channel, ...story(`${channel}${i}`, i < hits ? [["Applied", "2027-01-01"], ["Interview", "2027-01-05"]] : [["Applied", "2027-01-01"]], { skills: [], region: null, mode: null }) }));
+const byWay = (...items: ReturnType<typeof sent>[number][]) => {
+  const ways = new Map(items.map(item => [item.tracked.jobId, item.channel]));
+  return summarise(buildApplications(items.map(item => item.tracked), items.flatMap(item => item.events), today, ways), [], today, helpers);
+};
+
+test("how somebody applied is compared as through someone or alone, and only a clear difference becomes advice", () => {
+  const clear = byWay(...sent("person", 4, 4), ...sent("university", 2, 1), ...sent("website", 9, 0), ...sent("board", 3, 1));
+  const way = clear.comparisons.find(item => item.id === "way")!;
+  assert.deepEqual(way.groups.map(side => [side.hits, side.total]), [[5, 6], [1, 12]]);
+  assert.deepEqual(way.parts!.map(part => part.total), [9, 3, 4, 2], "every way that was used, in a fixed order");
+  assert.equal(way.clear, true);
+  assert.equal(clear.lesson?.id, "way"); assert.match(clear.lesson!.text, /5 of 6.*1 of 12/);
+  assert.equal(byWay(...sent("person", 6, 0), ...sent("message", 12, 11)).lesson?.title, "Keep applying on your own", "the numbers decide, also against the usual advice");
+  const unclear = byWay(...sent("person", 6, 2), ...sent("website", 6, 1));
+  assert.equal(unclear.comparisons.find(item => item.id === "way")!.clear, false);
+  assert.ok(!unclear.tips.some(tip => ["way", "person"].includes(tip.id)));
+  assert.equal(byWay(...sent("website", 4, 0)).tips.some(tip => tip.id === "person"), false, "four are too few for advice");
+  const alone = byWay(...sent("website", 6, 0));
+  assert.ok(alone.tips.some(tip => tip.id === "person"));
+  assert.equal(alone.comparisons.find(item => item.id === "way")!.clear, null);
+  assert.deepEqual([alone.unsaid.length, run([story("x", [["Applied", "2027-01-30"]])]).unsaid.map(item => item.title)], [0, ["Backend Developer, Cedar"]]);
+  assert.equal(run([story("x", [["Applied", "2027-01-30"]])], true).unsaid.length, 0, "nobody is asked about practice");
+  assert.equal(channelKeys.length, 6);
+});
+
+test("the week runs from Monday and is told in one sentence", () => {
+  assert.deepEqual(["2027-02-01", "2027-02-07", "2027-01-31", "2027-01-01"].map(weekStart), ["2027-02-01", "2027-02-01", "2027-01-25", "2026-12-28"]);
+  const tell = (day: string, ...stories: ReturnType<typeof story>[]) => weekText(buildApplications(stories.map(item => item.tracked), stories.flatMap(item => item.events), day), day);
+  const a = story("a", [["Applied", "2027-02-02"]]), b = story("b", [["Applied", "2027-02-03"]]), c = story("c", [["Applied", "2027-01-20"], ["Interview", "2027-02-04"]]), d = story("d", [["Applied", "2027-01-20"], ["Rejected", "2027-02-04"]]);
+  assert.equal(tell("2027-02-05"), null);
+  assert.equal(tell("2027-02-05", a, b, c, d), "You sent 2 applications and got 1 interview and 1 no.");
+  assert.equal(tell("2027-02-05", c), "You got 1 interview.");
+  assert.equal(tell("2027-02-10", a, b), "Nothing sent yet. Last week you sent 2.");
+  assert.equal(tell("2027-02-28", a), "Nothing sent yet. One good application is a good start.");
+});
+
+test("each week brings another lesson, the same one for the whole week", () => {
+  const items = Array.from({ length: 6 }, (_, i) => story(`s${i}`, [["Applied", "2027-01-01"]]));
+  const on = (day: string) => summarise(buildApplications(items.map(item => item.tracked), items.flatMap(item => item.events), day), [], day, helpers).lesson?.id;
+  assert.equal(on("2027-02-01"), on("2027-02-07")); assert.notEqual(on("2027-02-01"), on("2027-02-08"));
+  assert.equal(run([story("a", [["Applied", "2027-01-30"]])]).lesson, null, "nothing to teach yet");
 });
 
 test("undoing a removal finds the steps and days from before it", () => {

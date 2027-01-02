@@ -14,6 +14,18 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## How you applied, and this week
+- **What:** after "I applied", one question: how did you apply? Six answers: company website, job site, email or WhatsApp, someone I know, a recruiter, my university. One press.
+- **How it helps:** My results compares applying through someone with applying on your own, and says so only when the difference is unlikely to be chance.
+- **This week:** My jobs says in one sentence what was sent and heard since Monday, and gives one piece of advice from the student's own results. It changes each week.
+- **Honest:** with too few applications there is no advice about it, and if applying alone works better, it says that.
+- **Older applications:** My results asks for them, two at a time. An answer can always be changed.
+- **No AI and no reminder messages:** a study found that reminders added nothing to a good plan. Sources: `docs/APPLICATIONS.md`.
+- **Where:** Applications, My jobs and My results, and the page of each job.
+- **How to try it:** open a job, press "I already applied", then press how.
+- **Remember:** one database step (`202701020002_how_you_applied.sql`) before the merge.
+- **Status:** Ready.
+
 ## Add any job
 - **What:** keep a job you found anywhere: LinkedIn, DeveLeb, a WhatsApp group, a poster or a friend.
 - **How it helps:** paste the text or use a screenshot. CareerForge fills in the title, company, place, skills, last day and where to apply. You only check it. After that it works like every other job: fitted CV, letter, follow-up, results.
@@ -24,7 +36,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** Applications, "Add a job".
 - **How to try it:** copy a job from LinkedIn, paste it, check it, press "Save to My jobs".
 - **Remember:** one database step (`202701020001_own_jobs.sql`) before the merge. Details and instructor questions: `docs/ADD_A_JOB.md`.
-- **Status:** Ready.
+- **Status:** Live since 2 January 2027 (PR #100).
 
 ## Applications: one simple place
 - **What:** one menu item instead of three. It has two views, "My jobs" and "My results", and every job has its own page.

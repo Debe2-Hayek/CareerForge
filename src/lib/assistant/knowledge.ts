@@ -88,7 +88,8 @@ function passages(): Passage[] {
       text: `${project.summary} Requirements: ${project.requirements.join("; ")}.${project.skills.length ? ` Skills: ${project.skills.join(", ")}.` : ""}`
     });
   }
-  for (const feature of features) if (feature.status !== "Planned" && feature.status !== "Stretch" && isAssistantHref(feature.href)) out.push({ href: feature.href, title: `${feature.label} page`, kind: "page", text: [feature.description, helpFor(feature.href)].filter(Boolean).join(" ") });
+  // "Verify my profile" has its own, fuller passage below.
+  for (const feature of features) if (feature.id !== "verification" && feature.status !== "Planned" && feature.status !== "Stretch" && isAssistantHref(feature.href)) out.push({ href: feature.href, title: `${feature.label} page`, kind: "page", text: [feature.description, helpFor(feature.href)].filter(Boolean).join(" ") });
   out.push({ href: "/account/verification", title: "Verify your profile page", kind: "page", text: `Send proof such as a certificate or diploma for a skill, job or degree. Trust labels: ${Object.values(claimStatusInfo).map(info => `${info.label}: ${info.help}`).join(" ")}` });
   return out;
 }

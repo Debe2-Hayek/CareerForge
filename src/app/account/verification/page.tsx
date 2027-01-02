@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AppIcon } from "@/components/app-icons";
+import { ProfileTabs } from "@/components/page-tabs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
@@ -8,7 +8,7 @@ import { ClaimsBoard } from "@/components/claims-board";
 import { authorizeProfile } from "@/lib/account/server";
 import { readClaimsOverview } from "@/lib/claims/server";
 import { createClient } from "@/lib/supabase/server";
-import type { ClaimItem } from "@/lib/claims/model";
+import { trustSummary, type ClaimItem } from "@/lib/claims/model";
 import { TrustShare } from "@/components/trust-share";
 import { TrustFacts } from "@/components/trust-facts";
 import { readOwnTrustPage } from "@/lib/trust-page-server";
@@ -42,8 +42,8 @@ export default async function Page() {
   if (!access) redirect("/login");
   return <AppShell pageTitle="Verify your profile" privateAccount displayName={await name}>
     <div className="account-content">
-      <Link href="/account" className="back-link"><AppIcon name="arrow" />My profile</Link>
       <div className="page-heading"><div><h1>Verify your profile</h1><p>Proof turns what you say into something employers can trust.</p></div></div>
+      <ProfileTabs current="/account/verification" proof={trustSummary(items)} />
       <ClaimsBoard items={items} learnHrefs={Object.fromEntries(items.filter(item => item.kind === "skill" && item.checkAvailable).map(item => [item.title.toLowerCase(), learnHrefFor(item.title)]))} />
       {trust && <TrustShare initialSlug={trust.state.slug} origin={siteOrigin} count={factCount(trust.facts)} preview={<TrustFacts facts={trust.facts} headingLevel={3} />} />}
     </div>

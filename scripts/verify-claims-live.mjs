@@ -75,6 +75,17 @@ try {
   stage = "verification: upload proof (Alice)";
   await a.page.goto("/account/verification");
   await expect(a.page.getByRole("heading", { level: 1 })).toContainText("Verify your profile");
+  // Found without searching: in the menu, in the tabs of every profile page, and in the top card of My profile.
+  const menu = a.page.getByRole("navigation", { name: "Main navigation" }), tabs = a.page.getByRole("navigation", { name: "Profile", exact: true });
+  await expect(menu.getByRole("link", { name: "Verify my profile", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByRole("link", { name: "My profile", exact: true })).not.toHaveAttribute("aria-current", "page");
+  for (const [tab, title] of [["Education & experience", "Education & experience"], ["Details", "Your profile"]]) {
+    await tabs.getByRole("link", { name: tab }).click();
+    await expect(a.page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(tabs.getByRole("link", { name: /^Verify/ })).toBeVisible();
+  }
+  await a.page.getByRole("link", { name: "Verify my profile", exact: true }).last().click();
+  await expect(a.page.getByRole("heading", { level: 1 })).toContainText("Verify your profile");
   const degree = a.page.locator(".claim-row", { hasText: "B.E. Computer Engineering" });
   await expect(degree.locator(".claim-badge")).toHaveText("Self-declared");
   await chooseFile(degree.locator('input[type="file"]'), proof);

@@ -1,0 +1,16 @@
+/* The CV's details offered to My profile: one line to notice, then a list to tick. */
+.offer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 18px; margin: 12px 0 16px; padding: 18px 22px; border-radius: 24px; background: var(--plane); color: var(--ink); }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--inset); color: light-dark(#000000, #c5ed85); } .icon svg { width: 22px; height: 22px; }
+.offer h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; } .offer p { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; } .actions button { min-height: 44px; }
+.dialog { position: fixed; inset: 0; width: min(880px, calc(100% - 24px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; --pad: clamp(14px, 2.4vw, 26px); padding: var(--pad); overflow-y: auto; border: 0; border-radius: 28px; background: var(--plane); color: var(--ink); font-family: var(--sans); }
+.dialog::backdrop { background: rgb(0 0 0 / .55); }
+.note { display: grid; justify-items: start; gap: 12px; } .note h2 { margin: 0; font-size: 22px; } .note p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+@media (max-width: 760px) { .offer { grid-template-columns: auto minmax(0, 1fr); } .actions { grid-column: 1 / -1; } .actions :global(.button) { flex: 1 1 auto; } .dialog { border-radius: 22px; } }
+.dialog :global(.profile-ai-review) { margin: 0; padding: 0; background: none; } .dialog :global(.profile-ai-actions) { bottom: calc(-1 * var(--pad)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: 14px var(--pad); border: 0; border-radius: 0; background: var(--plane); box-shadow: 0 -1px 0 var(--field-line); }
+.small { width: min(520px, calc(100% - 24px)); } .offer p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* Never on the paper of the CV. */
+@media print { .offer, .dialog { display: none; } }
+/* On the CV page it lines up with the panels under it. */
+:global(.supplied-builder-page) > .offer { margin: 16px 18px 0; border-radius: 28px; }
+@media (max-width: 760px) { :global(.supplied-builder-page) > .offer { margin: 12px 12px 0; } }

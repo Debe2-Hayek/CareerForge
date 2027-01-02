@@ -19,7 +19,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, 
 test("review lists suggestions, existing values, removed facts and the self-declared rule", () => {
   const html = renderToStaticMarkup(<ProfileAutofillReview result={result} cached={false} remaining={4} profile={{ ...emptyProfile, name: "Rana", skills: ["react"] }} dirty={false} onSaved={noop} onDiscard={noop} />);
   const plain = text(html);
-  for (const phrase of ["Check what the AI found", "self-declared", "Left today 4", "Removed 1", "Replaces: Rana", "Lebanese American University", "Year only", "Murex", "Languages found: Arabic", "1 suggestion removed: not found in your text"]) assert.ok(plain.includes(phrase), phrase);
+  for (const phrase of ["Check what the AI found", "Nothing is saved before that", "You can ask the AI 4 more times today", "Replaces: Rana", "Lebanese American University", "Year only", "Murex", "Languages found: Arabic", "1 suggestion removed: not found in your text"]) assert.ok(plain.includes(phrase), phrase);
   // A skill already in the profile (case-insensitive) is not offered again.
   assert.equal(html.includes(">React<"), false);
   assert.ok(html.includes("Java"));
@@ -40,9 +40,8 @@ test("review blocks saving over unsaved form edits and explains cached answers",
 
 test("the start card asks for consent naming OpenRouter and DeepSeek before any AI action", () => {
   const plain = text(renderToStaticMarkup(<ProfileCVStart profile={emptyProfile} onSaved={noop} />));
-  for (const phrase of ["OpenRouter", "DeepSeek AI model", "don't store your data", "file is not stored", "Drop your CV here", "40 more characters to go"]) assert.ok(plain.includes(phrase), phrase);
+  for (const phrase of ["OpenRouter", "DeepSeek AI model", "don't store your data", "file is not stored", "Choose a file", "I have no CV yet", "I'll type it myself", "Next: choose your CV."]) assert.ok(plain.includes(phrase), phrase);
   const html = renderToStaticMarkup(<ProfileCVStart profile={emptyProfile} onSaved={noop} />);
-  assert.match(html, /<button[^>]*disabled=""[^>]*>.*?Read my CV with AI<\/button>/);
-  assert.match(html, /<button[^>]*disabled=""[^>]*>.*?Suggest my details<\/button>/);
-  assert.match(html, /aria-current="step"[^>]*>.*?Agree/);
+  assert.ok(html.includes("Read my CV with AI"));
+  assert.equal(html.includes('disabled=""'), false);
 });

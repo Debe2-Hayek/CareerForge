@@ -111,6 +111,9 @@ const isPlanned = (item: NavItem) => item.status === "Planned" || item.status ==
 type Tip = { label: string; y: number };
 
 function isActivePath(pathname: string, href: string) {
+  // Proof has its own line in the menu, although its pages belong to the profile.
+  const proof = pathname === "/account/verification" || pathname === "/account/projects";
+  if (href === "/account/verification" || (href === "/account" && proof)) return proof && href !== "/account";
   return pathname === href
     || (["/account", "/applications"].includes(href) && pathname.startsWith(`${href}/`))
     // Project ideas is its own tab inside the learning area.
@@ -250,7 +253,7 @@ export function AppShell({ children, pageTitle: title, displayName: givenName, a
   // Admin pages check the role on the server, so on them the admin menu shows at once.
   const admin = useIsAdmin(privateAccount) || (privateAccount && pathname.startsWith("/admin"));
   useEffect(() => { if (admin && !pathname.startsWith("/admin")) router.replace("/admin"); }, [admin, pathname, router]);
-  const navigationItems: NavItem[] = features.map(item => item.id === "profile" && !privateAccount ? { ...item, href: "/profile" } : item);
+  const navigationItems: NavItem[] = features.filter(item => privateAccount || item.id !== "verification").map(item => item.id === "profile" && !privateAccount ? { ...item, href: "/profile" } : item);
   const handleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const closeDrawer = () => drawer.current?.close();
 

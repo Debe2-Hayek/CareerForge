@@ -10,6 +10,7 @@ export type DirectorySection = { id: string; title: string; text: string; items:
 const copy: Record<string, string> = {
   overview: "See your progress and next steps at a glance.",
   profile: "Keep your details, skills and history in one place.",
+  verification: "Prove what you know and get a badge.",
   "learning-roadmap": "Follow a free roadmap, one step at a time.",
   workshops: "Join a live session or practise any time.",
   projects: "Choose something to build for your portfolio.",
@@ -27,7 +28,7 @@ const copy: Record<string, string> = {
 const layout = [
   { id: "start", title: "Start here", text: "Know where you stand", ids: ["overview", "profile", "career-analysis", "career-assistant"] },
   { id: "learn", title: "Learn", text: "Build the skills", ids: ["learning-roadmap", "workshops", "projects", "academic-planner", "graduation-simulator"] },
-  { id: "show", title: "Show it", text: "Turn skills into evidence", ids: ["skill-checks", "documents", "cv-analysis"] },
+  { id: "show", title: "Show it", text: "Turn skills into evidence", ids: ["verification", "skill-checks", "documents", "cv-analysis"] },
   { id: "work", title: "Find work", text: "Match and apply", ids: ["jobs", "applications"] }
 ] as const;
 

@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { AppIcon, Tick } from "./app-icons";
 import { AppShell } from "./app-shell";
+import type { BuilderState } from "@/lib/portfolio-site";
+import { CvToProfile } from "./cv-to-profile";
 import { ProfileCVStart } from "./profile-cv-start";
-import { ProfileOverview } from "./profile-overview";
+import { ProfileTabs } from "./page-tabs";
+import { enoughForCv, ProfileOverview } from "./profile-overview";
 import { onSavedChange, useUnsavedProfileGuard } from "./unsaved-profile-guard";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
@@ -41,32 +44,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
   </section>;
 }
 
-/** Shown until a CV or portfolio exists: one clear way to make them, with a picture of the result. */
-function DocumentsNudge() {
-  return <section className="panel docs-nudge" aria-labelledby="docs-nudge-title">
-    <div className="docs-nudge-art" aria-hidden="true">
-      <div className="art-cv"><i className="art-name" /><i className="art-line w70" /><i className="art-rule" /><i className="art-line" /><i className="art-line w80" /><i className="art-line w60" /><i className="art-rule" /><i className="art-line w75" /><i className="art-line w50" /></div>
-      <div className="art-site"><div className="art-bar"><b /><b /><b /></div><div className="art-hero"><i className="art-kicker" /><i className="art-title" /><i className="art-title w60" /><span className="art-btn" /></div><div className="art-cards"><i /><i /><i /></div></div>
-    </div>
-    <h2 id="docs-nudge-title">Make your CV and portfolio</h2>
-    <p>Write a few rough notes. The AI turns them into a CV to download and a website at your own link. You can edit every word.</p>
-    <Link href="/documents" className="button soft">Create my CV &amp; portfolio</Link>
-  </section>;
-}
-
-function DocumentsCard({ status }: { status: NonNullable<DocumentsStatus> }) {
-  const live = status.isPublic && status.slug;
-  return <section className="panel docs-card" aria-labelledby="docs-card-title">
-    <h2 id="docs-card-title">{live ? "Your portfolio is live" : "Your draft is saved"}</h2>
-    {live
-      ? <a className="docs-card-link" href={`/u/${status.slug}`} target="_blank" rel="noopener noreferrer"><span className="docs-live-dot" aria-hidden="true" />/u/{status.slug}<span className="sr-only"> (opens in a new tab)</span></a>
-      : <p className="muted-note">It isn&apos;t published yet. Publish it to get your own link to share with employers.</p>}
-    {live && status.hasUnpublishedChanges && <p className="muted-note">You have edits that aren&apos;t on the live site yet.</p>}
-    <Link href="/documents" className="button soft">{live ? "Edit CV & portfolio" : "Finish and publish"}</Link>
-  </section>;
-}
-
-export function AccountProfileEditor({ profile: initialProfile, email, trust = null, documents = null, moreSkills = [] }: { /** Skills an admin added to the list. */ moreSkills?: string[]; profile: AccountProfile; email: string; trust?: ProfileTrust; documents?: DocumentsStatus }) {
+export function AccountProfileEditor({ profile: initialProfile, email, trust = null, documents = null, cv = null, moreSkills = [] }: { /** What the CV in CV & Portfolio says, to offer it here. */ cv?: BuilderState["data"] | null; /** Skills an admin added to the list. */ moreSkills?: string[]; profile: AccountProfile; email: string; trust?: ProfileTrust; documents?: DocumentsStatus }) {
   const router = useRouter();
   const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
   const [dirty, setDirty] = useState(false);
@@ -81,6 +59,9 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
   // Once the profile is well filled, AI autofill folds away so the page stays calm. Decided when the page
   // opens, not on every save: folding it mid-save would close the AI review before "Saved" can show.
   const [established] = useState(() => profileStrength(profile, counts).percent >= 50);
+  const live = documents?.isPublic ? documents.slug : null;
+  // One press from a filled profile to a CV; until then the CV page shows how it will look.
+  const cvHref = documents && !documents.hasDraft && enoughForCv(profile, counts) ? "/documents?from=profile" : "/documents";
   const needsDocuments = documents !== null && !documents.hasDraft;
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -103,22 +84,23 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
     } catch { setError("Unable to save. Check your connection and try again. Your form has not been cleared."); }
     finally { setPending(false); }
   }
-  const autofill = <ProfileCVStart disabled={!ready || pending} profile={profile} dirty={dirty} onSaved={saved => { setProfile(saved); setDirty(false); router.refresh(); }} />;
-  const percentConfirmed = trust?.total ? Math.round((trust.confirmed / trust.total) * 100) : 0;
+  const autofill = <ProfileCVStart disabled={!ready || pending} profile={profile} dirty={dirty} after={needsDocuments && <Link href="/documents?from=profile" className="button primary">Make my CV</Link>} onSaved={saved => { setProfile(saved); setDirty(false); router.refresh(); }} />;
 
   return <AppShell pageTitle="My profile" displayName={profile.name || "Your account"} privateAccount>
     <div className="account-content profile-page">
       <div className="page-heading profile-heading">
         <div><h1>Your profile</h1><p>Only you can see this page. Your CV, portfolio and job matches are built from it.</p></div>
       </div>
+      <ProfileTabs current="/account" proof={trust} />
       {message && <div className="notice" role="status"><span>{message}</span>{needsDocuments
-        ? <Link className="text-button" href="/documents">Next: make your CV &amp; portfolio <AppIcon name="arrow" /></Link>
+        ? <Link className="text-button" href={cvHref}>Next: make your CV &amp; portfolio <AppIcon name="arrow" /></Link>
         : <Link className="text-button" href="/jobs">See updated matches</Link>}</div>}
       {error && <p className="form-error account-error" role="alert">{error}</p>}
 
-      <ProfileOverview profile={profile} counts={counts} />
+      <ProfileOverview profile={profile} counts={counts} proof={trust} documents={documents} />
+      {cv && ready && <CvToProfile cv={cv} profile={profile} dirty={dirty} onSaved={saved => { setProfile(saved); setDirty(false); }} onClosed={() => router.refresh()} />}
       {established
-        ? <details className="panel profile-ai-compact" data-guide="profile"><summary><span className="profile-ai-compact-icon" aria-hidden="true"><AppIcon name="spark" /></span><span><strong>Update your profile with AI</strong><small>Upload a newer CV or say what changed. You check every suggestion.</small></span></summary>{autofill}</details>
+        ? <details className="panel profile-ai-compact" data-guide="profile"><summary><span className="profile-ai-compact-icon" aria-hidden="true"><AppIcon name="spark" /></span><span><strong>Update your profile from a CV</strong><small>Upload a newer one or write what changed. You check every detail.</small></span></summary>{autofill}</details>
         : autofill}
 
       <div className="profile-layout">
@@ -150,6 +132,7 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
           <div className="form-footer profile-save-bar" data-dirty={dirty || undefined}>
             <span className="profile-save-state" aria-live="polite">{dirty ? <><i aria-hidden="true" />Unsaved changes</> : "All changes saved"}</span>
             <div className="profile-save-actions">
+              {!dirty && <Link href={cvHref} className="text-button">{needsDocuments ? "Make my CV" : "Continue to my CV"} <AppIcon name="arrow" /></Link>}
               {dirty && <button className="button ghost" type="reset" disabled={pending}>Discard</button>}
               <button className="button primary" type="submit" disabled={!ready || pending || !dirty}>{pending ? "Saving…" : "Save profile"}</button>
             </div>
@@ -157,16 +140,9 @@ export function AccountProfileEditor({ profile: initialProfile, email, trust = n
         </form>
 
         <aside className="profile-aside">
-          {documents?.hasDraft ? <DocumentsCard status={documents} /> : needsDocuments && <DocumentsNudge />}
-          <section className="panel profile-trust" aria-labelledby="profile-trust-title">
-                        <h2 id="profile-trust-title">{trust ? (trust.total ? `${trust.confirmed} of ${trust.total} facts confirmed` : "Add facts to verify") : "Verification"}</h2>
-            {trust && trust.total > 0 && <div className="trust-meter" aria-hidden="true"><span style={{ width: `${percentConfirmed}%` }} /></div>}
-            <p className="muted-note">{trust?.pending ? `${trust.pending} waiting for a reviewer. ` : ""}Proof turns what you say into what employers can trust.</p>
-            <Link href="/account/verification" className="button soft">Verify your profile</Link>
-          </section>
+          {live && <a className="panel profile-live" href={`/u/${live}`} target="_blank" rel="noopener noreferrer"><span><strong>Your live portfolio</strong><small>/u/{live}</small></span><AppIcon name="external" /><span className="sr-only"> (opens in a new tab)</span></a>}
           <nav className="panel profile-links" aria-label="Profile shortcuts">
             <p className="profile-signin">Signed in as <strong>{email}</strong></p>
-            <Link href="/account/history"><span>Education &amp; experience<small>Degrees and jobs with dates</small></span><AppIcon name="arrow" /></Link>
             <Link href="/cv/saved"><span>Your simple CV<small>Built from this page</small></span><AppIcon name="arrow" /></Link>
             <Link href="/jobs"><span>Explore your matches<small>Jobs that fit your skills</small></span><AppIcon name="arrow" /></Link>
             <Link href="/account/data"><span>Download your data<small>Everything in one file</small></span><AppIcon name="arrow" /></Link>

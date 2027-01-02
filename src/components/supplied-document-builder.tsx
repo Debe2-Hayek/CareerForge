@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onLeavePage } from "./unsaved-profile-guard";
 import { AppIcon } from "./app-shell";
+import { builderStateFrom, type ProfileCv } from "@/lib/cv-from-profile";
+import { AskAgain, CvMade, StartCv } from "./cv-from-profile";
+import { CvToProfile } from "./cv-to-profile";
 import PortfolioBuilder from "./PortfolioBuilder.jsx";
 import { PHOTO_MAX_CHARS, suggestSlug, type BuilderState, type SiteStatus } from "@/lib/portfolio-site";
 import { builderFonts } from "@/lib/builder-fonts";
@@ -52,7 +55,7 @@ function savedLabel(state: SaveState, savedAt: Date | null) {
   return "Autosave on";
 }
 
-export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStatus | null; origin: string }) {
+export function SuppliedDocumentBuilder({ initial, origin, fromProfile = null, make = false }: { initial: SiteStatus | null; origin: string; /** Given while the student has no CV of their own. */ fromProfile?: ProfileCv | null; make?: boolean }) {
   const [notesCollapsed, setNotesCollapsed] = useState(false);
   const [site, setSite] = useState<SiteStatus | null>(initial);
   const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -62,10 +65,18 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
   const [slug, setSlug] = useState(initial?.slug ?? suggestSlug(initial?.draft?.data.name ?? ""));
   const [publishing, setPublishing] = useState(false);
   const [copied, setCopied] = useState(false);
+  // What the builder shows, a new round each time the CV is made from My profile.
+  const [shown, setShown] = useState<{ round: number; draft: BuilderState | null }>({ round: 0, draft: initial?.draft ?? null });
+  const [start, setStart] = useState(fromProfile);
+  const [made, setMade] = useState<ProfileCv["missing"] | null>(null);
+  const [again, setAgain] = useState(false);
+  const [making, setMaking] = useState(false);
+  const [profileAsked, setProfileAsked] = useState(0);
   const revision = useRef<string | null>(initial?.revision ?? null);
   const pending = useRef<BuilderState | null>(null);
   const inFlight = useRef<Promise<boolean> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef<BuilderState | null>(initial?.draft ?? null);
   const latestName = useRef(initial?.draft?.data.name ?? "");
   const storageAvailable = initial !== null;
   const router = useRouter();
@@ -100,7 +111,7 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
   }, []);
 
   const onStateChange = useCallback((state: BuilderState) => {
-    latestName.current = state.data.name;
+    latestName.current = state.data.name; latest.current = state;
     if (!storageAvailable) return;
     pending.current = state;
     setSaveState(current => current === "conflict" ? current : "pending");
@@ -115,6 +126,39 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
     const stopAsking = onLeavePage(() => !(pending.current || inFlight.current) || window.confirm("Your last edits are still being saved. Leave anyway?"));
     return () => { stopAsking(); removeEventListener("beforeunload", warn); };
   }, [flush]);
+
+  /** The words come from My profile; a CV that exists is kept as a version first, or nothing happens. */
+  const makeFromProfile = useCallback(async (keep: boolean) => {
+    setMaking(true); setMessage(null);
+    const problem = await (async () => {
+      if (!await flush()) return null; // the save already said why
+      const read = await fetch("/api/v1/portfolio-site/from-profile", { cache: "no-store", signal: AbortSignal.timeout(20000) }).catch(() => null);
+      const source = await read?.json().catch(() => null) as ProfileCv | null;
+      if (!read?.ok || !source) return "Your profile could not be read. Nothing was changed. Please try again.";
+      if (!source.ready) return "My profile is still too empty for a CV. Add your name, and your studies, a job, a project or three skills.";
+      if (keep) {
+        const kept = await fetch("/api/v1/cv-versions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "keep", name: "Before making it from My profile" }), signal: AbortSignal.timeout(20000) }).catch(() => null);
+        if (!kept?.ok) return "Your present CV could not be kept, so nothing was changed. Please try again.";
+      }
+      const state = builderStateFrom(source, latest.current);
+      pending.current = state;
+      if (!await flush()) return null;
+      latest.current = state; latestName.current = state.data.name;
+      setShown(current => ({ round: current.round + 1, draft: state })); setStart(null); setMade(source.missing);
+      setNotesCollapsed(true); // the CV itself comes first now, also on a phone; "Notes" brings them back
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return null;
+    })();
+    if (problem) setMessage(problem);
+    setMaking(false); setAgain(false);
+  }, [flush]);
+  const asked = useRef(make);
+  useEffect(() => {
+    if (!asked.current) return;
+    asked.current = false;
+    window.history.replaceState(null, "", "/documents"); // a reload must not make it again
+    if (fromProfile?.ready) queueMicrotask(() => void makeFromProfile(false));
+  }, [fromProfile, makeFromProfile]);
 
   async function publish() {
     setPublishing(true);
@@ -176,6 +220,8 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
         <details className="docbar-more">
           <summary className="docbar-button" aria-label="More document tools" title="More document tools"><AppIcon name="more" /></summary>
           <nav className="docbar-menu" aria-label="Saved document tools">
+            {site?.draft && <button type="button" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); void flush().then(saved => { if (saved) setProfileAsked(count => count + 1); }); }}><AppIcon name="profile" /><span>Add this CV to My profile</span></button>}
+            {storageAvailable && !start && <button type="button" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); setAgain(true); }}><AppIcon name="cv" /><span>Make it again from My profile</span></button>}
             <p>Built from your saved profile</p>
             <Link href="/cv/saved"><AppIcon name="cv" /><span>Simple CV</span></Link>
             <Link href="/portfolio/publication"><AppIcon name="portfolio" /><span>Profile portfolio</span></Link>
@@ -213,6 +259,11 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
       </div>}
       {message && <p className="builder-message" role="alert">{message}{saveState === "conflict" && <> <button type="button" className="builder-secondary" onClick={() => location.reload()}>Reload latest</button></>}</p>}
     </header>
-    <PortfolioBuilder initialState={initial?.draft ?? undefined} onStateChange={onStateChange} notesCollapsed={notesCollapsed} />
+    {/* Only what is saved is offered, so a half-typed line never goes to the profile. */}
+    {start && <StartCv profile={start} busy={making} onMake={() => void makeFromProfile(false)} onNotes={() => { setStart(null); setNotesCollapsed(false); requestAnimationFrame(() => document.getElementById("raw")?.focus()); }} />}
+    {made && <CvMade missing={made} onClose={() => setMade(null)} />}
+    {again && <AskAgain isPublic={!!site?.isPublic} busy={making} onYes={() => void makeFromProfile(true)} onNo={() => setAgain(false)} />}
+    {!made && site?.draft && <CvToProfile cv={site.draft.data} asked={profileAsked} />}
+    <PortfolioBuilder key={shown.round} initialState={shown.draft ?? undefined} initialView={shown.round ? "cv" : undefined} onStateChange={onStateChange} notesCollapsed={notesCollapsed} />
   </section>;
 }

@@ -16,6 +16,7 @@ import { readChannels, readStepDates } from "@/lib/application-insights/server";
 import { matchSkills } from "@/lib/demo-workspace";
 import { readCheckableSkills } from "@/lib/skill-checks";
 import { siteStatusSchema, type BuilderState } from "@/lib/portfolio-site";
+import { cvPeriod } from "@/lib/cv-from-profile";
 import { cvFromProfile, ownCv, withCv } from "./cv-source";
 import type { AgentAccess } from "./handlers";
 import type { AgentHistoryEvent, AgentRules, FormProfile, Submission } from "./sending";
@@ -90,8 +91,8 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
       const spoken = (languages.data ?? []).flatMap(row => { const item = languageRowSchema.safeParse(row); return item.success ? [`${item.data.language} (${levelLabel(item.data.level)})`] : []; });
       return { candidate, facts, cv: cvFromProfile({
         name, email: user.data.user?.email ?? "", location: about.data?.location ?? "", headline: candidate.headline, bio, project: candidate.project, skills: candidate.skills.map(skill => skill.name), languages: spoken,
-        experience: history.experience.map(item => ({ role: item.role, company: item.company, period: formatHistoryPeriod(item), description: item.description })),
-        education: history.education.map(item => ({ degree: item.degree, institution: item.institution, period: formatHistoryPeriod(item) }))
+        experience: history.experience.map(item => ({ role: item.role, company: item.company, period: cvPeriod(item), description: item.description })),
+        education: history.education.map(item => ({ degree: item.degree, institution: item.institution, period: cvPeriod(item) }))
       }) };
     },
     async read(jobId) {

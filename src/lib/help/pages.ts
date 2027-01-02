@@ -19,10 +19,12 @@ export const helpPages: Record<string, HelpPage> = {
     part("home-applications", "Your applications", "The jobs you saved or applied for, and what comes next.")
   ]),
   "/account": page("My profile", "Add your skills, studies and work. AI can fill this in from your CV, and you choose what to save.", "List three or more skills you've really used.", "Send proof, such as a diploma, to have it reviewed.", [
-    part("profile-ai", "Fill in with AI", "Upload your CV and the AI suggests your details. Nothing is saved until you agree.", "[data-guide=\"profile\"]"),
+    part("profile-ai", "Fill in your profile", "Upload a CV, write a few sentences, or type it yourself. Nothing is saved until you agree.", "[data-guide=\"profile\"]"),
     part("profile-basics", "Your details", "Your name, headline, place and a few lines about you."),
     part("profile-skills", "Your skills", "Write your skills here, with a comma between them."),
     part("profile-history", "Education & experience", "Your degrees and jobs, with dates."),
+    part("profile-verify", "Verify my profile", "Prove your skills, studies and jobs, and see how many are confirmed.", "main .overview-row a[href=\"/account/verification\"]"),
+    part("profile-cv", "Make your CV and portfolio", "When your profile says enough, continue to your CV from here.", "main .overview-row a[href=\"/documents\"]"),
     part("profile-save", "Save profile", "Your changes count only after you press this.")
   ]),
   "/account/history": page("Education & experience", "Your degrees, jobs and languages, with dates. Your CV, matches and applications use them.", "Add your university first, then any job, internship or volunteering.", "After adding a record, send proof on the Verify page to get it confirmed.", [
@@ -105,12 +107,13 @@ export const helpPages: Record<string, HelpPage> = {
     part("workshops-search", "Search workshops", "Type a subject, or use Filters for the level and dates.", "main input[type=\"search\"]"),
     part("workshops-submit", "Submit workshop", "Add a workshop you know about.")
   ]),
-  "/documents": page("CV & Portfolio", "Write rough notes and AI turns them into a CV and a portfolio. You can edit every word.", "Replace the example notes with your own.", "Read it before you share it, because AI can make mistakes.", [
+  "/documents": page("CV & Portfolio", "Your CV and portfolio, made from My profile or from rough notes. You can edit every word.", "Press \"Make my CV\" to use what My profile says, or write notes.", "Read it before you share it, because AI can make mistakes.", [
     part("documents-notes", "Your notes", "Write about yourself in your own words. The AI uses only facts from here.", "[data-guide=\"notes\"]"),
     part("documents-generate", "Generate with AI", "Turns your notes into a CV and a portfolio."),
     part("documents-colour", "Colours", "The coloured dots change the colour of your portfolio and of the Modern CV. The last one lets you choose your own.", "[aria-label=\"Accent color\"]"),
     part("documents-cv", "CV", "Shows your CV. You can change its style and download it as a PDF."),
     part("documents-versions", "Versions", "Earlier versions of your CV. You can read one or bring it back.", "Earlier versions"),
+    part("documents-profile", "Add to My profile", "Puts what your CV says into My profile. You tick what to add.", "More document tools", "once your CV is saved"),
     part("documents-publish", "Publish website", "Puts your portfolio online at your own address.", "Publish website", "until your portfolio is online. After that the button is \"Manage live site\"")
   ]),
   "/documents/versions": page("CV versions", "Earlier versions of your CV, kept for you while you edit and when you apply for a job.", "Open a version to read it and see what changed since.", "Give a good version a name, so it is always kept.", [

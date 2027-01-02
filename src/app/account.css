@@ -16,6 +16,14 @@
 .overview-next h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
 .overview-next p { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
 .overview-next .button svg, .claims-summary .button svg { width: 16px; height: 16px; }
+.overview-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; margin-top: 8px; padding: 18px 22px; border-radius: 20px; background: var(--inset); }
+.overview-row-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--plane); color: light-dark(#000000, #c5ed85); } .overview-row-icon svg { width: 22px; height: 22px; }
+.overview-row h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; } .overview-row p { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.overview-row .trust-meter { max-width: 340px; height: 6px; margin: 10px 0 2px; background: var(--plane); }
+@media (max-width: 760px) { .overview-row { grid-template-columns: auto minmax(0, 1fr); padding: 18px; } .overview-row .button { grid-column: 1 / -1; } }
+.claims-how { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: how; }
+.claims-how li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.45; counter-increment: how; } .claims-how li::before { content: counter(how); display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--inset); font-size: 13px; font-weight: 600; }
+.claims-start { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; } .claims-summary .claims-start .button { margin: 0; }
 .overview-steps { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 14px 0 0 -10px; padding: 0; list-style: none; }
 .overview-steps a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px 0 10px; border-radius: 99px; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; transition: background .15s; }
 .overview-steps a:hover { background: var(--inset); }
@@ -38,9 +46,6 @@
 .profile-ai-compact .profile-start-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .profile-cv-start:not(.profile-ai-compact *) { margin-bottom: 16px; padding: 28px; border-radius: 28px; background: var(--plane); }
 .profile-start-heading h2 { margin: 0; font-size: clamp(23px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.03em; } .profile-start-heading > p:last-child { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
-.profile-start-options { gap: 12px; } .profile-start-card.panel { padding: 24px; border-radius: 22px; background: var(--inset); }
-.profile-start-card h3 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; } .profile-start-card > p:not(.eyebrow) { font-size: 14.5px; line-height: 1.5; }
-.profile-ai-consent { border-color: transparent; border-radius: 18px; background: var(--inset); font-size: 14px; } .profile-ai-steps li { font-size: 14px; }
 .profile-cv-drop { border: 1.5px dashed var(--field-line-hover); border-radius: 16px; background: var(--field-bg); }
 
 /* The form. */
@@ -68,9 +73,8 @@
 .profile-aside { display: grid; gap: 16px; align-content: start; }
 .profile-aside > .panel { padding: 24px; } .profile-aside h2 { font-size: 19px; }
 .profile-aside .panel > p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; } .profile-aside .panel > .button { width: 100%; margin-top: 18px; }
-.docs-nudge-art { position: relative; height: 172px; margin: -4px 0 20px; }
-.docs-nudge-art .art-cv { height: 152px; } .docs-nudge-art .art-site { height: 134px; }
-.docs-card .docs-card-link { margin-top: 12px; border: 0; background: var(--inset); color: var(--ink); font-family: inherit; font-size: 14px; }
+.profile-live { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; } .profile-live strong, .profile-live small { display: block; overflow-wrap: anywhere; } .profile-live small { margin-top: 2px; color: var(--muted); font-size: 14px; } .profile-live svg { flex: none; width: 18px; height: 18px; }
+.profile-save-actions .text-button { min-height: 44px; } .profile-save-actions .text-button svg { width: 16px; height: 16px; }
 .trust-meter { height: 8px; margin: 14px 0 12px; border-radius: 99px; background: var(--inset); overflow: hidden; } .trust-meter span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .6s; }
 .profile-aside > .profile-links { display: grid; padding: 12px; }
 .profile-aside .profile-links > .profile-signin { margin: 6px 12px 10px; color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; } .profile-signin strong { color: var(--ink); font-weight: 500; }
@@ -157,7 +161,7 @@
 .claim-link-form { display: grid; gap: 8px; width: 100%; padding: 18px; border-radius: 18px; background: var(--inset); }
 .claim-link-form > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .claim-link-form input { flex: 1 1 260px; min-width: 0; } .claim-link-form .form-error { margin: 0; }
 .claim-link-form small { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
-@media (max-width: 600px) { .profile-cv-start:not(.profile-ai-compact *) { padding: 20px; border-radius: 24px; } .profile-start-card.panel { padding: 18px; } }
+@media (max-width: 600px) { .profile-cv-start:not(.profile-ai-compact *) { padding: 20px; border-radius: 24px; } }
 
 /* The simple CV and the profile portfolio. */
 .cv-tools { margin-bottom: 20px; } .cv-note ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 20px; line-height: 1.55; } .cv-sheet { border-radius: 14px; box-shadow: 0 0 0 1px light-dark(#e4e4e0, #00000000), 0 24px 60px -40px #00000066; }

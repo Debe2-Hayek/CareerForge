@@ -1,5 +1,5 @@
 /** Product navigation and report traceability. Status describes functionality, not page existence. */
-export type FeatureIcon = "overview" | "profile" | "checks" | "jobs" | "applications" | "cv" | "compass" | "courses" | "roadmap" | "workshops" | "projects" | "analysis" | "portfolio" | "agent" | "outcomes" | "assistant" | "simulator";
+export type FeatureIcon = "overview" | "profile" | "shield" | "checks" | "jobs" | "applications" | "cv" | "compass" | "courses" | "roadmap" | "workshops" | "projects" | "analysis" | "portfolio" | "agent" | "outcomes" | "assistant" | "simulator";
 export type FeatureStatus = "Available" | "Pilot" | "Planned" | "Stretch";
 export type Feature = {
   id: string; label: string; href: string; icon: FeatureIcon; group: string;
@@ -10,6 +10,7 @@ export const featureGroups = ["Workspace", "Career", "Learning", "Documents", "J
 export const features: readonly Feature[] = [
   { id: "overview", label: "Overview", href: "/dashboard", icon: "overview", group: "Workspace", module: "Workspace", status: "Available", description: "Your saved profile, skill matches and tracked roles in one place." },
   { id: "profile", label: "My profile", href: "/account", icon: "profile", group: "Workspace", module: "M1", status: "Available", description: "Edit your private profile, self-reported skills, education and work history. Projects, certifications and preferences remain planned." },
+  { id: "verification", label: "Verify my profile", href: "/account/verification", icon: "shield", group: "Workspace", module: "M1", status: "Available", description: "Prove your skills, studies, jobs and languages with a short check or a certificate. What is confirmed gets a badge on your CV and portfolio.", keywords: "verification proof certificate diploma badge trust confirm" },
   { id: "career-analysis", label: "Career analysis", href: "/career-analysis", icon: "compass", group: "Career", module: "M2", status: "Pilot", description: "See which careers you are closest to, with every gap ranked Critical, Important or Optional and an optional AI coach." },
   { id: "skill-checks", label: "Skill checks", href: "/skill-checks", icon: "checks", group: "Career", module: "Assessment pilot", status: "Pilot", description: "Short checks for the skills on your profile, with no time limit. A pass makes the skill Verified on your profile, CV and portfolio." },
   { id: "academic-planner", label: "Academic planner", href: "/academic-planner", icon: "courses", group: "Learning", module: "M3", status: "Available", description: "Track your courses, credits and grades, and see which course helps your career most." },

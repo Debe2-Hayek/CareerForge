@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AppIcon } from "./app-icons";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { z } from "zod";
 import { onSavedChange, useUnsavedProfileGuard } from "./unsaved-profile-guard";
 import {
@@ -51,7 +51,7 @@ function newestFirst<T extends { startDate: string | null; createdAt: string; id
   return [...records].sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? "") || b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
 }
 
-export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
+export function ProfileHistoryEditor({ initial, tabs }: { initial: ProfileHistory; /** The way to the other profile pages. */ tabs: ReactNode }) {
   const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
   const [history, setHistory] = useState(initial);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -188,10 +188,10 @@ export function ProfileHistoryEditor({ initial }: { initial: ProfileHistory }) {
   }
 
   return <div className="profile-history-page">
-    <Link href="/account" className="back-link"><AppIcon name="arrow" />My profile</Link>
-    <div className="page-heading"><div><h1>Education &amp; experience</h1><p>Your degrees and jobs, with dates. Add proof on the <Link href="/account/verification">Verify page</Link> to get them confirmed.</p></div>
+    <div className="page-heading"><div><h1>Education &amp; experience</h1><p>Your degrees and jobs, with dates. Prove them under <Link href="/account/verification">Verify</Link>.</p></div>
       <Link className="button soft" href="/cv/saved">See them on your CV</Link>
     </div>
+    {tabs}
     {message && <p className="notice" role="status">{message}</p>}
     {error && <p className="form-error history-error" role="alert">{error}</p>}
     {needsReload && <p className="notice"><span>Load the saved records again to see the latest version. Your open draft is kept.</span><button type="button" className="button soft" onClick={reload} disabled={!ready || pending}>Reload saved records</button></p>}

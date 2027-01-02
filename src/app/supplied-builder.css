@@ -223,10 +223,11 @@
 .docbar-more[open] > summary { background: var(--workspace-raised); }
 .docbar-menu { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; display: grid; gap: 2px; min-width: 240px; padding: 8px; border: 1px solid var(--workspace-line); border-radius: 14px; background: var(--workspace-paper); box-shadow: 0 24px 60px -20px #000000b3; animation: builder-panel-in .18s ease-out; }
 .docbar-menu p { margin: 4px 8px 6px; color: var(--workspace-muted); font: 600 13px/1.4 var(--mono); letter-spacing: 0; text-transform: none; }
-.docbar-menu a { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border-radius: 10px; color: var(--workspace-ink); font-size: 13px; font-weight: 500; text-decoration: none; }
-.docbar-menu a svg { width: 17px; height: 17px; color: var(--workspace-accent); }
-.docbar-menu a:hover { background: var(--workspace-raised); }
-.docbar-menu a:focus-visible { outline: 2px solid var(--workspace-accent); outline-offset: -2px; }
+.docbar-menu :is(a, button) { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border-radius: 10px; color: var(--workspace-ink); font-size: 13px; font-weight: 500; text-decoration: none; }
+.docbar-menu :is(a, button) svg { width: 17px; height: 17px; color: var(--workspace-accent); }
+.docbar-menu button { border: 0; background: none; font-family: inherit; text-align: start; cursor: pointer; }
+.docbar-menu :is(a, button):hover { background: var(--workspace-raised); }
+.docbar-menu :is(a, button):focus-visible { outline: 2px solid var(--workspace-accent); outline-offset: -2px; }
 
 /* The notes panel opens with the three steps, so a first visit knows exactly what to do. */
 .supplied-builder-page .pb .panel .pb-steps { display: grid; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; counter-reset: pb-step; }

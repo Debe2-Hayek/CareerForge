@@ -69,7 +69,9 @@ try {
 
   stage = "upload CV";
   const read = page.getByRole("button", { name: "Read my CV with AI" });
-  await expect(read).toBeDisabled();
+  // The button is never silently off: it says what is missing.
+  await read.click();
+  await expect(page.locator(".profile-ai-error")).toContainText("Choose your CV first");
   await page.locator("#profile-cv-file").setInputFiles(cvPath);
   await expect(page.getByText("rana-haddad-cv.pdf")).toBeVisible();
   await page.screenshot({ path: `${shots}/1-ready.png` });
@@ -80,7 +82,7 @@ try {
   stage = "AI read (live DeepSeek call 1)";
   const started = Date.now();
   await read.click();
-  await expect(page.getByText(/Reading your CV|Finding your education|Checking every fact/)).toBeVisible();
+  await expect(page.getByText(/^(Reading your CV|Finding your education|Checking every fact).*…$/)).toBeVisible();
   const review = page.getByRole("heading", { name: "Check what the AI found" });
   await expect(review).toBeVisible({ timeout: 90000 });
   console.log(`AI answer in ${((Date.now() - started) / 1000).toFixed(1)} s`);
@@ -107,7 +109,7 @@ try {
   await page.locator("#profile-cv-file").setInputFiles(cvPath);
   await read.click();
   await expect(page.getByText("did not use an AI request")).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText(/Nothing new was found|Check what the AI found/).first()).toBeVisible();
+  await expect(page.getByText(/already has all of this|Check what the AI found/).first()).toBeVisible();
 
   stage = "builder generation (live DeepSeek call 2)";
   await page.goto("/documents");

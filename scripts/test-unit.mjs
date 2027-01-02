@@ -19,7 +19,7 @@ if (!tests.length) throw new Error("No local unit tests were found.");
 // which can exhaust constrained Windows and CI runners before tests even load.
 const result = spawnSync(
   process.execPath,
-  ["--import", "tsx", "--test", "--test-concurrency=4", ...tests],
+  ["--require", join(root, "scripts/css-modules.cjs"), "--import", "tsx", "--test", "--test-concurrency=4", ...tests],
   { cwd: root, stdio: "inherit" }
 );
 if (result.error) throw result.error;

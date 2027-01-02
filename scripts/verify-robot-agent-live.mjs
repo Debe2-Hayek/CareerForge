@@ -167,8 +167,8 @@ try {
       await ask(v.page, `prepare me for the ${job.company} job`);
       await expect(last(v.page)).toContainText("you match");
       await v.page.screenshot({ path: `${shots}/prepare-dark.png` });
-      await last(v.page).getByRole("link", { name: "Write my CV text and letter" }).click();
-      await expect(v.page).toHaveURL(new RegExp(`/application-agent\\?job=${job.id}`), { timeout: 40000 });
+      await last(v.page).getByRole("link", { name: "Write my CV and letter" }).click();
+      await expect(v.page).toHaveURL(new RegExp(`/applications/${job.id}$`), { timeout: 40000 });
       await expect(v.page.locator("main")).toContainText(job.title);
       assert.deepEqual(v.errors, []);
       await v.context.close();

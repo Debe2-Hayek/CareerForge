@@ -1,0 +1,48 @@
+/* One job: what it is, how far it has come, and the one thing to do now. */
+.back { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; }
+.back:hover { color: var(--ink); } .back svg { width: 16px; height: 16px; }
+.head { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 18px; }
+.head :global(.company-mark) { width: 60px; height: 60px; border-radius: 18px; font-size: 20px; }
+.head h1 { margin: 0; font-size: clamp(26px, 2.8vw, 38px); line-height: 1.12; overflow-wrap: anywhere; text-wrap: balance; }
+.head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.status { width: 140px; }
+
+.path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; padding: 0; list-style: none; }
+.path li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 18px; background: var(--plane); color: var(--muted); font-size: 15px; font-weight: 500; }
+.path li > span:first-child { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--inset); font-size: 13px; font-weight: 600; }
+.path svg { width: 14px; height: 14px; }
+.path li[data-state="done"] { color: var(--ink); }
+.path li[data-state="now"] { background: var(--green); color: var(--accent-ink); font-weight: 600; }
+.path li[data-state="now"] > span:first-child { background: var(--accent-ink); color: var(--green); }
+
+.main { display: grid; gap: 16px; } .main:focus { outline: none; } .main:empty { display: none; }
+.next { display: grid; gap: 22px; padding: clamp(22px, 3vw, 36px); border-radius: 28px; background: var(--plane); }
+.next h2 { font-size: clamp(23px, 2.2vw, 30px); letter-spacing: -.03em; line-height: 1.15; }
+.next > div:first-child > p { max-width: 62ch; margin: 8px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .actions:empty { display: none; }
+.actions :global(.button) { min-height: 48px; padding-inline: 24px; font-size: 15px; }
+.todo { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: todo; }
+.todo li { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 15px; line-height: 1.5; counter-increment: todo; }
+.todo li::before { content: counter(todo); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--inset); font-size: 13px; font-weight: 600; }
+.answers { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.answers p { flex: 1 0 100%; margin: 0; font-size: 15px; font-weight: 600; }
+.message { margin: 8px 0 0; padding: 18px; border-radius: 18px; background: var(--inset); color: var(--ink); font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+
+.fold { border-radius: 24px; background: var(--plane); }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 24px; border-radius: 24px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ""; width: 9px; height: 9px; margin-right: 4px; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate .15s; }
+.fold[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.fold > summary:focus-visible, .back:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.fold > :not(summary) { padding: 4px 24px 26px; overflow: visible; }
+.fold > :global(.panel) { background: none; }
+.fine { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; padding: 0 8px; }
+.fine > details { flex: 1 1 260px; min-width: 0; } .fine > details[open] { flex-basis: 100%; }
+
+@media (max-width: 760px) {
+  .head { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; } .head :global(.company-mark) { width: 48px; height: 48px; border-radius: 14px; font-size: 17px; } .head > :nth-child(3) { grid-column: 1 / -1; justify-self: start; }
+  .path { gap: 4px; } .path li { flex-direction: column; justify-content: center; gap: 5px; min-height: 70px; padding: 8px 4px; font-size: 13px; }
+  .next { border-radius: 24px; } .actions :global(.button) { flex: 1 1 auto; } .fold > summary { padding: 0 18px; } .fold > :not(summary) { padding-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .fold > summary::after { transition: none; } }
+@media print { .head, .path, .back, .fold > summary { display: none !important; } }

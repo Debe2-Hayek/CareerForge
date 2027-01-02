@@ -20,7 +20,7 @@ const vars = (values: Record<string, string>) => values as unknown as CSSPropert
 const jobFields = fieldKeys.length;
 
 const promises = [
-  { title: "You press send", text: "The application agent writes a draft from your own facts. You read it, approve it and send it yourself." },
+  { title: "You press send", text: "CareerForge writes a draft from your own facts. You read it, approve it and send it yourself." },
   { title: "Private until you share", text: "Only you see your profile and applications. A document you send for checking is also seen by the reviewer. A public link exists only after you make one, and you can switch it off." },
   { title: "Every badge explains itself", text: "It says how a skill was checked: a test, a reviewed document or a certificate. What you only typed in says so too." },
   { title: "AI suggests, people decide", text: "AI drafts text and helps to read a document. It never gives a badge and never sends anything." }
@@ -79,11 +79,11 @@ const topics = roadmaps.reduce((sum, roadmap) => sum + topicCount(roadmap), 0).t
 const tools: { icon: IconName; name: string; href: string; text: string }[] = [
   { icon: "checks", name: "Skill checks", href: "/skill-checks", text: "Five questions on Python, JavaScript, SQL and more, with no clock. Pass and the skill is Verified." },
   { icon: "cv", name: "CV", href: "/documents", text: "Rough notes become a clean CV you can edit word by word." },
-  { icon: "agent", name: "Application agent", href: "/application-agent", text: "A letter for one job, checked against your own facts." },
+  { icon: "agent", name: "Application writer", href: "/applications", text: "Your whole CV and a letter for one job, checked against your own facts." },
   { icon: "roadmap", name: "Roadmaps", href: "/learning-roadmap", text: `${roleRoadmaps.length} careers and ${skillRoadmaps.length} skills in ${topics} topics, with free courses.` },
   { icon: "workshops", name: "Workshops", href: "/workshops", text: `${curatedWorkshops.length} free hands-on sessions to build something real.` },
   { icon: "portfolio", name: "Portfolio", href: "/documents", text: "A one-page website at your own link, once you publish it." },
-  { icon: "applications", name: "Applications", href: "/applications", text: "Every role you applied for, and who tends to reply." },
+  { icon: "applications", name: "Applications", href: "/applications", text: "Every job with one next step, from the first draft to the answer." },
   { icon: "profile", name: "Profile", href: "/account", text: "Degrees, jobs, skills and languages, with proof attached." },
   { icon: "assistant", name: "AI assistant", href: "/career-assistant", text: "Ask about careers or your CV. It names its sources." }
 ];

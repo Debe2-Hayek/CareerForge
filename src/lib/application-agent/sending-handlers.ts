@@ -23,7 +23,7 @@ export function sendingHandlers(authorize: (request: Request) => Promise<SendAcc
     if (!isSameOrigin(request)) return failure("FORBIDDEN", "This request must come from CareerForge.", 403);
     let access: SendAccess | null;
     try { access = await authorize(request); } catch { return failure("AUTH_UNAVAILABLE", "Your session could not be verified. Please try again.", 503); }
-    if (!access) return failure("UNAUTHORIZED", "Sign in to use the Application agent.", 401);
+    if (!access) return failure("UNAUTHORIZED", "Sign in to send an application.", 401);
     return privateWriteLimit("tracker", access.userId) ? failure("RATE_LIMITED", "Too many requests. Wait a minute and try again.", 429) : access;
   }
 

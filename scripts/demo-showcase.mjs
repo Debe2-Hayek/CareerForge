@@ -288,7 +288,7 @@ try {
       const jobTitle = clean(await card.locator(".job-title").innerText());
       titles.push(`${jobTitle} (${clean(await card.locator(".job-match, .match-score, .skill-match").first().innerText().catch(() => "match shown"))})`);
       await card.getByRole("button", { name: `Save ${jobTitle}`, exact: true }).click();
-      await expect(sp.getByRole("region", { name: /Notifications/ })).toContainText("saved to your account tracker", { timeout: 20000 });
+      await expect(sp.getByRole("region", { name: /Notifications/ })).toContainText("Saved to My jobs", { timeout: 20000 });
     }
     const jobsShot = await shot(sp, "09a-jobs");
     await sp.goto("/applications");

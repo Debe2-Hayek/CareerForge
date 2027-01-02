@@ -10,12 +10,16 @@ import { formatHistoryPeriod } from "@/lib/profile-history-format";
 import { historyAccess } from "@/lib/profile-history-server";
 import { getRoadmap } from "@/lib/roadmaps/catalog";
 import { trackerAccess } from "@/lib/tracker/server";
+import type { CatalogJob, TrackerEntry } from "@/lib/tracker/schemas";
+import { readStepDates } from "@/lib/application-insights/server";
+import { matchSkills } from "@/lib/demo-workspace";
+import { readCheckableSkills } from "@/lib/skill-checks";
 import { siteStatusSchema, type BuilderState } from "@/lib/portfolio-site";
 import { cvFromProfile, ownCv, withCv } from "./cv-source";
 import type { AgentAccess } from "./handlers";
 import type { AgentHistoryEvent, AgentRules, FormProfile, Submission } from "./sending";
 import { readFormProfile, readHistory, readRules, readSubmissions } from "./sending-server";
-import { agentRunSchema, type AgentFact, type AgentRun } from "./model";
+import { agentRunSchema, runStatusSchema, type AgentFact, type AgentRun, type RunStatus } from "./model";
 
 const columns = "job_id,status,state,updated_at";
 const runFrom = (row: { job_id: string; status: string; state: unknown; updated_at: string }): AgentRun | null => {
@@ -23,11 +27,12 @@ const runFrom = (row: { job_id: string; status: string; state: unknown; updated_
   return run.success ? run.data : null;
 };
 
-/** The owner's prepared applications, newest first. */
-export async function readAgentRuns(client: SupabaseClient): Promise<AgentRun[]> {
-  const { data, error } = await client.from("application_packages").select(columns).order("updated_at", { ascending: false }).limit(50);
+/** What is written for which job, without the texts: enough for the list of jobs. */
+export type Written = { jobId: string; status: RunStatus; title: string; company: string };
+export async function readWritten(client: SupabaseClient): Promise<Written[]> {
+  const { data, error } = await client.from("application_packages").select("job_id,status,title:state->job->>title,company:state->job->>company").order("updated_at", { ascending: false }).limit(500);
   if (error) throw new Error("Prepared applications unavailable");
-  return (data ?? []).flatMap(row => runFrom(row) ?? []);
+  return (data ?? []).flatMap(row => { const status = runStatusSchema.safeParse(row.status); return status.success ? [{ jobId: row.job_id as string, status: status.data, title: String(row.title ?? "A job"), company: String(row.company ?? "") }] : []; });
 }
 
 /** The CV as it is saved in CV & Portfolio. */
@@ -111,28 +116,32 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
   };
 }
 
-export type AgentJobOption = { id: string; title: string; company: string; location: string; demo: boolean; closed: boolean; status: string | null; run: AgentRun | null; mode: string; type: string; submission: Submission | null };
 /** How the student's CV looks; the text comes from the prepared application. */
 export type CvLook = Omit<BuilderState, "data" | "notes">;
-export type AgentPage = { name: string; look: CvLook; /** False when the CV was put together from the profile. */ hasCv: boolean; jobs: AgentJobOption[]; rules: AgentRules; history: AgentHistoryEvent[]; form: FormProfile };
+export type ApplicationJob = { id: string; title: string; company: string; initials: string; color: string; location: string; demo: boolean; closed: boolean; mode: string; type: string; applyUrl: string | null };
+export type JobPageData = {
+  name: string; look: CvLook; /** False when the CV was put together from the profile. */ hasCv: boolean;
+  job: ApplicationJob; /** The listing with its text; null when it is gone and only the written application is left. */ listing: CatalogJob | null; /** Skills of this job the person has. */ owned: string[];
+  /** Skills with a check. */ checks: string[];
+  entry: TrackerEntry | null; /** The day the application reached its present status. */ dates: Awaited<ReturnType<typeof readStepDates>>;
+  run: AgentRun | null; submission: Submission | null; /** Only this job's history. */ history: AgentHistoryEvent[]; rules: AgentRules; form: FormProfile;
+  /** An admin decided that applications for this job's source happen on the employer's page alone. */ employerOnly: boolean;
+};
 
-/** What the page shows: jobs saved in the tracker, the requested one, and every earlier run, even if its listing is gone. */
-export async function readAgentPage(client: SupabaseClient, userId: string, requested: string | null): Promise<AgentPage> {
-  const tracker = trackerAccess(client, userId);
-  const [entries, runs, form, rules, history, submissions, draft] = await Promise.all([tracker.list(), readAgentRuns(client), readFormProfile(client, userId), readRules(client), readHistory(client), readSubmissions(client), readDraft(client).catch(() => null)]);
-  const own = ownCv(draft) ? draft : null;
-  const sentOf = new Map(submissions.map(item => [item.jobId, item]));
-  const runOf = new Map(runs.map(run => [run.jobId, run]));
-  const jobs: AgentJobOption[] = entries.filter(entry => entry.status === "Saved" || runOf.has(entry.job.id)).map(({ job, status }) => ({
-    id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status, run: runOf.get(job.id) ?? null, mode: job.mode, type: job.type, submission: sentOf.get(job.id) ?? null
-  }));
-  const listed = () => new Set(jobs.map(job => job.id));
-  if (requested && /^[a-zA-Z0-9_-]{1,100}$/.test(requested) && !listed().has(requested)) {
-    const job = await tracker.job!(requested);
-    if (job) jobs.unshift({ id: job.id, title: job.title, company: job.company, location: job.location, demo: job.isFictional, closed: !isCurrentListing(job), status: entries.find(entry => entry.job.id === job.id)?.status ?? null, run: runOf.get(job.id) ?? null, mode: job.mode, type: job.type, submission: sentOf.get(job.id) ?? null });
-  }
-  const shown = listed();
-  for (const run of runs) if (!shown.has(run.jobId)) jobs.push({ id: run.jobId, title: run.state.job.title, company: run.state.job.company, location: "", demo: run.state.job.demo, closed: true, status: null, run, mode: "", type: "", submission: sentOf.get(run.jobId) ?? null });
+/** Everything about one job of this person. Null when neither the job nor anything written for it exists. */
+export async function readJobPage(client: SupabaseClient, userId: string, jobId: string): Promise<JobPageData | null> {
+  const tracker = trackerAccess(client, userId), agent = agentAccess(client, userId);
+  const [listing, entries, run, form, rules, history, submissions, draft, employerOnly, profile, checks] = await Promise.all([
+    tracker.job!(jobId), tracker.list(), agent.read(jobId), readFormProfile(client, userId), readRules(client), readHistory(client, jobId), readSubmissions(client, jobId),
+    readDraft(client).catch(() => null), agent.employerPageOnly!(jobId), client.from("profiles").select("self_reported_skills").eq("id", userId).single(), readCheckableSkills(client).catch(() => [])
+  ]);
+  if (!listing && !run) return null;
+  const entry = entries.find(item => item.jobId === jobId) ?? null, own = ownCv(draft) ? draft : null, skills: string[] = profile.data?.self_reported_skills ?? [];
+  const job: ApplicationJob = listing ? { id: listing.id, title: listing.title, company: listing.company, initials: listing.initials, color: listing.color, location: listing.location, demo: listing.isFictional, closed: !isCurrentListing(listing), mode: listing.mode, type: listing.type, applyUrl: listing.applyUrl ?? listing.sourceUrl }
+    : { id: jobId, title: run!.state.job.title, company: run!.state.job.company, initials: run!.state.job.company.slice(0, 2).toUpperCase(), color: "", location: "", demo: run!.state.job.demo, closed: true, mode: "", type: "", applyUrl: run!.state.job.applyUrl };
   const look: CvLook = own ? { theme: own.theme, custom: own.custom, mode: own.mode, photo: own.photo, cvPhoto: own.cvPhoto, cvStyle: own.cvStyle } : { theme: "indigo", custom: null, mode: "light", photo: null, cvPhoto: false, cvStyle: "ats" };
-  return { name: form.name, look, hasCv: own !== null, jobs, rules, history, form };
+  return {
+    name: form.name, look, hasCv: own !== null, job, listing, owned: listing?.skills.filter(skill => matchSkills(skills, [skill]).score) ?? [], checks, entry,
+    dates: entry ? await readStepDates(client, userId, [entry]).catch(() => ({})) : {}, run, submission: submissions[0] ?? null, history, rules, form, employerOnly
+  };
 }

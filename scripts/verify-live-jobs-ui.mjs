@@ -133,7 +133,7 @@ try {
 
   stage = "save live listing to tracker";
   await dialog.getByRole("button", { name: "Save opportunity" }).click();
-  await expect(page.getByRole("region", { name: /Notifications/ })).toContainText("saved to your account tracker");
+  await expect(page.getByRole("region", { name: /Notifications/ })).toContainText("Saved to My jobs");
   await page.keyboard.press("Escape");
   await page.goto("/applications");
   await expect(page.locator(".tracker-row")).toHaveCount(1);

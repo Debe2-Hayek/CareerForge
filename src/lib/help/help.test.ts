@@ -15,11 +15,12 @@ const more = files("src/lib").filter(file => /\.ts$/.test(file) && !/help|test/.
 
 test("every signed-in student page has help, and help is only about pages that exist", () => {
   // Print layouts, old addresses that only redirect, the maker's own page and pages outside the student's workspace.
-  const without = /^\/(admin|p|u|v|certificates|privacy|login|register|goodbye|email-link|confirm-email|forgot-password|reset-password|cv$|portfolio$|profile$|projects$|roadmap$)|\/print$|^\/learning-roadmap\/product$|^\/$/;
-  const pages = files("src/app").filter(file => /[\\/]page\.tsx$/.test(file)).map(file => `/${file.replace(/\\/g, "/").replace(/^src\/app\//, "").replace(/\/?page\.tsx$/, "").split("/").filter(part => !/^\(/.test(part)).join("/")}`).map(path => path.replace("[courseId]", ":id"));
+  const without = /^\/(admin|p|u|v|certificates|privacy|login|register|goodbye|email-link|confirm-email|forgot-password|reset-password|cv$|portfolio$|profile$|projects$|roadmap$|application-agent$|application-insights$)|\/print$|^\/learning-roadmap\/product$|^\/$/;
+  const pages = files("src/app").filter(file => /[\\/]page\.tsx$/.test(file)).map(file => `/${file.replace(/\\/g, "/").replace(/^src\/app\//, "").replace(/\/?page\.tsx$/, "").split("/").filter(part => !/^\(/.test(part)).join("/")}`).map(path => path.replace(/\[(courseId|jobId)\]/, ":id"));
   assert.deepEqual(pages.filter(path => !without.test(path) && !Object.hasOwn(helpPages, path)), []);
   for (const path of Object.keys(helpPages)) assert.ok(pages.includes(path), path);
   assert.equal(helpKey("/learning-roadmap/frontend"), "/learning-roadmap/:id");
+  assert.equal(helpKey("/applications/himalayas-12"), "/applications/:id"); assert.equal(helpKey("/applications/results"), "/applications/results");
   assert.equal(helpKey("/admin"), null);
 });
 test("the button names in the texts are on the pages", () => {

@@ -56,7 +56,8 @@ try {
 
   stage = "a new student gets a next step, not empty charts";
   await page.goto("/application-insights");
-  await expect(page.getByRole("heading", { level: 1, name: "See what works" })).toBeVisible();
+  await expect(page).toHaveURL(/\/applications\/results$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Applications" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Find a job to apply for" })).toBeVisible();
   assert.equal(await page.getByRole("heading", { name: "Where they stop" }).count(), 0);
   await page.screenshot({ path: `${shots}/empty.png` });
@@ -77,6 +78,10 @@ try {
   await track((await db.query("select id from public.job_postings where is_fictional and is_active order by id limit 1")).rows[0].id, [["Saved", 3], ["Applied", 2]]);
   await page.reload();
   await expect(page.getByRole("heading", { name: "11 of 13 employers replied." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where they stop" })).toBeHidden();
+  await page.screenshot({ path: `${shots}/first-look.png` });
+  const details = () => page.locator("summary", { hasText: "Show details" }).click();
+  await details();
   const tile = async name => (await page.locator("dl > div", { hasText: name }).innerText()).replace(/\s+/g, " ");
   assert.match(await tile("Got an interview"), /5 of 13/); assert.match(await tile("Waiting now"), /3$/);
   await expect(page.getByText("A clear difference: unlikely to be chance.").first()).toBeVisible();
@@ -121,8 +126,8 @@ try {
   await expect(page.getByText("never mixed with your real results")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Too early to tell." })).toBeVisible();
   await page.goto("/applications");
-  await page.getByRole("link", { name: "See what works" }).click();
-  await expect(page).toHaveURL(/\/application-insights$/);
+  await page.getByRole("link", { name: "My results" }).click();
+  await expect(page).toHaveURL(/\/applications\/results$/);
   assert.deepEqual(errors, []);
   console.log("PASS: Application insights: empty page, counts, chance test, follow-up, corrected days, leaving out, practice apart, contrast, 390/1280 in both themes");
 } catch (error) {

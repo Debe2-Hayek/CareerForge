@@ -1,6 +1,6 @@
 # Application insights
 
-`/application-insights` shows a student what their own applications say: who replies, where applications stop, and what to
+`/applications/results` ("My results" in Applications) shows a student what their own applications say: who replies, where applications stop, and what to
 do next. It is counted by plain code from the tracker's dated history. No AI is used, and only the owner can see it.
 
 ## Rules

@@ -9,7 +9,7 @@ export const ASSISTANT_PAGES: Record<string, string> = {
   "/cv-analysis": "CV analysis", "/learning-roadmap": "Learning roadmap", "/jobs": "Find opportunities",
   "/documents": "CV & Portfolio", "/applications": "Applications", "/workshops": "Workshops",
   "/academic-planner": "Academic planner", "/graduation-simulator": "Graduation simulator", "/learning-roadmap/projects": "Project ideas", "/learning-roadmap/courses": "Free courses",
-  "/documents/versions": "CV versions", "/application-agent": "Application agent", "/application-insights": "Application insights", "/account/certificates": "Workshops & certificates",
+  "/documents/versions": "CV versions", "/applications/results": "My results", "/account/certificates": "Workshops & certificates",
   "/account/data": "Your data", "/account/delete": "Delete your account", "/career-assistant": "AI assistant", "/features": "All features", "/privacy": "Privacy", "/forgot-password": "Reset your password"
 };
 
@@ -20,8 +20,10 @@ export function shownPart(href: string): string | null {
   return id && helpParts.has(id) && href === showHref(id) ? id : null;
 }
 
+/** Addresses in saved chats from before Applications became one place. They still open, and the AI is not told about them. */
+const OLD_PAGES = new Set(["/application-agent", "/application-insights"]);
 /** An address inside CareerForge that an answer may link to. */
-export const isAssistantHref = (href: string) => Object.hasOwn(ASSISTANT_PAGES, href) || shownPart(href) !== null || /^\/learning-roadmap\/[a-z0-9-]+(\?(topic|project)=[a-z0-9-]+)?$/.test(href);
+export const isAssistantHref = (href: string) => Object.hasOwn(ASSISTANT_PAGES, href) || OLD_PAGES.has(href) || shownPart(href) !== null || /^\/learning-roadmap\/[a-z0-9-]+(\?(topic|project)=[a-z0-9-]+)?$/.test(href);
 
 const CITATION = /\[([^[\]\n]{1,160})\]\((\/[^()\s]{1,200})\)/g;
 const MAX_CITATIONS = 12;

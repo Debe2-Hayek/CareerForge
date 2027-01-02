@@ -43,7 +43,7 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   // A failed write must not display an optimistic success or lose confirmed state.
   await a.page.route("**/api/v1/applications/1", route => route.request().method() === "PATCH"
     ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "TEST_OUTAGE", message: "Temporary outage" } }) }) : route.continue());
-  await choose(desktopStatus, "Rejected");
+  await choose(desktopStatus, "Said no");
   await expect(a.page.getByRole("region", { name: /Notifications/ })).toContainText("could not be confirmed");
   await expect(desktopStatus).toHaveText("Offer");
   await a.page.unroute("**/api/v1/applications/1");
@@ -64,8 +64,8 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   await second.page.goto("/applications");
   await expect(selector).toHaveText("Offer");
   await second.page.screenshot({ path: "test-results/tracker-mobile.png", fullPage: true, animations: "disabled" });
-  await second.page.getByRole("button", { name: "Remove Junior Frontend Developer from tracker", exact: true }).click();
-  await expect(second.page.getByRole("region", { name: /Notifications/ })).toContainText("removed from your account");
+  await second.page.getByRole("button", { name: "Remove Junior Frontend Developer from My jobs", exact: true }).click();
+  await expect(second.page.getByRole("region", { name: /Notifications/ })).toContainText("Removed from My jobs");
   await expect(second.page.locator(".tracker-row")).toHaveCount(0);
   await a.page.reload();
   await expect(a.page.locator(".tracker-row")).toHaveCount(0);
@@ -73,9 +73,13 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   // Keyboard/dialog assertions moved here because jobs are now account-only.
   assert.equal((await a.context.request.post("/api/v1/applications", { data: { jobId: "1" } })).status(), 201);
   await a.page.goto("/applications");
-  const remove = a.page.getByRole("button", { name: "Remove Junior Frontend Developer from tracker", exact: true });
+  await expect(a.page.getByRole("link", { name: "Junior Frontend Developer", exact: true })).toHaveAttribute("href", "/applications/1");
+  const remove = a.page.getByRole("button", { name: "Remove Junior Frontend Developer from My jobs", exact: true });
   const bounds = await remove.boundingBox();
   assert.ok(bounds.width >= 44 && bounds.height >= 44);
+  // The panel with the posting is on the job search.
+  await a.page.goto("/jobs");
+  await choose(a.page.getByLabel("Listing type"), "demo");
   const trigger = a.page.getByRole("button", { name: "Junior Frontend Developer", exact: true });
   await trigger.click();
   const dialog = a.page.getByRole("dialog", { name: "Junior Frontend Developer", exact: true });
@@ -83,11 +87,12 @@ export async function verifyTrackerLive({ a, b, second, userB }) {
   await a.page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await dialog.getByRole("button", { name: "Remove from tracker", exact: true }).click();
-  await expect(a.page.locator(".tracker-row")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Remove from My jobs", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "Save opportunity" })).toBeVisible();
   await a.page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
-  await expect(a.page.locator("#main-content")).toBeFocused();
+  await expect(trigger).toBeFocused();
+  assert.equal((await list(a)).length, 0);
   await a.page.goto("/account");
   console.log("PASS: cross-browser/phone tracker persistence, duplicate-save preservation, conflict recovery, owner isolation, failed write/refresh recovery and removal");
 }

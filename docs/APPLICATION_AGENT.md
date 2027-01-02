@@ -1,5 +1,7 @@
 # Application agent
 
+In the app this is "Write my application" on the page of each job, see [APPLICATIONS.md](APPLICATIONS.md).
+
 Fits the student's whole CV to one job, writes a cover letter, and lists what the job asks for, using only the student's
 saved profile and CV (report module M7). The student approves, and can then send it to a **practice employer** inside CareerForge.
 **Real employers never get anything from CareerForge.**
@@ -116,7 +118,7 @@ date. Students can read it but not change it. [Application insights](APPLICATION
 - The agent only reads the profile and CV; no code path in it writes to them. The fitted CV, with the student's contact details, is stored in the prepared application, which only its owner can read.
 - Sent to the AI: the job text and the chosen facts. The name is added to the letter by our own code. A name or
   contact detail that the student typed into a description would be sent with that description.
-- Approving stores the text and saves the job in the tracker as "Saved". Only a confirmed delivery makes it "Applied".
+- Starting to write saves the job in My jobs as "Saved"; approving stores the text. Only a confirmed delivery makes it "Applied".
 - Form answers and e-mail are stored only with that application. They are not sent to the AI. Deleting the account deletes them.
 - An application takes 6 to 11 AI steps; a student can use 60 a day (`reserve_ai_run`), which only stops abuse. The same step with the same input reuses the earlier answer for 30 days.
 

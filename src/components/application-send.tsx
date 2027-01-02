@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { eventText, practiceForm, submissionSchema, type AgentHistoryEvent, type AgentRules, type FormField, type FormJob, type FormProfile, type Submission } from "@/lib/application-agent/sending";
 import styles from "./application-agent.module.css";
@@ -23,9 +24,10 @@ function Field({ field, busy }: { field: FormField; busy: boolean }) {
 }
 
 /** The approved application of a practice job: the employer's form, then the receipt. */
-export function SendPanel({ job, profile, consent, submission, onSubmission }: { job: FormJob & { id: string; company: string }; profile: FormProfile; consent: boolean; submission: Submission | null; onSubmission: (submission: Submission) => void }) {
+export function SendPanel({ job, profile, rules, submission, onSubmission }: { job: FormJob & { id: string; company: string }; profile: FormProfile; rules: AgentRules; submission: Submission | null; onSubmission: (submission: Submission) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [allowed, setAllowed] = useState(rules.consent);
   const fields = practiceForm(job, profile);
   async function run(method: "POST" | "DELETE", body: object) {
     if (busy) return;
@@ -35,14 +37,23 @@ export function SendPanel({ job, profile, consent, submission, onSubmission }: {
     if (read.success) onSubmission(read.data); else setError(problem ?? "The answer could not be read. Refresh the page to see what happened.");
     setBusy(false);
   }
-  function send(event: FormEvent<HTMLFormElement>) {
+  async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void run("POST", { jobId: job.id, answers: Object.fromEntries([...new FormData(event.currentTarget)].map(([key, value]) => [key, String(value)])) });
+    // Read now: while it is busy the fields are disabled, and a disabled field has no answer.
+    const answers = Object.fromEntries([...new FormData(event.currentTarget)].map(([key, value]) => [key, String(value)]));
+    if (!rules.consent) {
+      // The tick is the person's permission. It is kept as one of their rules, so it is asked once.
+      setBusy(true); setError("");
+      const { error: problem } = await api("rules", "PUT", { ...rules, consent: true });
+      setBusy(false);
+      if (problem) { setError(problem); return; }
+    }
+    void run("POST", { jobId: job.id, answers });
   }
 
   if (submission?.status === "sent") return <section className={`panel ${styles.result}`} aria-labelledby="agent-send">
     <div className={styles.head}>
-      <div><h2 id="agent-send">{job.company} received your application</h2><p>This is a practice employer inside CareerForge, so nobody will answer. Your tracker now says Applied.</p></div>
+      <div><h2 id="agent-send">{job.company} received your application</h2><p>This is a practice employer inside CareerForge, so nobody will answer. This job now says Applied.</p></div>
       <span className={styles.status} data-status="approved">Sent</span>
     </div>
     <dl className={styles.receipt}><div><dt>Reference</dt><dd>{submission.reference}</dd></div><div><dt>Received</dt><dd>{submission.sentAt && when(submission.sentAt)}</dd></div></dl>
@@ -63,21 +74,23 @@ export function SendPanel({ job, profile, consent, submission, onSubmission }: {
     {submission?.status === "failed" && <div className={styles.stopped} role="status"><strong>The last try was not delivered.</strong><p>{submission.error} The employer received nothing. You can send it again.</p></div>}
     {submission?.status === "sending" && <div className={styles.stopped} role="status"><strong>The last try was cut off.</strong><p>Send again to find out: if it already arrived, it will not be sent twice.</p></div>}
     {submission?.status === "withdrawn" && <p className={styles.note}>You withdrew an earlier application for this job.</p>}
-    <form className={styles.form} onSubmit={send} aria-busy={busy}>
+    <form className={styles.form} onSubmit={event => void send(event)} aria-busy={busy}>
       {groups.map(([title, text, from]) => <fieldset key={from}><legend>{title}</legend><p>{text}</p><div>{fields.filter(field => field.from === from).map(field => <Field key={field.id} field={field} busy={busy} />)}</div></fieldset>)}
+      {!rules.consent && <label className={styles.consent}><input type="checkbox" checked={allowed} disabled={busy} onChange={event => setAllowed(event.target.checked)} /><span><strong>Allow sending to practice employers</strong><small>Only applications you approved, and only when you press Send. You can turn this off in Applications, under “Your rules and history”.</small></span></label>}
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className={styles.actions}>
-        <button type="submit" className="button primary" disabled={busy || !consent}>{busy ? "Sending…" : "Send application"}</button>
-        <small>{consent ? "Sends your approved CV text, your letter and these answers." : <>Sending is off. Turn it on in <a href="#agent-rules">Your rules</a>.</>}</small>
+        <button type="submit" className="button primary" disabled={busy || !allowed}>{busy ? "Sending…" : "Send application"}</button>
+        <small>{allowed ? "Sends your approved CV text, your letter and these answers." : "Tick the box above to send."}</small>
       </div>
     </form>
   </section>;
 }
 
-export function RulesPanel({ rules, onRules }: { rules: AgentRules; onRules: (rules: AgentRules) => void }) {
+export function RulesPanel({ rules }: { rules: AgentRules }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const router = useRouter();
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -85,7 +98,7 @@ export function RulesPanel({ rules, onRules }: { rules: AgentRules; onRules: (ru
     const next: AgentRules = { consent: data.has("consent"), dailyLimit: Number(data.get("dailyLimit")), minMatch: Number(data.get("minMatch")), excluded: String(data.get("excluded")).split("\n").map(line => line.trim()).filter(Boolean) };
     setBusy(true); setError(""); setNote("");
     const { error: problem } = await api("rules", "PUT", next);
-    if (problem) setError(problem); else { onRules(next); setNote("Saved."); }
+    if (problem) setError(problem); else { setNote("Saved."); router.refresh(); }
     setBusy(false);
   }
   return <section className={`panel ${styles.result}`} aria-labelledby="agent-rules">
@@ -117,7 +130,7 @@ export function HistoryPanel({ events }: { events: AgentHistoryEvent[] }) {
   return <section className={`panel ${styles.result}`} aria-labelledby="agent-history">
     <div className={styles.head}><div><h2 id="agent-history">History</h2><p>Everything sent or changed, newest first. Only you see it, and nobody can edit it.</p></div></div>
     {events.length ? <>
-      {days.map(({ day, items }) => <div key={day} className={styles.day}><h3 suppressHydrationWarning>{day}</h3>
+      {days.map(({ day, items }) => <div key={items[0].id} className={styles.day}><h3 suppressHydrationWarning>{day}</h3>
         <ol className={styles.history}>{items.map(event => <li key={event.id}><span>{eventText(event)}</span><time dateTime={event.createdAt} suppressHydrationWarning>{new Date(event.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</time></li>)}</ol></div>)}
       {events.length > FIRST_EVENTS && <button type="button" className={`${styles.quiet} ${styles.more}`} aria-expanded={all} onClick={() => setAll(open => !open)}>{all ? "Show fewer" : `Show all ${events.length}`}</button>}
     </> : <p className={styles.note}>Nothing yet. Saving a job or sending an application appears here.</p>}

@@ -138,7 +138,7 @@ export function summarise(applications: Application[], saved: TrackedJob[], toda
   const tips: Tip[] = [];
   const openSaved = saved.filter(item => item.job.open).sort((a, b) => (a.job.expiresAt ?? "9").localeCompare(b.job.expiresAt ?? "9") || a.savedAt.localeCompare(b.savedAt));
   const noInterview = ready.filter(item => item.reached === "Applied").length;
-  if (overdue.length && !practice) tips.push({ id: "follow", title: `Follow up with ${count(overdue.length, "employer")}`, text: `${overdue.length === 1 ? "It has" : "They have"} been silent for two weeks or more. A short, polite message is normal.`, href: "#waiting", action: "See who and copy a message" });
+  if (overdue.length && !practice) tips.push({ id: "follow", title: `Follow up with ${count(overdue.length, "employer")}`, text: `${overdue.length === 1 ? "It has" : "They have"} been silent for two weeks or more. A short, polite message is normal.`, href: "/applications", action: "See who and copy a message" });
   if (ready.length >= GROUP_MIN && noInterview / ready.length >= .8) tips.push({ id: "cv", title: "Work on the first step", text: `${noInterview} of ${ready.length} applications stopped before an interview. At this point employers have mostly seen your CV, so check it against a job before sending the next one.`, href: "/cv-analysis", action: "Check my CV" });
   if (interviewed.length >= 3 && !offers.length) tips.push({ id: "interview", title: "Practise interviews", text: `Your CV works: ${count(interviewed.length, "interview")}. None has become an offer yet, so practise answers aloud.`, href: "/career-assistant", action: "Practise with the assistant" });
   // Only a skill CareerForge can teach; the others are listed lower on the page.
@@ -146,9 +146,9 @@ export function summarise(applications: Application[], saved: TrackedJob[], toda
   if (teachable?.href) tips.push({ id: "skill", title: `Learn ${teachable.skill}`, text: `${teachable.jobs} of the ${without.length} jobs that did not lead to an interview asked for it, and your profile does not show it.`, href: teachable.href, action: "Open the free roadmap" });
   if (openSaved[0]) {
     const soon = openSaved.filter(item => item.job.expiresAt && daysBetween(today, item.job.expiresAt) <= 7).length;
-    tips.push({ id: "saved", title: `Decide on ${count(openSaved.length, "saved job")}`, text: `${soon ? `${count(soon, "listing ends", "listings end")} within a week. ` : ""}Start with ${openSaved[0].job.title} at ${openSaved[0].job.company}.`, href: `/application-agent?job=${encodeURIComponent(openSaved[0].jobId)}`, action: "Prepare it" });
+    tips.push({ id: "saved", title: `Decide on ${count(openSaved.length, "saved job")}`, text: `${soon ? `${count(soon, "listing ends", "listings end")} within a week. ` : ""}Start with ${openSaved[0].job.title} at ${openSaved[0].job.company}.`, href: `/applications/${encodeURIComponent(openSaved[0].jobId)}`, action: "Write my application" });
   }
-  if (!tips.length) tips.push({ id: "find", title: applications.length ? "Keep going" : "Find a job to apply for", text: applications.length ? "Nothing needs your attention today. More applications will make these numbers clearer." : "Save a job you like, apply, then mark it as Applied in your tracker.", href: "/jobs", action: "Find opportunities" });
+  if (!tips.length) tips.push({ id: "find", title: applications.length ? "Keep going" : "Find a job to apply for", text: applications.length ? "Nothing needs your attention today. More applications will make these numbers clearer." : "Save a job you like, apply, then mark it as Applied in My jobs.", href: "/jobs", action: "Find opportunities" });
 
   const readyAnswered = ready.filter(item => item.answered).length, readyInterviewed = ready.filter(item => item.reached !== "Applied").length;
   return {

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Journey } from "@/lib/journey";
 import type { CatalogJob, TrackerEntry } from "@/lib/tracker/schemas";
 import { statuses } from "@/lib/demo-workspace";
+import { statusWords } from "@/lib/tracker/next-step";
 import { AppIcon } from "./app-icons";
 import styles from "./overview.module.css";
 
@@ -53,7 +54,7 @@ export function RecentApplications({ entries }: { entries: TrackerEntry[] }) {
     <header><h2 id="applications-title">Your applications</h2>{entries.length > 0 && <Link href="/applications">Open</Link>}</header>
     {entries.length ? <>
       <dl className={styles.counts}>{statuses.filter(status => status !== "Rejected").map(status => <div key={status}><dt>{status}</dt><dd>{entries.filter(entry => entry.status === status).length}</dd></div>)}</dl>
-      <ul className={styles.recent}>{latest.map(entry => <li key={entry.jobId}><div><strong>{entry.job.title}</strong><small>{entry.job.company}</small></div><span>{entry.status}</span></li>)}</ul>
+      <ul className={styles.recent}>{latest.map(entry => <li key={entry.jobId}><div><strong><Link href={`/applications/${encodeURIComponent(entry.jobId)}`}>{entry.job.title}</Link></strong><small>{entry.job.company}</small></div><span>{statusWords[entry.status]}</span></li>)}</ul>
     </> : <div className={styles.none}><p>Press the bookmark on a job and it appears here, so you always know what you sent and what comes next.</p><Link href="/jobs" className="button soft">Find a job</Link></div>}
   </section>;
 }

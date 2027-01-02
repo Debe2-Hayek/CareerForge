@@ -42,7 +42,7 @@ export function insightsHandlers(authorize: () => Promise<InsightsAccess | null>
     if (access instanceof Response) return access;
     const input = leaveOutSchema.safeParse(await readBoundedJson(request, 1024));
     if (!input.success) return failure("INVALID_INPUT", "Choose an application.", 400);
-    try { return await access.leaveOut(input.data.jobId) ? json({ leftOut: true }) : failure("CONFLICT", "This job is in your tracker. Set it back to Saved there instead.", 409); }
+    try { return await access.leaveOut(input.data.jobId) ? json({ leftOut: true }) : failure("CONFLICT", "This job is in My jobs. Set it back to Saved there instead.", 409); }
     catch { return failure("INSIGHTS_UNAVAILABLE", "This could not be changed. Please try again.", 503); }
   }
   return { POST, PUT, DELETE };

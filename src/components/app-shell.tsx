@@ -106,13 +106,13 @@ function AccountMenu({ privateAccount, displayName, initials, admin, onNavigate,
   </DropdownMenu>;
 }
 
-type NavItem = { id: string; href: string; label: string; icon: FeatureIcon; group: string; status?: string };
+type NavItem = { id: string; href: string; label: string; icon: FeatureIcon; group: string; status?: string; keywords?: string };
 const isPlanned = (item: NavItem) => item.status === "Planned" || item.status === "Stretch";
 type Tip = { label: string; y: number };
 
 function isActivePath(pathname: string, href: string) {
   return pathname === href
-    || (href === "/account" && pathname.startsWith("/account/"))
+    || (["/account", "/applications"].includes(href) && pathname.startsWith(`${href}/`))
     // Project ideas is its own tab inside the learning area.
     || (href === "/learning-roadmap" && pathname.startsWith("/learning-roadmap/") && pathname !== "/learning-roadmap/projects")
     || (href === "/documents" && (pathname.startsWith("/documents/") || pathname.startsWith("/cv/") || pathname.startsWith("/portfolio/")));
@@ -258,7 +258,7 @@ export function AppShell({ children, pageTitle: title, displayName: givenName, a
     { id: "page-features", label: "All features", group: "Workspace", icon: "features", href: "/features", keywords: "directory everything index", current: pathname === "/features" },
     ...navigationItems.map(item => {
       const planned = item.status === "Planned" || item.status === "Stretch";
-      return { id: `page-${item.id}`, label: item.label, group: item.group, icon: item.icon, href: item.href, keywords: `${item.id} ${item.href.replace("/", "")}`, badge: planned ? item.status : undefined, current: isActivePath(pathname, item.href) };
+      return { id: `page-${item.id}`, label: item.label, group: item.group, icon: item.icon, href: item.href, keywords: `${item.id} ${item.href.replace("/", "")} ${item.keywords ?? ""}`, badge: planned ? item.status : undefined, current: isActivePath(pathname, item.href) };
     }),
     ...(privateAccount ? [] : [{ id: "page-account", label: "My account", group: "Account", icon: "account" as IconName, href: "/account", keywords: "private profile settings", current: isActivePath(pathname, "/account") }]),
     { id: "act-sidebar", label: handleLabel, group: "Actions", icon: "panel", shortcut: "[", keywords: "navigation menu toggle collapse expand" },

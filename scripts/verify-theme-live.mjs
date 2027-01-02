@@ -8,7 +8,7 @@ import { expect } from "./live-expect.mjs";
 
 const publicPages = ["/", "/login", "/register", "/forgot-password", "/no-such-page"];
 const privatePages = ["/account", "/account/history", "/dashboard", "/features", "/career-analysis", "/skill-checks", "/academic-planner", "/learning-roadmap", "/learning-roadmap/docker", "/learning-roadmap/frontend", "/learning-roadmap/courses", "/learning-roadmap/projects", "/learning-roadmap/careers", "/learning-roadmap/product",
-  "/workshops", "/workshops?topic=python", "/workshops?workshop=docker-get-started", "/documents", "/cv", "/cv/saved", "/portfolio", "/portfolio/publication", "/jobs", "/applications", "/application-agent", "/application-insights", "/career-assistant", "/graduation-simulator", "/cv-analysis"];
+  "/workshops", "/workshops?topic=python", "/workshops?workshop=docker-get-started", "/documents", "/cv", "/cv/saved", "/portfolio", "/portfolio/publication", "/jobs", "/applications", "/applications/1", "/applications/results", "/career-assistant", "/graduation-simulator", "/cv-analysis"];
 
 /** Text whose contrast can be measured: an opaque or layered plain background, no picture or gradient behind it. */
 function audit() {
@@ -132,7 +132,7 @@ export async function verifyThemeLive(context, anonymous) {
   console.log(`Low-contrast text, dark/light: ${summary.join(", ")}`);
 
   // The extra button fits in every header, right after resizing and once settled.
-  for (const [owner, paths] of [[context, ["/account", "/application-agent", "/workshops", "/cv"]], [anonymous, ["/", "/login", "/register", "/forgot-password"]]]) {
+  for (const [owner, paths] of [[context, ["/account", "/applications/1", "/workshops", "/cv"]], [anonymous, ["/", "/login", "/register", "/forgot-password"]]]) {
     const fit = await owner.newPage();
     for (const path of paths) {
       await fit.setViewportSize({ width: 1440, height: 900 });

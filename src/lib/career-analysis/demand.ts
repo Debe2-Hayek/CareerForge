@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { jobModes, levelLabels, regionLabels, type LevelKey, type RegionKey } from "../jobs/display";
+import { GENERAL } from "../jobs/asked-skills";
 import { canonicalSkill, linkSkill } from "../skill-match";
 import { ENOUGH, type SkillDemand } from "./demand-view";
 import { careersOf, careerTitles, titleRule } from "./job-titles";
@@ -15,14 +16,6 @@ const SHOWN = 12;
 const PER_COMPANY = 5;
 /** Where a skill is taught when no roadmap has its name in the title. */
 export const TAUGHT: Record<string, string> = { GCP: "google-cloud", "Machine Learning": "machine-learning", Cybersecurity: "cyber-security", "UI/UX": "ux-design", Figma: "ux-design", "Data Analysis": "data-analyst", "REST APIs": "api-design", "CI/CD": "devops", PostgreSQL: "postgresql-dba", MySQL: "sql", Compliance: "grc-analyst", Auditing: "grc-analyst" };
-
-/**
- * Words found in many adverts because companies describe themselves with them ("our recruitment process", "the sales
- * team"). They count only in the careers that list them in `keep` (job-titles.ts).
- */
-const GENERAL = new Set(["Recruitment", "Sales", "Budgeting", "Compliance", "Auditing", "Customer Service", "Negotiation", "Business Development", "Teaching", "Procurement", "Supply Chain", "Logistics",
-  "Inventory Management", "Hospitality", "Payroll", "Accounting", "Financial Reporting", "Health and Safety", "Event Planning", "Translation", "Content Writing", "Social Media", "Nursing", "Quality Control",
-  "Contract Management", "Digital Marketing"]);
 
 export type ListingRow = { title: string; company: string; skills: string[]; region: string | null; work_mode: string | null; experience_level: string | null };
 type Listing = { role: string; company: string; skills: string[]; region: string | null; mode: string | null; level: string | null };

@@ -38,7 +38,7 @@ function Next({ title, text, children, actions, after }: { title: string; text: 
 }
 
 /** One job from the first draft to the answer. The page always says what comes next and gives the button for it. */
-export function JobApplication({ name, look, hasCv, job, listing, owned, checks, entry: saved, dates, channel, run: savedRun, submission: savedSubmission, history, rules, form, employerOnly, available }: JobPageData & { available: boolean }) {
+export function JobApplication({ name, look, hasCv, job, listing, owned, checks, learn, proof, entry: saved, dates, channel, run: savedRun, submission: savedSubmission, history, rules, form, employerOnly, available }: JobPageData & { available: boolean }) {
   const router = useRouter();
   const tracker = useAccountTracker({ jobs: [], applications: saved ? [saved] : [] });
   const entry = tracker.data?.applications.find(item => item.jobId === job.id) ?? null;
@@ -61,18 +61,18 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
   const site = mail ? <a className={`button ${visited ? "soft" : "primary"}`} href={`mailto:${mail}?subject=${encodeURIComponent(subject)}`} onClick={() => setVisited(true)}>Write the email <AppIcon name="mail" /></a> : job.applyUrl && <a className={`button ${visited ? "soft" : "primary"}`} href={job.applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setVisited(true)}>{chat ? "Open the WhatsApp chat" : "Open the job page"} <AppIcon name="external" /><span className="sr-only"> (opens in a new tab)</span></a>;
   const applied = (main: boolean, label = "I applied") => <button type="button" className={main ? "button primary" : writer.quiet} disabled={saving} onClick={() => void mark("Applied")}>{label}</button>;
   const similar = <Link className="button primary" href={`/jobs?q=${encodeURIComponent(job.title.slice(0, 60))}`}>Find similar jobs</Link>;
-  const again = run && !sent && !live && before && !job.closed && <button type="button" className={writer.quiet} disabled={busy || !available} onClick={() => void prepare()}>Start again</button>;
+  const again = run && !sent && !live && before && !job.closed && <button type="button" className={writer.quiet} disabled={busy || !available} onClick={() => void prepare()}>{written === "stopped" ? "Check again" : "Start again"}</button>;
   const remove = run && !sent && !live && <button type="button" className={writer.quiet} disabled={busy} onClick={() => { if (window.confirm("Delete this CV and letter? The job stays in your list.")) void change("DELETE", {}); }}>Delete this text</button>;
   const offline = !available && before && <p className={writer.note}>The AI is not connected right now, so nothing new can be written.</p>;
   const shows = run?.state.result && (written === "review" || written === "approved" || written === "declined");
-  const result = (inside: boolean) => shows && run && <ApplicationResult key={`${run.updatedAt} ${inside}`} run={run} name={name} look={look} hasCv={hasCv} busy={busy} label={{ review: "Waiting for you", approved: "Approved", declined: "Declined", running: "", stopped: "" }[run.status]} onDecide={body => change("PATCH", body)} />;
+  const result = (inside: boolean) => shows && run && <ApplicationResult key={`${run.updatedAt} ${inside}`} run={run} name={name} look={look} hasCv={hasCv} proof={proof} afterwards={job.demo ? "Next: you check the form and send it to the practice employer." : job.applyEmail ? "Next: download your CV and send it to the employer by email." : "Next: download your CV and apply on the employer’s own page."} busy={busy} label={{ review: "Waiting for you", approved: "Approved", declined: "Declined", running: "", stopped: "" }[run.status]} onDecide={body => change("PATCH", body)} />;
 
   const start = <Next title="Write my application" text="CareerForge writes it from your own facts. You read it, change it and decide." actions={<>
     <button type="button" className="button primary" disabled={busy || !available} onClick={() => void prepare()}>Start writing</button>
     {!job.demo && applied(false, "I already applied")}
   </>}>
     <ul className={writer.get}>
-      <li><AppIcon name="cv" /><span><strong>Your CV for this job</strong>Your own CV, reworded and reordered. Every change is shown.</span></li>
+      <li><AppIcon name="cv" /><span><strong>Your CV for this job</strong>Only what matters for this job, in the right order. Your main CV stays as it is.</span></li>
       <li><AppIcon name="pen" /><span><strong>A cover letter</strong>Short, and only with facts about you.</span></li>
       <li><AppIcon name="checks" /><span><strong>What the job asks for</strong>What you can show, and what to learn next.</span></li>
     </ul>
@@ -89,10 +89,17 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
       case "running": return <Next title="Continue where it stopped" text="The writing was cut off. Finished steps are kept." actions={<><button type="button" className="button primary" disabled={busy || !available} onClick={() => void prepare({ resume: true })}>Continue</button>{again}</>}>{offline}</Next>;
       case "stopped": {
         const why = run!.state.stopped!;
-        return <Next title="Nothing is written yet" text={why.text} actions={<>
+        if (why.code === "no_match") return <Next title="This job is not a good fit yet" text={why.text} actions={<>
+          <Link className="button primary" href="/jobs">Find jobs that fit me</Link>
+          {job.demo ? null : applied(false, "I already applied")}
+        </>} after={<div className={styles.answers}><p>Still want this one?</p><button type="button" className={writer.quiet} disabled={busy || !available} onClick={() => void prepare({ anyway: true })}>Write it anyway</button><Link href="/account" className={writer.quiet}>Add skills I have</Link>{again}</div>}>
+          {learn.some(item => item.href) && <div className={styles.learn}><h3>Learn these skills</h3><ul>{learn.filter(item => item.href).slice(0, 5).map(item => <li key={item.skill}><Link href={item.href!}><span>{item.skill}</span><small>Free path</small></Link></li>)}</ul></div>}
+          {offline}
+        </Next>;
+        return <Next title={why.code === "low_match" ? run!.state.match && !run!.state.match.matched.length && !run!.state.match.missing.length ? "This job does not say which skills it wants" : "This job asks for more than you show" : "Nothing is written yet"} text={why.text} actions={<>
           {why.code === "low_match" && <><button type="button" className="button primary" disabled={busy || !available} onClick={() => void prepare({ anyway: true })}>Write it anyway</button><Link href={`/cv-analysis?job=${encodeURIComponent(job.id)}`} className={writer.quiet}>See what is missing</Link></>}
           {why.code === "empty_profile" && <Link href="/account" className="button primary">Complete my profile</Link>}
-          {why.code !== "low_match" && again}
+          {again}
         </>}>{offline}</Next>;
       }
       case "review": return null; // The text itself is what to do now.
@@ -142,7 +149,7 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
       {!live && !before && shows && <details className={styles.fold}><summary>Your CV and letter for this job</summary>{result(true)}</details>}
     </div>
 
-    {run && !live && run.state.log.length > 0 && <div className={styles.fine}><Made run={run} /><div className={styles.actions}>{written !== "running" && written !== "stopped" && again}{remove}</div></div>}
+    {run && !live && written !== "stopped" && run.state.log.length > 0 && <div className={styles.fine}><Made run={run} /><div className={styles.actions}>{written !== "running" && again}{remove}</div></div>}
     {listing && <details className={styles.fold} open={before && !run}><summary>About this job</summary><div className="role-body">{job.own && <Link className={`${writer.quiet} ${styles.edit}`} href={`/applications/add?edit=${encodeURIComponent(job.id)}`}><AppIcon name="pen" />Edit the job</Link>}<JobAbout job={listing} posted="" fit={null} owned={owned} current={!job.closed} guest={false} account checks={checks} here /></div></details>}
     {history.length > 0 && <details className={styles.fold}><summary>What happened so far</summary><ol className={writer.history}>{history.map(event => <li key={event.id}><span>{eventText(event)}</span><time dateTime={event.createdAt} suppressHydrationWarning>{new Date(event.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</time></li>)}</ol></details>}
   </div>;

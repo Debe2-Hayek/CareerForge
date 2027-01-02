@@ -121,7 +121,7 @@ try {
   await expect(page.locator("nav a[href='/applications'][aria-current=page]").first()).toBeVisible();
   await look("job-start");
   await page.goto(`/applications/${stopped.id}`);
-  await expect(next("Nothing is written yet")).toContainText("under the 35% you set");
+  await expect(next("This job asks for more than you show")).toContainText("under the 35% you set");
   await page.goto(`/applications/${running.id}`);
   await expect(next("Continue where it stopped").getByRole("button", { name: "Continue" })).toBeVisible();
   await page.goto(`/applications/${review.id}`);

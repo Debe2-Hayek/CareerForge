@@ -115,7 +115,7 @@ try {
 
   stage = "write for it";
   await page.getByRole("button", { name: "Start writing" }).click();
-  await expect(page.getByText("Waiting for you").or(page.getByRole("heading", { name: "Nothing is written yet" })).first()).toBeVisible({ timeout: 90000 });
+  await expect(page.getByText("Waiting for you").or(page.getByRole("heading", { name: /^(Nothing is written yet|This job )/ })).first()).toBeVisible({ timeout: 90000 });
 
   stage = "edit: an email address instead of the link";
   await page.goto(`/applications/${job.id}`, { waitUntil: "networkidle" });

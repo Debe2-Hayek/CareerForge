@@ -16,7 +16,7 @@ eligibility -> evidence -> job analyst -> writer -> fact check -> reviewer -> me
 
 | Step | Who | What it does |
 |---|---|---|
-| Check the job | Code | Stops if the listing is closed, the tracker says it was applied to, the profile is empty, or the match is under 35% (the student may go ahead) |
+| Check the job | Code | Stops if the listing is closed, the tracker says it was applied to, the profile is empty, none of the skills match, or the match is under 35%. In the last two cases the student may go ahead |
 | Find your evidence | Code | Turns the profile into numbered facts and picks up to 16: about, work and matching skills first, then the closest in meaning to the job |
 | Job analyst | AI | Lists up to 10 things the job asks for, with the facts that show them. Code keeps only those whose words are in the posting, and decides itself whether the student has a named skill |
 | Writer | AI | Writes the summary and letter, strongest evidence for this job first. Every item lists the ids of the facts it uses |
@@ -41,12 +41,38 @@ saved after every step, so a run cut off by a limit or an error continues from t
 - **Code sorts.** Projects and skills that the job asks for come first. Jobs and degrees keep their order of time.
 - **The student sees every change** beside their own line and can keep their own. The main CV does not change.
 
-The result can be downloaded as a PDF in any of the three CV styles.
+- **Skills the job does not ask for are left out of this CV only.** A skill stays when the job names it, when it is close to one the job
+  names, or when it belongs to the field of the job (`src/lib/skill-fields.ts`: a frontend job means CSS, even if the advert forgets it).
+  At least five skills stay, first those the student's projects and work show. "Left out for this job" puts any of them back with one press.
+- **Proof is the student's choice.** The page offers a confirmed skill the job asks for, the link to the published portfolio, and a line with
+  the confirmed skills and the page where an employer can check them. The server writes these from its own records.
+
+An application starts in the **International** style: one column, plain headings, the most important first. `src/lib/cv-order.ts` decides
+the order: education, skills, experience, projects; work from another field stands below the projects; after real work in the field, skills
+and experience come before the degree. Empty parts do not appear. The photo is off until the student turns it on. The other two styles stay.
+
+## When the job does not fit
+
+- **No skill matches, and none is close:** nothing is written. The page says what the job asks for and offers jobs that fit, a free way to
+  learn each skill, and "Write it anyway".
+- **Close:** it says which of the student's skills are close to the job.
+- **The posting names no clear skills:** it says that, and does not blame the student. Words companies use about themselves
+  ("recruitment", "sales") and spoken languages do not count as skills of a computing job (`src/lib/jobs/asked-skills.ts`).
 
 ### Tried with the real AI
 On 1 January 2027 on three live job postings and an invented student with roughly written lines. Inventions such as "reducing manual
 effort" were caught each time. The first try showed empty phrases ("cutting-edge", "strong fit"), a letter without the job's
 name, and rough lines left alone; each now has a rule or a test. Three jobs and one student are a trial, not a measurement.
+
+On 2 January 2027 with ten invented computer science students and ten live postings:
+
+- **All 100 pairs through the first step (code only):** 21 were stopped because no skill matches and none is close. In a first try it was 53,
+  because a security student with networking and Linux was told that nothing matched a security job. The fields of work were added for this.
+- **One whole application for each student, written by the real AI:** every job and degree was still there, no skill was invented, and every
+  CV was one page with its parts in the intended order. Each took 9 to 17 seconds.
+- **The text of the ten PDFs was read back by a program.** This showed that joined letters got lost ("fixing" became "xing"). CVs no longer use them.
+
+The students are invented, so this shows that the rules work, not how employers answer.
 
 ## The fact check
 

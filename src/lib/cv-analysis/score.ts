@@ -1,4 +1,5 @@
 import { detectSkills, requiredYears } from "../jobs/text-signals";
+import { askedSkills } from "../jobs/asked-skills";
 import { checkHref } from "../skill-checks";
 import type { ClaimStatus } from "../claims/model";
 import { linkSkill, sameSkill, type SkillLink } from "../skill-match";
@@ -58,7 +59,7 @@ export function experienceYears(records: CandidateInput["experience"], now = new
 }
 
 export function analyseFit(job: JobInput, candidate: CandidateInput, now = new Date()): Analysis {
-  const required = [...new Map((job.skills.length ? job.skills : detectSkills(job.title, job.description)).filter(s => s.trim()).map(s => [norm(s), s.trim()])).values()].slice(0, 25);
+  const required = [...new Map(askedSkills(job.skills.length ? job.skills : detectSkills(job.title, job.description), job.title).filter(s => s.trim()).map(s => [norm(s), s.trim()])).values()].slice(0, 25);
   const ownNames = candidate.skills.map(skill => skill.name);
   const skills: SkillMatch[] = required.map(name => {
     const link = linkSkill(name, ownNames);

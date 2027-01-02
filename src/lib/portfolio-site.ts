@@ -43,6 +43,8 @@ export const builderStateSchema = z.object({
   mode: z.enum(["dark", "light"]).default("dark"),
   photo: photoSchema.nullable().default(null),
   cvPhoto: z.boolean().default(true),
+  /** A photo on the International CV: off, because many countries leave it out. */
+  plainPhoto: z.boolean().default(false),
   cvStyle: z.enum(["bullet", "modern", "ats"]).default("bullet")
 }).strip();
 export type BuilderState = z.infer<typeof builderStateSchema>;

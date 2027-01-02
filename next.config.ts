@@ -51,7 +51,7 @@ const nextConfig: NextConfig = {
     ...Object.fromEntries(["/jobs", "/dashboard", "/api/v1/jobs", "/learning-roadmap/careers"].map(route => [route, ["./src/data/assistant/*"]])),
     "/api/v1/application-agent": ["./src/data/assistant/*"],
     "/api/v1/learning/adapt-project": ["./src/data/assistant/*"],
-    "/api/v1/admin/claims/read": ["./node_modules/tesseract.js/**/*", "./node_modules/tesseract.js-core/*.{js,wasm,json}", "./node_modules/{is-url,regenerator-runtime,wasm-feature-detect,bmp-js,zlibjs,node-fetch,whatwg-url,tr46,webidl-conversions}/**/*"]
+    ...Object.fromEntries(["/api/v1/admin/claims/read", "/api/v1/jobs/read"].map(route => [route, ["./node_modules/tesseract.js/**/*", "./node_modules/tesseract.js-core/*.{js,wasm,json}", "./node_modules/{is-url,regenerator-runtime,wasm-feature-detect,bmp-js,zlibjs,node-fetch,whatwg-url,tr46,webidl-conversions}/**/*"]]))
   },
   turbopack: {
     root: process.cwd()

@@ -56,7 +56,7 @@ export function Applications({ entries, dates, extras, name, busy, pending, onSt
   }).sort((a, b) => a.next.order - b.next.order || b.entry.updatedAt.localeCompare(a.entry.updatedAt));
 
   if (!entries.length && !older.length) return <><ApplicationsHeading view="jobs" text="Every job you like, from the first draft to the answer." />
-    <EmptyStart icon="jobs" title="Start with one job you like" text="Save it and it appears here. This page then tells you what to do, one step at a time." href="/jobs" action="Find a job" steps={[["Save", "Press the bookmark on any job."], ["Write and send", "CareerForge fits your CV and writes the letter. You approve it and send it."], ["Follow up", "You see when to write again, and who replies."]]} />{settings}</>;
+    <EmptyStart icon="jobs" title="Start with one job you like" text="Save it and it appears here. This page then tells you what to do, one step at a time." href="/jobs" action="Find a job" steps={[["Save", "Press the bookmark on any job. Found one somewhere else? Press “Add a job”."], ["Write and send", "CareerForge fits your CV and writes the letter. You approve it and send it."], ["Follow up", "You see when to write again, and who replies."]]} />{settings}</>;
 
   // One bright button: the first thing to do. Everything else can wait for it.
   const first = all.find(item => item.next.now && item.next.action)?.entry.jobId;

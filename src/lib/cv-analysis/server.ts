@@ -14,7 +14,7 @@ import type { CandidateInput, JobInput } from "./score";
 export type AnalysisJob = JobInput & { id: string | null; source: string; location: string };
 
 export function jobInputFrom(job: CatalogJob): AnalysisJob {
-  return { id: job.id, title: job.title, company: job.company, skills: job.skills, description: job.description, experienceLevel: job.level ?? null, source: job.isFictional ? "Demo role" : "Live listing", location: job.location };
+  return { id: job.id, title: job.title, company: job.company, skills: job.skills, description: job.description, experienceLevel: job.level ?? null, source: job.isFictional ? "Demo role" : job.source === "own" ? "Added by you" : "Live listing", location: job.location };
 }
 
 /** The owner's saved profile as analysis input: skills with trust levels, work, education. */

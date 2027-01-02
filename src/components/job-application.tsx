@@ -55,7 +55,9 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
   const saving = tracker.pending.length > 0 || !!tracker.error;
   const mark = async (next: ApplicationStatus) => { if (await tracker.mutate(job.id, next)) changed(); };
   const answer = (next: ApplicationStatus, label: string) => <button type="button" className={writer.quiet} disabled={saving} onClick={() => void mark(next)}>{label}</button>;
-  const site = job.applyUrl && <a className={`button ${visited ? "soft" : "primary"}`} href={job.applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setVisited(true)}>Open the job page <AppIcon name="external" /><span className="sr-only"> (opens in a new tab)</span></a>;
+  const chat = job.applyUrl?.startsWith("https://wa.me/"), mail = job.applyEmail;
+  const subject = `${job.title}${name ? `, ${name}` : ""}`;
+  const site = mail ? <a className={`button ${visited ? "soft" : "primary"}`} href={`mailto:${mail}?subject=${encodeURIComponent(subject)}`} onClick={() => setVisited(true)}>Write the email <AppIcon name="mail" /></a> : job.applyUrl && <a className={`button ${visited ? "soft" : "primary"}`} href={job.applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setVisited(true)}>{chat ? "Open the WhatsApp chat" : "Open the job page"} <AppIcon name="external" /><span className="sr-only"> (opens in a new tab)</span></a>;
   const applied = (main: boolean, label = "I applied") => <button type="button" className={main ? "button primary" : writer.quiet} disabled={saving} onClick={() => void mark("Applied")}>{label}</button>;
   const similar = <Link className="button primary" href={`/jobs?q=${encodeURIComponent(job.title.slice(0, 60))}`}>Find similar jobs</Link>;
   const again = run && !sent && !live && before && !job.closed && <button type="button" className={writer.quiet} disabled={busy || !available} onClick={() => void prepare()}>Start again</button>;
@@ -93,8 +95,8 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
         </>}>{offline}</Next>;
       }
       case "review": return null; // The text itself is what to do now.
-      case "approved": return job.demo ? null : <Next title="Send it yourself" text="CareerForge never sends anything to a real employer." actions={<>{site}{applied(visited || !job.applyUrl)}</>}>
-        <ol className={styles.todo}><li>Download your CV and copy your letter below.</li><li>Open the job page and apply there.</li><li>Come back and press “I applied”. CareerForge then tells you when to follow up.</li></ol>
+      case "approved": return job.demo ? null : <Next title="Send it yourself" text="CareerForge never sends anything to a real employer." actions={<>{site}{applied(visited || !site)}</>}>
+        <ol className={styles.todo}><li>Download your CV and copy your letter below.</li><li>{mail ? <span>Write to <strong>{mail}</strong>. Attach the CV and paste the letter.</span> : chat ? "Open the chat. Send the CV and the letter." : job.applyUrl ? "Open the job page and apply there." : "Apply the way the job text says."}</li><li>Come back and press “I applied”. CareerForge then tells you when to follow up.</li></ol>
       </Next>;
       default: return start;
     }
@@ -123,7 +125,7 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
     <Link href="/applications" className={styles.back}><AppIcon name="back" />My jobs</Link>
     <header className={styles.head}>
       <span className={`company-mark ${job.color}`} aria-hidden="true">{job.initials}</span>
-      <div><h1>{job.title}</h1><p>{[job.company, job.location, job.demo && "Practice job", job.closed && "Closed"].filter(Boolean).join(" · ")}</p></div>
+      <div><h1>{job.title}</h1><p>{[job.company, job.location, job.demo && "Practice job", job.own && "Added by you", job.closed && "Closed"].filter(Boolean).join(" · ")}</p></div>
       {entry ? <Choice className={styles.status} aria-label={`Status for ${job.title}`} value={entry.status} disabled={saving || sent} onValueChange={value => void mark(value as ApplicationStatus)} options={statuses.map(item => [item, statusWords[item]] as const)} />
         : !job.closed && <button type="button" className={writer.quiet} disabled={saving} onClick={() => void tracker.mutate(job.id).then(ok => { if (ok) router.refresh(); })}><AppIcon name="bookmark" />Save</button>}
     </header>
@@ -139,7 +141,7 @@ export function JobApplication({ name, look, hasCv, job, listing, owned, checks,
     </div>
 
     {run && !live && run.state.log.length > 0 && <div className={styles.fine}><Made run={run} /><div className={styles.actions}>{written !== "running" && written !== "stopped" && again}{remove}</div></div>}
-    {listing && <details className={styles.fold} open={before && !run}><summary>About this job</summary><div className="role-body"><JobAbout job={listing} posted="" fit={null} owned={owned} current={!job.closed} guest={false} account checks={checks} here /></div></details>}
+    {listing && <details className={styles.fold} open={before && !run}><summary>About this job</summary><div className="role-body">{job.own && <Link className={`${writer.quiet} ${styles.edit}`} href={`/applications/add?edit=${encodeURIComponent(job.id)}`}><AppIcon name="pen" />Edit the job</Link>}<JobAbout job={listing} posted="" fit={null} owned={owned} current={!job.closed} guest={false} account checks={checks} here /></div></details>}
     {history.length > 0 && <details className={styles.fold}><summary>What happened so far</summary><ol className={writer.history}>{history.map(event => <li key={event.id}><span>{eventText(event)}</span><time dateTime={event.createdAt} suppressHydrationWarning>{new Date(event.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</time></li>)}</ol></details>}
   </div>;
 }

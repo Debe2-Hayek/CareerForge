@@ -14,6 +14,18 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Add any job
+- **What:** keep a job you found anywhere: LinkedIn, DeveLeb, a WhatsApp group, a poster or a friend.
+- **How it helps:** paste the text or use a screenshot. CareerForge fills in the title, company, place, skills, last day and where to apply. You only check it. After that it works like every other job: fitted CV, letter, follow-up, results.
+- **Honest:** a detail that is not in the text is left empty and marked, never guessed. If the AI is not available, simple rules still read the text.
+- **Careful:** it warns when a text asks for money or bank details, when the last day has passed, and when you already have the job.
+- **Private:** only the student sees a job they added. It is never in the job search, and administrators do not see it in CareerForge.
+- **Links:** Greenhouse, Lever, Ashby and Workable links are enough alone. LinkedIn forbids programs to read its pages, so there the text or a screenshot is needed.
+- **Where:** Applications, "Add a job".
+- **How to try it:** copy a job from LinkedIn, paste it, check it, press "Save to My jobs".
+- **Remember:** one database step (`202701020001_own_jobs.sql`) before the merge. Details and instructor questions: `docs/ADD_A_JOB.md`.
+- **Status:** Ready.
+
 ## Applications: one simple place
 - **What:** one menu item instead of three. It has two views, "My jobs" and "My results", and every job has its own page.
 - **How it helps:** each job stands under what it needs ("Do this next", "To apply", "Waiting for an answer", "Finished") and has one button. The page of a job leads through four steps: Write, Apply, Wait, Answer.
@@ -22,7 +34,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** Applications.
 - **How to try it:** save a job, open it, press "Start writing", approve, press "I applied", then "I got an interview".
 - **Remember:** no database step. Details and instructor questions: `docs/APPLICATIONS.md`.
-- **Status:** Ready.
+- **Status:** Live since 2 January 2027 (PR #99).
 
 ## The application agent writes your whole CV for a job
 - **What:** one button gives you your full CV fitted to the job, a cover letter, and a list of what the job asks for with your evidence.

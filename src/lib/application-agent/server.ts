@@ -118,7 +118,7 @@ export function agentAccess(client: SupabaseClient, userId: string): Omit<AgentA
 
 /** How the student's CV looks; the text comes from the prepared application. */
 export type CvLook = Omit<BuilderState, "data" | "notes">;
-export type ApplicationJob = { id: string; title: string; company: string; initials: string; color: string; location: string; demo: boolean; closed: boolean; mode: string; type: string; applyUrl: string | null };
+export type ApplicationJob = { id: string; title: string; company: string; initials: string; color: string; location: string; demo: boolean; closed: boolean; mode: string; type: string; applyUrl: string | null; /** Where to send the CV, for a job that asks for it by email. */ applyEmail: string | null; /** The student added it and may edit it. */ own: boolean };
 export type JobPageData = {
   name: string; look: CvLook; /** False when the CV was put together from the profile. */ hasCv: boolean;
   job: ApplicationJob; /** The listing with its text; null when it is gone and only the written application is left. */ listing: CatalogJob | null; /** Skills of this job the person has. */ owned: string[];
@@ -137,8 +137,8 @@ export async function readJobPage(client: SupabaseClient, userId: string, jobId:
   ]);
   if (!listing && !run) return null;
   const entry = entries.find(item => item.jobId === jobId) ?? null, own = ownCv(draft) ? draft : null, skills: string[] = profile.data?.self_reported_skills ?? [];
-  const job: ApplicationJob = listing ? { id: listing.id, title: listing.title, company: listing.company, initials: listing.initials, color: listing.color, location: listing.location, demo: listing.isFictional, closed: !isCurrentListing(listing), mode: listing.mode, type: listing.type, applyUrl: listing.applyUrl ?? listing.sourceUrl }
-    : { id: jobId, title: run!.state.job.title, company: run!.state.job.company, initials: run!.state.job.company.slice(0, 2).toUpperCase(), color: "", location: "", demo: run!.state.job.demo, closed: true, mode: "", type: "", applyUrl: run!.state.job.applyUrl };
+  const job: ApplicationJob = listing ? { id: listing.id, title: listing.title, company: listing.company, initials: listing.initials, color: listing.color, location: listing.location, demo: listing.isFictional, closed: !isCurrentListing(listing), mode: listing.mode, type: listing.type, applyUrl: listing.applyUrl ?? listing.sourceUrl, applyEmail: listing.applyEmail ?? null, own: listing.source === "own" }
+    : { id: jobId, title: run!.state.job.title, company: run!.state.job.company, initials: run!.state.job.company.slice(0, 2).toUpperCase(), color: "", location: "", demo: run!.state.job.demo, closed: true, mode: "", type: "", applyUrl: run!.state.job.applyUrl, applyEmail: null, own: false };
   const look: CvLook = own ? { theme: own.theme, custom: own.custom, mode: own.mode, photo: own.photo, cvPhoto: own.cvPhoto, cvStyle: own.cvStyle } : { theme: "indigo", custom: null, mode: "light", photo: null, cvPhoto: false, cvStyle: "ats" };
   return {
     name: form.name, look, hasCv: own !== null, job, listing, owned: listing?.skills.filter(skill => matchSkills(skills, [skill]).score) ?? [], checks, entry,

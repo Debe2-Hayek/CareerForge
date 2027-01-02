@@ -51,6 +51,7 @@ The agent still does the work: it checks the job, writes, verifies every sentenc
 | FR-A.2 | Admins manage experience levels | Admins manage careers, skills and free courses, and open jobs suggest a career's skills. The five experience levels are fixed, because matching depends on their order (`ADMIN.md`) |
 | M7 | The agent prepares CV text and a letter | It fits the whole CV line by line, shows every change, and lists what the job asks for with the student's evidence (`APPLICATION_AGENT.md`) |
 | M7 | Separate pages for the tracker, the agent and the insights | One area, Applications: My jobs, a page for each job with four steps, and My results (`APPLICATIONS.md`) |
+| M4, FR-4.1 | Jobs come only from the sources CareerForge imports | A student can also add a job found anywhere, from text, a screenshot or a link. It is private to them (`ADD_A_JOB.md`) |
 | New | Not mentioned | Skill checks, reviewed proof with trust badges, project interviews, workshops with certificates, account export and deletion |
 
 ## 4. Not yet as the report says

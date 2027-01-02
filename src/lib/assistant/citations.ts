@@ -7,7 +7,7 @@ export const ASSISTANT_PAGES: Record<string, string> = {
   "/dashboard": "Overview", "/account": "My profile", "/account/verification": "Verify your profile", "/account/history": "Education & experience",
   "/account/projects": "Project interviews", "/skill-checks": "Skill checks", "/career-analysis": "Career analysis",
   "/cv-analysis": "CV analysis", "/learning-roadmap": "Learning roadmap", "/jobs": "Find opportunities",
-  "/documents": "CV & Portfolio", "/applications": "Applications", "/workshops": "Workshops",
+  "/documents": "CV & Portfolio", "/applications": "Applications", "/applications/add": "Add a job", "/workshops": "Workshops",
   "/academic-planner": "Academic planner", "/graduation-simulator": "Graduation simulator", "/learning-roadmap/projects": "Project ideas", "/learning-roadmap/courses": "Free courses",
   "/documents/versions": "CV versions", "/applications/results": "My results", "/account/certificates": "Workshops & certificates",
   "/account/data": "Your data", "/account/delete": "Delete your account", "/career-assistant": "AI assistant", "/features": "All features", "/privacy": "Privacy", "/forgot-password": "Reset your password"

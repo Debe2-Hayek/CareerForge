@@ -14,7 +14,7 @@ export function normalizeDiagnosticRoute(pathname: string) {
   return path
     .replace(/\/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, "/:id")
     .replace(/\/\d{3,}(?=\/|$)/g, "/:id")
-    .replace(/^\/applications\/(?!results$)[^/]+/, "/applications/:id")
+    .replace(/^\/applications\/(?!(?:results|add)$)[^/]+/, "/applications/:id")
     .slice(0, 160);
 }
 

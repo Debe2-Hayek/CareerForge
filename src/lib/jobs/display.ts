@@ -22,7 +22,7 @@ export type LevelKey = keyof typeof levelLabels;
 
 export const sourceLabels: Record<string, string> = {
   himalayas: "Himalayas", greenhouse: "Greenhouse", workable: "Workable", lever: "Lever", ashby: "Ashby",
-  jobicy: "Jobicy", remotive: "Remotive", arbeitnow: "Arbeitnow", jooble: "Jooble", fictional: "Demo", careerforge: "the CareerForge team"
+  jobicy: "Jobicy", remotive: "Remotive", arbeitnow: "Arbeitnow", jooble: "Jooble", fictional: "Demo", careerforge: "the CareerForge team", own: "you"
 };
 
 /** Live rows stop counting as current after expiry or 7 days without a refresh (mirrors the database policy). */
@@ -31,8 +31,8 @@ export function isCurrentListing(job: { isActive: boolean; isFictional: boolean;
   if (!job.isActive) return false;
   if (job.isFictional) return true;
   if (job.expiresAt && Date.parse(job.expiresAt) <= now) return false;
-  // An opening an admin added is not imported again; it has a last day instead.
-  if (job.source === "careerforge") return true;
+  // An opening an admin or the student added is not imported again; it may have a last day instead.
+  if (job.source === "careerforge" || job.source === "own") return true;
   return !!job.fetchedAt && now - Date.parse(job.fetchedAt) < freshnessWindowMs;
 }
 

@@ -17,7 +17,7 @@ const duotone = {
   share: "share-network", calendar: "calendar-blank", clock: "clock", projects: "hammer", analysis: "file-magnifying-glass", portfolio: "browser",
   agent: "robot", outcomes: "chart-line-up", simulator: "graduation-cap", cv: "file-text", checks: "seal-check", overview: "squares-four", profile: "user",
   jobs: "briefcase", applications: "kanban", account: "lock-key", panel: "sidebar-simple", spark: "sparkle", sun: "sun", moon: "moon", eye: "eye",
-  eyeOff: "eye-slash", timer: "timer", graph: "tree-structure", wave: "hand-waving", database: "database", mobile: "device-mobile", design: "pen-nib", games: "game-controller", copy: "copy", trash: "trash", pen: "pencil-simple", compose: "note-pencil"
+  eyeOff: "eye-slash", timer: "timer", graph: "tree-structure", wave: "hand-waving", database: "database", mobile: "device-mobile", design: "pen-nib", games: "game-controller", copy: "copy", trash: "trash", pen: "pencil-simple", compose: "note-pencil", mail: "envelope-simple", image: "image", alert: "warning-circle"
 };
 /** Icons that stand for an action or a state, often small: one strong line. */
 const bold = {

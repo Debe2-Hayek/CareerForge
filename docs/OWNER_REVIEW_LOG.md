@@ -14,6 +14,16 @@ called "CareerForge Preview" there: do not delete it.
 
 ---
 
+## Applications: one simple place
+- **What:** one menu item instead of three. It has two views, "My jobs" and "My results", and every job has its own page.
+- **How it helps:** each job stands under what it needs ("Do this next", "To apply", "Waiting for an answer", "Finished") and has one button. The page of a job leads through four steps: Write, Apply, Wait, Answer.
+- **Simpler:** "Write my application" replaces the separate agent page. "I applied" and "I got an interview" are buttons. My results starts with one sentence and one piece of advice.
+- **Nothing is lost:** your rules, the history, all numbers and the steps of the agent are one press away. Old links still work.
+- **Where:** Applications.
+- **How to try it:** save a job, open it, press "Start writing", approve, press "I applied", then "I got an interview".
+- **Remember:** no database step. Details and instructor questions: `docs/APPLICATIONS.md`.
+- **Status:** Ready.
+
 ## The application agent writes your whole CV for a job
 - **What:** one button gives you your full CV fitted to the job, a cover letter, and a list of what the job asks for with your evidence.
 - **How it works:** a job analyst, a writer, a recruiter, two fact checkers and a CV tailor work one after the other. Each has one task.
@@ -22,7 +32,7 @@ called "CareerForge Preview" there: do not delete it.
 - **Where:** Application agent, then "Prepare application".
 - **How to try it:** save a job, prepare it, compare the changes, choose a CV style and press "Download PDF".
 - **Remember:** no database step. A run uses 6 to 11 of the day's 60 AI steps.
-- **Status:** Ready.
+- **Status:** Live since 2 January 2027 (PR #98).
 
 ## Token sign-in, the base for the phone app
 - **What:** an app can now sign in to CareerForge and use everything the website's server offers, as the same student with the same rights.

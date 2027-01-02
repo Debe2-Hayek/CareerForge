@@ -27,7 +27,7 @@ const noIndexSources = [
   "/cv/:path*",
   "/portfolio/:path*",
   "/jobs",
-  "/applications",
+  "/applications/:path*",
   "/application-agent",
   "/application-insights",
   "/career-assistant",

@@ -115,7 +115,7 @@ test("skills can be taken off, a job prepared and a career planned", async () =>
   assert.deepEqual((await run("remove reactjs from my skills")).proposals, [{ do: "remove_skill", skill: "React", label: "Remove React from your skills" }]);
   assert.match((await run("remove Java from my profile")).reply, /not on your profile/);
   const cedar = await run("prepare me for the Cedar job");
-  assert.match(cedar.reply, /match 60%[\s\S]*Not on your profile yet: Git/); assert.equal(cedar.links?.[0].href, "/application-agent?job=a"); assert.equal(cedar.proposals, undefined);
+  assert.match(cedar.reply, /match 60%[\s\S]*Not on your profile yet: Git/); assert.equal(cedar.links?.[0].href, "/applications/a"); assert.equal(cedar.proposals, undefined);
   assert.equal((await run("tailor my cv for the first one")).proposals?.[0].do, "save_job", "a found job is saved first");
   const plan = await run("help me become a data analyst");
   assert.match(plan.reply, /a Data Analyst. You are at 20%[\s\S]*Learn first: SQL/); assert.equal(plan.proposals?.[0].do, "start_roadmap");

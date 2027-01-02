@@ -4,7 +4,7 @@ import { z } from "zod";
 export const tiers = {
   1: { name: "CareerForge sends it", text: "After the student approves it and presses Send." },
   2: { name: "CareerForge prepares it", text: "The student sends it on the employer's page." },
-  3: { name: "Employer's page only", text: "The Application agent does not write for these jobs." }
+  3: { name: "Employer's page only", text: "CareerForge does not write applications for these jobs." }
 } as const;
 export type Tier = keyof typeof tiers;
 /** Only the practice employer has a way to receive an application from CareerForge. */

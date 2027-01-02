@@ -67,7 +67,7 @@ function buildGraph(deps: AgentDeps) {
     const match = { score: fit.score, label: fit.label, matched: fit.skills.filter(skill => skill.matched).map(skill => skill.name), missing: fit.skills.filter(skill => !skill.matched).map(skill => skill.name) };
     const stop = (code: NonNullable<AgentState["stopped"]>["code"], text: string) => step("eligibility", text, { match, stopped: { code, text }, next: "end" });
     if (!job.open) return stop("closed", "This listing is closed or out of date.");
-    if (job.trackerStatus && job.trackerStatus !== "Saved") return stop("applied", `Your tracker already says "${job.trackerStatus}" for this job.`);
+    if (job.trackerStatus && job.trackerStatus !== "Saved") return stop("applied", `My jobs already says "${job.trackerStatus}" for this job.`);
     if (deps.excluded?.some(name => name.trim().toLowerCase() === job.company.trim().toLowerCase())) return stop("excluded", `${job.company} is on your list of companies to leave out.`);
     if (!skills.length && !candidate.experience.length && !candidate.project) return stop("empty_profile", "Your profile has no skills, work or projects yet, so there is nothing true to write from.");
     if (fit.score < (deps.minMatch ?? LOW_MATCH) && !deps.anyway) return stop("low_match", `Your match is ${fit.score}%. ${match.missing.length ? `The job also asks for ${match.missing.slice(0, 4).join(", ")}.` : "The job asks for more than your profile shows."}`);

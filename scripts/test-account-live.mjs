@@ -155,7 +155,7 @@ try {
   const frontend = a.page.locator(".job-card").filter({ has: a.page.getByRole("button", { name: "Junior Frontend Developer", exact: true }) });
   await expect(frontend).toContainText("1 of 4 skills: React");
   await a.page.getByRole("button", { name: "Save Junior Frontend Developer", exact: true }).click();
-  await expect(a.page.getByRole("region", { name: /Notifications/ })).toContainText("saved to your account tracker");
+  await expect(a.page.getByRole("region", { name: /Notifications/ })).toContainText("Saved to My jobs");
   await a.page.goto("/applications");
   await expect(a.page.locator(".tracker-row")).toHaveCount(1);
   await a.page.goto("/profile");

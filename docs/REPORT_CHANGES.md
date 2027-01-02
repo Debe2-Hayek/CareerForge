@@ -50,6 +50,7 @@ The agent still does the work: it checks the job, writes, verifies every sentenc
 | FR-4.1 | Jobs are collected from several sources | The same, but only computer science jobs, in nine fields. The list starts with Lebanon, the region and remote jobs open to Lebanon (`LIVE_JOBS.md`) |
 | FR-A.2 | Admins manage experience levels | Admins manage careers, skills and free courses, and open jobs suggest a career's skills. The five experience levels are fixed, because matching depends on their order (`ADMIN.md`) |
 | M7 | The agent prepares CV text and a letter | It fits the whole CV line by line, shows every change, and lists what the job asks for with the student's evidence (`APPLICATION_AGENT.md`) |
+| M7 | Separate pages for the tracker, the agent and the insights | One area, Applications: My jobs, a page for each job with four steps, and My results (`APPLICATIONS.md`) |
 | New | Not mentioned | Skill checks, reviewed proof with trust badges, project interviews, workshops with certificates, account export and deletion |
 
 ## 4. Not yet as the report says

@@ -20,7 +20,7 @@ const CONTEXT_LABELS: Record<keyof ContextChoice, { label: string; detail: strin
   profile: { label: "Profile & skills", detail: "Headline, about you, featured project, skills and their trust badges" },
   history: { label: "Work & education", detail: "Your jobs and degrees with dates" },
   careers: { label: "Career matches", detail: "Your three closest careers, scores and next critical topics" },
-  jobs: { label: "Saved jobs", detail: "Jobs in your tracker, their status and the skills they ask for" }
+  jobs: { label: "Saved jobs", detail: "Jobs in My jobs, their status and the skills they ask for" }
 };
 const MAX = 2000;
 const newId = () => crypto.randomUUID();

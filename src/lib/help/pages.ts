@@ -134,20 +134,22 @@ export const helpPages: Record<string, HelpPage> = {
     part("jobs-saved", "Saved only", "Shows only the jobs you saved."),
     part("jobs-first", "A job", "Press the title for details, or the bookmark to save it.", "[data-guide=\"jobs\"] > :first-child")
   ]),
-  "/applications": page("Applications", "Every job you saved or applied for, and what to do next.", "Save a job in Find opportunities. It appears here.", "Change the status yourself after you apply. Employers never see this page.", [
+  "/applications": page("My jobs", "Every job you saved or applied for, under what it needs, with one button for the next step.", "Save a job in Find opportunities. It appears here.", "Change the status yourself when something happens. Employers never see this page.", [
     part("tracker-find", "Find a job", "Opens the job search."),
-    part("tracker-status", "Status", "Change it to Applied, Interview, Offer or Rejected when something happens.", "main [aria-label^=\"Status for\"]", "once you saved a job"),
-    part("tracker-insights", "See what works", "Shows how many employers reply.", "See what works", "once you saved a job")
+    part("tracker-job", "A job", "Press the title to open the job: its CV, letter and next step are there.", "main .tracker-row .job-title", "once you saved a job"),
+    part("tracker-status", "Status", "Change it to Applied, Interview, Offer or Said no when something happens.", "main [aria-label^=\"Status for\"]", "once you saved a job"),
+    part("tracker-insights", "My results", "Shows how many employers reply, and what would help most."),
+    part("agent-rules", "Your rules and history", "How many practice applications a day, companies to leave out, and everything that was sent or changed.")
   ]),
-  "/application-agent": page("Application agent", "Fits your whole CV to one saved job, writes a cover letter and lists what the job asks for, using only facts from your profile and CV. You approve it before anything is sent.", "Save a job first, then choose it here.", "It can send only to practice employers. For a real job, download the CV, copy the letter and apply on the employer's site.", [
-    part("agent-choose", "Choose a job", "The jobs you saved.", "Choose a job", "once you saved a job"),
-    part("agent-rules", "Your rules", "How many applications a day, and companies to leave out.", "h2=Your rules"),
-    part("agent-history", "History", "Everything sent or changed, newest first.")
+  "/applications/:id": page("One job", "Takes you from the first draft to the answer: write, apply, wait, answer. It fits your whole CV to the job and writes the letter, using only facts from your profile and CV. You approve everything.", "Do what the big box says. It always shows the next step.", "CareerForge sends only to practice employers. For a real job, download the CV, copy the letter and apply on the job page.", [
+    part("agent-next", "The next step", "The one thing to do now, with its button.", "[aria-labelledby=\"job-next\"]", "unless a text is waiting for you to read it"),
+    part("agent-path", "Write, Apply, Wait, Answer", "Shows how far this application has come.", "main ol[aria-label^=\"Where this\"]"),
+    part("agent-about", "About this job", "What the posting says and the skills it asks for.")
   ]),
-  "/application-insights": page("Application insights", "Who replies, where your applications stop and what to do next, counted from your own tracker.", "Mark the jobs you applied for as Applied in your tracker.", "With only a few applications the numbers say little. Give it time.", [
-    part("insights-tracker", "Open my tracker", "Where you change the status of a job."),
-    part("insights-next", "What to do next", "The most useful next action."),
-    part("insights-how", "How this is counted", "What each number means.")
+  "/applications/results": page("My results", "Who replies, where your applications stop and what to do next, counted from your own jobs.", "Mark the jobs you applied for as Applied in My jobs.", "With only a few applications the numbers say little. Give it time.", [
+    part("insights-tracker", "My jobs", "Where you change the status of a job."),
+    part("insights-next", "What to do next", "The most useful next action.", "[aria-labelledby=\"next-title\"]"),
+    part("insights-how", "Show details", "Every number, where applications stop, what gets you interviews, and how it is counted.", "Show details", "once you applied for a job")
   ]),
   "/career-assistant": page("AI assistant", "Ask about careers, skills, your CV or this site. Answers name their sources.", "Write your question at the bottom.", "Tick only the parts of your profile you want to share.", [
     part("assistant-write", "Your message", "Write here and press Enter.", "#assistant-input"),
@@ -164,7 +166,8 @@ export const helpParts = new Map(Object.entries(helpPages).flatMap(([href, item]
 /** The help entry of an address: "/learning-roadmap/frontend" uses the entry of any roadmap. */
 export function helpKey(path: string): string | null {
   if (Object.hasOwn(helpPages, path)) return path;
+  if (/^\/applications\/[a-zA-Z0-9_-]+$/.test(path)) return "/applications/:id";
   return /^\/learning-roadmap\/[a-z0-9-]+$/.test(path) && path !== "/learning-roadmap/product" ? "/learning-roadmap/:id" : null;
 }
-/** Where a link to a part leads. A part of one roadmap has no fixed address, so it leads to the list of roadmaps. */
+/** Where a link to a part leads. A part of one roadmap or one job has no fixed address, so it leads to the list. */
 export const pageOfPart = (id: string) => { const found = helpParts.get(id); return found ? found.page.replace(/\/:id$/, "") : null; };

@@ -30,10 +30,10 @@ const statusOf = (state: AgentState): RunStatus => state.next !== "end" ? "runni
 export function agentHandlers(authorize: () => Promise<AgentAccess | null>, provider: () => AiProvider | null) {
   async function open(request: Request) {
     if (!isSameOrigin(request)) return failure("FORBIDDEN", "This request must come from CareerForge.", 403);
-    try { return (await authorize()) ?? failure("UNAUTHORIZED", "Sign in to use the Application agent.", 401); }
+    try { return (await authorize()) ?? failure("UNAUTHORIZED", "Sign in to write an application.", 401); }
     catch { return failure("AUTH_UNAVAILABLE", "Your session could not be verified. Please try again.", 503); }
   }
-  const unavailable = () => failure("AGENT_UNAVAILABLE", "The Application agent could not be reached. Please try again.", 503);
+  const unavailable = () => failure("AGENT_UNAVAILABLE", "Your application could not be reached. Please try again.", 503);
 
   const alreadySent = () => failure("ALREADY_SENT", "This application was sent. Withdraw it before you change or delete it.", 409);
 
@@ -43,7 +43,7 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
     const input = startSchema.safeParse(await readBoundedJson(request, 1024));
     if (!input.success) return failure("INVALID_INPUT", "Choose a job.", 400);
     const ai = provider();
-    if (!ai) return failure("AI_NOT_CONFIGURED", "The Application agent is not available right now.", 501);
+    if (!ai) return failure("AI_NOT_CONFIGURED", "The AI is not available right now.", 501);
     const { jobId, anyway, resume } = input.data;
     let job: AgentJob | null, applicant: Awaited<ReturnType<AgentAccess["applicant"]>>, before: AgentRun | null, rules: Awaited<ReturnType<AgentAccess["rules"]>>, locked: boolean, alone: boolean;
     try { [job, applicant, before, rules, locked, alone] = await Promise.all([access.job(jobId), access.applicant(), access.read(jobId), access.rules(), access.locked(jobId), access.employerPageOnly?.(jobId) ?? false]); }
@@ -52,6 +52,8 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
     if (!job) return failure("NOT_FOUND", "This job is no longer available.", 404);
     if (alone) return failure("EMPLOYER_PAGE_ONLY", "For this job you apply on the employer's own page. Open the job and press Apply.", 409);
     const found = job;
+    // Writing for a job means being interested in it: it belongs in "My jobs" from now on. The writing goes on if that fails.
+    await access.track(jobId).catch(() => {});
     const from = resume && before?.status === "running" ? before.state : initialState(found);
 
     const encoder = new TextEncoder();
@@ -72,7 +74,7 @@ export function agentHandlers(authorize: () => Promise<AgentAccess | null>, prov
         } catch (error) {
           const [code, message] = error instanceof AiLimitError ? [error.code, `${error.message} Your progress is saved.`]
             : error instanceof AiError ? [error.code, "The AI could not finish this step. Your progress is saved, so you can continue."]
-            : ["AGENT_UNAVAILABLE", "The agent stopped before it finished. You can continue in a moment."];
+            : ["AGENT_UNAVAILABLE", "The writing stopped before it finished. You can continue in a moment."];
           send({ type: "error", code, message, run: state.log.length ? run(state) : null });
         } finally { try { controller.close(); } catch { /* already closed */ } }
       }

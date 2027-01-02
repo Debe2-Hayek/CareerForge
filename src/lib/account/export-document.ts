@@ -2,7 +2,7 @@
 const TITLES: Record<string, string> = {
   account: "Account", profile: "Profile", education: "Education", experience: "Work experience", languages: "Languages", verification: "Facts sent for checking",
   skill_checks: "Skill check results", skill_check_sessions: "Skill check attempts", project_interviews: "Project interviews", saved_jobs: "Saved jobs", job_preferences: "Job preferences",
-  application_history: "Application history", prepared_applications: "Prepared applications", sent_applications: "Sent to practice employers", application_settings: "Application agent settings",
+  application_history: "Application history", prepared_applications: "Prepared applications", sent_applications: "Sent to practice employers", application_settings: "Application rules",
   cv_and_portfolio: "CV and portfolio", cv_versions: "Earlier CV versions", cv_photos: "Photos of earlier CV versions", profile_portfolio: "Profile portfolio", checked_facts_page: "Checked facts page", roadmaps: "Roadmaps", roadmap_progress: "Roadmap progress",
   roadmap_feedback: "Roadmap feedback", adapted_projects: "Adapted projects", degree_plan: "Degree plan", courses: "Courses", saved_workshops: "Saved workshops", suggested_workshops: "Suggested workshops",
   workshop_enrollments: "Workshop enrolments", workshop_certificates: "Workshop certificates", assistant_chats: "Assistant chats", ai_answers: "AI answers", fault_reports: "Fault reports"

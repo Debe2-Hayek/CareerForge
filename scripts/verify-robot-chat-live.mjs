@@ -43,7 +43,7 @@ async function point(pagesLeft, all = false) {
   await Promise.all([1, 2].map(async () => {
     const v = await open("/dashboard");
     for (let item; (item = pagesLeft.shift());) {
-      const [path, help] = item, address = path.replace(":id", "frontend");
+      const [path, help] = item, address = path === "/applications/:id" ? "/applications/1" : path.replace(":id", "frontend");
       if (address === "/career-assistant") await v.page.goto(address); else await v.page.goto(address);
       for (const part of help.parts) {
         await v.page.evaluate(id => { sessionStorage.setItem("careerforge-point", id); window.dispatchEvent(new Event("careerforge-point")); }, part.id);
@@ -236,7 +236,8 @@ try {
   stage = "with a plan, a CV and a saved job, the parts that were hidden can be pointed at too";
   await db.query("insert into public.degree_plans (user_id, program, required_credits) values ($1, 'BS Computer Science', 30)", [user.id]);
   await db.query("insert into public.plan_courses (user_id, code, name, credits, status, requires) values ($1, 'CS101', 'Introduction to Programming', 3, 'passed', '{}'), ($1, 'CS320', 'Database Systems', 3, 'planned', '{CS101}')", [user.id]);
-  await db.query("insert into public.saved_jobs (user_id, job_id) select $1, id from public.job_postings where is_active limit 1 on conflict do nothing", [user.id]);
+  await db.query("insert into public.saved_jobs (user_id, job_id) select $1, id from public.job_postings where is_active and not is_fictional limit 1 on conflict do nothing", [user.id]);
+  await db.query("update public.saved_jobs set status = 'Applied' where user_id = $1", [user.id]);
   await db.query("insert into public.portfolio_sites (user_id, draft, updated_at) values ($1, $2, now() - interval '1 day')", [user.id, JSON.stringify({ notes: "", theme: "indigo", custom: null, mode: "dark", photo: null, cvPhoto: true, cvStyle: "bullet", data: { name: "Rana Haddad", role: "Frontend Developer", summary: "A summary", email: "rana@example.invalid", phone: "", linkedin: "", github: "", website: "", location: "Beirut", experience: [], activities: [], education: [], skills: ["CSS"], languages: ["Arabic"], projects: [] } })]);
   const pagesLater = new Set(later.map(item => item.split(" ")[0]));
   await point(Object.entries(helpPages).filter(([path]) => pagesLater.has(path)).map(([path, help]) => [path, { ...help, parts: help.parts.filter(part => later.includes(`${path} ${part.id}`)) }]), true);

@@ -8,15 +8,22 @@
 .tabs button[aria-pressed="true"] { background: var(--green); color: var(--accent-ink); }
 .tabs button:focus-visible, .page summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: 32px; padding: clamp(24px, 4vw, 44px); border-radius: 32px; background: var(--plane); }
+.hero { padding: clamp(24px, 4vw, 44px); border-radius: 32px; background: var(--plane); }
 .hero h2 { margin: 0; color: var(--muted); font-size: clamp(34px, 4.6vw, 60px); font-weight: 600; letter-spacing: -.04em; line-height: 1.04; text-wrap: balance; }
 .hero h2 b { color: var(--ink); font-weight: inherit; }
 .hero p { max-width: 46ch; margin: 16px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
-.hero dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.hero dl > div { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 18px; border-radius: 20px; background: var(--inset); }
-.hero dt { color: var(--muted); font-size: 13px; line-height: 1.4; }
-.hero dd { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
-.hero dd small { color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.numbers > div { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 18px; border-radius: 20px; background: var(--inset); }
+.numbers dt { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.numbers dd { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.numbers dd small { color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+
+/* The one thing worth doing now. */
+.first { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: clamp(22px, 3vw, 34px); border-radius: 28px; background: var(--plane); }
+.first div { flex: 1 1 320px; min-width: 0; } .first h2 { margin: 0; font-size: clamp(21px, 2vw, 27px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; } .first p { max-width: 62ch; margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.first :global(.button) { min-height: 48px; }
+.more > summary { width: fit-content; min-height: 44px; margin: 4px 0; padding: 12px 8px; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.more > div { margin-top: 10px; }
 
 .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .tips li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; border-radius: 24px; background: var(--plane); }
@@ -75,17 +82,16 @@
 .dates label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
 .dates input { min-height: 44px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 14px; background: var(--field-bg); color: var(--ink); color-scheme: inherit; font: inherit; font-size: 15px; }
 .problem { margin: 12px 0 0; color: var(--field-danger); font-size: 14px; }
-.more { margin-top: 14px; }
+.all { margin-top: 14px; }
 .page :global(.text-button) { font-size: 13.5px; }
 .card :global(.button.soft) { background: var(--inset); }
 .message :global(.button.soft) { background: var(--plane); }
 .how ul { display: grid; gap: 6px; max-width: 76ch; margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-@media (max-width: 1000px) { .hero { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
   .rowTop { grid-template-columns: minmax(0, 1fr); }
   .rowActions { justify-content: flex-start; }
   .bars li { grid-template-columns: 78px minmax(0, 1fr) 28px; gap: 6px 12px; }
   .bars small { grid-column: 2 / -1; }
 }
-@media (max-width: 480px) { .hero dl { grid-template-columns: minmax(0, 1fr); } .hero dl > div { flex-direction: row; align-items: center; } .hero dd { font-size: 24px; } }
+@media (max-width: 480px) { .numbers { grid-template-columns: minmax(0, 1fr); } .numbers > div { flex-direction: row; align-items: center; } .numbers dd { font-size: 24px; } }

@@ -62,8 +62,8 @@ export function ApplicationResult({ run, name, look, hasCv, busy, label, onDecid
 
   return <section className={`panel ${styles.result}`} aria-labelledby="agent-result">
     <div className={styles.head}>
-      <div><h2 id="agent-result">{open ? "Review your application" : status === "approved" ? "Your approved application" : "Declined application"}{state.test && <em> test AI, not real</em>}</h2>
-        <p>{open ? "Read it as if you wrote it, because it goes out under your name. You can change everything." : status === "approved" ? state.job.demo ? "Ready for the practice employer." : "Download the CV, copy the letter, and apply on the employer's page. CareerForge does not send it." : "Nothing was saved to your tracker."}</p></div>
+      <div><h2 id="agent-result">{open ? "Read your application" : status === "approved" ? "Your CV and letter" : "Declined application"}{state.test && <em> test AI, not real</em>}</h2>
+        <p>{open ? "Read it as if you wrote it, because it goes out under your name. You can change everything." : status === "approved" ? "You approved this. Download the CV and copy the letter here." : "You declined this text. Start again to get a new one."}</p></div>
       <span className={styles.status} data-status={status}>{label}</span>
     </div>
 
@@ -126,15 +126,11 @@ export function ApplicationResult({ run, name, look, hasCv, busy, label, onDecid
     {result.edited && <p className={styles.note}>You edited this text.</p>}
     {warning && <div className={styles.stopped} role="alert"><strong>{warning.issues.length ? "Check these sentences of yours" : "Your changes could not be fully checked"}</strong>
       {warning.issues.length > 0 && <ul className={styles.warnings}>{warning.issues.map(issue => <li key={issue.text}>“{issue.text}”<small>{issue.problem}</small></li>)}</ul>}
-      <p>{warning.meaningChecked ? "If they are true, add them to your profile too, so the agent can use them next time." : "The AI check did not answer. Make sure what you wrote is true."}</p></div>}
+      <p>{warning.meaningChecked ? "If they are true, add them to your profile too, so they can be used next time." : "The AI check did not answer. Make sure what you wrote is true."}</p></div>}
     {open && <div className={styles.actions}>
       <button type="button" className="button primary" disabled={busy || !text.summary.trim() || !text.letter.trim()} onClick={() => void approve(warning !== null)}>{busy ? "Checking…" : warning ? "Approve anyway" : changed ? "Approve with my edits" : "Approve"}</button>
       <button type="button" className={styles.quiet} disabled={busy} onClick={() => void onDecide({ decision: "decline" })}>Decline</button>
-      <small>Approving saves everything here and keeps the job in your tracker. It is not sent yet.</small>
-    </div>}
-    {status === "approved" && !state.job.demo && <div className={styles.actions}>
-      {state.job.applyUrl && <a className="button primary" href={state.job.applyUrl} target="_blank" rel="noopener noreferrer">Open the job posting<span className="sr-only"> (opens in a new tab)</span></a>}
-      <Link className={styles.quiet} href="/applications">Mark it as Applied in your tracker</Link>
+      <small>Nothing is sent yet. Sending is the next step.</small>
     </div>}
   </section>;
 }

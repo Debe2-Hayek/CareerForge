@@ -16,12 +16,10 @@ const copy: Record<string, string> = {
   "skill-checks": "Show what you know in Python, React, SQL and more.",
   documents: "Create your CV and portfolio.",
   jobs: "Browse real openings and see how you match.",
-  applications: "Keep track of every role you apply for.",
+  applications: "Write, send and follow every application, one step at a time.",
   "career-analysis": "Find a direction and the skills it needs.",
   "academic-planner": "See your credits and which course to take next.",
   "cv-analysis": "See how your CV fits a specific job.",
-  "application-agent": "Prepare applications that you approve.",
-  "application-insights": "See who replies and what to do next.",
   "career-assistant": "Ask questions about your own profile.",
   "graduation-simulator": "See when you graduate, and what one failed course changes."
 };
@@ -30,13 +28,13 @@ const layout = [
   { id: "start", title: "Start here", text: "Know where you stand", ids: ["overview", "profile", "career-analysis", "career-assistant"] },
   { id: "learn", title: "Learn", text: "Build the skills", ids: ["learning-roadmap", "workshops", "projects", "academic-planner", "graduation-simulator"] },
   { id: "show", title: "Show it", text: "Turn skills into evidence", ids: ["skill-checks", "documents", "cv-analysis"] },
-  { id: "work", title: "Find work", text: "Match and apply", ids: ["jobs", "applications", "application-agent", "application-insights"] }
+  { id: "work", title: "Find work", text: "Match and apply", ids: ["jobs", "applications"] }
 ] as const;
 
 const isReady = (feature: Feature) => feature.status === "Available" || feature.status === "Pilot";
 const toItem = (feature: Feature): DirectoryItem => ({
   id: feature.id, label: feature.label, href: feature.href, icon: feature.icon, text: copy[feature.id] ?? feature.description, pilot: feature.status === "Pilot",
-  search: `${feature.label} ${feature.group} ${copy[feature.id] ?? ""} ${feature.description}`.toLowerCase()
+  search: `${feature.label} ${feature.group} ${copy[feature.id] ?? ""} ${feature.description} ${feature.keywords ?? ""}`.toLowerCase()
 });
 
 /** Ready features by purpose. One that nobody placed still appears, so nothing can go missing. */

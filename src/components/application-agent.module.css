@@ -3,7 +3,7 @@
 .page h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .page h4 { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .page em { font-style: normal; }
-.picker, .agent, .result, .empty { display: grid; gap: 20px; }
+.result, .empty { display: grid; gap: 20px; }
 .empty { justify-items: start; }
 .empty p, .head p { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; }
@@ -15,21 +15,9 @@
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: light-dark(#e4e4e2, #2b3028); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: background .15s; }
 .quiet:hover:not(:disabled) { background: light-dark(#d9d9d6, #363d32); }
 .quiet:disabled { opacity: .55; }
-.quiet:focus-visible, .outcome:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.outcome:focus { outline: none; }
+.quiet:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; max-width: 80ch; }
 
-/* Jobs */
-.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; max-height: 330px; overflow: auto; padding: 3px; margin: -3px; }
-.job { display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px; border: 1px solid transparent; border-radius: 18px; background: var(--inset); cursor: pointer; transition: border-color .15s, background .15s; }
-.job:hover { border-color: var(--muted); }
-.job:has(input:checked) { border-color: transparent; box-shadow: inset 0 0 0 2px var(--green); }
-.job:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
-.job input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--green); }
-.job { flex-wrap: wrap; }
-.job > span { flex: 1 1 190px; min-width: 0; display: grid; gap: 3px; }
-.job strong { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.job small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .status { flex: none; padding: 4px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .status[data-status="review"] { border-color: var(--green); color: var(--ink); }
 .status[data-status="approved"] { border-color: var(--green); background: var(--green); color: var(--accent-ink); }
@@ -68,7 +56,6 @@
 .warnings small { display: block; color: var(--muted); font-size: 13px; }
 
 /* The prepared text */
-.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; }
 .column { display: grid; justify-items: start; gap: 16px; min-width: 0; }
 .column > * { max-width: 100%; }
 .column > label, .column > div { display: grid; width: 100%; }
@@ -113,7 +100,7 @@
 .sent dl { display: grid; gap: 8px; margin: 0; white-space: normal; }
 .sent dl > div { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 4px 16px; }
 .sent dd { margin: 0; overflow-wrap: anywhere; }
-/* Rules and history sit side by side under the work itself. */
+/* Rules and history sit side by side under the list of jobs. */
 .extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .day { display: grid; gap: 8px; }
 .day h3 { color: var(--muted); font-size: 13px; }
@@ -133,23 +120,26 @@
   .loop { width: auto; height: auto; margin: 14px 0 0; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 8px; }
   .loop::before { display: none; }
   .loop span { position: static; }
-  .columns { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1100px) { .extras { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .flow small { display: none; } .flow li { padding-bottom: 14px; } .flow .dot { grid-row: 1 / span 2; } .log li, .sent dl > div { grid-template-columns: 1fr; gap: 2px; } .paper { padding: 14px; } .buttons { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .flow li[data-state="active"] .dot::after { animation: none; border-color: var(--green); } .quiet, .job { transition: none; } }
-
-.outcome:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .flow li[data-state="active"] .dot::after { animation: none; border-color: var(--green); } .quiet { transition: none; } }
 
 /* Before the start: what comes out */
 .get { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .get li { display: flex; gap: 12px; padding: 16px; border-radius: 18px; background: var(--inset); }
 .get svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--green); }
-.get span { display: grid; gap: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.get span { display: grid; align-content: start; gap: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .get strong { color: var(--ink); font-size: 15px; font-weight: 600; }
 .now { display: grid; gap: 4px; }
 .now strong { font-size: 18px; font-weight: 600; }
 .now span { color: var(--muted); font-size: 14px; }
+
+.writing { display: grid; gap: 18px; }
+.writing .now strong { font-size: clamp(23px, 2.2vw, 30px); letter-spacing: -.03em; } .writing .now span { font-size: 16px; }
+.bar { height: 10px; border-radius: 99px; background: var(--inset); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .5s; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 
 /* The result, in three parts */
 .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--inset); justify-self: start; max-width: 100%; overflow-x: auto; }

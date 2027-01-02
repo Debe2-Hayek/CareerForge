@@ -29,8 +29,11 @@ export async function readSubmissions(client: SupabaseClient, jobId?: string): P
   return [...newest.values()];
 }
 
-export async function readHistory(client: SupabaseClient): Promise<AgentHistoryEvent[]> {
-  const { data, error } = await client.from("application_events").select("id,kind,detail,created_at").order("id", { ascending: false }).limit(100);
+/** The newest changes, of one job or of everything. */
+export async function readHistory(client: SupabaseClient, jobId?: string): Promise<AgentHistoryEvent[]> {
+  let query = client.from("application_events").select("id,kind,detail,created_at").order("id", { ascending: false }).limit(100);
+  if (jobId) query = query.eq("job_id", jobId);
+  const { data, error } = await query;
   if (error) throw new Error("History unavailable");
   return (data ?? []).flatMap(row => { const event = eventSchema.safeParse({ id: row.id, kind: row.kind, detail: row.detail, createdAt: row.created_at }); return event.success ? [event.data] : []; });
 }

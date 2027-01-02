@@ -43,26 +43,35 @@ export function useAccountTracker(initial: TrackerData | undefined) {
   }, [enabled, refresh]);
 
   async function mutate(id: string, status?: TrackerEntry["status"]) {
-    if (!data || error || locks.current.has(id)) return;
+    if (!data || error || locks.current.has(id)) return false;
     locks.current.add(id); setPending([...locks.current]);
     const entry = data.applications.find(item => item.jobId === id);
     const method = status ? "PATCH" : entry ? "DELETE" : "POST";
+    let revision = entry?.revision, done = false;
     try {
+      // "I already applied" for a job that is not saved yet: save it first, then set the status.
+      if (status && !entry) {
+        const saved = await fetch("/api/v1/applications", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ jobId: id }) });
+        if (!saved.ok) { problem("This job could not be saved. It may have closed. Please try again."); return false; }
+        revision = (await saved.json()).application.revision;
+      }
       const response = await fetch(`/api/v1/applications${method === "POST" ? "" : `/${encodeURIComponent(id)}`}`, {
         method, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify(method === "POST" ? { jobId: id } : { revision: entry?.revision, ...(status ? { status } : {}) })
+        body: JSON.stringify(method === "POST" ? { jobId: id } : { revision, ...(status ? { status } : {}) })
       });
       if (!response.ok) {
         if (response.status === 409) problem("This opportunity changed elsewhere. The latest status has been loaded; choose again.");
         else if (response.status === 401) problem("Your session expired. Sign in again to continue.");
-        else problem("The change could not be confirmed. Review the refreshed tracker and try again.");
+        else problem("The change could not be confirmed. Look at the list again and retry.");
       } else {
+        done = true;
         if (status) toast("Application status saved to your account.");
-        else if (entry) toast("Opportunity removed from your account tracker.", { duration: 8000, action: { label: "Undo", onClick: () => void restore(entry) } });
-        else toast("Opportunity saved to your account tracker.");
+        else if (entry) toast("Removed from My jobs.", { duration: 8000, action: { label: "Undo", onClick: () => void restore(entry) } });
+        else toast("Saved to My jobs, in Applications.");
       }
-    } catch { problem("Connection interrupted. Review the refreshed tracker before trying again; the change may have reached the server."); }
+    } catch { problem("Connection interrupted. Look at the list again before you retry: the change may have arrived."); }
     finally { await refresh(); locks.current.delete(id); setPending([...locks.current]); }
+    return done;
   }
   /** Puts a removed opportunity back, with the status and the days it had. */
   async function restore(entry: TrackerEntry) {
@@ -70,8 +79,8 @@ export function useAccountTracker(initial: TrackerData | undefined) {
     try {
       if (!(await send("/api/v1/applications", { jobId: entry.jobId })).ok) throw new Error();
       if (entry.status !== "Saved" && !(await send("/api/v1/application-insights", { jobId: entry.jobId, status: entry.status, on: entry.updatedAt.slice(0, 10) })).ok) throw new Error();
-      toast("Back in your tracker.");
-    } catch { toast.error("It could not be put back completely. Check your tracker."); }
+      toast("Back in My jobs.");
+    } catch { toast.error("It could not be put back completely. Check My jobs."); }
     finally { await refresh(); router.refresh(); }
   }
   return { data, error, pending, mutate, refresh };

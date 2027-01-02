@@ -3,7 +3,7 @@ import { BrandMark } from "../career-visuals";
 import styles from "./home.module.css";
 
 const columns = [
-  { title: "Find work", links: [["Search jobs", "/jobs"], ["Applications", "/applications"], ["Application agent", "/application-agent"], ["CV and portfolio", "/documents"], ["CV analysis", "/cv-analysis"]] },
+  { title: "Find work", links: [["Search jobs", "/jobs"], ["Applications", "/applications"], ["CV and portfolio", "/documents"], ["CV analysis", "/cv-analysis"]] },
   { title: "Learn", links: [["Roadmaps", "/learning-roadmap"], ["Workshops", "/workshops"], ["Project ideas", "/learning-roadmap/projects"], ["Skill checks", "/skill-checks"]] },
   { title: "Plan", links: [["Career analysis", "/career-analysis"], ["Academic planner", "/academic-planner"], ["Graduation simulator", "/graduation-simulator"], ["AI assistant", "/career-assistant"]] },
   { title: "CareerForge", links: [["Create account", "/register"], ["Sign in", "/login"], ["All features", "/features"], ["Privacy", "/privacy"]] }

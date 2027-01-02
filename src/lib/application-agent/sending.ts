@@ -73,10 +73,10 @@ export const blockedReasons = {
   not_practice: "Only practice jobs can be sent from CareerForge. For a real job, apply on the employer's own page.",
   sending_off: "Sending from CareerForge is switched off right now. Your prepared text is saved, so you can use it yourself.",
   not_approved: "Approve this application first.",
-  consent: "Allow sending in Your rules first.",
+  consent: "Allow sending to practice employers first.",
   excluded: "This company is on your list of companies to leave out.",
-  applied: "Your tracker says you already applied to this job.",
-  daily_limit: "You reached the daily maximum you set. Raise it in Your rules, or send this one tomorrow."
+  applied: "My jobs says you already applied to this job.",
+  daily_limit: "You reached the daily maximum you set. Raise it under \"Your rules and history\" in Applications, or send this one tomorrow."
 } as const;
 export type BlockedReason = keyof typeof blockedReasons;
 

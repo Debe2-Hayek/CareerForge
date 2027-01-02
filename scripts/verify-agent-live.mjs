@@ -63,13 +63,16 @@ try {
   stage = "with no saved job the page says what to do";
   const s = await signIn();
   await s.page.goto("/application-agent");
-  await expect(s.page.getByRole("heading", { name: "Save a job first" })).toBeVisible();
+  await expect(s.page).toHaveURL(/\/applications$/);
+  await expect(s.page.getByRole("heading", { name: "Start with one job you like" })).toBeVisible();
+  await s.page.goto(`/application-agent?job=${job.id}`);
+  await expect(s.page).toHaveURL(new RegExp(`/applications/${job.id}$`));
 
   stage = "prepare an application";
-  await s.page.goto(`/application-agent?job=${job.id}`);
+  await s.page.goto(`/applications/${job.id}`);
   await s.page.screenshot({ path: `${shots}/start.png`, fullPage: true });
-  await s.page.getByRole("button", { name: "Prepare application" }).click();
-  const anyway = s.page.getByRole("button", { name: "Prepare anyway" }), review = s.page.getByRole("region", { name: /^Review your application/ });
+  await s.page.getByRole("button", { name: "Start writing" }).click();
+  const anyway = s.page.getByRole("button", { name: "Write it anyway" }), review = s.page.getByRole("region", { name: /^Read your application/ });
   const problem = s.page.locator("#main-content [role=alert]");
   await expect(anyway.or(review).or(problem).first()).toBeVisible({ timeout: 60000 });
   if (await problem.count()) throw new Error(await problem.first().innerText());
@@ -77,13 +80,13 @@ try {
   await expect(review).toBeVisible({ timeout: 60000 });
   const fake = /test AI/i.test(await review.innerText());
   console.log(fake ? "Mode: development test AI (no credits used)" : "Mode: real AI");
-  await s.page.getByText(/^What the agent did \(/).click();
-  const log = await s.page.getByRole("list", { name: "What the agent did" }).innerText();
+  await s.page.getByText(/^How this was written \(/).click();
+  const log = await s.page.getByRole("list", { name: "What was done" }).innerText();
   console.log(log.replace(/\n+/g, " | "));
   if (fake) assert.match(log, /sent back to the writer[\s\S]*Rewrote the draft \(revision 1 of 2\)/);
   assert.equal(/40 engineers|Google/.test(await review.innerText()), false, "the invented claim never reaches the student");
   assert.equal((await saved(job.id)).status, "review");
-  assert.deepEqual(await tracked(), [], "nothing is tracked before approval");
+  assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Saved" }], "a job you write for is in My jobs");
   assert.equal(await profile(), profileBefore, "the agent does not write to the profile");
   const used = await steps();
 
@@ -102,7 +105,7 @@ try {
   }
   await s.page.pdf({ path: `${shots}/cv.pdf`, format: "A4", printBackground: true });
   await s.page.emulateMedia({ media: "print" });
-  await expect(s.page.getByRole("heading", { name: /^Review your application/ })).toBeHidden();
+  await expect(s.page.getByRole("heading", { name: /^Read your application/ })).toBeHidden();
   await expect(s.page.locator(".pb-cv-copy").getByText("Lebanese University")).toBeVisible();
   await s.page.emulateMedia({ media: null });
   await choose(review.getByLabel("CV style"), "ats");
@@ -118,7 +121,8 @@ try {
   await expect(review).toBeVisible({ timeout: 15000 });
   s.page.on("dialog", dialog => dialog.accept());
   await s.page.getByRole("button", { name: "Start again" }).click();
-  await expect(s.page.getByRole("button", { name: "Working…" })).toBeVisible();
+  await expect(s.page.getByRole("region", { name: "Writing your application" })).toBeVisible();
+  await s.page.screenshot({ path: `${shots}/writing.png` });
   await expect(review).toBeVisible({ timeout: 60000 });
   assert.equal(await steps(), used);
 
@@ -126,8 +130,8 @@ try {
   for (const [name, options] of [["phone", { viewport: { width: 390, height: 844 } }], ["light", {}], ["dark", {}]]) {
     const v = await signIn(options);
     if (name === "light") await v.page.evaluate(() => localStorage.setItem("careerforge-theme", "light"));
-    await v.page.goto(`/application-agent?job=${job.id}`);
-    await expect(v.page.getByRole("region", { name: /^Review your application/ })).toBeVisible({ timeout: 15000 });
+    await v.page.goto(`/applications/${job.id}`);
+    await expect(v.page.getByRole("region", { name: /^Read your application/ })).toBeVisible({ timeout: 15000 });
     await v.page.waitForTimeout(800);
     await noOverflow(v.page);
     await v.page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
@@ -145,26 +149,24 @@ try {
   await s.page.screenshot({ path: `${shots}/warning.png`, fullPage: true });
   await review.getByRole("textbox", { name: "Cover letter" }).fill("I would like to help.");
   await review.getByRole("button", { name: "Approve with my edits" }).click();
-  const approved = s.page.getByRole("region", { name: /^Your approved application/ });
+  const approved = s.page.getByRole("region", { name: /^Your CV and letter/ });
   await expect(approved).toBeVisible({ timeout: 60000 });
   const row = await saved(job.id);
   if (fake) assert.deepEqual(row.state.tailored.own, [0]);
   assert.deepEqual([row.status, row.state.result.letter, row.state.result.edited], ["approved", "I would like to help.", true]);
   assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Saved" }], "tracked, but not marked as applied");
-  const history = s.page.getByRole("region", { name: "History" });
+  const history = s.page.locator("details", { hasText: "What happened so far" });
+  await history.locator("summary").click();
   await expect(history.getByText(/added as Saved/)).toBeVisible({ timeout: 15000 });
   await s.page.screenshot({ path: `${shots}/approved.png`, fullPage: true });
 
   stage = "sending needs consent, and the form never guesses sensitive answers";
-  const send = s.page.getByRole("region", { name: /^Send it to/ }), rules = s.page.getByRole("region", { name: "Your rules" });
+  const send = s.page.getByRole("region", { name: /^Send it to/ });
   await expect(send.getByRole("button", { name: "Send application" })).toBeDisabled();
   await expect(send.getByLabel("Full name")).toHaveValue("Rana Haddad");
   await expect(send.getByLabel("Email")).toHaveValue(user.email);
   await expect(send.getByLabel(/allowed to work/)).toHaveText("Choose an answer");
-  await rules.getByLabel(/Allow sending to practice employers/).check();
-  await rules.getByRole("button", { name: "Save rules" }).click();
-  await expect(rules.getByText("Saved.")).toBeVisible({ timeout: 15000 });
-  await expect(history.getByText(/You allowed CareerForge/)).toBeVisible({ timeout: 15000 });
+  await send.getByLabel(/Allow sending to practice employers/).check();
   await send.getByRole("textbox", { name: "Where you live" }).fill("Beirut");
   await choose(send.getByLabel(/allowed to work/), "Yes");
   await send.getByLabel("When can you start?").fill("2027-03-01");
@@ -199,13 +201,14 @@ try {
   assert.deepEqual(await tracked(), [{ job_id: job.id, status: "Applied" }]);
   assert.equal(await profile(), profileBefore, "sending does not write to the profile");
   await expect(s.page.getByRole("button", { name: "Start again" })).toHaveCount(0);
-  await expect(s.page.getByRole("region", { name: "History" }).getByText(/Received by the practice employer/)).toBeVisible({ timeout: 15000 });
+  await expect(history.getByText(/Received by the practice employer/)).toBeVisible({ timeout: 15000 });
+  assert.equal((await db.query("select consent_at from public.application_settings where user_id = $1", [user.id])).rows[0].consent_at !== null, true, "the tick is kept as a rule");
   await sent.getByText("What was sent").click();
   await s.page.screenshot({ path: `${shots}/sent.png`, fullPage: true });
   for (const [name, options] of [["sent-phone", { viewport: { width: 390, height: 844 } }], ["sent-light", {}]]) {
     const v = await signIn(options);
     if (name === "sent-light") await v.page.evaluate(() => localStorage.setItem("careerforge-theme", "light"));
-    await v.page.goto(`/application-agent?job=${job.id}`);
+    await v.page.goto(`/applications/${job.id}`);
     await expect(v.page.getByRole("region", { name: /received your application/ })).toBeVisible({ timeout: 15000 });
     await v.page.waitForTimeout(600);
     await noOverflow(v.page);
@@ -217,6 +220,11 @@ try {
   await sent.getByRole("button", { name: "Withdraw" }).click();
   await expect(send).toBeVisible({ timeout: 15000 });
   assert.deepEqual([(await submissions())[0].status, (await tracked())[0].status], ["withdrawn", "Saved"]);
+  await expect(send.getByLabel(/Allow sending/)).toHaveCount(0);
+  await s.page.goto("/applications");
+  await s.page.getByText("Your rules and history").click();
+  const rules = s.page.getByRole("region", { name: "Your rules" });
+  await expect(s.page.getByRole("region", { name: "History" }).getByText(/You allowed CareerForge/)).toBeVisible();
   await rules.getByLabel(/Allow sending to practice employers/).uncheck();
   await rules.getByRole("button", { name: "Save rules" }).click();
   await expect(rules.getByText("Saved.")).toBeVisible({ timeout: 15000 });
@@ -225,22 +233,22 @@ try {
 
   stage = "a cut-off run can continue";
   await db.query("insert into public.application_packages (user_id, job_id, status, state) select user_id, $2, 'running', jsonb_set(jsonb_set(jsonb_set(state, '{next}', '\"finish\"'), '{result}', 'null'), '{job,id}', to_jsonb($2::text)) from public.application_packages where user_id = $1 and job_id = $3", [user.id, other.id, job.id]);
-  await s.page.goto(`/application-agent?job=${other.id}`);
+  await s.page.goto(`/applications/${other.id}`);
   await s.page.getByRole("button", { name: "Continue" }).click();
   await expect(review).toBeVisible({ timeout: 30000 });
   await review.getByRole("button", { name: "Decline" }).click();
   await expect(s.page.getByRole("region", { name: "Declined application" })).toBeVisible({ timeout: 15000 });
-  assert.equal((await tracked()).length, 1, "declining tracks nothing");
+  assert.deepEqual((await tracked()).map(item => item.status), ["Saved", "Saved"], "declining sends nothing");
 
   stage = "delete";
-  await s.page.getByRole("button", { name: "Delete" }).click();
+  await s.page.getByRole("button", { name: "Delete this text" }).click();
   await expect(s.page.getByRole("region", { name: "Declined application" })).toHaveCount(0);
   await expect.poll(async () => await saved(other.id) === undefined).toBe(true);
 
-  stage = "the job dialog links here";
+  stage = "the job panel and the list lead here";
   await s.page.goto("/applications");
-  await s.page.getByRole("button", { name: job.title }).first().click();
-  await expect(s.page.getByRole("dialog").getByRole("link", { name: /Prepare my application/ })).toHaveAttribute("href", `/application-agent?job=${job.id}`);
+  await expect(s.page.getByRole("link", { name: `Send it for ${job.title}` })).toHaveAttribute("href", `/applications/${job.id}`);
+  await expect(s.page.getByRole("link", { name: `Write my application for ${other.title}` })).toHaveAttribute("href", `/applications/${other.id}`);
 
   stage = "signed-out access is refused";
   const anonymous = await browser.newContext({ baseURL });

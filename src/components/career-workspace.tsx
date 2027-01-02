@@ -2,7 +2,7 @@
 
 import { AppIcon } from "./app-icons";
 import Link from "next/link";
-import { Applications, type StepDates } from "./applications";
+import { Applications, type ApplicationExtras, type StepDates } from "./applications";
 import { useAccountTracker } from "./use-account-tracker";
 import type { CatalogJob, TrackerData } from "@/lib/tracker/schemas";
 import { isCurrentListing, regionLabels, relativeDays } from "@/lib/jobs/display";
@@ -29,7 +29,7 @@ function postedLabel(job: AnyJob) {
   return [posted && `Posted ${posted}`, refreshed && `checked ${refreshed}`].filter(Boolean).join(" · ");
 }
 
-export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; dates?: StepDates; search?: JobPage; /** The matches were not ready in time, so these are the newest jobs. */ late?: boolean; seeker?: Seeker } }) {
+export function CareerWorkspace({ view, account, guest }: { view: View; /** The public job list, for people without an account. */ guest?: JobPage; account?: { id: string; profile: AccountProfile; tracker: TrackerData; journey?: Journey | null; sky?: Sky | null; checks?: string[]; dates?: StepDates; extras?: ApplicationExtras; search?: JobPage; /** The matches were not ready in time, so these are the newest jobs. */ late?: boolean; seeker?: Seeker } }) {
   const [seeker, setSeeker] = useState(account?.seeker ?? null);
   const remote = useAccountTracker(account?.tracker);
   const catalog = remote.data?.jobs ?? [];
@@ -96,10 +96,10 @@ export function CareerWorkspace({ view, account, guest }: { view: View; /** The 
         </>}
         {view === "jobs" && (guest ?? account?.search) && <JobSearch initial={(guest ?? account?.search)!} late={account?.late} seeker={account ? seeker : null} onSeeker={setSeeker} savedJobs={tracked.map(entry => entry.job)} card={jobCard} />}
         {view === "applications" && <>
-          <Applications entries={tracked} dates={account?.dates ?? {}} name={profile.name} busy={busy} pending={remote.pending} onOpen={openRole} onStatus={(id, status) => void remote.mutate(id, status)} onRemove={id => void remote.mutate(id)} />
-          <p className="muted-note">Only you see this tracker. Changing a status here never contacts an employer.</p>
+          <Applications entries={tracked} dates={account?.dates ?? {}} extras={account?.extras ?? null} name={profile.name} busy={busy} pending={remote.pending} onStatus={(id, status) => void remote.mutate(id, status)} onRemove={id => void remote.mutate(id)} />
+          <p className="muted-note">Only you see this page. Changing a status here never contacts an employer.</p>
         </>}
-        {account && view !== "jobs" && (view !== "overview" || account.journey) && <details className="workspace-data-note"><summary>About your data</summary><p>Matches use your saved account profile. Live listings come from public job sites and employers’ own job boards; demo roles are fictional and labeled. Your tracker syncs across devices; CareerForge never submits applications to real employers.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></details>}
+        {account && view !== "jobs" && (view !== "overview" || account.journey) && <details className="workspace-data-note"><summary>About your data</summary><p>Matches use your saved account profile. Live listings come from public job sites and employers’ own job boards; demo roles are fictional and labeled. Your jobs are the same on every device; CareerForge never submits applications to real employers.</p><button className="text-button" onClick={() => void remote.refresh()}>Refresh opportunities</button></details>}
         <footer className="page-footer"><span>CareerForge · A little closer to what’s next.</span></footer>
     <dialog ref={dialogRef} className="role-dialog" aria-labelledby="role-title" onClose={restoreRoleFocus} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeRole(); } }}>{selected && <JobDetails {...details(selected)} owned={owned(selected)} current={isCurrentFor(selected)} guest={!!guest} account={!!account} saved={!!applications[selected.id]} busy={busy} checks={account?.checks ?? []} onToggle={() => void remote.mutate(selected.id)} onClose={closeRole} />}</dialog>
   </AppShell>;

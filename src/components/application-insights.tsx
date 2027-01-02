@@ -43,7 +43,7 @@ function Row({ item, today }: { item: Application; today: string }) {
   }
   return <li className={styles.row}>
     <div className={styles.rowTop}>
-      <div className={styles.role}><strong>{item.job.title}</strong><small>{item.job.company}{item.removed && " · no longer in your tracker"}</small></div>
+      <div className={styles.role}><strong>{item.job.title}</strong><small>{item.job.company}{item.removed && " · no longer in your list"}</small></div>
       <ol className={styles.steps} aria-label="Steps">{item.steps.map(step => <li key={step.stage} data-stage={step.stage}><span>{stageText[step.stage]}</span><small>{step.on ? longDate(step.on) : "day unknown"}</small></li>)}</ol>
       <div className={styles.rowActions}>
         {dated.length > 0 && <button type="button" className="text-button" aria-expanded={open} onClick={() => { setOpen(!open); setProblem(""); }}>{open ? "Close" : "Correct days"}<span className="sr-only"> for {item.job.title}</span></button>}
@@ -64,12 +64,13 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
   const [all, setAll] = useState(false);
   const data = kind === "real" ? real : practice;
   const total = data.applications.length;
+  const [first, ...others] = data.tips;
   const list = all ? data.applications : data.applications.slice(0, 8);
   const missingNote = data.comparisons.filter(item => item.clear === null);
   return <div className={styles.page}>
-    <div className={styles.tabs} role="group" aria-label="Which applications">
+    {practice.applications.length > 0 && <div className={styles.tabs} role="group" aria-label="Which applications">
       {([["real", "Real jobs", real], ["practice", "Practice", practice]] as const).map(([id, label, set]) => <button key={id} type="button" aria-pressed={kind === id} onClick={() => { setKind(id); setAll(false); }}>{label}<span>{set.applications.length}</span></button>)}
-    </div>
+    </div>}
     {kind === "practice" && <p className={styles.note}>Practice applications go to invented companies, so they are never mixed with your real results.</p>}
 
     {total > 0 && <section className={styles.hero} aria-labelledby="reply-title">
@@ -79,27 +80,36 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
           ? <>{data.tooNew > 0 && `${plural(data.tooNew, "newer application")} ${data.tooNew === 1 ? "is" : "are"} not counted yet. `}{data.replyRange && data.ready < 30 && `With so few, your usual reply rate could be anywhere from ${data.replyRange[0]}% to ${data.replyRange[1]}%.`}</>
           : `Employers often need two weeks. ${plural(total, "application")} ${total === 1 ? "is" : "are"} still waiting or ${total === 1 ? "has" : "have"} no known day.`}</p>
       </div>
-      <dl>
+    </section>}
+
+    <section className={styles.first} aria-labelledby="next-title">
+      <div><h2 id="next-title">{first.title}</h2><p>{first.text}</p></div>
+      <Link href={first.href} className="button primary">{first.action} <AppIcon name="arrow" /></Link>
+    </section>
+
+    {total > 0 && <details className={styles.more}><summary>Show details</summary><div className={styles.page}>
+    <section className={styles.card} aria-labelledby="numbers-title">
+      <h2 id="numbers-title" className={styles.title}>In numbers</h2>
+      <dl className={styles.numbers}>
         <div><dt>Got an interview</dt><dd>{data.interviewed}<small> of {data.ready}</small></dd></div>
         <div><dt>Usual time to a reply</dt><dd>{data.medianReplyDays === null ? "–" : data.medianReplyDays === 0 ? <small>Same day</small> : <>{data.medianReplyDays}<small> {data.medianReplyDays === 1 ? "day" : "days"}</small></>}</dd></div>
         <div><dt>Waiting now</dt><dd>{data.waiting.length}</dd></div>
       </dl>
+    </section>
+    {others.length > 0 && <section aria-labelledby="also-title">
+      <h2 id="also-title" className={styles.title}>Also useful</h2>
+      <ul className={styles.tips}>{others.map(tip => <li key={tip.id}><h3>{tip.title}</h3><p>{tip.text}</p><Link href={tip.href} className="text-button">{tip.action} <AppIcon name="arrow" /></Link></li>)}</ul>
     </section>}
 
-    <section aria-labelledby="next-title">
-      <h2 id="next-title" className={styles.title}>What to do next</h2>
-      <ul className={styles.tips}>{data.tips.map(tip => <li key={tip.id}><h3>{tip.title}</h3><p>{tip.text}</p><Link href={tip.href} className="text-button">{tip.action} <AppIcon name="arrow" /></Link></li>)}</ul>
-    </section>
-
-    {total > 0 && <section className={styles.card} aria-labelledby="stop-title">
+    <section className={styles.card} aria-labelledby="stop-title">
       <h2 id="stop-title" className={styles.title}>Where they stop</h2>
       <ul className={styles.bars}>{data.stages.map(({ stage, count, refused, open }) => {
         const detail = [refused && `${refused} said no here`, open && `${open} ${stage === "Applied" ? "without a reply" : stage === "Interview" ? "still open" : "in hand"}`].filter(Boolean).join(" · ");
         return <li key={stage}><span className={styles.barName}>{stage}</span><span className={styles.barTrack} aria-hidden="true" title={`${stage}: ${count} of ${total}`}><i style={{ width: `${count / total * 100}%` }} /></span><strong>{count}</strong><small>{detail || (count ? "" : "None yet")}</small></li>;
       })}</ul>
-    </section>}
+    </section>
 
-    {data.waiting.length > 0 && <section id="waiting" className={styles.card} aria-labelledby="waiting-title">
+    {data.waiting.length > 0 && <section className={styles.card} aria-labelledby="waiting-title">
       <h2 id="waiting-title" className={styles.title}>Waiting for a reply</h2>
       <ul className={styles.waiting}>{data.waiting.map(item => <li key={item.jobId} data-late={(item.waitingDays ?? 0) >= WAIT_DAYS || undefined}>
         <div className={styles.role}><strong>{item.job.title}</strong><small>{item.job.company}</small></div>
@@ -108,7 +118,7 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
       </li>)}</ul>
     </section>}
 
-    {total > 0 && <section className={styles.card} aria-labelledby="works-title">
+    <section className={styles.card} aria-labelledby="works-title">
       <h2 id="works-title" className={styles.title}>What gets you interviews</h2>
       {data.comparisons.length ? <div className={styles.compare}>{data.comparisons.map(item => <div key={item.id} data-early={item.clear === null || undefined}>
         <h3>{item.title}</h3>
@@ -118,14 +128,14 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
       {data.missing.length > 0 && <div className={styles.gaps}><h3>Asked for by jobs that did not lead to an interview, and not on your profile</h3>
         <ul>{data.missing.map(gap => <li key={gap.skill}>{gap.href ? <Link href={gap.href}>{gap.skill}</Link> : <span>{gap.skill}</span>}<small>{plural(gap.jobs, "job")}</small></li>)}</ul></div>}
       {missingNote.length === 0 && data.comparisons.length > 0 && <p className={styles.note}>Numbers show what happened together, not why.</p>}
-    </section>}
+    </section>
 
-    {total > 0 && <section className={styles.card} aria-labelledby="all-title">
+    <section className={styles.card} aria-labelledby="all-title">
       <h2 id="all-title" className={styles.title}>Every application</h2>
-      <p className={styles.note}>Days show when you updated your tracker. If something happened earlier, correct it here.</p>
+      <p className={styles.note}>Days show when you changed the status. If something happened earlier, correct it here.</p>
       <ul className={styles.rows}>{list.map(item => <Row key={item.jobId} item={item} today={today} />)}</ul>
-      {data.applications.length > list.length && <button type="button" className={`button soft ${styles.more}`} onClick={() => setAll(true)}>Show all {data.applications.length}</button>}
-    </section>}
+      {data.applications.length > list.length && <button type="button" className={`button soft ${styles.all}`} onClick={() => setAll(true)}>Show all {data.applications.length}</button>}
+    </section>
 
     <details className={styles.how}><summary>How this is counted</summary><ul>
       <li>A job counts once you mark it Applied. Setting it back to Saved takes it out.</li>
@@ -134,5 +144,6 @@ export function ApplicationInsights({ name, today, real, practice }: { name: str
       <li>A difference is called clear only when chance alone would rarely produce it.</li>
       <li>No AI is used here. Only you can see this page.</li>
     </ul></details>
+    </div></details>}
   </div>;
 }

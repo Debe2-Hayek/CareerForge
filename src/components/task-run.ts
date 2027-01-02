@@ -1,5 +1,6 @@
 "use client";
 
+import { statusWords } from "@/lib/tracker/next-step";
 import { profileSchema } from "@/lib/account/schemas";
 import type { TopicState } from "@/lib/learning/schema";
 import type { LearningSnapshot } from "@/lib/learning/api";
@@ -74,7 +75,7 @@ export async function runProposal(task: Proposal): Promise<Outcome> {
       }
       case "set_status": {
         const entry = await application(task.jobId);
-        if (!entry) return { ok: false, message: "This job is not in your tracker any more." };
+        if (!entry) return { ok: false, message: "This job is not in My jobs any more." };
         if (entry.status === task.status) return { ok: true, note: "It was already marked.", undo: null };
         await call(`applications/${encodeURIComponent(task.jobId)}`, "PATCH", { revision: entry.revision, status: task.status });
         announceChange({ kind: "jobs" });
@@ -122,7 +123,7 @@ export async function runUndo(undo: Undo): Promise<{ ok: boolean; message: strin
       }
       case "status_back": {
         const entry = await application(undo.jobId);
-        if (entry && entry.status !== undo.now) return { ok: false, message: `This job is marked ${entry.status} now, so I left it.` };
+        if (entry && entry.status !== undo.now) return { ok: false, message: `This job is marked ${statusWords[entry.status]} now, so I left it.` };
         if (entry) await call(`applications/${encodeURIComponent(undo.jobId)}`, "PATCH", { revision: entry.revision, status: undo.before });
         announceChange({ kind: "jobs" });
         break;
@@ -130,7 +131,7 @@ export async function runUndo(undo: Undo): Promise<{ ok: boolean; message: strin
       case "unsave_job": {
         const { result } = await call("applications");
         const entry = (result.applications as { jobId: string; status: string; revision: string }[]).find(item => item.jobId === undo.jobId);
-        if (entry && entry.status !== "Saved") return { ok: false, message: `This job is marked ${entry.status} now, so I left it in your tracker.` };
+        if (entry && entry.status !== "Saved") return { ok: false, message: `This job is marked ${statusWords[entry.status as keyof typeof statusWords] ?? entry.status} now, so I left it in My jobs.` };
         if (entry) await call(`applications/${encodeURIComponent(undo.jobId)}`, "DELETE", { revision: entry.revision });
         announceChange({ kind: "jobs" });
         break;

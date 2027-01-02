@@ -1,3 +1,4 @@
+import { statusWords } from "@/lib/tracker/next-step";
 import { z } from "zod";
 import type { Analysis } from "../cv-analysis/score";
 import type { JourneyAction } from "../journey";
@@ -367,12 +368,12 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
       const saved = await tools.savedJobs(), fits = pickSaved(saved, task.job);
       if (fits.length !== 1) {
         if (task.remark && !fits.length) return { reply: "" };
-        return { reply: saved.length ? `${fits.length ? "Which saved job do you mean?" : "I don't see that job in your tracker. It has:"}\n${(fits.length ? fits : saved).slice(0, 5).map(job => `- ${job.title}, ${job.company}`).join("\n")}` : "Your tracker is empty. Save the job on /jobs first, then I can keep its status." };
+        return { reply: saved.length ? `${fits.length ? "Which saved job do you mean?" : "I don't see that job in My jobs. It has:"}\n${(fits.length ? fits : saved).slice(0, 5).map(job => `- ${job.title}, ${job.company}`).join("\n")}` : "Your tracker is empty. Save the job on /jobs first, then I can keep its status." };
       }
       const [job] = fits, before = job.status ?? "Saved";
       if (before === task.status) return { reply: `${job.title}, ${job.company} is already marked ${before}.` };
       return { reply: { Saved: "This only changes your own tracker.", Applied: "This only changes your own tracker. It then reminds you when to follow up.", Interview: "Congratulations! Ask me for practice questions for this job, and I will help you prepare.", Offer: "Congratulations! Check the date you must answer by.", Rejected: "I'm sorry. It happens to everyone, and it says little about you. I can look for similar jobs if you want." }[task.status],
-        proposals: [{ do: "set_status", jobId: job.id, title: job.title, status: task.status, before, label: `Mark ${job.title}, ${job.company} as ${task.status}` }] };
+        proposals: [{ do: "set_status", jobId: job.id, title: job.title, status: task.status, before, label: `Mark ${job.title}, ${job.company} as ${statusWords[task.status]}` }] };
     }
     case "prepare_job": {
       const nth = /^(first|second|third|fourth|fifth|last)\b/.exec(task.job)?.[1], shown = nth ? place.shown.at(ORDER[nth] < 0 ? -1 : ORDER[nth] - 1) : /^(?:this|it|that)\b/.test(task.job) && place.shown.length === 1 ? place.shown[0] : undefined;
@@ -384,8 +385,8 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
       const result = await tools.compare(job.id);
       if (!result) return { reply: "That job is no longer open. Ask me to find similar ones." };
       const have = result.skills.filter(skill => skill.matched).map(skill => skill.name), missing = result.skills.filter(skill => !skill.matched).map(skill => skill.name), isSaved = saved.some(item => item.id === job.id);
-      return { reply: [`${job.title}, ${job.company}: you match ${result.score}% (${result.label}).`, have.length ? `- Show these first: ${quote(have.slice(0, 6))}` : "", missing.length ? `- Not on your profile yet: ${quote(missing.slice(0, 6))}. Add one only if you have used it.` : "", result.steps[0] ? `- Best next step: ${result.steps[0].text}` : "", "- Then let the Application agent write the CV text and cover letter for this job. You read and approve them, and you send them yourself."].filter(Boolean).join("\n"),
-        ...(isSaved ? {} : { proposals: [{ do: "save_job" as const, jobId: job.id, title: job.title, label: `Save ${job.title}, ${job.company}` }] }), links: [{ href: `/application-agent?job=${encodeURIComponent(job.id)}`, label: "Write my CV text and letter" }, { href: `/cv-analysis?job=${encodeURIComponent(job.id)}`, label: "See the full comparison" }] };
+      return { reply: [`${job.title}, ${job.company}: you match ${result.score}% (${result.label}).`, have.length ? `- Show these first: ${quote(have.slice(0, 6))}` : "", missing.length ? `- Not on your profile yet: ${quote(missing.slice(0, 6))}. Add one only if you have used it.` : "", result.steps[0] ? `- Best next step: ${result.steps[0].text}` : "", "- Then let CareerForge write the CV and cover letter for this job. You read and approve them, and you send them yourself."].filter(Boolean).join("\n"),
+        ...(isSaved ? {} : { proposals: [{ do: "save_job" as const, jobId: job.id, title: job.title, label: `Save ${job.title}, ${job.company}` }] }), links: [{ href: `/applications/${encodeURIComponent(job.id)}`, label: "Write my CV and letter" }, { href: `/cv-analysis?job=${encodeURIComponent(job.id)}`, label: "See the full comparison" }] };
     }
     case "plan_career": {
       const added = await tools.addedCareer?.(task.career) ?? null, found = added ? null : findRoadmap(task.career);
@@ -424,8 +425,8 @@ async function perform(task: Task, tools: TaskTools, place: TaskPlace): Promise<
       if (!picks.length) return { reply: "I don't know which job you mean. Press the bookmark next to the job on /jobs, or ask me to find jobs first and then say \"save the first one\"." };
       const saved = new Set((await tools.savedJobs()).map(job => job.id)), found = await Promise.all([...new Set(picks)].filter(id => !saved.has(id)).map(tools.job));
       const jobs = found.filter(job => job !== null);
-      if (!jobs.length) return { reply: "That is already in your tracker. See it on /applications." };
-      return { reply: "It goes to your tracker with the status Saved. The employer is not contacted.", proposals: jobs.map(job => ({ do: "save_job", jobId: job.id, title: job.title, label: `Save ${job.title}, ${job.company}` })) };
+      if (!jobs.length) return { reply: "That is already in My jobs. See it on /applications." };
+      return { reply: "It goes to My jobs with the status Saved. The employer is not contacted.", proposals: jobs.map(job => ({ do: "save_job", jobId: job.id, title: job.title, label: `Save ${job.title}, ${job.company}` })) };
     }
   }
 }

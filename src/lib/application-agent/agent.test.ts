@@ -230,11 +230,11 @@ test("endpoint: session, origin, input, steps, decision once, removal", async ()
   assert.deepEqual(list.map(event => event.type === "step" ? event.node : event.type), ["eligibility", "evidence", "analyse", "write", "check", "write", "check", "review", "verify", "tailor", "finish", "done"]);
   assert.equal(box.get()?.status, "review");
   assert.equal(box.get()?.state.test, true);
-  assert.deepEqual(box.tracked, [], "nothing reaches the tracker before approval");
+  assert.deepEqual(box.tracked, ["j1"], "a job you write for is in your list");
 
   const approved = await (await PATCH(req("PATCH", { jobId: "j1", decision: "approve", letter: "I would like to help." }))).json() as { run: AgentRun };
   assert.deepEqual([approved.run.status, approved.run.state.result?.letter, approved.run.state.result?.edited], ["approved", "I would like to help.", true]);
-  assert.deepEqual(box.tracked, ["j1"]);
+  assert.deepEqual(box.tracked, ["j1", "j1"]);
   assert.equal((await PATCH(req("PATCH", { jobId: "j1", decision: "decline" }))).status, 409);
   assert.equal((await DELETE(req("DELETE", { jobId: "j1" }))).status, 200);
   assert.equal(box.get(), null);

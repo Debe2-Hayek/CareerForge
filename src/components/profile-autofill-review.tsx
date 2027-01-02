@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { profileSchema, type AccountProfile } from "@/lib/account/schemas";
 import type { ProfileAutofill } from "@/lib/ai/profile-autofill";
-import { AppIcon } from "@/components/app-icons";
+import { InlineIcon } from "@/components/app-icons";
 
 type FieldKey = "name" | "headline" | "location" | "bio" | "education" | "project";
 // Short fields first so they pair in the two-column grid; the long ones span the full width.
@@ -11,7 +11,7 @@ const FIELD_LABELS: Record<FieldKey, string> = { name: "Full name", headline: "H
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-type Props = { result: ProfileAutofill; cached: boolean; remaining: number | null; profile: AccountProfile; dirty: boolean; onSaved: (profile: AccountProfile) => void; onDiscard: () => void };
+type Props = { /** Where the details come from: the AI, or the student's own CV in the builder. */ source?: "ai" | "builder"; /** One more sentence under the title. */ note?: string; /** Shown next to "Close" when everything is saved. */ after?: ReactNode; result: ProfileAutofill; cached: boolean; remaining: number | null; profile: AccountProfile; dirty: boolean; onSaved: (profile: AccountProfile) => void; onDiscard: () => void };
 
 function Group({ title, count, picked, onAll, disabled, children, wide }: { title: string; count: number; picked: number; onAll: (all: boolean) => void; disabled?: boolean; children: ReactNode; wide?: boolean }) {
   const all = picked === count;
@@ -25,7 +25,7 @@ function Group({ title, count, picked, onAll, disabled, children, wide }: { titl
 }
 
 /** AI suggestions for review. Only ticked items are saved, as self-declared details. */
-export function ProfileAutofillReview({ result, cached, remaining, profile, dirty, onSaved, onDiscard }: Props) {
+export function ProfileAutofillReview({ source = "ai", note, after, result, cached, remaining, profile, dirty, onSaved, onDiscard }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const fields = (Object.keys(FIELD_LABELS) as FieldKey[]).filter(key => result.profile[key] && !same(result.profile[key], profile[key]));
   const newSkills = result.profile.skills.filter(skill => !profile.skills.some(existing => same(existing, skill)));
@@ -42,9 +42,10 @@ export function ProfileAutofillReview({ result, cached, remaining, profile, dirt
 
   // Bring the suggestions into view and move focus to them, so keyboard and screen-reader users land here.
   useEffect(() => {
-    heading.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    // In a window of its own the list already starts at the top.
+    if (source === "ai") heading.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     heading.current?.focus({ preventScroll: true });
-  }, []);
+  }, [source]);
 
   const toggle = <T,>(set: Set<T>, value: T, update: (next: Set<T>) => void) => { const next = new Set(set); if (next.has(value)) next.delete(value); else next.add(value); update(next); };
   const unsaved = (picked: Set<number>, saved: Set<number>) => [...picked].filter(index => !saved.has(index)).length;
@@ -87,7 +88,7 @@ export function ProfileAutofillReview({ result, cached, remaining, profile, dirt
         }
       }
       if (failed.length) setError(`Saved ${saved}. Not saved: ${failed.join("; ")}. Fix it and press save again; saved items won't be duplicated.`);
-      else setMessage(`Saved ${plural(saved, "item")} to your profile, marked self-declared until verified.`);
+      else setMessage(`Saved ${plural(saved, "item")} to My profile. To prove ${saved === 1 ? "it" : "them"}, go to Verify my profile.`);
     } catch { setError("Saving stopped. Check your connection and press save again; saved items won't be duplicated."); }
     finally { setSaving(false); }
   }
@@ -95,16 +96,8 @@ export function ProfileAutofillReview({ result, cached, remaining, profile, dirt
   const allDone = !!message && !error;
   return <section className="panel profile-ai-review" aria-labelledby="profile-ai-review-title">
     <header className="profile-ai-review-head">
-      <div>
-        <p className="eyebrow">Step 3 · review</p>
-        <h3 id="profile-ai-review-title" ref={heading} tabIndex={-1}>Check what the AI found</h3>
-        <p>Tick only what is true. Ticked items are saved as <strong>self-declared</strong>; you can verify them later.</p>
-      </div>
-      <dl className="profile-ai-stats">
-        <div><dt>Found</dt><dd>{found}</dd></div>
-        <div className={result.removed.length ? "warn" : undefined}><dt>Removed</dt><dd>{result.removed.length}</dd></div>
-        <div><dt>{cached ? "AI use" : "Left today"}</dt><dd>{cached ? "None" : remaining ?? "–"}</dd></div>
-      </dl>
+      <h3 id="profile-ai-review-title" ref={heading} tabIndex={-1}>{source === "ai" ? "Check what the AI found" : "Choose what goes to My profile"}</h3>
+      <p>Keep the tick where it is true, then press Save. Nothing is saved before that.{note && ` ${note}`}{source === "ai" && !cached && remaining !== null && <> {remaining ? `You can ask the AI ${remaining} more ${remaining === 1 ? "time" : "times"} today.` : "You can ask the AI again tomorrow."}</>}</p>
     </header>
     {cached && <p className="profile-ai-hint">You sent this same text before, so this is the earlier answer. It did not use an AI request.</p>}
 
@@ -114,7 +107,7 @@ export function ProfileAutofillReview({ result, cached, remaining, profile, dirt
       <ul>{result.removed.map((item, i) => <li key={i}><span>{item.field}</span><s>{item.value}</s></li>)}</ul>
     </details>}
 
-    {!found && <p className="profile-ai-empty">Nothing new was found that isn&apos;t already in your profile.</p>}
+    {!found && <p className="profile-ai-empty">Your profile already has all of this.</p>}
 
     {!!fields.length && <Group title="Profile details" count={fields.length} picked={pickedFields.size} disabled={saving || done.profile} onAll={all => setPickedFields(new Set(all ? fields : []))}>
       {fields.map(key => <label key={key} className={`profile-ai-item${key === "bio" || key === "project" ? " span" : ""}`}>
@@ -150,11 +143,12 @@ export function ProfileAutofillReview({ result, cached, remaining, profile, dirt
       <div aria-live="polite">
         {dirty && <p className="form-error" role="status">You have unsaved edits in the form below. Save or undo them first so nothing is overwritten.</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
-        {message && <p className="profile-ai-done" role="status"><AppIcon name="check" /> {message}</p>}
+        {message && <p className="profile-ai-done" role="status"><InlineIcon name="check" /> {message}</p>}
         {!dirty && !error && !message && <p className="profile-ai-count">{selectedCount ? `${plural(selectedCount, "item")} selected` : "Nothing selected"}</p>}
       </div>
       <div className="profile-ai-buttons">
-        <button type="button" className="text-button" onClick={onDiscard} disabled={saving}>{allDone ? "Close" : "Discard"}</button>
+        {allDone && after}
+        <button type="button" className="text-button" onClick={onDiscard} disabled={saving}>{allDone ? "Close" : "Don't save"}</button>
         {!allDone && <button type="button" className="button primary" onClick={save} disabled={saving || dirty || !selectedCount}>{saving ? "Saving…" : `Save ${selectedCount} to my profile`}</button>}
       </div>
     </div>

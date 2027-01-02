@@ -10,7 +10,7 @@ measurable, and the AI only reads and writes language.
 
 | Feature | Where | Input | Output |
 | --- | --- | --- | --- |
-| Profile autofill | Profile → "Let AI fill in your profile" (`POST /api/v1/profile/autofill`) | A PDF/Word CV (≤ 4 MB, ≤ 8 pages; Vercel caps request bodies at 4.5 MB) or 40–6,000 characters of notes | Suggested profile details, education and work records, for the owner to review |
+| Profile autofill | My profile → "Fill in your profile" (`POST /api/v1/profile/autofill`) | A PDF/Word CV (≤ 4 MB, ≤ 8 pages; Vercel caps request bodies at 4.5 MB) or 40–6,000 characters of notes | Suggested profile details, education and work records, for the owner to review |
 | Generate with AI | CV & Portfolio builder (`POST /api/generate`, `/api/v1/documents/generate`) | The builder notes (≤ 8,000 characters) | Builder data (`PortfolioBuilder.jsx` shape) |
 
 Nothing is written to the profile by the AI. Autofill returns suggestions; only the

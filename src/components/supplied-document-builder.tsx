@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onLeavePage } from "./unsaved-profile-guard";
 import { AppIcon } from "./app-shell";
+import { CvToProfile } from "./cv-to-profile";
 import PortfolioBuilder from "./PortfolioBuilder.jsx";
 import { PHOTO_MAX_CHARS, suggestSlug, type BuilderState, type SiteStatus } from "@/lib/portfolio-site";
 import { builderFonts } from "@/lib/builder-fonts";
@@ -62,6 +63,7 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
   const [slug, setSlug] = useState(initial?.slug ?? suggestSlug(initial?.draft?.data.name ?? ""));
   const [publishing, setPublishing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [profileAsked, setProfileAsked] = useState(0);
   const revision = useRef<string | null>(initial?.revision ?? null);
   const pending = useRef<BuilderState | null>(null);
   const inFlight = useRef<Promise<boolean> | null>(null);
@@ -176,6 +178,7 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
         <details className="docbar-more">
           <summary className="docbar-button" aria-label="More document tools" title="More document tools"><AppIcon name="more" /></summary>
           <nav className="docbar-menu" aria-label="Saved document tools">
+            {site?.draft && <button type="button" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); void flush().then(saved => { if (saved) setProfileAsked(count => count + 1); }); }}><AppIcon name="profile" /><span>Add this CV to My profile</span></button>}
             <p>Built from your saved profile</p>
             <Link href="/cv/saved"><AppIcon name="cv" /><span>Simple CV</span></Link>
             <Link href="/portfolio/publication"><AppIcon name="portfolio" /><span>Profile portfolio</span></Link>
@@ -213,6 +216,8 @@ export function SuppliedDocumentBuilder({ initial, origin }: { initial: SiteStat
       </div>}
       {message && <p className="builder-message" role="alert">{message}{saveState === "conflict" && <> <button type="button" className="builder-secondary" onClick={() => location.reload()}>Reload latest</button></>}</p>}
     </header>
+    {/* Only what is saved is offered, so a half-typed line never goes to the profile. */}
+    {site?.draft && <CvToProfile cv={site.draft.data} asked={profileAsked} />}
     <PortfolioBuilder initialState={initial?.draft ?? undefined} onStateChange={onStateChange} notesCollapsed={notesCollapsed} />
   </section>;
 }

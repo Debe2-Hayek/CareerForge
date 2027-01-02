@@ -226,9 +226,9 @@ export default function PortfolioBuilder({ initialState, onStateChange, notesCol
             </div>
             {view === "cv" && (
               <div className="seg" role="tablist" aria-label="CV style">
+                <button role="tab" aria-selected={cvStyle === "ats"} className={cvStyle === "ats" ? "on" : ""} onClick={() => setCvStyle("ats")} title={CV_NOTES.ats}>International</button>
                 <button role="tab" aria-selected={cvStyle === "bullet"} className={cvStyle === "bullet" ? "on" : ""} onClick={() => setCvStyle("bullet")} title={CV_NOTES.bullet}>Professional bullet</button>
                 <button role="tab" aria-selected={cvStyle === "modern"} className={cvStyle === "modern" ? "on" : ""} onClick={() => setCvStyle("modern")} title={CV_NOTES.modern}>Modern</button>
-                <button role="tab" aria-selected={cvStyle === "ats"} className={cvStyle === "ats" ? "on" : ""} onClick={() => setCvStyle("ats")} title={CV_NOTES.ats}>International</button>
               </div>
             )}
             {(view === "portfolio" || cvStyle === "modern") && (

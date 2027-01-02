@@ -157,6 +157,7 @@
 .pb .cv.ats .ed { border-radius: 2px; } .pb .cv.ats[data-editing="true"] .ed:is(:hover, :focus) { background: #edf1f6; color: #111; } .pb .cv.ats .ed:empty::before { color: #626262; opacity: 1; }
 .pb .cv.ats .cv-photo { width: 92px; height: 112px; border-radius: 4px; }
 .pb .cv.ats[data-editing="true"] .print-only { display: none; }
+.pb .cv.ats { overflow-wrap: anywhere; } .pb .cv.ats .cv-row > * { min-width: 0; }
 @media (max-width: 620px) { .pb .cv.ats { padding: 26px 20px; } .pb .cv.ats .cv-row { flex-direction: row; flex-wrap: wrap; gap: 0 12px; } .pb .cv.ats .cv-row > :last-child:not(:first-child) { max-width: 100%; text-align: left; } }
 @media print {
   .pb .cv.ats { font-size: 10.5pt; } .pb .cv.ats[data-editing="true"] .print-only { display: inline; }
@@ -292,6 +293,8 @@
 .document-workspace .supplied-builder-page .pb .toolbar label { margin: 0; }
 
 /* Joined letters (fi, fl) get lost when some company software reads the PDF, so a CV never uses them. */
-.pb .cv, .pb .cv * { font-variant-ligatures: none; }
+.pb .cv, .pb .cv * { font-variant-ligatures: none !important; }
 /* A page printed while it still fades in must not come out pale. */
 @media print { body:has(.pb .cv) * { animation: none !important; transition: none !important; } }
+/* Three style names side by side on the smallest phones. */
+@media (max-width: 420px) { .document-workspace .supplied-builder-page .pb .toolbar .seg { max-width: 100%; } .document-workspace .supplied-builder-page .pb .toolbar .seg button { min-width: 0; padding-inline: 8px; } }
